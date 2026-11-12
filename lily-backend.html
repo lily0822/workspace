@@ -10101,7 +10101,8 @@
             const warnings = [];
             const cancelReasonLabels = {
                 payment_abandoned: '逾時未付款（系統自動取消，庫存已放回）',
-                atm_expired: 'ATM 逾期未繳款（系統自動取消，庫存已放回）'
+                atm_expired: 'ATM 逾期未繳款（系統自動取消，庫存已放回）',
+                customer_cancelled: '客人自行取消（庫存已放回）'
             };
             if (order.status === 'cancelled') warnings.push(`取消原因：${escapeHtml(cancelReasonLabels[order.cancelReason] || order.cancelReason || '—')}`);
             if (order.status === 'cancelled' && order.paymentStatus === 'paid') warnings.push('此訂單已付款但已取消，請人工確認退款流程。');
