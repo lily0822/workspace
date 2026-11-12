@@ -15231,7 +15231,7 @@
                     <td><span class="status-pill ${storefrontStatusClass(order.shippingStatus)}">${storefrontStatusLabel('shipping', order.shippingStatus)}</span></td>
                     <td><strong>${storefrontMoney(order.total)}</strong></td>
                     <td class="order-action-cell" style="text-align:center;"><div class="storefront-order-status-actions">
-                        <button class="btn btn-sm btn-primary" onclick="toggleStorefrontOrderDetail('${escapeHtml(orderId)}')"><i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-eye'}"></i> ${isExpanded ? '收合' : '查看明細'}</button>
+                        <button class="btn btn-sm btn-primary" onclick="toggleStorefrontOrderDetail('${escapeHtml(orderId)}')"><i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-eye'}"></i> ${isExpanded ? '收合' : '明細'}</button>
                         <button class="btn btn-sm btn-danger" ${order.status === 'cancelled' || order.status === 'completed' ? 'disabled' : ''} onclick="openStorefrontCancelModal('${escapeHtml(orderId)}')"><i class="fa-solid fa-ban"></i> 取消</button>
                     </div></td>
                 </tr>
