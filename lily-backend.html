@@ -10001,7 +10001,7 @@
             const normalized = String(value || '').trim();
             const maps = {
                 shipping: { home_delivery: '宅配', convenience_store: '超商取貨', meetup: '面交' },
-                payment: { pending: '待付款', bank_transfer: '銀行轉帳', line_pay: 'LINE Pay', cash: '現金' },
+                payment: { pending: '待付款', bank_transfer: '銀行轉帳', line_pay: 'LINE Pay', cash: '現金', credit_card: '信用卡（綠界）', atm: 'ATM 轉帳（綠界）' },
                 productType: { stock: '現貨', preorder: '預購' }
             };
             return maps[kind]?.[normalized] || normalized || '—';
@@ -10099,8 +10099,14 @@
 
         function storefrontOrderWarnings(order) {
             const warnings = [];
-            if (order.status === 'cancelled') warnings.push(`取消原因：${escapeHtml(order.cancelReason || '—')}`);
+            const cancelReasonLabels = {
+                payment_abandoned: '逾時未付款（系統自動取消，庫存已放回）',
+                atm_expired: 'ATM 逾期未繳款（系統自動取消，庫存已放回）'
+            };
+            if (order.status === 'cancelled') warnings.push(`取消原因：${escapeHtml(cancelReasonLabels[order.cancelReason] || order.cancelReason || '—')}`);
             if (order.status === 'cancelled' && order.paymentStatus === 'paid') warnings.push('此訂單已付款但已取消，請人工確認退款流程。');
+            if (order.paymentAnomaly === 'paid_after_cancel') warnings.push('⚠ 付款異常：款項已入帳，但訂單已先被逾期取消。請到綠界後台確認款項，並手動退款給客人。');
+            if (order.paymentAnomaly === 'amount_mismatch') warnings.push('⚠ 付款異常：綠界通知的金額與訂單金額不符，系統沒有標記為已付款。請到綠界後台確認這筆交易。');
             return warnings.map(text => `<div class="storefront-order-warning">${text}</div>`).join('');
         }
 
@@ -15221,7 +15227,7 @@
                     <td>${storefrontMethodLabel('shipping', order.deliveryMethod)}</td>
                     <td>${storefrontMethodLabel('payment', order.paymentMethod)}</td>
                     <td><span class="status-pill ${storefrontStatusClass(order.status)}">${storefrontStatusLabel('order', order.status)}</span></td>
-                    <td><span class="status-pill ${storefrontStatusClass(order.paymentStatus)}">${storefrontStatusLabel('payment', order.paymentStatus)}</span></td>
+                    <td><span class="status-pill ${storefrontStatusClass(order.paymentStatus)}">${storefrontStatusLabel('payment', order.paymentStatus)}</span>${order.paymentAnomaly ? '<span class="status-pill failed" style="margin-left:6px;" title="付款異常，展開訂單查看說明">⚠ 異常</span>' : ''}</td>
                     <td><span class="status-pill ${storefrontStatusClass(order.shippingStatus)}">${storefrontStatusLabel('shipping', order.shippingStatus)}</span></td>
                     <td><strong>${storefrontMoney(order.total)}</strong></td>
                     <td class="order-action-cell" style="text-align:center;"><div class="storefront-order-status-actions">
@@ -15290,9 +15296,23 @@
                 order.deliveryAddress ? `<dt>地址</dt><dd>${escapeHtml(order.deliveryAddress)}</dd>` : '',
                 (order.convenienceStoreName || order.convenienceStoreId) ? `<dt>門市</dt><dd>${escapeHtml(order.convenienceStoreName || order.convenienceStoreId)}</dd>` : ''
             ].filter(Boolean).join('');
-            const paymentExtraRows = order.paymentTransactionId
-                ? `<dt>交易編號</dt><dd>${escapeHtml(order.paymentTransactionId)}</dd>`
+            const formatPaymentTime = value => {
+                if (!value) return '';
+                const date = new Date(value);
+                if (Number.isNaN(date.getTime())) return '';
+                return new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(date);
+            };
+            const atmDeadlineText = order.paymentExpiresAt
+                ? formatPaymentTime(new Date(new Date(order.paymentExpiresAt).getTime() - 60 * 1000))
                 : '';
+            const paymentExtraRows = [
+                order.paymentTransactionId ? `<dt>交易編號</dt><dd>${escapeHtml(order.paymentTransactionId)}</dd>` : '',
+                order.ecpayTradeNo ? `<dt>綠界交易編號</dt><dd>${escapeHtml(order.ecpayTradeNo)}</dd>` : '',
+                order.ecpayPaymentType ? `<dt>綠界付款類型</dt><dd>${escapeHtml(order.ecpayPaymentType)}</dd>` : '',
+                order.paidAt ? `<dt>付款時間</dt><dd>${escapeHtml(formatPaymentTime(order.paidAt))}</dd>` : '',
+                order.atmVirtualAccount ? `<dt>ATM 銀行代碼</dt><dd>${escapeHtml(order.atmBankCode || '—')}</dd><dt>ATM 虛擬帳號</dt><dd>${escapeHtml(order.atmVirtualAccount)}</dd>` : '',
+                (order.atmVirtualAccount && order.paymentStatus !== 'paid' && atmDeadlineText) ? `<dt>繳費期限</dt><dd>${escapeHtml(atmDeadlineText)}</dd>` : ''
+            ].filter(Boolean).join('');
             return `
                 <tr class="storefront-order-detail-row" data-order-detail-for="${escapeHtml(orderId)}">
                     <td colspan="13">
