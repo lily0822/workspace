@@ -3115,6 +3115,21 @@
                         <span id="blacklist-thresholds-save-state" class="appearance-save-state"></span>
                     </div>
                 </div>
+                <div class="brand-setting-card" style="max-width:420px; margin-top:1.25rem;">
+                    <h3><i class="fa-solid fa-user-slash" style="color: var(--primary-color);"></i> 手動加入黑名單</h3>
+                    <p>用手機號碼封鎖這個人，加入後立刻無法結帳。名字只是方便你之後辨認，不參與比對（同名同姓的人很多）。</p>
+                    <div class="form-group">
+                        <label>名字（選填）</label>
+                        <input type="text" id="blacklist-manual-name" maxlength="40" placeholder="例如：王小明">
+                    </div>
+                    <div class="form-group">
+                        <label>手機號碼</label>
+                        <input type="tel" id="blacklist-manual-phone" maxlength="20" placeholder="0912345678">
+                    </div>
+                    <div class="brand-setting-actions">
+                        <button class="btn btn-primary" type="button" onclick="addManualBlacklist(this)"><i class="fa-solid fa-ban"></i> 加入黑名單</button>
+                    </div>
+                </div>
                 <div class="table-wrapper" style="margin-top: 1.25rem;">
                     <table>
                         <thead>
@@ -13372,14 +13387,14 @@
             const atmThreshold = blacklistThresholdsCache.atmExpiredThreshold || 3;
             const pickupThreshold = blacklistThresholdsCache.pickupFailedThreshold || 3;
             tbody.innerHTML = entries.map(function(entry) {
-                const blocked = entry.atmExpiredCount >= atmThreshold || entry.pickupFailedCount >= pickupThreshold;
+                const blocked = entry.manualBlocked || entry.atmExpiredCount >= atmThreshold || entry.pickupFailedCount >= pickupThreshold;
                 const typeLabel = entry.identityType === 'account' ? '會員帳號' : '手機號碼';
                 const statusHtml = blocked
-                    ? '<span style="color:#dc2626;font-weight:700;">已列入</span>'
+                    ? '<span style="color:#dc2626;font-weight:700;">已列入' + (entry.manualBlocked ? '（手動）' : '') + '</span>'
                     : '<span style="color:var(--text-muted);">觀察中</span>';
                 const updated = entry.updatedAt ? new Date(entry.updatedAt).toLocaleString('zh-TW', { hour12: false }) : '-';
                 return '<tr>' +
-                    '<td>' + escapeHtml(entry.identityValue) + '</td>' +
+                    '<td>' + escapeHtml(entry.identityValue) + (entry.displayName ? '<div style="font-size:0.85em;color:var(--text-muted);">' + escapeHtml(entry.displayName) + '</div>' : '') + '</td>' +
                     '<td>' + typeLabel + '</td>' +
                     '<td style="text-align:center;">' + entry.atmExpiredCount + '</td>' +
                     '<td style="text-align:center;">' + entry.pickupFailedCount + '</td>' +
@@ -13437,6 +13452,37 @@
             } catch (error) {
                 console.error(error);
                 showToast(error.message || '儲存失敗，請稍後再試', 'error');
+            } finally {
+                if (button) button.disabled = false;
+            }
+        }
+
+        async function addManualBlacklist(button) {
+            const nameEl = document.getElementById('blacklist-manual-name');
+            const phoneEl = document.getElementById('blacklist-manual-phone');
+            const name = (nameEl?.value || '').trim();
+            const phone = (phoneEl?.value || '').trim();
+            if (!phone) {
+                showToast('請輸入手機號碼。', 'error');
+                return;
+            }
+            if (!confirm('確定要把' + (name ? name + '（' + phone + '）' : phone) + '加入黑名單嗎？加入後這支手機無法結帳。')) return;
+            if (button) button.disabled = true;
+            try {
+                const response = await fetch('/api/backend/blacklist', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'add-manual', name, phone })
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '加入失敗。');
+                if (nameEl) nameEl.value = '';
+                if (phoneEl) phoneEl.value = '';
+                showToast('已加入黑名單', 'success');
+                loadBlacklist();
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || '加入失敗，請稍後再試', 'error');
             } finally {
                 if (button) button.disabled = false;
             }
