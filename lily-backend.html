@@ -1692,6 +1692,7 @@
                     <div class="submenu-item" data-module-item-key="brand-management" onclick="openTab('brand-management', '品牌管理')">品牌管理</div>
                     <div class="submenu-item" data-module-item-key="site-feature-flags" onclick="openTab('site-feature-flags', '網站功能開關')">網站功能開關</div>
                     <div class="submenu-item" data-module-item-key="shipping-settings" onclick="openTab('shipping-settings', '運費設定')">運費設定</div>
+                    <div class="submenu-item" data-module-item-key="blacklist" onclick="openTab('blacklist', '黑名單管理')">黑名單管理</div>
                 </div>
             </div>
             <div class="menu-group" data-module-key="purchasing">
@@ -3090,6 +3091,47 @@
                         <button class="btn btn-primary" type="button" onclick="saveShippingSettings(this)"><i class="fa-solid fa-floppy-disk"></i> 儲存</button>
                         <span id="shipping-settings-save-state" class="appearance-save-state"></span>
                     </div>
+                </div>
+            </div>
+
+            <!-- Blacklist Section -->
+            <div id="section-blacklist" class="section-container">
+                <div class="page-header">
+                    <h2 class="page-title">黑名單管理</h2>
+                </div>
+                <div class="brand-setting-card" style="max-width:420px;">
+                    <h3><i class="fa-solid fa-sliders" style="color: var(--primary-color);"></i> 門檻次數</h3>
+                    <p>達到次數就會被自動列入黑名單，結帳時擋下；兩種計次分開判斷，不做自動解除。</p>
+                    <div class="form-group">
+                        <label>ATM 逾期未付（次）</label>
+                        <input type="number" id="blacklist-atm-threshold" min="1" step="1" placeholder="3">
+                    </div>
+                    <div class="form-group">
+                        <label>包裹未取（次）</label>
+                        <input type="number" id="blacklist-pickup-threshold" min="1" step="1" placeholder="3">
+                    </div>
+                    <div class="brand-setting-actions">
+                        <button class="btn btn-primary" type="button" onclick="saveBlacklistThresholds(this)"><i class="fa-solid fa-floppy-disk"></i> 儲存</button>
+                        <span id="blacklist-thresholds-save-state" class="appearance-save-state"></span>
+                    </div>
+                </div>
+                <div class="table-wrapper" style="margin-top: 1.25rem;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>帳號／手機</th>
+                                <th>類型</th>
+                                <th style="text-align:center;">ATM 逾期次數</th>
+                                <th style="text-align:center;">包裹未取次數</th>
+                                <th style="text-align:center;">狀態</th>
+                                <th>最後更新</th>
+                                <th style="text-align:center;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="blacklist-tbody">
+                            <tr><td colspan="7" style="text-align:center;color:var(--text-muted);">載入中…</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
@@ -4647,6 +4689,7 @@
             if(name === 'brand-management') renderBrandManagement();
             if(name === 'site-feature-flags') loadSiteFeatureFlags();
             if(name === 'shipping-settings') loadShippingSettings();
+            if(name === 'blacklist') loadBlacklist();
             if(name === 'data-overview') renderMobileDashboard();
             syncMobileAdminNav(name);
         }
@@ -13313,6 +13356,108 @@
                 console.error(error);
                 showToast(error.message || '儲存失敗，請稍後再試', 'error');
             } finally {
+                if (button) button.disabled = false;
+            }
+        }
+
+        let blacklistThresholdsCache = { atmExpiredThreshold: 3, pickupFailedThreshold: 3 };
+
+        function renderBlacklistRows(entries) {
+            const tbody = document.getElementById('blacklist-tbody');
+            if (!tbody) return;
+            if (!entries.length) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">目前沒有任何計次紀錄</td></tr>';
+                return;
+            }
+            const atmThreshold = blacklistThresholdsCache.atmExpiredThreshold || 3;
+            const pickupThreshold = blacklistThresholdsCache.pickupFailedThreshold || 3;
+            tbody.innerHTML = entries.map(function(entry) {
+                const blocked = entry.atmExpiredCount >= atmThreshold || entry.pickupFailedCount >= pickupThreshold;
+                const typeLabel = entry.identityType === 'account' ? '會員帳號' : '手機號碼';
+                const statusHtml = blocked
+                    ? '<span style="color:#dc2626;font-weight:700;">已列入</span>'
+                    : '<span style="color:var(--text-muted);">觀察中</span>';
+                const updated = entry.updatedAt ? new Date(entry.updatedAt).toLocaleString('zh-TW', { hour12: false }) : '-';
+                return '<tr>' +
+                    '<td>' + escapeHtml(entry.identityValue) + '</td>' +
+                    '<td>' + typeLabel + '</td>' +
+                    '<td style="text-align:center;">' + entry.atmExpiredCount + '</td>' +
+                    '<td style="text-align:center;">' + entry.pickupFailedCount + '</td>' +
+                    '<td style="text-align:center;">' + statusHtml + '</td>' +
+                    '<td>' + escapeHtml(updated) + '</td>' +
+                    '<td style="text-align:center;"><button class="btn btn-secondary" type="button" onclick="resetBlacklistEntry(\'' + entry.id + '\', this)">手動解除</button></td>' +
+                    '</tr>';
+            }).join('');
+        }
+
+        async function loadBlacklist() {
+            const atmEl = document.getElementById('blacklist-atm-threshold');
+            const pickupEl = document.getElementById('blacklist-pickup-threshold');
+            const tbody = document.getElementById('blacklist-tbody');
+            try {
+                const response = await fetch('/api/backend/blacklist', { cache: 'no-store' });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '讀取失敗。');
+                blacklistThresholdsCache = result.thresholds || blacklistThresholdsCache;
+                if (atmEl) atmEl.value = blacklistThresholdsCache.atmExpiredThreshold ?? 3;
+                if (pickupEl) pickupEl.value = blacklistThresholdsCache.pickupFailedThreshold ?? 3;
+                renderBlacklistRows(Array.isArray(result.entries) ? result.entries : []);
+            } catch (error) {
+                console.error(error);
+                if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">讀取失敗</td></tr>';
+                showToast(error.message || '黑名單讀取失敗', 'error');
+            }
+        }
+
+        async function saveBlacklistThresholds(button) {
+            const atmEl = document.getElementById('blacklist-atm-threshold');
+            const pickupEl = document.getElementById('blacklist-pickup-threshold');
+            const atmExpiredThreshold = Number(atmEl?.value);
+            const pickupFailedThreshold = Number(pickupEl?.value);
+            if (atmEl?.value === '' || !Number.isInteger(atmExpiredThreshold) || atmExpiredThreshold <= 0) {
+                showToast('ATM 逾期門檻必須是大於 0 的整數。', 'error');
+                return;
+            }
+            if (pickupEl?.value === '' || !Number.isInteger(pickupFailedThreshold) || pickupFailedThreshold <= 0) {
+                showToast('包裹未取門檻必須是大於 0 的整數。', 'error');
+                return;
+            }
+            if (button) button.disabled = true;
+            try {
+                const response = await fetch('/api/backend/blacklist', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'save-thresholds', atmExpiredThreshold, pickupFailedThreshold })
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '儲存失敗。');
+                blacklistThresholdsCache = result.thresholds || blacklistThresholdsCache;
+                showToast('已儲存門檻設定', 'success');
+                loadBlacklist();
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || '儲存失敗，請稍後再試', 'error');
+            } finally {
+                if (button) button.disabled = false;
+            }
+        }
+
+        async function resetBlacklistEntry(id, button) {
+            if (!confirm('確定要手動解除這筆黑名單計次嗎？解除後計次會歸零。')) return;
+            if (button) button.disabled = true;
+            try {
+                const response = await fetch('/api/backend/blacklist', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'reset', id })
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '解除失敗。');
+                showToast('已手動解除', 'success');
+                loadBlacklist();
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || '解除失敗，請稍後再試', 'error');
                 if (button) button.disabled = false;
             }
         }
