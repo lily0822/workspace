@@ -3099,10 +3099,9 @@
                 <div class="page-header">
                     <h2 class="page-title">黑名單管理</h2>
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:1rem;align-items:start;">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:1rem;align-items:stretch;">
                     <div class="brand-setting-card" style="max-width:none;padding:1rem 1.25rem;">
-                        <h3 style="margin:0 0 .25rem;"><i class="fa-solid fa-sliders" style="color: var(--primary-color);"></i> 門檻次數</h3>
-                        <p style="margin:0 0 .75rem;">達到次數就會被自動列入黑名單，結帳時擋下；兩種計次分開判斷，不做自動解除。</p>
+                        <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .75rem;margin-bottom:.6rem;"><h3 style="margin:0;"><i class="fa-solid fa-sliders" style="color: var(--primary-color);"></i> 門檻次數</h3><span style="font-size:.85rem;color:var(--text-muted);">達到次數自動列入黑名單，結帳時擋下；兩種計次分開判斷，不自動解除。</span></div>
                         <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;">
                             <div class="form-group" style="flex:1;min-width:110px;margin:0;">
                                 <label>ATM 逾期未付（次）</label>
@@ -3113,12 +3112,11 @@
                                 <input type="number" id="blacklist-pickup-threshold" min="1" step="1" placeholder="3">
                             </div>
                             <button class="btn btn-primary" type="button" onclick="saveBlacklistThresholds(this)"><i class="fa-solid fa-floppy-disk"></i> 儲存</button>
+                            <span id="blacklist-thresholds-save-state" class="appearance-save-state" style="margin:0;"></span>
                         </div>
-                        <span id="blacklist-thresholds-save-state" class="appearance-save-state"></span>
                     </div>
                     <div class="brand-setting-card" style="max-width:none;padding:1rem 1.25rem;">
-                        <h3 style="margin:0 0 .25rem;"><i class="fa-solid fa-user-slash" style="color: var(--primary-color);"></i> 手動加入黑名單</h3>
-                        <p style="margin:0 0 .75rem;">用手機號碼封鎖這個人，加入後立刻無法結帳。名字只方便你辨認，不參與比對。</p>
+                        <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .75rem;margin-bottom:.6rem;"><h3 style="margin:0;"><i class="fa-solid fa-user-slash" style="color: var(--primary-color);"></i> 手動加入黑名單</h3><span style="font-size:.85rem;color:var(--text-muted);">用手機號碼封鎖，立刻無法結帳；名字只供辨認，不參與比對。</span></div>
                         <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;">
                             <div class="form-group" style="flex:1;min-width:110px;margin:0;">
                                 <label>名字（選填）</label>
