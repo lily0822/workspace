@@ -792,9 +792,9 @@
         .status-pill { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; border-radius: 999px; padding: 0.24rem 0.56rem; font-size: 0.76rem; font-weight: 500; border: 1px solid transparent; white-space: nowrap; }
         .status-pill.pending { background: var(--status-review-bg); color: var(--status-review-fg); border-color: var(--status-review-fg); }
         .status-pill.processing, .status-pill.preparing { background: var(--status-topup-bg); color: var(--status-topup-fg); border-color: var(--status-topup-fg); }
-        .status-pill.paid, .status-pill.shipped, .status-pill.completed { background: var(--status-success-bg); color: var(--status-success-fg); border-color: var(--status-success-fg); }
+        .status-pill.paid, .status-pill.shipped, .status-pill.completed, .status-pill.refunded { background: var(--status-success-bg); color: var(--status-success-fg); border-color: var(--status-success-fg); }
         .status-pill.cancelled, .status-pill.failed { background: var(--status-abnormal-bg); color: var(--status-abnormal-fg); border-color: var(--status-abnormal-fg); }
-        .status-pill.refunded { background: var(--status-refund-bg); color: var(--status-refund-fg); border-color: var(--status-refund-fg); }
+        .status-pill.awaiting_refund { background: var(--status-refund-bg); color: var(--status-refund-fg); border-color: var(--status-refund-fg); }
         .order-type-pill { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 0.28rem 0.66rem; font-size: 0.76rem; font-weight: 500; border: 1px solid transparent; white-space: nowrap; }
         .order-type-pill.stock { background: var(--status-success-bg); color: var(--status-success-fg); border-color: var(--status-success-fg); }
         .order-type-pill.preorder { background: var(--sidebar-active); color: var(--primary-color); border-color: var(--primary-color); }
@@ -2486,6 +2486,7 @@
                                 <option value="pending">待付款</option>
                                 <option value="paid">已付款</option>
                                 <option value="failed">付款失敗</option>
+                                <option value="awaiting_refund">待退款</option>
                                 <option value="refunded">已退款</option>
                             </select>
                         </div>
@@ -10045,7 +10046,7 @@
             const normalized = String(value || '').trim();
             const maps = {
                 order: { pending: '待處理', processing: '處理中', completed: '已完成', cancelled: '已取消', paid: '已付款', shipped: '已出貨' },
-                payment: { pending: '待付款', paid: '已付款', failed: '付款失敗', refunded: '已退款' },
+                payment: { pending: '待付款', paid: '已付款', failed: '付款失敗', refunded: '已退款', awaiting_refund: '待退款' },
                 shipping: { pending: '待處理', preparing: '備貨中', shipped: '已出貨', completed: '已完成', cancelled: '已取消' }
             };
             return maps[kind]?.[normalized] || normalized || '—';
@@ -10053,6 +10054,13 @@
 
         function storefrontStatusClass(value) {
             return String(value || 'pending').trim().replace(/[^a-z_]/gi, '-') || 'pending';
+        }
+
+        // 待退款是衍生狀態（不是 orders.payment_status 真實存在的值）：
+        // status='cancelled' 且 payment_status='paid' 時顯示用。標記已退款
+        // 之後 payment_status 變成 'refunded'，就會回到正常的 refunded 分支。
+        function storefrontPaymentDisplayStatus(order) {
+            return (order.status === 'cancelled' && order.paymentStatus === 'paid') ? 'awaiting_refund' : order.paymentStatus;
         }
 
         function storefrontMethodLabel(kind, value) {
@@ -10148,11 +10156,47 @@
         }
 
         function storefrontStatusControl(kind, order, value) {
+            const displayValue = kind === 'payment' ? storefrontPaymentDisplayStatus(order) : value;
+            if (kind === 'payment' && displayValue === 'awaiting_refund') {
+                const updating = updatingStorefrontOrderIds.has(String(order.id || ''));
+                return `<div class="storefront-order-status-control">
+                    <span class="storefront-order-status-label">付款狀態</span>
+                    <span class="status-pill awaiting_refund">待退款</span>
+                    <button class="btn btn-sm btn-primary" type="button" ${updating ? 'disabled' : ''} onclick="markStorefrontOrderRefunded('${escapeHtml(order.id)}')">${updating ? '更新中...' : '標記已退款'}</button>
+                </div>`;
+            }
             return `<div class="storefront-order-status-control">
                 <span class="storefront-order-status-label">${kind === 'payment' ? '付款狀態' : '配送狀態'}</span>
-                <span class="status-pill ${storefrontStatusClass(value)}">${storefrontStatusLabel(kind, value)}</span>
+                <span class="status-pill ${storefrontStatusClass(displayValue)}">${storefrontStatusLabel(kind, displayValue)}</span>
                 ${storefrontStatusSelect(kind, order, value)}
             </div>`;
+        }
+
+        async function markStorefrontOrderRefunded(orderId) {
+            const order = storefrontOrders.find(row => String(row.id) === String(orderId));
+            if (!order) return showToast('找不到訂單資料', 'error');
+            if (!confirm('確定這筆已經在綠界後台退款完成了嗎？標記後網站會顯示已退款。')) return;
+            const orderKey = String(orderId || '');
+            updatingStorefrontOrderIds.add(orderKey);
+            renderStorefrontOrders();
+            try {
+                const response = await fetch(`/api/backend/orders/${encodeURIComponent(orderId)}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ paymentStatus: 'refunded' })
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '標記已退款失敗');
+                showToast('已標記為已退款', 'success');
+                await loadStorefrontOrders(true);
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || '標記已退款失敗，請稍後再試', 'error');
+                await loadStorefrontOrders(true);
+            } finally {
+                updatingStorefrontOrderIds.delete(orderKey);
+                renderStorefrontOrders();
+            }
         }
 
         function storefrontOrderWarnings(order) {
@@ -10163,7 +10207,7 @@
                 customer_cancelled: '客人自行取消（庫存已放回）'
             };
             if (order.status === 'cancelled') warnings.push(`取消原因：${escapeHtml(cancelReasonLabels[order.cancelReason] || order.cancelReason || '—')}`);
-            if (order.status === 'cancelled' && order.paymentStatus === 'paid') warnings.push('此訂單已付款但已取消，請人工確認退款流程。');
+            if (order.status === 'cancelled' && order.paymentStatus === 'paid') warnings.push('此訂單已付款但已取消，狀態為「待退款」。請到綠界後台退款，再按下方「標記已退款」。');
             if (order.paymentAnomaly === 'paid_after_cancel') warnings.push('⚠ 付款異常：款項已入帳，但訂單已先被逾期取消。請到綠界後台確認款項，並手動退款給客人。');
             if (order.paymentAnomaly === 'amount_mismatch') warnings.push('⚠ 付款異常：綠界通知的金額與訂單金額不符，系統沒有標記為已付款。請到綠界後台確認這筆交易。');
             return warnings.map(text => `<div class="storefront-order-warning">${text}</div>`).join('');
@@ -15419,7 +15463,7 @@
                     <td>${storefrontMethodLabel('shipping', order.deliveryMethod)}</td>
                     <td>${storefrontMethodLabel('payment', order.paymentMethod)}</td>
                     <td><span class="status-pill ${storefrontStatusClass(order.status)}">${storefrontStatusLabel('order', order.status)}</span></td>
-                    <td><span class="status-pill ${storefrontStatusClass(order.paymentStatus)}">${storefrontStatusLabel('payment', order.paymentStatus)}</span>${order.paymentAnomaly ? '<span class="status-pill failed" style="margin-left:6px;" title="付款異常，展開訂單查看說明">⚠ 異常</span>' : ''}</td>
+                    <td><span class="status-pill ${storefrontStatusClass(storefrontPaymentDisplayStatus(order))}">${storefrontStatusLabel('payment', storefrontPaymentDisplayStatus(order))}</span>${order.paymentAnomaly ? '<span class="status-pill failed" style="margin-left:6px;" title="付款異常，展開訂單查看說明">⚠ 異常</span>' : ''}</td>
                     <td><span class="status-pill ${storefrontStatusClass(order.shippingStatus)}">${storefrontStatusLabel('shipping', order.shippingStatus)}</span></td>
                     <td><strong>${storefrontMoney(order.total)}</strong></td>
                     <td class="order-action-cell" style="text-align:center;"><div class="storefront-order-status-actions">
@@ -15562,7 +15606,7 @@
                                             <h4>付款資料</h4>
                                             <dl class="storefront-order-kv">
                                                 <dt>付款方式</dt><dd>${storefrontMethodLabel('payment', order.paymentMethod)}</dd>
-                                                <dt>付款狀態</dt><dd><span class="status-pill ${storefrontStatusClass(order.paymentStatus)}">${storefrontStatusLabel('payment', order.paymentStatus)}</span></dd>
+                                                <dt>付款狀態</dt><dd><span class="status-pill ${storefrontStatusClass(storefrontPaymentDisplayStatus(order))}">${storefrontStatusLabel('payment', storefrontPaymentDisplayStatus(order))}</span></dd>
                                                 ${paymentExtraRows}
                                             </dl>
                                         </div>
@@ -15650,7 +15694,7 @@
             const warning = document.getElementById('storefront-cancel-warning');
             if (warning) {
                 warning.innerHTML = order.paymentStatus === 'paid'
-                    ? '此訂單已付款。取消會返還庫存或名額，但不會自動退款，請人工確認退款流程。'
+                    ? '此單已付款，取消後需到綠界後台手動退款，再回這裡標記已退款。'
                     : '取消後會將這張訂單標記為已取消，並把此訂單扣除的庫存或預購名額加回。';
             }
             document.getElementById('storefrontOrderCancelModal').classList.add('active');
