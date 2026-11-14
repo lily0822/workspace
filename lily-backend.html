@@ -11,10 +11,14 @@
     <meta name="theme-color" content="#ec4899">
     <link rel="apple-touch-icon" href="/backend/icons/apple-touch-icon-180.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Pinkkkuin 後台">
+    <meta name="apple-mobile-web-app-title" content="小企鵝後台">
     <script>
         if ('serviceWorker' in navigator && location.pathname === '/backend') {
-            navigator.serviceWorker.register('/backend/sw.js').catch(function () {});
+            // 明確指定 scope（跟 next.config.ts 的 Service-Worker-Allowed:
+            // /backend 對起來），不依賴「SW 檔案所在目錄」這個預設規則，
+            // 避免 /backend（沒有結尾斜線）跟預設 scope /backend/ 字串不一致
+            // 導致這個 SW 控制不到 /backend 本身。
+            navigator.serviceWorker.register('/backend/sw.js', { scope: '/backend' }).catch(function () {});
         }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3064,6 +3068,18 @@
                     <button class="btn btn-primary" type="button" onclick="saveSiteFeatureFlags(this)"><i class="fa-solid fa-floppy-disk"></i> 儲存</button>
                     <span id="site-feature-flags-save-state" class="appearance-save-state"></span>
                 </div>
+                <div class="brand-setting-card" style="max-width:420px;margin-top:1.25rem;">
+                    <h3><i class="fa-solid fa-bell" style="color: var(--primary-color);"></i> 手機通知</h3>
+                    <p>開啟後，新訂單與取消訂單會推播到這台裝置。手機請先用 Chrome 把這個網站「加入主畫面」安裝成 App 再開啟（iOS／不支援的瀏覽器會顯示說明，不影響其他功能）。</p>
+                    <div class="form-group">
+                        <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                            <button class="btn btn-primary" type="button" id="push-enable-btn" onclick="enableAdminPush(this)"><i class="fa-solid fa-bell"></i> 開啟手機通知</button>
+                            <button class="btn btn-secondary" type="button" id="push-test-btn" style="display:none;" onclick="sendTestAdminPush(this)"><i class="fa-solid fa-paper-plane"></i> 傳送測試通知</button>
+                            <button class="btn btn-secondary" type="button" id="push-disable-btn" style="display:none;" onclick="disableAdminPush(this)"><i class="fa-solid fa-bell-slash"></i> 關閉通知</button>
+                        </div>
+                        <p id="push-status-text" style="margin-top:0.5rem;font-size:0.82rem;color:var(--text-muted);">檢查中…</p>
+                    </div>
+                </div>
             </div>
 
             <!-- Shipping Settings Section -->
@@ -4703,7 +4719,7 @@
             if(name === 'general-ledger') renderGeneralLedger();
             if(name === 'exchange-rates') initExchangeRates();
             if(name === 'brand-management') renderBrandManagement();
-            if(name === 'site-feature-flags') loadSiteFeatureFlags();
+            if(name === 'site-feature-flags') { loadSiteFeatureFlags(); initAdminPush(); }
             if(name === 'shipping-settings') loadShippingSettings();
             if(name === 'blacklist') loadBlacklist();
             if(name === 'data-overview') renderMobileDashboard();
@@ -5377,9 +5393,35 @@
             }
         }
 
+        // 推播通知點擊後開 /backend?order=訂單編號——切到訂單管理、用訂單編號
+        // 搜尋、找到後展開那一筆明細並捲動過去。loadStorefrontOrders() 是
+        // async 但 activateTab() 本身呼叫時沒有等它，所以這裡用簡單輪詢等
+        // storefrontOrders 更新完成（最多等 3 秒，沒等到就放著讓使用者自己
+        // 看已經帶著篩選字的訂單管理頁，不會卡住或壞掉）。
+        function openOrderDeepLinkIfRequested() {
+            const targetOrderNo = new URLSearchParams(window.location.search).get('order');
+            if (!targetOrderNo) return;
+            storefrontOrderFilters.q = targetOrderNo;
+            openTab('storefront-orders', '訂單管理');
+            let attempts = 0;
+            const poll = setInterval(() => {
+                attempts++;
+                const match = storefrontOrders.find(o => String(o.orderNo) === targetOrderNo);
+                if (match || attempts > 20) {
+                    clearInterval(poll);
+                    if (!match) return;
+                    expandedStorefrontOrderIds.add(String(match.id));
+                    renderStorefrontOrders();
+                    const row = document.querySelector(`[data-order-detail-for="${match.id}"]`);
+                    if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 150);
+        }
+
         // 頁面載入時初始化資料
         window.addEventListener('DOMContentLoaded', initGeneralLedger);
         window.addEventListener('DOMContentLoaded', loadData);
+        window.addEventListener('DOMContentLoaded', openOrderDeepLinkIfRequested);
         window.addEventListener('DOMContentLoaded', initProductManagement);
         window.addEventListener('DOMContentLoaded', initScheduleManagement);
         window.addEventListener('DOMContentLoaded', () => {
@@ -13548,6 +13590,129 @@
             } catch (error) {
                 console.error(error);
                 showToast(error.message || '解除失敗，請稍後再試', 'error');
+                if (button) button.disabled = false;
+            }
+        }
+
+        function urlBase64ToUint8Array(base64String) {
+            const padding = '='.repeat((4 - base64String.length % 4) % 4);
+            const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+            const rawData = atob(base64);
+            const outputArray = new Uint8Array(rawData.length);
+            for (let i = 0; i < rawData.length; i++) outputArray[i] = rawData.charCodeAt(i);
+            return outputArray;
+        }
+
+        async function initAdminPush() {
+            const statusEl = document.getElementById('push-status-text');
+            const enableBtn = document.getElementById('push-enable-btn');
+            const disableBtn = document.getElementById('push-disable-btn');
+            const testBtn = document.getElementById('push-test-btn');
+            if (!statusEl || !enableBtn) return;
+            if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+                statusEl.textContent = '這個瀏覽器不支援手機推播通知（iOS 需用 Safari 把網站「加入主畫面」後才可能支援，一般 iOS Chrome 不支援）。請改用 Android 手機的 Chrome。';
+                enableBtn.disabled = true;
+                return;
+            }
+            try {
+                const registration = await navigator.serviceWorker.ready;
+                const existing = await registration.pushManager.getSubscription();
+                if (existing) {
+                    statusEl.textContent = '手機通知已開啟。';
+                    enableBtn.style.display = 'none';
+                    disableBtn.style.display = '';
+                    testBtn.style.display = '';
+                } else {
+                    statusEl.textContent = Notification.permission === 'denied'
+                        ? '通知權限已被封鎖，請到瀏覽器的網站設定重新允許通知。'
+                        : '尚未開啟手機通知。';
+                    enableBtn.style.display = '';
+                    disableBtn.style.display = 'none';
+                    testBtn.style.display = 'none';
+                }
+            } catch (error) {
+                console.error(error);
+                statusEl.textContent = '讀取通知狀態失敗，請重新整理頁面再試。';
+            }
+        }
+
+        async function enableAdminPush(button) {
+            const statusEl = document.getElementById('push-status-text');
+            if (button) button.disabled = true;
+            try {
+                const configResponse = await fetch('/api/backend/push', { cache: 'no-store' });
+                const config = await configResponse.json().catch(() => null);
+                if (!configResponse.ok || !config?.ok) throw new Error(config?.error || '讀取推播設定失敗。');
+                if (!config.configured) throw new Error('伺服器尚未設定推播金鑰（VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY），請聯繫開發者。');
+
+                const permission = await Notification.requestPermission();
+                if (permission !== 'granted') {
+                    if (statusEl) statusEl.textContent = '未取得通知權限，請允許通知後再試一次。';
+                    return;
+                }
+
+                const registration = await navigator.serviceWorker.ready;
+                const subscription = await registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(config.vapidPublicKey)
+                });
+
+                const response = await fetch('/api/backend/push', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'subscribe', subscription: subscription.toJSON(), userAgent: navigator.userAgent })
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '訂閱失敗。');
+                showToast('手機通知已開啟', 'success');
+                await initAdminPush();
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || '開啟失敗，請稍後再試', 'error');
+            } finally {
+                if (button) button.disabled = false;
+            }
+        }
+
+        async function disableAdminPush(button) {
+            if (button) button.disabled = true;
+            try {
+                const registration = await navigator.serviceWorker.ready;
+                const subscription = await registration.pushManager.getSubscription();
+                if (subscription) {
+                    const endpoint = subscription.endpoint;
+                    await subscription.unsubscribe();
+                    await fetch('/api/backend/push', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'unsubscribe', endpoint })
+                    });
+                }
+                showToast('已關閉手機通知', 'success');
+                await initAdminPush();
+            } catch (error) {
+                console.error(error);
+                showToast('關閉失敗，請稍後再試', 'error');
+            } finally {
+                if (button) button.disabled = false;
+            }
+        }
+
+        async function sendTestAdminPush(button) {
+            if (button) button.disabled = true;
+            try {
+                const response = await fetch('/api/backend/push', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'test' })
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '測試通知發送失敗。');
+                showToast(`測試通知已送出（成功 ${result.sent ?? 0} 筆）`, 'success');
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || '發送失敗，請稍後再試', 'error');
+            } finally {
                 if (button) button.disabled = false;
             }
         }
