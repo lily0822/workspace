@@ -3075,6 +3075,7 @@
                         <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
                             <button class="btn btn-primary" type="button" id="push-enable-btn" onclick="enableAdminPush(this)"><i class="fa-solid fa-bell"></i> 開啟手機通知</button>
                             <button class="btn btn-secondary" type="button" id="push-test-btn" style="display:none;" onclick="sendTestAdminPush(this)"><i class="fa-solid fa-paper-plane"></i> 傳送測試通知</button>
+                            <button class="btn btn-secondary" type="button" id="push-test-order-btn" style="display:none;" onclick="sendTestOrderAdminPush(this)"><i class="fa-solid fa-receipt"></i> 傳送新訂單範例通知</button>
                             <button class="btn btn-secondary" type="button" id="push-disable-btn" style="display:none;" onclick="disableAdminPush(this)"><i class="fa-solid fa-bell-slash"></i> 關閉通知</button>
                         </div>
                         <p id="push-status-text" style="margin-top:0.5rem;font-size:0.82rem;color:var(--text-muted);">檢查中…</p>
@@ -13608,6 +13609,7 @@
             const enableBtn = document.getElementById('push-enable-btn');
             const disableBtn = document.getElementById('push-disable-btn');
             const testBtn = document.getElementById('push-test-btn');
+            const testOrderBtn = document.getElementById('push-test-order-btn');
             if (!statusEl || !enableBtn) return;
             if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
                 statusEl.textContent = '這個瀏覽器不支援手機推播通知（iOS 需用 Safari 把網站「加入主畫面」後才可能支援，一般 iOS Chrome 不支援）。請改用 Android 手機的 Chrome。';
@@ -13622,6 +13624,7 @@
                     enableBtn.style.display = 'none';
                     disableBtn.style.display = '';
                     testBtn.style.display = '';
+                    if (testOrderBtn) testOrderBtn.style.display = '';
                 } else {
                     statusEl.textContent = Notification.permission === 'denied'
                         ? '通知權限已被封鎖，請到瀏覽器的網站設定重新允許通知。'
@@ -13629,6 +13632,7 @@
                     enableBtn.style.display = '';
                     disableBtn.style.display = 'none';
                     testBtn.style.display = 'none';
+                    if (testOrderBtn) testOrderBtn.style.display = 'none';
                 }
             } catch (error) {
                 console.error(error);
@@ -13709,6 +13713,28 @@
                 const result = await response.json().catch(() => null);
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '測試通知發送失敗。');
                 showToast(`測試通知已送出（成功 ${result.sent ?? 0} 筆）`, 'success');
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || '發送失敗，請稍後再試', 'error');
+            } finally {
+                if (button) button.disabled = false;
+            }
+        }
+
+        // 診斷用：跟真實新訂單推播完全同格式送一則範例（不會真的建立訂單），
+        // 用來分辨「新訂單這個格式本身在手機上有沒有問題」還是「真的下單
+        // 那條路徑哪裡漏送」。
+        async function sendTestOrderAdminPush(button) {
+            if (button) button.disabled = true;
+            try {
+                const response = await fetch('/api/backend/push', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'test-order' })
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '新訂單範例通知發送失敗。');
+                showToast(`新訂單範例通知已送出（成功 ${result.sent ?? 0} 筆）`, 'success');
             } catch (error) {
                 console.error(error);
                 showToast(error.message || '發送失敗，請稍後再試', 'error');
