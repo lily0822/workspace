@@ -1441,33 +1441,33 @@
         .overview-icon.purple { background: var(--status-review-bg); color: var(--status-review-fg); }
 
         @media (max-width: 720px) {
-            :root { --mobile-nav-height: 76px; }
+            :root { --mobile-nav-height: 60px; }
             html, body { width: 100%; min-height: 100%; background: var(--bg-color); }
             body { display: block; height: 100dvh; overflow: hidden; -webkit-tap-highlight-color: transparent; }
             .main-wrapper { width: 100%; height: 100dvh; overflow: hidden; }
             .sidebar { display: none !important; }
             .sidebar-menu > .menu-group:not([data-module-key="community"]) { display: block; }
-            .topbar { height: 62px; padding: 0 0.9rem; border-bottom: 1px solid var(--border-color); box-shadow: none; flex: 0 0 auto; }
-            .topbar-left { min-width: 0; flex: 1; gap: 0.7rem; }
-            .topbar-left > div:first-child { min-width: 0; gap: 0.7rem !important; }
-            .menu-toggle { width: 38px; height: 38px; border: 1px solid var(--border-color); border-radius: 0.8rem; display: grid; place-items: center; color: var(--primary-hover); background: var(--sidebar-active); font-size: 1rem; }
-            .mobile-topbar-copy { display: flex; min-width: 0; align-items: center; gap: 0.5rem; }
-            .mobile-topbar-copy strong { overflow: hidden; color: var(--text-dark); font-size: 0.96rem; white-space: nowrap; text-overflow: ellipsis; }
-            .mobile-staging-badge { flex: 0 0 auto; border: 1px solid var(--status-topup-fg); border-radius: 999px; padding: 0.18rem 0.4rem; background: var(--status-topup-bg); color: var(--status-topup-fg); font-size: 0.56rem; font-weight: 700; letter-spacing: 0.05em; }
-            .topbar-right { gap: 0.45rem; }
+            .topbar { height: 52px; padding: 0 0.8rem; border-bottom: 1px solid var(--border-color); box-shadow: none; flex: 0 0 auto; }
+            .topbar-left { min-width: 0; flex: 1; gap: 0.55rem; }
+            .topbar-left > div:first-child { min-width: 0; gap: 0.55rem !important; }
+            .menu-toggle { width: 34px; height: 34px; border: 1px solid var(--border-color); border-radius: 0.75rem; display: grid; place-items: center; color: var(--primary-hover); background: var(--sidebar-active); font-size: 0.92rem; }
+            .mobile-topbar-copy { display: flex; min-width: 0; align-items: center; gap: 0.4rem; }
+            .mobile-topbar-copy strong { overflow: hidden; color: var(--text-dark); font-size: 0.9rem; white-space: nowrap; text-overflow: ellipsis; }
+            .mobile-staging-badge { flex: 0 0 auto; border: 1px solid var(--status-topup-fg); border-radius: 999px; padding: 0.16rem 0.36rem; background: var(--status-topup-bg); color: var(--status-topup-fg); font-size: 0.54rem; font-weight: 700; letter-spacing: 0.05em; }
+            .topbar-right { gap: 0.4rem; }
             .topbar-right .topbar-icon, .topbar-right .user-profile > span { display: none; }
-            .user-avatar { width: 34px; height: 34px; font-size: 0.78rem; }
-            .topbar-account-btn { width: 34px; height: 34px; justify-content: center; padding: 0; border-radius: 0.75rem; }
+            .user-avatar { width: 30px; height: 30px; font-size: 0.72rem; }
+            .topbar-account-btn { width: 30px; height: 30px; justify-content: center; padding: 0; border-radius: 0.7rem; }
             .content { padding: 1rem 0.85rem calc(var(--mobile-nav-height) + max(1rem, env(safe-area-inset-bottom))); overflow-x: hidden; overscroll-behavior-y: contain; }
             .section-container { gap: 1rem; width: 100%; }
             #section-welcome { display: none !important; }
             .page-header { margin-bottom: 0; padding-bottom: 0.8rem; gap: 0.7rem; }
             .page-title { font-size: 1.25rem; letter-spacing: -0.02em; }
-            .page-header .toolbar { width: 100%; display: grid !important; grid-template-columns: repeat(2, minmax(0,1fr)); align-items: stretch !important; height: auto !important; }
-            .page-header .toolbar > .btn { min-width: 0; min-height: 42px; justify-content: center; white-space: normal; text-align: center; }
-            .btn { min-height: 40px; border-radius: 0.625rem; justify-content: center; }
-            .btn-sm { min-height: 34px; }
-            input, select, textarea { font-size: 16px !important; }
+            .page-header .toolbar { width: 100%; display: grid !important; grid-template-columns: repeat(3, minmax(0,1fr)); align-items: stretch !important; height: auto !important; }
+            .page-header .toolbar > .btn { min-width: 0; min-height: 32px; justify-content: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+            .btn { min-height: 32px; border-radius: 0.625rem; justify-content: center; }
+            .btn-sm { min-height: 30px; }
+            input, select, textarea { font-size: 14px !important; }
 
             /* Filters and settings become stacked cards instead of squeezed desktop rows. */
             .filter-bar,
@@ -1489,21 +1489,118 @@
             .ledger-summary-item { min-width: 0 !important; padding: 0.55rem !important; }
 
             /* Every desktop table remains available. Horizontal scroll is explicit
-               for dense data, while the surrounding surface is touch friendly. */
+               for dense data, while the surrounding surface is touch friendly.
+               （階段一這輪新增：訂單管理表、會員管理表改成下面的卡片版面，
+               不走這裡的橫向捲動；其餘表格只縮小這裡的儲存格內距，版面
+               邏輯不變。） */
             .table-wrapper { max-width: 100%; overflow-x: auto !important; border: 1px solid var(--border-color); border-radius: 1rem; box-shadow: none; -webkit-overflow-scrolling: touch; }
             .table-wrapper table { min-width: 720px; }
-            .table-wrapper th, .table-wrapper td { padding: 0.72rem 0.8rem; font-size: 0.78rem; }
+            .table-wrapper th, .table-wrapper td { padding: 0.55rem 0.6rem; font-size: 0.76rem; }
             .storefront-order-table-scroll { -webkit-overflow-scrolling: touch; }
-            .storefront-order-table { min-width: 1180px; }
+
+            /* 訂單管理表（.storefront-order-table）手機版卡片化：拿掉固定欄
+               （.order-no-cell/.order-action-cell 原本的 position:sticky）跟
+               橫向捲動，每筆訂單變成一張用 CSS Grid 排列的直向卡片——
+               第一行訂單編號／類型／金額，第二行下單時間／付款方式，
+               第三行三個狀態膠囊，第四行操作按鈕。顧客姓名／手機／收件人／
+               配送方式（第4~7欄）這輪拿掉不顯示，但這四項本來就已經在
+               既有的「明細」展開列（.storefront-order-detail-row，點後台
+               既有的展開按鈕）完整顯示，不是新增功能也沒有讓資料消失，
+               只是手機摘要卡不重複列出。只用 CSS nth-child 定位既有的
+               td，完全沒有改動 renderStorefrontOrders() 的 JS 渲染邏輯。 */
+            .storefront-order-table-shell, .storefront-order-table-scroll { overflow: visible !important; }
+            .storefront-order-table { min-width: 0; width: 100%; border-collapse: separate; border-spacing: 0; }
+            .storefront-order-table thead { display: none; }
+            .storefront-order-table tbody tr:not(.storefront-order-detail-row) {
+                display: grid;
+                grid-template-columns: auto auto 1fr;
+                grid-template-areas:
+                    "no      type    amount"
+                    "meta1   meta1   meta2"
+                    "status1 status2 status3"
+                    "actions actions actions";
+                column-gap: 0.4rem;
+                row-gap: 0.35rem;
+                border: 1px solid var(--border-color);
+                border-radius: 0.85rem;
+                background: var(--surface-color);
+                padding: 0.75rem 0.8rem;
+                margin-bottom: 0.6rem;
+            }
+            .storefront-order-table tbody tr:not(.storefront-order-detail-row):last-of-type { margin-bottom: 0; }
+            .storefront-order-table tr.storefront-order-expanded { border-color: var(--primary-color); }
+            .storefront-order-table td { display: block; border: none !important; padding: 0 !important; white-space: normal; font-size: 0.82rem; position: static !important; background: transparent !important; box-shadow: none !important; }
+            .storefront-order-table td:nth-child(1) { grid-area: no; justify-self: start; font-weight: 700; }
+            .storefront-order-table td:nth-child(2) { grid-area: type; justify-self: start; }
+            .storefront-order-table td:nth-child(12) { grid-area: amount; justify-self: end; font-size: 0.92rem; }
+            .storefront-order-table td:nth-child(3) { grid-area: meta1; justify-self: start; color: var(--text-muted); font-size: 0.74rem; }
+            .storefront-order-table td:nth-child(3)::before { content: "下單："; }
+            .storefront-order-table td:nth-child(8) { grid-area: meta2; justify-self: end; color: var(--text-muted); font-size: 0.74rem; }
+            .storefront-order-table td:nth-child(9) { grid-area: status1; justify-self: start; }
+            .storefront-order-table td:nth-child(10) { grid-area: status2; justify-self: start; }
+            .storefront-order-table td:nth-child(11) { grid-area: status3; justify-self: start; }
+            .storefront-order-table td:nth-child(4), .storefront-order-table td:nth-child(5),
+            .storefront-order-table td:nth-child(6), .storefront-order-table td:nth-child(7) { display: none; }
+            .storefront-order-table td:nth-child(13) { grid-area: actions; text-align: left !important; }
+            .storefront-order-table td.empty-state { grid-area: unset; grid-column: 1 / -1; grid-row: 1 / -1; justify-self: stretch; text-align: center; padding: 1.1rem !important; font-size: 0.85rem; font-weight: 400; color: var(--text-muted); }
+            .storefront-order-table .storefront-order-status-actions { display: flex; gap: 0.5rem; }
+            .storefront-order-table .storefront-order-status-actions .btn { flex: 1 1 auto; }
+            .storefront-order-table tr.storefront-order-detail-row td { display: block; padding: 0 !important; }
+
             /* 複製訂單編號的提示 toast 原本固定在 bottom:1rem，手機版底部
                還有固定的 .mobile-bottom-nav（高度 --mobile-nav-height 加安全
                區），兩個 z-index 都在最上層，toast 會蓋在底部導覽上面。
                這裡讓 toast 在手機寬度時往上避開導覽列，純屬這頁自己的
                元素，不影響其他頁。 */
             .storefront-order-copy-toast { bottom: calc(var(--mobile-nav-height) + 1rem + env(safe-area-inset-bottom)); }
-            .sub-table-container { max-width: calc(100vw - 2.6rem); overflow-x: auto; margin: 0.35rem; padding: 0.7rem; }
+            .sub-table-container { max-width: calc(100vw - 2.6rem); overflow-x: auto; margin: 0.3rem; padding: 0.55rem; }
             .sub-table { min-width: 680px; }
+            .sub-table th, .sub-table td { padding: 0.4rem 0.6rem; }
             .brand-setting-card { border-radius: 1rem !important; }
+
+            /* 會員管理表（#section-backend-members .backend-member-table，
+               只限這個區段，不影響共用同一個 class 的其他約 10 張表格）
+               手機版卡片化：這張表沒有既有的展開明細機制（詳情是另外打開
+               #backend-member-detail），所以 9 個欄位全部留著，只是重新
+               排版成緊湊卡片——第一行顯示名稱＋會員狀態，第二行 Email，
+               第三行電話／LINE，第四行註冊時間／訂單數／最近訂單，第五行
+               操作按鈕。同樣只用 nth-child 定位既有 td，沒有改
+               renderBackendMembers() 的 JS。 */
+            #section-backend-members .backend-member-table { min-width: 0; width: 100%; border-collapse: separate; border-spacing: 0; }
+            #section-backend-members .backend-member-table thead { display: none; }
+            #section-backend-members .backend-member-table tbody tr {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                grid-template-areas:
+                    "name    status"
+                    "email   email"
+                    "phone   line"
+                    "joined  orders"
+                    "last    last"
+                    "actions actions";
+                column-gap: 0.5rem;
+                row-gap: 0.3rem;
+                border: 1px solid var(--border-color);
+                border-radius: 0.85rem;
+                background: var(--surface-color);
+                padding: 0.7rem 0.75rem;
+                margin-bottom: 0.55rem;
+            }
+            #section-backend-members .backend-member-table tbody tr:last-of-type { margin-bottom: 0; }
+            #section-backend-members .backend-member-table td { display: block; border: none !important; padding: 0 !important; white-space: normal; font-size: 0.8rem; }
+            #section-backend-members .backend-member-table td:nth-child(3) { grid-area: name; justify-self: start; font-weight: 700; }
+            #section-backend-members .backend-member-table td:nth-child(6) { grid-area: status; justify-self: end; }
+            #section-backend-members .backend-member-table td:nth-child(2) { grid-area: email; justify-self: start; color: var(--text-muted); font-size: 0.76rem; overflow-wrap: anywhere; }
+            #section-backend-members .backend-member-table td:nth-child(4) { grid-area: phone; justify-self: start; font-size: 0.78rem; }
+            #section-backend-members .backend-member-table td:nth-child(5) { grid-area: line; justify-self: end; }
+            #section-backend-members .backend-member-table td:nth-child(1) { grid-area: joined; justify-self: start; color: var(--text-muted); font-size: 0.72rem; }
+            #section-backend-members .backend-member-table td:nth-child(1)::before { content: "註冊："; }
+            #section-backend-members .backend-member-table td:nth-child(7) { grid-area: orders; justify-self: end; color: var(--text-muted); font-size: 0.72rem; }
+            #section-backend-members .backend-member-table td:nth-child(7)::before { content: "訂單數："; }
+            #section-backend-members .backend-member-table td:nth-child(8) { grid-area: last; justify-self: start; color: var(--text-muted); font-size: 0.72rem; }
+            #section-backend-members .backend-member-table td:nth-child(8)::before { content: "最近訂單："; }
+            #section-backend-members .backend-member-table td:nth-child(9) { grid-area: actions; margin-top: 0.1rem; }
+            #section-backend-members .backend-member-table td.empty-state { grid-area: unset; grid-column: 1 / -1; grid-row: 1 / -1; justify-self: stretch; text-align: center; padding: 1.1rem !important; font-weight: 400; color: var(--text-muted); }
 
             /* Modal forms become full-height bottom sheets; every original field
                and action stays in the DOM and remains reachable. */
@@ -1516,6 +1613,15 @@
             .modal-footer .btn { width: 100%; }
             .form-row { flex-direction: column; gap: 0.75rem; }
             .form-row > *, .form-group { width: 100%; min-width: 0; }
+            /* 彈窗裡的短欄位（例如總帳表的金額/支出收入、叫貨單的日期/
+               叫貨處、時程的起訖日期、攤位/機票/住宿費）手機版維持並排，
+               不要被上面 .form-row 的單欄規則吃掉——這兩個 class 是新增
+               在對應的 .form-row 上的標記（HTML 端只加 class，沒有改動
+               任何欄位/邏輯），長欄位（名稱、備註等）維持原本單欄。 */
+            .form-row.form-row-2col { flex-direction: row !important; flex-wrap: wrap; }
+            .form-row.form-row-2col > .form-group { width: calc(50% - 0.375rem) !important; min-width: 0 !important; }
+            .form-row.form-row-3col { flex-direction: row !important; flex-wrap: wrap; }
+            .form-row.form-row-3col > .form-group { width: calc(33.333% - 0.5rem) !important; min-width: 0 !important; }
             /* 商品管理篩選區（關鍵字/標籤/狀態）桌面版用 inline max-width
                讓三個欄位不要等寬，手機版直向堆疊時這個 max-width 還留著
                會讓每一欄縮成一小塊、旁邊留一大塊空白，這裡手機寬度下
@@ -1532,14 +1638,21 @@
                死規則；拿掉後補一條對到真正 class 的，讓刪除按鈕在手機
                2 欄版面下跟日期欄一樣滿版，不要卡成半寬。 */
             .stall-day-row > .btn-danger { grid-column: 1 / -1; }
-            .product-batch-row { grid-template-columns: 1fr !important; padding: 0.8rem; }
-            .product-batch-tags, .product-batch-image-row, .product-batch-description { grid-column: 1 !important; }
+            /* 批量新增商品：成本價/定價/庫存（名額）這幾個短欄位手機版改
+               兩欄並排，商品名稱/描述/IP與類別勾選/結單時間相關欄位/圖片
+               上傳區這些長欄位才維持單欄滿版（.product-batch-field-wide 是
+               新增在這些 label 上的標記 class，HTML 端只加 class，沒有
+               改動任何欄位/收集邏輯——saveProductBatchRows() 仍然用同一批
+               .pb-* class 選取值）。 */
+            .product-batch-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; padding: 0.8rem; gap: 0.6rem; }
+            .product-batch-tags, .product-batch-image-row, .product-batch-description,
+            .product-batch-field-wide { grid-column: 1 / -1 !important; }
             .product-default-image-control { width: 100%; margin-left: 0; justify-content: flex-start; }
 
-            .mobile-bottom-nav { position: fixed; z-index: 850; left: 0; right: 0; bottom: 0; height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom)); padding: 0.45rem 0.45rem env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--border-color); background: rgba(255,255,255,0.96); box-shadow: none; backdrop-filter: blur(18px); }
-            .mobile-bottom-nav button { min-width: 0; border: 0; background: transparent; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; cursor: pointer; }
-            .mobile-bottom-nav button span { width: 40px; height: 32px; border-radius: 0.75rem; display: grid; place-items: center; font-size: 0.98rem; }
-            .mobile-bottom-nav button small { font-size: 0.62rem; font-weight: 700; }
+            .mobile-bottom-nav { position: fixed; z-index: 850; left: 0; right: 0; bottom: 0; height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom)); padding: 0.3rem 0.45rem env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--border-color); background: rgba(255,255,255,0.96); box-shadow: none; backdrop-filter: blur(18px); }
+            .mobile-bottom-nav button { min-width: 40px; border: 0; background: transparent; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; cursor: pointer; }
+            .mobile-bottom-nav button span { width: 40px; height: 28px; border-radius: 0.65rem; display: grid; place-items: center; font-size: 0.9rem; }
+            .mobile-bottom-nav button small { font-size: 0.56rem; font-weight: 700; }
             .mobile-bottom-nav button.active { color: var(--primary-color); }
             .mobile-bottom-nav button.active span { background: var(--sidebar-active); }
 
@@ -1578,16 +1691,17 @@
             .section-container { gap: 0.75rem; }
             .page-header { padding-bottom: 0.6rem; gap: 0.5rem; }
             .page-title { font-size: 1.08rem; }
-            .page-header .toolbar { gap: 0.45rem; }
-            .page-header .toolbar > .btn { min-height: 36px; padding: 0.42rem 0.6rem; font-size: 0.78rem; }
-            .btn { min-height: 36px; padding: 0.44rem 0.7rem; border-radius: 0.65rem; }
-            .btn-sm { min-height: 32px; padding: 0.34rem 0.55rem; }
+            .page-header .toolbar { gap: 0.4rem; }
+            .page-header .toolbar > .btn { min-height: 32px; padding: 0.3rem 0.45rem; font-size: 0.74rem; }
+            .btn { min-height: 32px; padding: 0.36rem 0.6rem; border-radius: 0.65rem; }
+            .btn-sm { min-height: 30px; padding: 0.28rem 0.5rem; }
             .filter-bar,
             .customer-order-filterbar,
             .backend-member-filter-row,
-            .storefront-order-search-row { gap: 0.5rem !important; padding: 0.65rem !important; border-radius: 0.8rem !important; }
-            .form-group { gap: 0.35rem; }
-            .form-group label { font-size: 0.78rem; }
+            .storefront-order-search-row { gap: 0.4rem !important; padding: 0.48rem !important; border-radius: 0.75rem !important; }
+            .form-group { gap: 0.3rem; }
+            .form-group label { font-size: 0.76rem; }
+            .form-group input, .form-group select { min-height: 36px; padding: 0.46rem 0.6rem; }
             .brand-setting-card { padding: 0.8rem !important; gap: 0.65rem !important; }
             .modal-header { padding: 0.8rem 0.9rem; }
             .modal-body { padding: 0.8rem 0.9rem; gap: 0.65rem; }
@@ -3519,7 +3633,7 @@
                     <label>內容說明</label>
                     <input type="text" id="ledger-content" placeholder="請輸入內容說明">
                 </div>
-                <div class="form-row">
+                <div class="form-row form-row-2col">
                     <div class="form-group">
                         <label>金額</label>
                         <input type="number" id="ledger-amount" min="0" step="1" placeholder="請輸入金額">
@@ -3684,7 +3798,7 @@
                 <button class="close-btn" onclick="closeBatchAddModal()"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="modal-body">
-                <div class="form-row">
+                <div class="form-row form-row-2col">
                     <div class="form-group">
                         <label>訂貨日期</label>
                         <input type="date" id="batch-date">
@@ -3694,7 +3808,7 @@
                         <select id="batch-vendor" onchange="toggleBatchWebsiteMeta()"></select>
                     </div>
                 </div>
-                <div class="form-row" id="batch-website-meta" style="display: none; margin-top: 1rem;">
+                <div class="form-row form-row-2col" id="batch-website-meta" style="display: none; margin-top: 1rem;">
                     <div class="form-group">
                         <label>訂單編號</label>
                         <input type="text" id="batch-order-no" placeholder="請輸入訂單編號">
@@ -3808,7 +3922,7 @@
                     <label>叫貨處</label>
                     <select id="edit-main-vendor" onchange="toggleEditWebsiteMeta()"></select>
                 </div>
-                <div class="form-row" id="edit-website-meta" style="display: none; margin-top: 1rem;">
+                <div class="form-row form-row-2col" id="edit-website-meta" style="display: none; margin-top: 1rem;">
                     <div class="form-group">
                         <label>訂單編號</label>
                         <input type="text" id="edit-main-order-no" placeholder="請輸入訂單編號">
@@ -3836,7 +3950,7 @@
             <div class="modal-body">
                 <input type="hidden" id="schedule-type">
                 <input type="hidden" id="schedule-id">
-                <div class="form-row">
+                <div class="form-row form-row-2col">
                     <div class="form-group">
                         <label id="schedule-period-label">檔期</label>
                         <input type="text" id="schedule-period" placeholder="例：2026 春季場" required>
@@ -3848,7 +3962,7 @@
                 </div>
                 <div class="form-group" id="connection-date-range-group">
                     <label>連線日期</label>
-                    <div class="form-row">
+                    <div class="form-row form-row-2col">
                         <div class="form-group">
                             <label>開始日期</label>
                             <input type="date" id="schedule-start-date">
@@ -3874,7 +3988,7 @@
                     </div>
                     <div class="schedule-image-preview" id="schedule-image-preview"><i class="fa-regular fa-image"></i></div>
                 </div>
-                <div class="form-row">
+                <div class="form-row form-row-3col">
                     <div class="form-group" id="stall-fee-group">
                         <label>攤位費</label>
                         <input type="number" id="schedule-stall-fee" min="0" value="0">
@@ -7909,12 +8023,12 @@
             row.className = 'dynamic-row product-batch-row';
             row.dataset.rowId = rowId;
             const deadlineField = type === 'preorder'
-                ? `<label class="product-batch-field">結單時間<input type="datetime-local" class="pb-deadline"></label>
-                   <label class="product-batch-field">所屬系列<select class="pb-series"><option value="">請選擇系列</option>${preorderSeriesList.map(series => `<option value="${escapeHtml(series.id)}">${escapeHtml(series.name)}</option>`).join('')}</select></label>
-                   <label class="product-batch-field">預計到貨日期<input type="date" class="pb-arrival"></label>`
+                ? `<label class="product-batch-field product-batch-field-wide">結單時間<input type="datetime-local" class="pb-deadline"></label>
+                   <label class="product-batch-field product-batch-field-wide">所屬系列<select class="pb-series"><option value="">請選擇系列</option>${preorderSeriesList.map(series => `<option value="${escapeHtml(series.id)}">${escapeHtml(series.name)}</option>`).join('')}</select></label>
+                   <label class="product-batch-field product-batch-field-wide">預計到貨日期<input type="date" class="pb-arrival"></label>`
                 : '';
             row.innerHTML = `
-                <label class="product-batch-field">商品名稱<input type="text" class="pb-name" placeholder="商品名稱"></label>
+                <label class="product-batch-field product-batch-field-wide">商品名稱<input type="text" class="pb-name" placeholder="商品名稱"></label>
                 <label class="product-batch-field">成本價<input type="number" class="pb-cost" min="0" placeholder="成本價"></label>
                 <label class="product-batch-field">定價<input type="number" class="pb-list" min="0" placeholder="定價"></label>
                 <label class="product-batch-field">${type === 'stock' ? '庫存' : '名額'}<input type="number" class="pb-qty" min="0" placeholder="${type === 'stock' ? '庫存' : '名額'}"></label>
