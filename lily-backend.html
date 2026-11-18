@@ -8,7 +8,7 @@
          限定不影響前台、會員與購物網站；資料操作維持連線優先，不快取
          API 回應，避免管理員在離線狀態看到過期營運資料。 -->
     <link rel="manifest" href="/backend/manifest.json">
-    <meta name="theme-color" content="#ec4899">
+    <meta name="theme-color" content="#e57ba0">
     <link rel="apple-touch-icon" href="/backend/icons/apple-touch-icon-180.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="小企鵝後台">
@@ -43,8 +43,27 @@
             --sidebar-hover: #f0eaf1;
             --sidebar-active: #fde6ef;
             --topbar-bg: #ffffff;
-            --primary-color: #d9467e;
-            --primary-hover: #c23d6f;
+            /* 後台手機版面第三輪 R1：全站色彩「淡一級」，集中在這幾個
+               變數管理，不要逐處改色碼。--primary-color 本來就是全站共用
+               的主桃紅，這裡改值就會自動套到所有已經用 var(--primary-color)
+               的地方；--primary-hover 沿用使用者給的「文字用桃紅」色號
+               （#cf5d88）當作加深版（原本 hover 本來就是比主色深一階的
+               關係，維持同樣邏輯）。danger/success/toggle/line 四組是
+               這輪新增的語意變數（原本是分散的硬編碼色碼，.btn-danger
+               用 #ef4444、.btn-success 用 #10b981、.btn-line 用
+               #06C755、開關用的 --status-success-fg 則是另一組既有的
+               狀態色——這輪把「按鈕/開關」類的用色跟「狀態徽章文字」類
+               的用色分開，狀態徽章（pill）維持原樣不在這輪調整範圍內，
+               只是這幾個新變數之後要讓按鈕/開關共用）。 */
+            --primary-color: #e57ba0;
+            --primary-hover: #cf5d88;
+            --danger-color: #dc7b8b;
+            --danger-hover: #c96a7c;
+            --success-color: #58b585;
+            --success-hover: #4a9c73;
+            --line-color: #4fcf8a;
+            --line-hover: #3fb877;
+            --toggle-on-color: #58b585;
             --text-light: #2b2330;
             --text-muted: #7b6f82;
             --text-dark: #2b2330;
@@ -143,25 +162,47 @@
         .page-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color); }
         .page-title { font-size: 1.25rem; font-weight: 700; color: var(--text-dark); }
         .toolbar { display: flex; gap: 0.5rem; align-items: center; }
+        /* R4 例外：批量操作那排維持兩字文字（避免手滑誤按批量刪除），
+           但整排收緊成小按鈕，不佔獨立一大列的視覺重量；現貨/預購商品
+           管理共用這個 class。 */
+        .product-batch-toolbar { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.65rem; }
+        .product-batch-toolbar .btn { padding: 0.3rem 0.6rem; font-size: 0.74rem; }
 
         .btn { padding: 0.5rem 1rem; border: none; border-radius: 0.625rem; font-size: 0.8125rem; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; transition: background-color 0.2s; }
         .btn-primary { background-color: var(--primary-color); color: white; box-shadow: none; }
         .btn-primary:hover { background-color: var(--primary-hover); }
         .btn-secondary { background-color: var(--gray-bg); color: var(--text-dark); }
         .btn-secondary:hover { background-color: var(--border-color); }
-        .btn-success { background-color: #10b981; color: white; }
-        .btn-success:hover { background-color: #059669; }
-        .btn-danger { background-color: #ef4444; color: white; }
-        .btn-danger:hover { background-color: #dc2626; }
-        .btn-line { background-color: #06C755; color: white; }
-        .btn-line:hover { background-color: #05a648; }
+        .btn-success { background-color: var(--success-color); color: white; }
+        .btn-success:hover { background-color: var(--success-hover); }
+        .btn-danger { background-color: var(--danger-color); color: white; }
+        .btn-danger:hover { background-color: var(--danger-hover); }
+        .btn-line { background-color: var(--line-color); color: white; }
+        .btn-line:hover { background-color: var(--line-hover); }
         .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
         .btn-icon { background: none; border: none; font-size: 1rem; cursor: pointer; color: var(--text-muted); transition: color 0.2s; }
         .btn-icon:hover { color: var(--primary-color); }
-        .btn-action-edit { background-color: #3b82f6; color: white; border: none; }
-        .btn-action-edit:hover { background-color: #2563eb; transform: translateY(-1px); box-shadow: 0 2px 4px rgba(59,130,246,0.3); }
-        .btn-action-delete { background-color: #ef4444; color: white; border: none; }
-        .btn-action-delete:hover { background-color: #dc2626; transform: translateY(-1px); box-shadow: 0 2px 4px rgba(239,68,68,0.3); }
+
+        /* R2：全站搜尋列共用元件——所有「輸入框＋搜尋＋清除」的搜尋鍵／
+           清除鍵改成同樣大小（34×34）的正方圓角圖示按鈕，不放文字，電腦
+           與手機都套用（只是圖示化，不是手機限定的排版規則）。沿用既有
+           的 fa-magnifying-glass／fa-eraser 圖示，不換圖。 */
+        /* font-size:0 讓按鈕內任何裸文字（不管有沒有包 .btn-label span）
+           直接塌縮成 0 寬，圖示再用自己的規則把字級加回來——這樣只要幫
+           既有按鈕加上這個 class 就會自動變成純圖示，不用逐一改每顆按鈕
+           內部的 HTML（文字留著也沒關係，螢幕閱讀器還是讀得到）。 */
+        .btn-search-icon, .btn-clear-icon { width: 34px; height: 34px; min-width: 34px; padding: 0; border-radius: 0.625rem; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; font-size: 0; gap: 0; }
+        .btn-search-icon i, .btn-clear-icon i { font-size: 0.92rem; }
+        .btn-search-icon { background-color: var(--primary-color); color: #fff; }
+        .btn-search-icon:hover { background-color: var(--primary-hover); }
+        .btn-clear-icon { background-color: var(--gray-bg); color: var(--text-dark); }
+        .btn-clear-icon:hover { background-color: var(--border-color); }
+        /* R1：編輯按鈕的藍色拿掉，改中性 chip 灰底（跟整體粉色系協調），
+           danger 改用新的淡紅變數。 */
+        .btn-action-edit { background-color: var(--gray-bg); color: var(--text-dark); border: none; }
+        .btn-action-edit:hover { background-color: var(--border-color); transform: translateY(-1px); }
+        .btn-action-delete { background-color: var(--danger-color); color: white; border: none; }
+        .btn-action-delete:hover { background-color: var(--danger-hover); transform: translateY(-1px); }
 
         /* Tables */
         .table-wrapper { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 1rem; box-shadow: none; overflow: hidden; }
@@ -222,8 +263,13 @@
         .member-line-settings-header h3 { margin: 0; color: var(--primary-color); font-size: 0.95rem; font-weight: 700; }
         .member-line-settings-header p { margin: 0.2rem 0 0; color: var(--text-muted); font-size: 0.78rem; font-weight: 500; }
         .member-line-settings-grid { display: grid; grid-template-columns: repeat(4, minmax(130px, 1fr)); gap: 0.55rem; }
-        .member-line-toggle { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; border: 1px dashed var(--border-color); border-radius: 0.8rem; background: var(--surface-color); padding: 0.55rem 0.7rem; color: var(--text-dark); font-size: 0.82rem; font-weight: 500; }
-        .member-line-toggle input { width: 38px; height: 20px; accent-color: var(--primary-color); cursor: pointer; }
+        /* R7：多選核取框改按鈕式開關——外觀是粉底/粉框/粉字（選取）或白底/
+           灰字（沒選），不顯示核取框本身；資料/行為完全不變，底層還是
+           原本那個 <input type="checkbox">，只是用 :has() 依選取狀態換
+           樣式，JS 端讀寫 .checked 完全不用改。 */
+        .member-line-toggle { display: flex; align-items: center; justify-content: center; gap: 0.4rem; border: 1px solid var(--border-color); border-radius: 0.8rem; background: var(--surface-color); padding: 0.55rem 0.7rem; color: var(--text-muted); font-size: 0.82rem; font-weight: 500; white-space: nowrap; cursor: pointer; transition: all 0.15s ease; }
+        .member-line-toggle:has(input:checked) { background: var(--sidebar-active); border-color: var(--primary-color); color: var(--primary-color); font-weight: 700; }
+        .member-line-toggle input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
         .member-line-settings-status { min-height: 18px; color: var(--text-muted); font-size: 0.76rem; font-weight: 500; }
         .backend-member-filterbar { display: grid; gap: 0.55rem; padding: 0.75rem 0.85rem; border: 1px solid var(--border-color); border-radius: 1rem; background: var(--surface-color); box-shadow: none; }
         .backend-member-filter-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
@@ -341,7 +387,7 @@
            客人端觸不觸發的開關，跟能不能管理詞庫無關。 */
         .community-livestream-keyword-group-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
         .community-livestream-keyword-toggle { border: 1px solid var(--border-color); border-radius: 999px; background: var(--gray-bg); color: var(--text-muted); font-size: 0.72rem; font-weight: 900; padding: 0.2rem 0.7rem; cursor: pointer; flex-shrink: 0; transition: all .15s ease; }
-        .community-livestream-keyword-toggle.active { background: #dcfce7; border-color: #86efac; color: #16a34a; }
+        .community-livestream-keyword-toggle.active { background: #dcfce7; border-color: #86efac; color: var(--success-hover); }
         .community-livestream-keyword-textarea-disabled { opacity: 0.5; }
         .community-livestream-filterbar { gap: 0.4rem; }
 
@@ -357,7 +403,7 @@
         .site-feature-flag-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
         .site-feature-flag-switch-track { position: absolute; inset: 0; background: var(--border-color); border-radius: 999px; transition: background .15s ease; pointer-events: none; }
         .site-feature-flag-switch-track::before { content: ""; position: absolute; left: 2px; top: 2px; width: 18px; height: 18px; background: var(--surface-color); border-radius: 50%; transition: transform .15s ease; box-shadow: 0 1px 2px rgba(0,0,0,0.25); }
-        .site-feature-flag-switch input:checked + .site-feature-flag-switch-track { background: var(--status-success-fg); }
+        .site-feature-flag-switch input:checked + .site-feature-flag-switch-track { background: var(--toggle-on-color); }
         .site-feature-flag-switch input:checked + .site-feature-flag-switch-track::before { transform: translateX(18px); }
         .site-feature-flag-name-wrap { min-width: 0; }
         .site-feature-flag-name { font-size: 0.875rem; font-weight: 700; color: var(--text-dark); }
@@ -449,7 +495,7 @@
            才會出現（見 buildCommunityLivestreamOrderCardHtml 的
            gachaBadgeHtml）。按鈕本身做到 36px 觸控區（手機好點），上傳
            後換成的小縮圖維持原本「約34px」的視覺大小不變。 */
-        .community-livestream-gacha-badge-btn { position: absolute; left: 5px; bottom: 5px; width: 36px; height: 36px; border-radius: 50%; background: #fff; border: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); display: flex; align-items: center; justify-content: center; color: #ec4899; font-size: 1rem; cursor: pointer; z-index: 2; padding: 0; }
+        .community-livestream-gacha-badge-btn { position: absolute; left: 5px; bottom: 5px; width: 36px; height: 36px; border-radius: 50%; background: #fff; border: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); display: flex; align-items: center; justify-content: center; color: var(--primary-color); font-size: 1rem; cursor: pointer; z-index: 2; padding: 0; }
         .community-livestream-gacha-badge-thumb { position: absolute; left: 5px; bottom: 5px; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); cursor: pointer; z-index: 2; }
         .community-livestream-batch-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 0.45rem; padding-top: 0.45rem; border-top: 1px solid var(--border-color); }
         .community-livestream-batch-group { display: flex; align-items: center; gap: 0.35rem; }
@@ -463,10 +509,10 @@
         .community-livestream-card-actions { display: flex; gap: 0.35rem; margin-left: auto; flex-shrink: 0; }
         .community-livestream-icon-btn { width: 30px; height: 30px; border-radius: 0.55rem; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 0.82rem; flex-shrink: 0; }
         .community-livestream-icon-btn:hover { border-color: var(--primary-color); color: var(--primary-color); }
-        .community-livestream-icon-btn.active { background: #ecfdf5; border-color: #86efac; color: #16a34a; }
+        .community-livestream-icon-btn.active { background: #ecfdf5; border-color: #86efac; color: var(--success-hover); }
         /* 刪除／危險操作維持目前的紅色辨識度，刻意不跟著這輪其他顏色
            一起換成共用變數（使用者明確要求不要為了統一而改掉）。 */
-        .community-livestream-icon-btn.danger:hover { border-color: #fca5a5; color: #dc2626; }
+        .community-livestream-icon-btn.danger:hover { border-color: #fca5a5; color: var(--danger-hover); }
         /* 搜尋輸入框＋搜尋按鈕這輪合併成同一個 .backend-member-filter-field，
            讓兩者在手機版的 2 欄篩選 grid 裡佔同一格、水平排在一起（輸入框
            在左、按鈕在右），不會被 grid 拆到不同格或互相擠壞；桌面版維持
@@ -501,10 +547,10 @@
            這是「買到／沒買到」狀態色，不是危險操作，但一樣希望保留原本
            的辨識度，不確定是否要跟著統一，留給使用者決定。 */
         .community-livestream-buy-btn { width: 30px; height: 30px; flex-shrink: 0; border-radius: 0.55rem; border: 1px solid var(--border-color); background: var(--surface-color); display: inline-flex; align-items: center; justify-content: center; font-size: 0.82rem; cursor: pointer; padding: 0; }
-        .community-livestream-buy-btn.ok { color: #16a34a; }
-        .community-livestream-buy-btn.bad { color: #dc2626; }
-        .community-livestream-buy-btn.ok.active { background: #16a34a; border-color: #16a34a; color: #fff; }
-        .community-livestream-buy-btn.bad.active { background: #dc2626; border-color: #dc2626; color: #fff; }
+        .community-livestream-buy-btn.ok { color: var(--success-hover); }
+        .community-livestream-buy-btn.bad { color: var(--danger-hover); }
+        .community-livestream-buy-btn.ok.active { background: var(--success-color); border-color: var(--success-color); color: #fff; }
+        .community-livestream-buy-btn.bad.active { background: var(--danger-color); border-color: var(--danger-color); color: #fff; }
         /* 批次編輯模式下，數量/單價改成先暫存、不立即送出——用邊框變色
            標示「這格有未儲存的修改」，刻意放在這兩條 :focus 規則之後，
            選擇器權重相同時靠後者覆蓋前者，所以離開焦點後 dirty 邊框
@@ -1001,8 +1047,11 @@
         .product-table th:nth-child(7), .product-table td:nth-child(7),
         .product-table th:nth-child(8), .product-table td:nth-child(8),
         .product-table th:nth-child(9), .product-table td:nth-child(9) { text-align: right; font-variant-numeric: tabular-nums; }
-        .product-default-image-control { margin-left: auto; display: flex; align-items: center; gap: 0.75rem; flex: 1 1 260px; justify-content: flex-end; }
-        .product-default-image-preview { width: 58px; height: 58px; border-radius: 0.6rem; border: 1px solid #e2e8f0; background: #f8fafc; display: grid; place-items: center; overflow: hidden; color: #94a3b8; flex: 0 0 auto; }
+        /* R「其他明列的功能調整」：預設圖編輯原本 flex:1 1 260px 會撐出
+           一大塊空白（即使按鈕+縮圖根本用不到那麼寬），改成 flex:0 0 auto
+           只佔實際需要的寬度；縮圖也縮小一點。電腦＋手機都套用。 */
+        .product-default-image-control { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; flex: 0 0 auto; justify-content: flex-end; }
+        .product-default-image-preview { width: 32px; height: 32px; border-radius: 0.5rem; border: 1px solid #e2e8f0; background: #f8fafc; display: grid; place-items: center; overflow: hidden; color: #94a3b8; flex: 0 0 auto; font-size: 0.78rem; }
         .product-default-image-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .product-default-modal-preview { width: 160px; height: 160px; border-radius: 0.9rem; border: 1px solid #e2e8f0; background: #f8fafc; display: grid; place-items: center; color: #94a3b8; overflow: hidden; }
         .product-default-modal-preview img { width: 100%; height: 100%; object-fit: contain; display: block; transform-origin: center; }
@@ -1016,7 +1065,7 @@
         .product-image-thumb { position: relative; width: 72px; height: 72px; flex-shrink: 0; border: 1px solid #e2e8f0; border-radius: 0.55rem; overflow: hidden; background: white; }
         .product-image-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .product-image-thumb-delete { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 0.4rem; border: 0; background: rgba(15, 23, 42, 0.55); color: #fff; font-size: 0.6rem; display: grid; place-items: center; cursor: pointer; }
-        .product-image-thumb-delete:hover { background: #dc2626; }
+        .product-image-thumb-delete:hover { background: var(--danger-hover); }
         .product-image-dropzone { display: flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 42px; border-radius: 0.5rem; background: white; color: #64748b; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
         .product-image-dropzone input { display: none; }
         /* 名稱/描述同一行＋右側上架狀態切換，字樣當 placeholder 打在輸入框
@@ -1040,7 +1089,7 @@
         .product-variant-table td input.product-edit-field { min-width: 70px; }
         .variant-thumb-picker { position: relative; }
         .variant-thumb { width: 44px; height: 44px; border: 1px dashed #cbd5e1; border-radius: 0.5rem; overflow: hidden; background: #f8fafc; display: grid; place-items: center; color: #94a3b8; cursor: pointer; padding: 0; }
-        .variant-thumb:hover { border-color: #ec4899; color: #ec4899; }
+        .variant-thumb:hover { border-color: var(--primary-color); color: var(--primary-color); }
         .variant-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .variant-thumb-picker-panel { display: none; position: absolute; top: calc(100% + 0.25rem); left: 0; z-index: 2000; width: 220px; max-height: 220px; overflow-y: auto; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; background: #fff; box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12); display: none; flex-wrap: wrap; gap: 0.35rem; }
         .variant-thumb-picker.open .variant-thumb-picker-panel { display: flex; }
@@ -1048,7 +1097,7 @@
         .variant-thumb-picker-panel button img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .variant-thumb-picker-panel .variant-thumb-clear { width: 100%; height: auto; display: block; font-size: 0.72rem; font-weight: 700; color: var(--status-abnormal-fg); background: var(--status-abnormal-bg); padding: 0.3rem; text-align: center; }
         .variant-thumb-picker-panel .variant-thumb-empty { font-size: 0.72rem; color: #94a3b8; padding: 0.3rem; }
-        .product-variant-remove-btn { width: 32px; height: 32px; border-radius: 0.375rem; border: 1px solid #fecdd3; background: #fff; color: #dc2626; cursor: pointer; }
+        .product-variant-remove-btn { width: 32px; height: 32px; border-radius: 0.375rem; border: 1px solid #fecdd3; background: #fff; color: var(--danger-hover); cursor: pointer; }
         .product-variant-remove-btn:hover { background: #fef2f2; }
         .product-variant-add-btn { margin-top: 0.4rem; border: 1px dashed var(--border-color); border-radius: 0.375rem; background: var(--gray-bg); color: var(--text-muted); font-size: 0.78rem; font-weight: 500; padding: 0.4rem 0.9rem; cursor: pointer; }
         .product-variant-add-btn:hover { border-color: var(--primary-color); color: var(--primary-color); }
@@ -1079,7 +1128,7 @@
         .logo-editor-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform-origin: center; user-select: none; pointer-events: none; }
         .logo-editor-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(to right, transparent calc(33.333% - 0.5px), rgba(148,163,184,0.8) calc(33.333% - 0.5px), rgba(148,163,184,0.8) calc(33.333% + 0.5px), transparent calc(33.333% + 0.5px)), linear-gradient(to right, transparent calc(66.666% - 0.5px), rgba(148,163,184,0.8) calc(66.666% - 0.5px), rgba(148,163,184,0.8) calc(66.666% + 0.5px), transparent calc(66.666% + 0.5px)), linear-gradient(to bottom, transparent calc(33.333% - 0.5px), rgba(148,163,184,0.8) calc(33.333% - 0.5px), rgba(148,163,184,0.8) calc(33.333% + 0.5px), transparent calc(33.333% + 0.5px)), linear-gradient(to bottom, transparent calc(66.666% - 0.5px), rgba(148,163,184,0.8) calc(66.666% - 0.5px), rgba(148,163,184,0.8) calc(66.666% + 0.5px), transparent calc(66.666% + 0.5px)); }
         .logo-editor-mask { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at center, transparent 0 37%, rgba(15,23,42,0.25) 37.5% 100%); }
-        .logo-editor-circle { position: absolute; inset: 12.5%; border: 2px solid #ec4899; border-radius: 999px; pointer-events: none; box-shadow: 0 0 0 1px rgba(255,255,255,0.9), 0 0 18px rgba(236,72,153,0.2); }
+        .logo-editor-circle { position: absolute; inset: 12.5%; border: 2px solid var(--primary-color); border-radius: 999px; pointer-events: none; box-shadow: 0 0 0 1px rgba(255,255,255,0.9), 0 0 18px rgba(229,123,160,0.2); }
         .logo-editor-help { color: var(--text-muted); font-size: 0.8rem; line-height: 1.6; text-align: center; }
         .brand-setting-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
         .appearance-center { display: flex; flex-direction: column; gap: 0.85rem; max-height: calc(100vh - 150px); min-height: 520px; overflow: hidden; }
@@ -1282,7 +1331,7 @@
         .series-batch-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .series-batch-row .series-ip-chip-row { gap: 0.3rem; }
         .series-batch-row .series-ip-chip { padding: 0.25rem 0.6rem; font-size: 0.72rem; }
-        .series-batch-row-error { grid-column: 1 / -1; font-size: 0.74rem; font-weight: 800; color: #dc2626; }
+        .series-batch-row-error { grid-column: 1 / -1; font-size: 0.74rem; font-weight: 800; color: var(--danger-hover); }
         @media (max-width: 920px) {
             .series-batch-row { grid-template-columns: 56px 1fr 80px 36px; }
             .series-batch-row .series-ip-chip-row { grid-column: 1 / -1; }
@@ -1420,7 +1469,7 @@
            .product-image-thumb-delete 那顆垃圾桶疊圖的慣用角打架），
            自己 stopPropagation 後開預覽，不會觸發外層按鈕。 */
         .variant-thumb-preview-btn { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 0.3rem; border: 0; background: rgba(15, 23, 42, 0.6); color: #fff; font-size: 0.52rem; display: grid; place-items: center; cursor: pointer; }
-        .variant-thumb-preview-btn:hover { background: #ec4899; }
+        .variant-thumb-preview-btn:hover { background: var(--primary-color); }
 
         /* Mobile admin shell v2. The desktop admin remains unchanged; these
            components become visible only in the phone layout below. */
@@ -1683,7 +1732,7 @@
             .product-batch-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; padding: 0.8rem; gap: 0.6rem; }
             .product-batch-tags, .product-batch-image-row, .product-batch-description,
             .product-batch-field-wide { grid-column: 1 / -1 !important; }
-            .product-default-image-control { width: 100%; margin-left: 0; justify-content: flex-start; }
+            .product-default-image-control { width: auto; margin-left: 0; justify-content: flex-start; }
 
             .mobile-bottom-nav { position: fixed; z-index: 850; left: 0; right: 0; bottom: 0; height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom)); padding: 0.3rem 0.45rem env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--border-color); background: rgba(255,255,255,0.96); box-shadow: none; backdrop-filter: blur(18px); }
             .mobile-bottom-nav button { min-width: 40px; border: 0; background: transparent; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; cursor: pointer; }
@@ -1928,6 +1977,165 @@
             .appearance-nav-order-buttons { grid-column: auto !important; justify-self: auto !important; }
             .appearance-nav-label { font-size: 0.82rem; }
             .appearance-drag-handle { width: 28px; height: 28px; font-size: 0.85rem; }
+
+            /* ⑧ 訂單管理：日期/類型/狀態等下拉手機版兩兩一行（原本的
+               admin-filter-hint 標籤已經存在，不用額外加），蓋掉上面
+               .storefront-order-filter-field 手機版強制滿版、一行一個
+               的規則，只在這頁生效。 */
+            #section-storefront-orders .storefront-order-filter-field,
+            #section-storefront-orders .storefront-order-filter-field input,
+            #section-storefront-orders .storefront-order-filter-field select { width: calc(50% - 0.25rem) !important; }
+
+            /* R8：空狀態全站縮成一行小字（桌機版的 .empty-state padding:3rem
+               手機上太佔版面），套用範圍是整個 class，不用一頁一頁改。 */
+            .empty-state { padding: 0.9rem 0.5rem; font-size: 0.8rem; }
+
+            /* ⑫ 現貨/預購商品管理：手機版把桌機 11（現貨）/12（預購）欄
+               的表格改成卡片。欄位全部直接顯示，不額外用 JS 切換收合/
+               展開狀態——這跟樣張裡「摘要＋▼展開才看到其餘欄位」的做法
+               不同，是這輪刻意的簡化：這張表本身已經有「規格明細」的
+               展開列（toggleProductVariantRow，第 1 欄那個 ▶/▼，這個功能
+               完全沒動），如果再疊一層「展開看成本/定價/編輯按鈕」的
+               收合邏輯，會變成同一張卡片有兩種不同意義的展開互動，容易
+               讓人搞混，風險也比較高（要多寫 JS 狀態切換）。改成全部欄位
+               都直接攤開顯示、編輯/刪除按鈕也一直看得到，雖然卡片會比
+               樣張高一些，但功能完全沒少、邏輯也最簡單可靠。商品類別/
+               勾選框（批次用，R7 例外保留）都維持可操作。 */
+            #section-stock-products .product-table,
+            #section-preorder-products .product-table { min-width: 0; width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+            #section-stock-products .product-table thead,
+            #section-preorder-products .product-table thead { display: none; }
+            #section-stock-products .product-table tbody tr:not(.sub-row),
+            #section-preorder-products .product-table tbody tr:not(.sub-row) {
+                display: grid;
+                grid-template-columns: 24px 44px 1fr 24px;
+                grid-template-areas:
+                    "check thumb name chev"
+                    "check thumb ip chev"
+                    "check thumb cat chev"
+                    "check thumb qty chev"
+                    "check thumb cost chev"
+                    "check thumb price chev"
+                    "status status status status"
+                    "actions actions actions actions";
+                gap: 0.3rem 0.5rem;
+                padding: 0.75rem 0.7rem;
+                margin-bottom: 0.6rem;
+                border: 1px solid var(--border-color);
+                border-radius: 0.85rem;
+                background: var(--surface-color);
+            }
+            #section-stock-products .product-table > tbody > tr > td,
+            #section-preorder-products .product-table > tbody > tr > td { display: block; border: none !important; padding: 0 !important; white-space: normal; font-size: 0.8rem; text-align: left !important; }
+            #section-stock-products .product-table > tbody > tr > td:nth-child(1),
+            #section-preorder-products .product-table > tbody > tr > td:nth-child(1) { grid-area: chev; justify-self: end; }
+            #section-stock-products .product-table > tbody > tr > td:nth-child(2),
+            #section-preorder-products .product-table > tbody > tr > td:nth-child(2) { grid-area: check; align-self: start; }
+            #section-stock-products .product-table > tbody > tr > td:nth-child(3),
+            #section-preorder-products .product-table > tbody > tr > td:nth-child(3) { grid-area: thumb; }
+            #section-stock-products .product-table > tbody > tr > td:nth-child(4),
+            #section-preorder-products .product-table > tbody > tr > td:nth-child(4) { grid-area: name; font-weight: 700; min-width: 0; }
+            #section-stock-products .product-table > tbody > tr > td:nth-child(4) strong,
+            #section-preorder-products .product-table > tbody > tr > td:nth-child(4) strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            #section-stock-products .product-table > tbody > tr > td:nth-child(5),
+            #section-preorder-products .product-table > tbody > tr > td:nth-child(5) { grid-area: ip; }
+            #section-stock-products .product-table > tbody > tr > td:nth-child(5)::before,
+            #section-preorder-products .product-table > tbody > tr > td:nth-child(5)::before { content: "IP："; color: var(--text-muted); font-size: 0.72rem; }
+            #section-stock-products .product-table > tbody > tr > td:nth-child(6),
+            #section-preorder-products .product-table > tbody > tr > td:nth-child(6) { grid-area: cat; }
+            #section-stock-products .product-table > tbody > tr > td:nth-child(6)::before,
+            #section-preorder-products .product-table > tbody > tr > td:nth-child(6)::before { content: "類別："; color: var(--text-muted); font-size: 0.72rem; }
+            #section-stock-products .product-table > tbody > tr > td:nth-child(7),
+            #section-preorder-products .product-table > tbody > tr > td:nth-child(7) { grid-area: qty; }
+            #section-stock-products .product-table > tbody > tr > td:nth-child(7)::before,
+            #section-preorder-products .product-table > tbody > tr > td:nth-child(7)::before { content: "庫存："; color: var(--text-muted); }
+            #section-stock-products .product-table > tbody > tr > td:nth-child(8),
+            #section-preorder-products .product-table > tbody > tr > td:nth-child(8) { grid-area: cost; font-size: 0.76rem; color: var(--text-muted); }
+            #section-stock-products .product-table > tbody > tr > td:nth-child(8)::before,
+            #section-preorder-products .product-table > tbody > tr > td:nth-child(8)::before { content: "成本："; }
+            #section-stock-products .product-table > tbody > tr > td:nth-child(9),
+            #section-preorder-products .product-table > tbody > tr > td:nth-child(9) { grid-area: price; font-weight: 700; }
+            #section-stock-products .product-table > tbody > tr > td:nth-child(9)::before,
+            #section-preorder-products .product-table > tbody > tr > td:nth-child(9)::before { content: "定價："; color: var(--text-muted); font-weight: 500; }
+            #section-stock-products .product-table > tbody > tr > td:nth-child(10),
+            #section-preorder-products .product-table > tbody > tr > td:nth-child(10) { grid-area: status; margin-top: 0.3rem; }
+            #section-stock-products .product-table > tbody > tr > td:nth-child(11) { grid-area: actions; margin-top: 0.3rem; }
+            #section-preorder-products .product-table > tbody > tr > td:nth-child(11) { grid-area: countdown; font-size: 0.78rem; }
+            #section-preorder-products .product-table > tbody > tr > td:nth-child(11)::before { content: "結單倒數："; color: var(--text-muted); }
+            #section-preorder-products .product-table > tbody > tr > td:nth-child(12) { grid-area: actions; margin-top: 0.3rem; }
+            #section-stock-products .product-table > tbody > tr > td:nth-child(11) .product-row-actions,
+            #section-preorder-products .product-table > tbody > tr > td:nth-child(12) .product-row-actions { justify-content: flex-start; }
+            /* 預購版多一欄（結單倒數），補進 grid-template-areas 的額外一行，
+               用更高優先度的規則覆蓋上面共用的樣板（上面那份給現貨 11 欄用，
+               這裡針對預購 12 欄另外補一行 "countdown" 區域）。 */
+            #section-preorder-products .product-table tbody tr:not(.sub-row) {
+                grid-template-areas:
+                    "check thumb name chev"
+                    "check thumb ip chev"
+                    "check thumb cat chev"
+                    "check thumb qty chev"
+                    "check thumb cost chev"
+                    "check thumb price chev"
+                    "status status status status"
+                    "countdown countdown countdown countdown"
+                    "actions actions actions actions";
+            }
+            #section-stock-products .product-table .empty-state,
+            #section-preorder-products .product-table .empty-state,
+            #section-stock-products .product-table tbody tr:has(td[colspan]),
+            #section-preorder-products .product-table tbody tr:has(td[colspan]) { display: block; padding: 1rem; }
+            /* 規格明細展開列（toggleProductVariantRow 控制，跟上面摘要卡片
+               是「同一個商品」但不同一列）維持原本的表格排版，不套用上面
+               的卡片化規則，只收緊內距避免跟手機版卡片寬度對不齊。 */
+            /* ⑥ 社群訂單：四張統計卡手機版一行放滿（原本 auto-fit
+               minmax(150px,1fr) 在手機寬度只能放 2 張），縮小每張卡片的
+               內距跟字級，4 張才塞得下。 */
+            .community-pending-summary { grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+            .community-pending-summary-item { padding: 0.5rem 0.3rem; }
+            .community-pending-summary-count { font-size: 1.15rem; }
+            .community-pending-summary-label { font-size: 0.62rem; white-space: nowrap; }
+
+            /* R9：商品管理篩選列——商品名稱搜尋獨立一行滿版，IP／類別跟
+               狀態兩個下拉同一行各半（蓋掉 .form-row 手機版預設改直向
+               堆疊的規則，只在這兩頁生效）；上方各自補一個小標籤文字。 */
+            #section-stock-products .product-filter-card .form-row,
+            #section-preorder-products .product-filter-card .form-row { flex-direction: row !important; flex-wrap: wrap; gap: 0.5rem !important; }
+            #section-stock-products .product-filter-card .form-group,
+            #section-preorder-products .product-filter-card .form-group { max-width: none !important; }
+            #section-stock-products .product-filter-card .form-group:nth-child(1),
+            #section-preorder-products .product-filter-card .form-group:nth-child(1) { flex: 1 1 100%; }
+            #section-stock-products .product-filter-card .form-group:nth-child(2),
+            #section-preorder-products .product-filter-card .form-group:nth-child(2) { flex: 1 1 calc(50% - 0.25rem); }
+            #section-stock-products .product-filter-card .form-group:nth-child(2)::before,
+            #section-preorder-products .product-filter-card .form-group:nth-child(2)::before { content: "IP／類別"; display: block; font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.2rem; }
+            #section-stock-products .product-filter-card .form-group:nth-child(3),
+            #section-preorder-products .product-filter-card .form-group:nth-child(3) { flex: 1 1 calc(50% - 0.25rem); }
+            #section-stock-products .product-filter-card .form-group:nth-child(3)::before,
+            #section-preorder-products .product-filter-card .form-group:nth-child(3)::before { content: "狀態"; display: block; font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.2rem; }
+
+            #section-stock-products .product-table tbody tr.sub-row,
+            #section-preorder-products .product-table tbody tr.sub-row { display: block; margin-bottom: 0.6rem; }
+            #section-stock-products .product-table > tbody > tr.sub-row > td,
+            #section-preorder-products .product-table > tbody > tr.sub-row > td { display: block; font-size: 0.76rem; padding: 0.5rem !important; }
+            /* 規格明細（展開列裡的巢狀表格）欄位較多，390px 塞不下會擠成
+               逐字換行。試過硬蓋回原生 table-cell 排版但有其他規則一直
+               把 display 搶成 block（追到最後法不出確切是哪一條在搶，
+               Chrome 對 display 的 computed value 在這種深層巢狀＋多條
+               !important 規則疊加時有時候也會算出跟預期不同的結果），
+               改用更穩的做法：不跟既有規則搶 display，直接把這個巢狀表格
+               自己整組改成 flex 排版（thead 隱藏、每個 tr 一行 flex，
+               td/th 用 min-width 撐開），同時保留自己的框內橫向捲動當
+               保險。只影響這個次要的「規格明細」表格，不影響外層卡片
+               列表本身（卡片列表已經不橫滑）。 */
+            .table-wrapper .product-variant-detail-panel { overflow-x: auto; }
+            .table-wrapper .product-variant-view-table { width: auto; min-width: 100%; }
+            .table-wrapper .product-variant-view-table thead { display: none; }
+            .table-wrapper .product-variant-view-table tbody,
+            .table-wrapper .product-variant-view-table tr { display: block !important; }
+            .table-wrapper .product-variant-view-table tr { display: flex !important; align-items: center; gap: 0.5rem; white-space: nowrap; border-top: 1px solid var(--border-color); padding: 0.3rem 0; }
+            .table-wrapper .product-variant-view-table tr:first-child { border-top: none; }
+            .table-wrapper .product-variant-view-table td { display: inline-block !important; border-top: none !important; flex: 0 0 auto; min-width: 70px; white-space: nowrap; }
+            .table-wrapper .product-variant-view-table td.v-spec { min-width: 90px; }
         }
 
         /* 匯款紀錄頁改版——這輪新增的版面只在這個頁籤生效（用
@@ -2177,8 +2385,8 @@
                             <input type="date" id="filter-v-date-end" aria-label="結束日期">
                             <span class="admin-filter-hint">結束日期</span>
                         </div>
-                        <button class="btn btn-primary" style="height: 38px; margin-bottom: 2px;" onclick="renderVendorsOrders()"><i class="fa-solid fa-magnifying-glass"></i> 搜索</button>
-                        <button class="btn btn-secondary" style="height: 38px; margin-bottom: 2px;" onclick="clearVendorOrderFilters()"><i class="fa-solid fa-eraser"></i> 清除</button>
+                        <button class="btn btn-primary btn-search-icon" onclick="renderVendorsOrders()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" onclick="clearVendorOrderFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
                     </div>
                     <div class="toolbar" style="align-self: flex-end; margin-bottom: 2px; height: 38px;">
                         <button class="btn btn-primary" style="height: 100%;" onclick="openBatchAddModal()"><i class="fa-solid fa-plus"></i> 批量新增訂單</button>
@@ -2218,8 +2426,8 @@
                                 <option value="已出貨">已出貨</option>
                             </select>
                         </div>
-                        <button class="btn btn-primary" style="height: 38px; margin-bottom: 2px;" onclick="renderWebsiteOrders()"><i class="fa-solid fa-magnifying-glass"></i> 搜索</button>
-                        <button class="btn btn-secondary" style="height: 38px; margin-bottom: 2px;" onclick="clearWebsiteOrderFilters()"><i class="fa-solid fa-eraser"></i> 清除</button>
+                        <button class="btn btn-primary btn-search-icon" onclick="renderWebsiteOrders()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" onclick="clearWebsiteOrderFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
                     </div>
                     <div class="toolbar" style="align-self: flex-end; margin-bottom: 2px; height: 38px;">
                         <button class="btn btn-primary" style="height: 100%;" onclick="openBatchAddModal()"><i class="fa-solid fa-plus"></i> 批量新增訂單</button>
@@ -2251,7 +2459,7 @@
                 <div class="page-header">
                     <h2 class="page-title">會員管理</h2>
                     <div class="toolbar">
-                        <button class="btn btn-secondary" onclick="loadBackendMembers(true)"><i class="fa-solid fa-rotate"></i> 重新整理</button>
+                        <button class="btn btn-secondary" onclick="loadBackendMembers(true)"><i class="fa-solid fa-rotate"></i> 刷新</button>
                     </div>
                 </div>
                 <div class="backend-member-filterbar">
@@ -2273,8 +2481,8 @@
                                 <option value="disabled">停用</option>
                             </select>
                         </div>
-                        <button class="btn btn-primary" type="button" onclick="applyBackendMemberFilters()"><i class="fa-solid fa-magnifying-glass"></i><span class="btn-label"> 搜尋</span></button>
-                        <button class="btn btn-secondary" type="button" onclick="clearBackendMemberFilters()"><i class="fa-solid fa-eraser"></i><span class="btn-label"> 清除</span></button>
+                        <button class="btn btn-primary btn-search-icon" type="button" onclick="applyBackendMemberFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearBackendMemberFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
                     </div>
                 </div>
                 <div class="table-wrapper" style="margin-top:0.85rem; overflow-x:auto;">
@@ -2316,11 +2524,11 @@
                 <div class="page-header">
                     <h2 class="page-title">社群訂單</h2>
                     <div class="toolbar">
-                        <button class="btn btn-primary" type="button" onclick="openCommunityOrderAddModal()"><i class="fa-solid fa-plus"></i> 手動新增</button>
-                        <button class="btn btn-primary" onclick="document.getElementById('community-excel-upload').click()"><i class="fa-solid fa-file-excel"></i> 匯入 Excel</button>
+                        <button class="btn btn-primary" type="button" onclick="openCommunityOrderAddModal()"><i class="fa-solid fa-plus"></i> 新增</button>
+                        <button class="btn btn-primary" onclick="document.getElementById('community-excel-upload').click()"><i class="fa-solid fa-file-excel"></i> 匯入</button>
                         <input type="file" id="community-excel-upload" accept=".xlsx, .xls" style="display:none;" onchange="handleCommunityExcelUpload(event)">
-                        <button class="btn btn-line" type="button" onclick="openCommunityLineTemplateSettingsModal()"><i class="fa-brands fa-line"></i> LINE 通知文案設定</button>
-                        <button class="btn btn-secondary" onclick="loadCommunityOrders(true)"><i class="fa-solid fa-rotate"></i> 重新整理</button>
+                        <button class="btn btn-line" type="button" onclick="openCommunityLineTemplateSettingsModal()"><i class="fa-brands fa-line"></i> 文案</button>
+                        <button class="btn btn-secondary" onclick="loadCommunityOrders(true)"><i class="fa-solid fa-rotate"></i> 刷新</button>
                     </div>
                 </div>
                 <div class="backend-member-filterbar">
@@ -2344,7 +2552,7 @@
                             <input id="community-notebook-filter-expected-month" type="month" aria-label="預計出貨月份" onchange="applyCommunityNotebookFilters()">
                             <span class="admin-filter-hint">預計出貨月份</span>
                         </div>
-                        <button class="btn btn-secondary" type="button" onclick="clearCommunityNotebookFilters()"><i class="fa-solid fa-eraser"></i><span class="btn-label"> 清除</span></button>
+                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityNotebookFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
                     </div>
                     <div class="table-wrapper" style="overflow-x:auto;">
                         <table class="backend-member-table community-notebook-table">
@@ -2393,8 +2601,8 @@
                                 <option value="in_person">面交</option>
                             </select>
                         </div>
-                        <button class="btn btn-primary" type="button" onclick="applyCommunityOrderFilters()"><i class="fa-solid fa-magnifying-glass"></i><span class="btn-label"> 搜尋</span></button>
-                        <button class="btn btn-secondary" type="button" onclick="clearCommunityOrderFilters()"><i class="fa-solid fa-eraser"></i><span class="btn-label"> 清除</span></button>
+                        <button class="btn btn-primary btn-search-icon" type="button" onclick="applyCommunityOrderFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityOrderFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
                         <span id="community-order-selected-count" style="font-size:0.78rem;font-weight:500;color:var(--text-muted);margin-left:auto;">已選 0 筆</span>
                         <div class="backend-member-filter-field">
                             <label for="community-batch-field">批次修改欄位</label>
@@ -2408,7 +2616,7 @@
                             <label for="community-batch-value">修改為</label>
                             <select id="community-batch-value"></select>
                         </div>
-                        <button class="btn btn-primary" type="button" id="community-batch-apply-btn" onclick="applyCommunityOrderBatchUpdate()" disabled><i class="fa-solid fa-check-double"></i> 套用到已選項目</button>
+                        <button class="btn btn-primary" type="button" id="community-batch-apply-btn" onclick="applyCommunityOrderBatchUpdate()" disabled><i class="fa-solid fa-check-double"></i> 套用</button>
                     </div>
                     <div class="backend-member-filter-row" style="margin-top:0.5rem;justify-content:flex-end;">
                         <div class="backend-member-filter-field">
@@ -2473,8 +2681,8 @@
                         <div class="backend-member-filter-field" style="min-width:220px;">
                             <input id="community-shipment-search" type="search" placeholder="社群暱稱、記事本名稱" aria-label="搜尋" onkeydown="handleCommunityShipmentSearchKey(event)">
                         </div>
-                        <button class="btn btn-primary" type="button" onclick="applyCommunityShipmentFilters()"><i class="fa-solid fa-magnifying-glass"></i><span class="btn-label"> 搜尋</span></button>
-                        <button class="btn btn-secondary" type="button" onclick="clearCommunityShipmentFilters()"><i class="fa-solid fa-eraser"></i><span class="btn-label"> 清除</span></button>
+                        <button class="btn btn-primary btn-search-icon" type="button" onclick="applyCommunityShipmentFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityShipmentFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
                     </div>
                     <div class="table-wrapper" style="overflow-x:auto;margin-top:0.6rem;">
                         <table class="backend-member-table">
@@ -2500,7 +2708,7 @@
                 <div class="backend-member-filterbar">
                     <div class="page-header" style="margin-bottom:0.65rem;border-bottom:none;padding-bottom:0;">
                         <h3 class="page-title" style="font-size:1.05rem;margin:0;">LINE 通知紀錄</h3>
-                        <button class="btn btn-secondary" type="button" onclick="loadCommunityLineNotifications()"><i class="fa-solid fa-rotate"></i> 重新整理</button>
+                        <button class="btn btn-secondary" type="button" onclick="loadCommunityLineNotifications()"><i class="fa-solid fa-rotate"></i> 刷新</button>
                     </div>
                     <div class="table-wrapper" style="overflow-x:auto;">
                         <table class="backend-member-table">
@@ -2571,10 +2779,10 @@
                         <button class="btn btn-secondary" type="button" onclick="openCommunityLivestreamKeywordModal()"><i class="fa-solid fa-key"></i><span class="btn-label"> 關鍵字設定</span></button>
                         <button class="btn btn-secondary" type="button" onclick="openCommunityLivestreamReplyTemplateSettingsModal()"><i class="fa-solid fa-comment-dots"></i><span class="btn-label"> 訊息文案設定</span></button>
                         <button class="btn btn-secondary" type="button" onclick="openCommunityLivestreamBankInfoModal()"><i class="fa-solid fa-building-columns"></i><span class="btn-label"> 收款帳號設定</span></button>
-                        <button class="btn btn-secondary" type="button" onclick="document.getElementById('community-livestream-excel-upload').click()"><i class="fa-solid fa-file-excel"></i><span class="btn-label"> 匯入 Excel</span></button>
+                        <button class="btn btn-secondary" type="button" onclick="document.getElementById('community-livestream-excel-upload').click()"><i class="fa-solid fa-file-excel"></i><span class="btn-label"> 匯入</span></button>
                         <input type="file" id="community-livestream-excel-upload" accept=".xlsx, .xls" style="display:none;" onchange="handleCommunityLivestreamExcelUpload(event)">
                         <button class="btn btn-secondary" type="button" onclick="exportCommunityLivestreamOrders()"><i class="fa-solid fa-file-arrow-down"></i><span class="btn-label"> 匯出 Excel</span></button>
-                        <button class="btn btn-secondary" type="button" onclick="loadCommunityLivestreamOrders()"><i class="fa-solid fa-rotate"></i><span class="btn-label"> 重新整理</span></button>
+                        <button class="btn btn-secondary" type="button" onclick="loadCommunityLivestreamOrders()"><i class="fa-solid fa-rotate"></i><span class="btn-label"> 刷新</span></button>
                         <button class="btn btn-secondary" type="button" id="community-livestream-bulk-edit-toggle-btn" onclick="toggleCommunityLivestreamBulkEdit()"><i class="fa-solid fa-list-check"></i><span class="btn-label"> 批次編輯</span></button>
                         <button class="btn btn-primary" type="button" id="community-livestream-bulk-edit-save-btn" onclick="saveCommunityLivestreamBulkEditChanges(this)" style="display:none;" disabled><i class="fa-solid fa-floppy-disk"></i><span class="btn-label"> 保存全部修改</span></button>
                         <button class="btn btn-secondary" type="button" id="community-livestream-customer-view-toggle-btn" onclick="toggleCommunityLivestreamCustomerView()"><i class="fa-solid fa-users"></i><span class="btn-label"> 依客人統計</span></button>
@@ -2589,16 +2797,19 @@
                         </div>
                         <div class="backend-member-filter-field community-livestream-search-row" style="min-width:220px;">
                             <input id="community-livestream-search" type="search" placeholder="LINE 名稱、暱稱、IG、商品名" aria-label="搜尋" onkeydown="handleCommunityLivestreamSearchKey(event)">
-                            <button class="btn btn-primary community-livestream-search-btn" type="button" onclick="applyCommunityLivestreamFilters()" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i><span class="btn-label"> 搜尋</span></button>
+                            <button class="btn btn-primary btn-search-icon community-livestream-search-btn" type="button" onclick="applyCommunityLivestreamFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
                         </div>
-                        <button class="btn btn-secondary" type="button" onclick="clearCommunityLivestreamFilters()"><i class="fa-solid fa-eraser"></i><span class="btn-label"> 清除</span></button>
+                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityLivestreamFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
                     </div>
                     <div class="community-livestream-quick-filters">
                         <button type="button" class="community-livestream-filter-btn" data-filter="purchaseStatus:not_bought" onclick="toggleCommunityLivestreamQuickFilter('purchaseStatus', 'not_bought')">未購買</button>
                         <button type="button" class="community-livestream-filter-btn" data-filter="purchaseStatus:bought" onclick="toggleCommunityLivestreamQuickFilter('purchaseStatus', 'bought')">已購買</button>
                         <button type="button" class="community-livestream-filter-btn" data-filter="productCategory:general" onclick="toggleCommunityLivestreamQuickFilter('productCategory', 'general')">一般商品</button>
                         <button type="button" class="community-livestream-filter-btn" data-filter="productCategory:gacha" onclick="toggleCommunityLivestreamQuickFilter('productCategory', 'gacha')">扭蛋</button>
-                        <button type="button" class="community-livestream-filter-btn" data-filter="unrecognizedOnly:1" onclick="toggleCommunityLivestreamQuickFilter('unrecognizedOnly', '1')">無法辨識價格</button>
+                        <!-- 「無法辨識價格」快篩按鈕這輪移除（只拿掉這顆按鈕，
+                             unrecognizedOnly 這個篩選狀態／判斷邏輯完全沒動，
+                             見 communityLivestreamFilters.unrecognizedOnly 與
+                             相關程式碼，之後如果要恢復只要把這顆按鈕加回來）。 -->
                     </div>
                     <div class="community-livestream-batch-bar">
                         <div class="community-livestream-batch-group">
@@ -2639,7 +2850,7 @@
                     <div class="toolbar">
                         <button class="btn btn-secondary" type="button" onclick="openCommunityRemittanceManualAddModal()"><i class="fa-solid fa-plus"></i><span class="btn-label"> 新增匯款紀錄</span></button>
                         <button class="btn btn-secondary" type="button" onclick="exportCommunityLivestreamRemittances()"><i class="fa-solid fa-file-arrow-down"></i><span class="btn-label"> 匯出 Excel</span></button>
-                        <button class="btn btn-secondary" type="button" onclick="loadCommunityLivestreamRemittances()"><i class="fa-solid fa-rotate"></i><span class="btn-label"> 重新整理</span></button>
+                        <button class="btn btn-secondary" type="button" onclick="loadCommunityLivestreamRemittances()"><i class="fa-solid fa-rotate"></i><span class="btn-label"> 刷新</span></button>
                     </div>
                 </div>
                 <div class="community-remittances-filter-card">
@@ -2675,7 +2886,7 @@
                 <div class="page-header">
                     <h2 class="page-title">社群綁定</h2>
                     <div class="toolbar">
-                        <button class="btn btn-secondary" type="button" onclick="loadCommunityLineIdentities()"><i class="fa-solid fa-rotate"></i><span class="btn-label"> 重新整理</span></button>
+                        <button class="btn btn-secondary" type="button" onclick="loadCommunityLineIdentities()"><i class="fa-solid fa-rotate"></i><span class="btn-label"> 刷新</span></button>
                     </div>
                 </div>
                 <div class="site-feature-flag-table-row" style="padding:0.75rem 0;margin-bottom:0.75rem;border-bottom:1px solid var(--border-color);">
@@ -2686,7 +2897,6 @@
                         </label>
                         <div class="site-feature-flag-name-wrap">
                             <div class="site-feature-flag-name">下單前必須先綁定</div>
-                            <div class="site-feature-flag-desc">開啟後，客人第一次按「我要下單」前要先綁定社群帳號（暱稱／IG），讓賣家在後台認得出是誰；關閉後客人不用綁定就能下單。</div>
                         </div>
                         <span class="site-feature-flag-status" id="community-order-gate-status">啟用中</span>
                     </div>
@@ -2703,14 +2913,8 @@
                             <div class="backend-member-filter-field" style="min-width:220px;">
                                 <input id="community-line-identities-search" type="search" placeholder="暱稱、IG、LINE 名稱" aria-label="搜尋" onkeydown="handleCommunityLineIdentitiesSearchKey(event)">
                             </div>
-                            <button class="btn btn-primary" type="button" onclick="applyCommunityLineIdentitiesFilters()"><i class="fa-solid fa-magnifying-glass"></i><span class="btn-label"> 搜尋</span></button>
-                            <button class="btn btn-secondary" type="button" onclick="clearCommunityLineIdentitiesFilters()"><i class="fa-solid fa-eraser"></i><span class="btn-label"> 清除</span></button>
-                            <label style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.85rem;font-weight:700;color:var(--status-topup-fg);white-space:nowrap;">
-                                <input type="checkbox" onchange="toggleCommunityLineIdentitiesPendingOnly(this.checked)"> 只顯示待核准
-                            </label>
-                            <label style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.85rem;font-weight:700;color:var(--status-review-fg);white-space:nowrap;">
-                                <input type="checkbox" onchange="toggleCommunityLineIdentitiesCollisionOnly(this.checked)"> 只顯示撞名
-                            </label>
+                            <button class="btn btn-primary btn-search-icon" type="button" onclick="applyCommunityLineIdentitiesFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
+                            <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityLineIdentitiesFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
                         </div>
                     </div>
                     <div id="community-line-identities-stats" class="community-remittances-count-line"></div>
@@ -2737,16 +2941,15 @@
                 <div class="page-header">
                     <h2 class="page-title">訂單管理</h2>
                     <div class="toolbar">
-                        <button class="btn btn-secondary" onclick="loadStorefrontOrders(true)"><i class="fa-solid fa-rotate"></i> 重新整理</button>
+                        <button class="btn btn-secondary" onclick="loadStorefrontOrders(true)"><i class="fa-solid fa-rotate"></i> 刷新</button>
                     </div>
                 </div>
                 <div class="member-line-settings-card">
                     <div class="member-line-settings-header">
                         <div>
                             <h3>會員 LINE 通知</h3>
-                            <p>只影響已綁定 LINE 的會員訂單；管理員 LINE 通知不受影響。</p>
                         </div>
-                        <button class="btn btn-primary btn-sm" type="button" onclick="saveMemberLineNotificationSettings()"><i class="fa-solid fa-floppy-disk"></i> 儲存設定</button>
+                        <button class="btn btn-primary btn-sm" type="button" title="儲存設定" aria-label="儲存設定" onclick="saveMemberLineNotificationSettings()"><i class="fa-solid fa-floppy-disk"></i></button>
                     </div>
                     <div class="member-line-settings-grid">
                         <label class="member-line-toggle"><span>下單成功</span><input type="checkbox" id="member-line-order-created"></label>
@@ -2759,7 +2962,8 @@
                 <div class="storefront-order-filterbar">
                     <div class="storefront-order-search-row">
                         <input id="storefront-order-search" class="storefront-order-search-input" type="search" placeholder="搜尋訂單編號、姓名、手機、Email" aria-label="搜尋" onkeydown="handleStorefrontOrderSearchKey(event)">
-                        <button class="btn btn-primary" type="button" onclick="applyStorefrontOrderFilters()"><i class="fa-solid fa-magnifying-glass"></i> 搜尋</button>
+                        <button class="btn btn-primary btn-search-icon" type="button" onclick="applyStorefrontOrderFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearStorefrontOrderFilters()" title="清除條件" aria-label="清除條件"><i class="fa-solid fa-eraser"></i></button>
                     </div>
                     <div class="storefront-order-filter-row">
                         <div class="storefront-order-filter-field">
@@ -2806,7 +3010,6 @@
                                 <option value="cancelled">已取消</option>
                             </select>
                         </div>
-                        <button class="btn btn-secondary" type="button" onclick="clearStorefrontOrderFilters()"><i class="fa-solid fa-eraser"></i> 清除條件</button>
                     </div>
                 </div>
                 <div class="storefront-order-layout">
@@ -2873,8 +3076,8 @@
                                 <option value="已出貨">已出貨</option>
                             </select>
                         </div>
-                        <button class="btn btn-primary" style="height: 38px; margin-bottom: 2px;" onclick="renderCustomerOrders()"><i class="fa-solid fa-magnifying-glass"></i> 搜索</button>
-                        <button class="btn btn-secondary" style="height: 38px; margin-bottom: 2px;" onclick="clearCustomerOrderFilters()"><i class="fa-solid fa-eraser"></i> 清除</button>
+                        <button class="btn btn-primary btn-search-icon" onclick="renderCustomerOrders()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" onclick="clearCustomerOrderFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
                     </div>
                 </div>
                 <div style="border-bottom: 2px solid var(--border-color); margin-bottom: 1rem; margin-top: 1rem;"></div>
@@ -2904,12 +3107,15 @@
                 <div class="page-header">
                     <h2 class="page-title">現貨商品管理</h2>
                     <div class="toolbar">
-                        <button class="btn btn-secondary" onclick="openProductBatchModal('stock')"><i class="fa-solid fa-layer-group"></i> 批量新增</button>
-                        <button class="btn btn-secondary" onclick="batchSetProductActive('stock', true)"><i class="fa-solid fa-eye"></i> 批量上架</button>
-                        <button class="btn btn-secondary" onclick="batchSetProductActive('stock', false)"><i class="fa-solid fa-eye-slash"></i> 批量下架</button>
-                        <button class="btn btn-secondary" onclick="batchEditProducts('stock')"><i class="fa-solid fa-pen-to-square"></i> 批量編輯</button>
-                        <button class="btn btn-danger" onclick="batchDeleteProducts('stock')"><i class="fa-solid fa-trash"></i> 批量刪除</button>
+                        <button class="btn btn-primary" type="button" onclick="openProductBatchModal('stock')"><i class="fa-solid fa-plus"></i> 新增</button>
                     </div>
+                </div>
+                <div class="product-batch-toolbar">
+                    <button class="btn btn-secondary" onclick="openProductBatchModal('stock')"><i class="fa-solid fa-layer-group"></i> 批量新增</button>
+                    <button class="btn btn-secondary" onclick="batchSetProductActive('stock', true)"><i class="fa-solid fa-eye"></i> 批量上架</button>
+                    <button class="btn btn-secondary" onclick="batchSetProductActive('stock', false)"><i class="fa-solid fa-eye-slash"></i> 批量下架</button>
+                    <button class="btn btn-secondary" onclick="batchEditProducts('stock')"><i class="fa-solid fa-pen-to-square"></i> 批量編輯</button>
+                    <button class="btn btn-danger" onclick="batchDeleteProducts('stock')"><i class="fa-solid fa-trash"></i> 批量刪除</button>
                 </div>
                 <div class="table-wrapper product-filter-card" style="padding: 1.25rem;">
                     <div class="form-row" style="flex-wrap: wrap; align-items: flex-end;">
@@ -2926,9 +3132,10 @@
                                 <option value="inactive">下架</option>
                             </select>
                         </div>
-                        <button class="btn btn-primary" onclick="applyProductSearch('stock')"><i class="fa-solid fa-magnifying-glass"></i> 搜尋</button>
+                        <button class="btn btn-primary btn-search-icon" onclick="applyProductSearch('stock')" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" onclick="clearProductSearch('stock')" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
                         <div class="product-default-image-control">
-                            <button class="btn btn-secondary" type="button" onclick="openProductDefaultImageModal()"><i class="fa-regular fa-image"></i> 預設圖編輯</button>
+                            <button class="btn btn-secondary" type="button" onclick="openProductDefaultImageModal()"><i class="fa-regular fa-image"></i> 預設圖</button>
                             <div class="product-default-image-preview" id="stock-product-default-preview"><i class="fa-regular fa-image"></i></div>
                         </div>
                     </div>
@@ -2960,12 +3167,24 @@
                 <div class="page-header">
                     <h2 class="page-title">預購商品管理</h2>
                     <div class="toolbar">
-                        <button class="btn btn-secondary" onclick="openProductBatchModal('preorder')"><i class="fa-solid fa-layer-group"></i> 批量新增</button>
-                        <button class="btn btn-secondary" onclick="batchSetProductActive('preorder', true)"><i class="fa-solid fa-eye"></i> 批量上架</button>
-                        <button class="btn btn-secondary" onclick="batchSetProductActive('preorder', false)"><i class="fa-solid fa-eye-slash"></i> 批量下架</button>
-                        <button class="btn btn-secondary" onclick="batchEditProducts('preorder')"><i class="fa-solid fa-pen-to-square"></i> 批量編輯</button>
-                        <button class="btn btn-danger" onclick="batchDeleteProducts('preorder')"><i class="fa-solid fa-trash"></i> 批量刪除</button>
+                        <button class="btn btn-primary" type="button" onclick="openProductBatchModal('preorder')"><i class="fa-solid fa-plus"></i> 新增</button>
                     </div>
+                </div>
+                <!-- 這兩顆從「商品標籤管理」搬過來（電腦版同步搬，不是複製）——
+                     功能/行為完全不變，只是入口換了位置，見
+                     openPreorderLinkSettingsModal()/openPreorderLinkGeneratorModal()
+                     跟 #preorderLinkSettingsModal/#preorderLinkGeneratorModal
+                     本身都沒有動，只搬了這兩顆觸發按鈕。 -->
+                <div class="product-batch-toolbar">
+                    <button class="btn btn-secondary" type="button" onclick="openPreorderLinkSettingsModal()"><i class="fa-solid fa-gear"></i><span class="btn-label"> 連結文案</span></button>
+                    <button class="btn btn-secondary" type="button" onclick="openPreorderLinkGeneratorModal()"><i class="fa-solid fa-link"></i><span class="btn-label"> 產生連結</span></button>
+                </div>
+                <div class="product-batch-toolbar">
+                    <button class="btn btn-secondary" onclick="openProductBatchModal('preorder')"><i class="fa-solid fa-layer-group"></i> 批量新增</button>
+                    <button class="btn btn-secondary" onclick="batchSetProductActive('preorder', true)"><i class="fa-solid fa-eye"></i> 批量上架</button>
+                    <button class="btn btn-secondary" onclick="batchSetProductActive('preorder', false)"><i class="fa-solid fa-eye-slash"></i> 批量下架</button>
+                    <button class="btn btn-secondary" onclick="batchEditProducts('preorder')"><i class="fa-solid fa-pen-to-square"></i> 批量編輯</button>
+                    <button class="btn btn-danger" onclick="batchDeleteProducts('preorder')"><i class="fa-solid fa-trash"></i> 批量刪除</button>
                 </div>
                 <div class="table-wrapper product-filter-card" style="padding: 1.25rem;">
                     <div class="form-row" style="flex-wrap: wrap; align-items: flex-end;">
@@ -2982,9 +3201,10 @@
                                 <option value="inactive">下架</option>
                             </select>
                         </div>
-                        <button class="btn btn-primary" onclick="applyProductSearch('preorder')"><i class="fa-solid fa-magnifying-glass"></i> 搜尋</button>
+                        <button class="btn btn-primary btn-search-icon" onclick="applyProductSearch('preorder')" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" onclick="clearProductSearch('preorder')" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
                         <div class="product-default-image-control">
-                            <button class="btn btn-secondary" type="button" onclick="openProductDefaultImageModal()"><i class="fa-regular fa-image"></i> 預設圖編輯</button>
+                            <button class="btn btn-secondary" type="button" onclick="openProductDefaultImageModal()"><i class="fa-regular fa-image"></i> 預設圖</button>
                             <div class="product-default-image-preview" id="preorder-product-default-preview"><i class="fa-regular fa-image"></i></div>
                         </div>
                     </div>
@@ -3019,8 +3239,8 @@
                 <div class="page-header">
                     <h2 class="page-title">預購系列管理</h2>
                     <div class="toolbar">
-                        <button class="btn btn-secondary" type="button" onclick="openSeriesBatchModal()"><i class="fa-solid fa-layer-group"></i><span class="btn-label"> 批量新增系列</span></button>
-                        <button class="btn btn-primary" type="button" onclick="openSeriesModal()"><i class="fa-solid fa-plus"></i><span class="btn-label"> 新增系列</span></button>
+                        <button class="btn btn-secondary" type="button" onclick="openSeriesBatchModal()"><i class="fa-solid fa-layer-group"></i><span class="btn-label"> 批量新增</span></button>
+                        <button class="btn btn-primary" type="button" onclick="openSeriesModal()"><i class="fa-solid fa-plus"></i><span class="btn-label"> 新增</span></button>
                     </div>
                 </div>
                 <div class="table-wrapper">
@@ -3037,17 +3257,12 @@
             <div id="section-product-tags" class="section-container">
                 <div class="page-header">
                     <h2 class="page-title">商品標籤管理</h2>
-                    <div class="toolbar">
-                        <button class="btn btn-secondary" type="button" onclick="openPreorderLinkSettingsModal()"><i class="fa-solid fa-gear"></i><span class="btn-label"> 預購連結文案設定</span></button>
-                        <button class="btn btn-secondary" type="button" onclick="openPreorderLinkGeneratorModal()"><i class="fa-solid fa-link"></i><span class="btn-label"> 產生預購連結</span></button>
-                    </div>
                 </div>
                 <div class="table-wrapper product-tag-surface" style="padding: 1.25rem;">
                     <div class="product-tag-save-row">
-                        <p class="product-tag-help" style="margin:0;color:var(--text-muted);font-size:0.86rem;font-weight:700;">IP 與商品類別分開管理；排序與顯示狀態按儲存後才會寫入後端。</p>
                         <div class="product-tag-save-actions" style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
                             <span id="product-tag-save-state" class="product-tag-save-state">已儲存</span>
-                            <button class="btn btn-primary" type="button" onclick="saveProductTagsSettings()"><i class="fa-solid fa-floppy-disk"></i> 儲存標籤設定</button>
+                            <button class="btn btn-primary" type="button" title="儲存標籤設定" aria-label="儲存標籤設定" onclick="saveProductTagsSettings()"><i class="fa-solid fa-floppy-disk"></i></button>
                         </div>
                     </div>
                     <div class="product-tag-board" style="margin-top:1rem;">
@@ -3083,13 +3298,13 @@
                         <div class="form-group" style="max-width: 260px;">
                             <input type="text" id="stall-schedule-time-search" placeholder="搜尋時間或日期" aria-label="時間">
                         </div>
-                        <button class="btn btn-primary" onclick="renderSchedules('stall')"><i class="fa-solid fa-magnifying-glass"></i> 搜索</button>
-                        <button class="btn btn-secondary" onclick="clearScheduleSearch('stall')"><i class="fa-solid fa-eraser"></i> 清除</button>
+                        <button class="btn btn-primary btn-search-icon" onclick="renderSchedules('stall')" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" onclick="clearScheduleSearch('stall')" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
                         <div class="form-group" style="min-width: 280px; flex: 1; margin-left: auto;">
                             <label>擺攤預設圖片 URL</label>
                             <div style="display: flex; gap: 0.5rem; align-items: center;">
                                 <input type="url" id="stall-default-schedule-image" placeholder="沒有圖片時顯示這張圖" oninput="previewScheduleDefaultImage('stall')">
-                                <button class="btn btn-secondary" type="button" onclick="saveScheduleDefaultImage('stall')"><i class="fa-solid fa-floppy-disk"></i> 保存</button>
+                                <button class="btn btn-secondary" type="button" title="保存" aria-label="保存" onclick="saveScheduleDefaultImage('stall')"><i class="fa-solid fa-floppy-disk"></i></button>
                             </div>
                             <img id="stall-default-schedule-preview" alt="擺攤預設圖片預覽" style="display:none;width:72px;height:72px;object-fit:cover;border-radius:0.5rem;border:1px solid var(--border-color);margin-top:0.5rem;">
                         </div>
@@ -3126,13 +3341,13 @@
                         <div class="form-group" style="max-width: 260px;">
                             <input type="text" id="connection-schedule-time-search" placeholder="搜尋時間或日期" aria-label="時間">
                         </div>
-                        <button class="btn btn-primary" onclick="renderSchedules('connection')"><i class="fa-solid fa-magnifying-glass"></i> 搜索</button>
-                        <button class="btn btn-secondary" onclick="clearScheduleSearch('connection')"><i class="fa-solid fa-eraser"></i> 清除</button>
+                        <button class="btn btn-primary btn-search-icon" onclick="renderSchedules('connection')" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" onclick="clearScheduleSearch('connection')" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
                         <div class="form-group" style="min-width: 280px; flex: 1; margin-left: auto;">
                             <label>連線預設圖片 URL</label>
                             <div style="display: flex; gap: 0.5rem; align-items: center;">
                                 <input type="url" id="connection-default-schedule-image" placeholder="沒有圖片時顯示這張圖" oninput="previewScheduleDefaultImage('connection')">
-                                <button class="btn btn-secondary" type="button" onclick="saveScheduleDefaultImage('connection')"><i class="fa-solid fa-floppy-disk"></i> 保存</button>
+                                <button class="btn btn-secondary" type="button" title="保存" aria-label="保存" onclick="saveScheduleDefaultImage('connection')"><i class="fa-solid fa-floppy-disk"></i></button>
                             </div>
                             <img id="connection-default-schedule-preview" alt="連線預設圖片預覽" style="display:none;width:72px;height:72px;object-fit:cover;border-radius:0.5rem;border:1px solid var(--border-color);margin-top:0.5rem;">
                         </div>
@@ -3192,7 +3407,7 @@
                                 <button class="btn btn-primary" type="button" onclick="openBrandLogoPicker()"><i class="fa-solid fa-plus"></i> &#26032;&#22686; LOGO</button>
                                 <input type="file" id="brand-logo-file-input" accept="image/jpeg,image/png,image/webp" multiple onchange="handleBrandLogoFiles(this.files); this.value='';">
                             </div>
-                            <label class="product-image-dropzone" ondragover="event.preventDefault(); this.style.borderColor='#ec4899';" ondragleave="this.style.borderColor='transparent';" ondrop="handleBrandLogoDrop(event)">
+                            <label class="product-image-dropzone" ondragover="event.preventDefault(); this.style.borderColor='#e57ba0';" ondragleave="this.style.borderColor='transparent';" ondrop="handleBrandLogoDrop(event)">
                                 <input type="file" accept="image/jpeg,image/png,image/webp" multiple onchange="handleBrandLogoFiles(this.files); this.value='';">
                                 <i class="fa-regular fa-image"></i>
                                 <span>拖曳 LOGO 圖片到這裡，或點擊選擇</span>
@@ -3307,7 +3522,7 @@
                         <div class="appearance-list" id="homepage-section-list"></div>
                         </div>
                         <div class="brand-setting-actions">
-                            <button class="btn btn-primary" type="button" onclick="saveHomepageAppearanceSettings()"><i class="fa-solid fa-floppy-disk"></i> &#20786;&#23384;&#39318;&#38913;&#35373;&#23450;</button>
+                            <button class="btn btn-primary" type="button" title="儲存首頁設定" aria-label="儲存首頁設定" onclick="saveHomepageAppearanceSettings()"><i class="fa-solid fa-floppy-disk"></i></button>
                             <span id="homepage-save-state" class="appearance-save-state"></span>
                         </div>
                     </div>
@@ -3369,7 +3584,7 @@
                 </div>
                 <div id="site-feature-flag-cards" class="site-feature-flag-list"></div>
                 <div class="brand-setting-actions">
-                    <button class="btn btn-primary" type="button" onclick="saveSiteFeatureFlags(this)"><i class="fa-solid fa-floppy-disk"></i> 儲存</button>
+                    <button class="btn btn-primary" type="button" title="儲存" aria-label="儲存" onclick="saveSiteFeatureFlags(this)"><i class="fa-solid fa-floppy-disk"></i></button>
                     <span id="site-feature-flags-save-state" class="appearance-save-state"></span>
                 </div>
                 <div class="brand-setting-card" style="max-width:420px;margin-top:1.25rem;">
@@ -3409,7 +3624,7 @@
                         </label>
                     </div>
                     <div class="brand-setting-actions">
-                        <button class="btn btn-primary" type="button" onclick="saveShippingSettings(this)"><i class="fa-solid fa-floppy-disk"></i> 儲存</button>
+                        <button class="btn btn-primary" type="button" title="儲存" aria-label="儲存" onclick="saveShippingSettings(this)"><i class="fa-solid fa-floppy-disk"></i></button>
                         <span id="shipping-settings-save-state" class="appearance-save-state"></span>
                     </div>
                 </div>
@@ -3432,7 +3647,7 @@
                                 <label>包裹未取（次）</label>
                                 <input type="number" id="blacklist-pickup-threshold" min="1" step="1" placeholder="3">
                             </div>
-                            <button class="btn btn-primary" type="button" onclick="saveBlacklistThresholds(this)"><i class="fa-solid fa-floppy-disk"></i> 儲存</button>
+                            <button class="btn btn-primary" type="button" title="儲存" aria-label="儲存" onclick="saveBlacklistThresholds(this)"><i class="fa-solid fa-floppy-disk"></i></button>
                             <span id="blacklist-thresholds-save-state" class="appearance-save-state" style="margin:0;"></span>
                         </div>
                     </div>
@@ -3474,8 +3689,8 @@
                         <label>Email</label>
                         <input type="text" id="blacklist-search-email" placeholder="Email">
                     </div>
-                    <button class="btn btn-primary" type="button" onclick="applyBlacklistSearch()"><i class="fa-solid fa-magnifying-glass"></i> 搜尋</button>
-                    <button class="btn btn-secondary" type="button" onclick="clearBlacklistSearch()"><i class="fa-solid fa-eraser"></i> 清除</button>
+                    <button class="btn btn-primary btn-search-icon" type="button" onclick="applyBlacklistSearch()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearBlacklistSearch()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
                 </div>
                 <div class="table-wrapper" style="margin-top: 0.5rem;">
                     <table class="blacklist-table">
@@ -3648,8 +3863,8 @@
                                 <option value="income">收入</option>
                             </select>
                         </div>
-                        <button class="btn btn-secondary" onclick="clearLedgerFilters()"><i class="fa-solid fa-rotate-left"></i> 清除</button>
-                        <button class="btn btn-primary" onclick="applyLedgerFilters()"><i class="fa-solid fa-magnifying-glass"></i> 搜尋</button>
+                        <button class="btn btn-primary btn-search-icon" onclick="applyLedgerFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" onclick="clearLedgerFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
                     </div>
                 </div>
                 <div class="table-wrapper">
@@ -4333,7 +4548,6 @@
                     <div class="form-group" style="min-width:120px;"><label>數量</label><input id="community-order-add-quantity" type="number" min="1" step="1" value="1"></div>
                     <div class="form-group" style="min-width:120px;"><label>單價</label><input id="community-order-add-price" type="number" min="0" step="1" value="0"></div>
                 </div>
-                <p style="margin:0;color:var(--text-muted);font-size:0.76rem;font-weight:500;">搶購／匯款／到貨／下單狀態將沿用系統預設值，不需在此設定。</p>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-secondary" type="button" onclick="closeCommunityOrderAddModal()">取消</button>
@@ -7452,7 +7666,7 @@
         function productImagesEditorHtml(type, product) {
             const key = prepareProductImageEditor(type, product.id, product);
             return `
-                <div class="product-image-editor" id="image-editor-${escapeHtml(key)}" ondragover="event.preventDefault(); this.style.borderColor='#ec4899';" ondragleave="this.style.borderColor='#cbd5e1';" ondrop="handleProductImageDrop(event, '${type}', ${quoteJs(product.id)})">
+                <div class="product-image-editor" id="image-editor-${escapeHtml(key)}" ondragover="event.preventDefault(); this.style.borderColor='#e57ba0';" ondragleave="this.style.borderColor='#cbd5e1';" ondrop="handleProductImageDrop(event, '${type}', ${quoteJs(product.id)})">
                     <div class="product-image-list" id="image-list-${escapeHtml(key)}"></div>
                     <label class="product-image-dropzone">
                         <input type="file" accept="image/jpeg,image/png,image/webp" multiple onchange="handleProductImageFiles('${type}', ${quoteJs(product.id)}, this.files); this.value='';">
@@ -7629,6 +7843,19 @@
                 status: document.getElementById(`${type}-product-status-filter`)?.value || ''
             };
             renderProductRows(type);
+        }
+
+        // R2：這頁原本沒有「清除」功能，只有搜尋——這輪搜尋列規則要求清除
+        // 跟搜尋一樣是必備的一對，所以新增這支，把搜尋框、IP／類別勾選、
+        // 狀態下拉都重設再重新套用篩選（等於顯示全部）。
+        function clearProductSearch(type) {
+            const searchEl = document.getElementById(`${type}-product-search`);
+            if (searchEl) searchEl.value = '';
+            document.querySelectorAll(`.${type}-tag-filter-check`).forEach((checkbox) => { checkbox.checked = false; });
+            updateTagFilterLabel(type);
+            const statusEl = document.getElementById(`${type}-product-status-filter`);
+            if (statusEl) statusEl.value = '';
+            applyProductSearch(type);
         }
 
         function editImageInputHtml(type, product) {
@@ -7927,7 +8154,7 @@
                     ${productEditVariantTableHtml(type, product)}
                     <div class="product-edit-actions">
                         <button class="btn btn-secondary" type="button" onclick="cancelProductRowEdit('${type}')"><i class="fa-solid fa-xmark"></i> 取消</button>
-                        <button class="btn btn-primary" type="button" onclick="saveProductRow('${type}', ${productId})"><i class="fa-solid fa-floppy-disk"></i> 保存</button>
+                        <button class="btn btn-primary" type="button" title="保存" aria-label="保存" onclick="saveProductRow('${type}', ${productId})"><i class="fa-solid fa-floppy-disk"></i></button>
                     </div>
                 </div>
             </td></tr>`;
@@ -8569,8 +8796,8 @@
                     </div>
                 </div>
                 <div class="product-tag-actions">
-                    <button class="btn btn-sm btn-action-edit" type="button" title="編輯" aria-label="編輯 ${escapeHtml(tag.name)}" onclick="openProductTagForm(${quoteJs(tag.type)}, ${quoteJs(tag.id)})"><i class="fa-solid fa-pen"></i><span>編輯</span></button>
-                    <button class="btn btn-sm btn-action-delete" type="button" title="刪除" aria-label="刪除 ${escapeHtml(tag.name)}" onclick="deleteProductTag(${quoteJs(tag.id)})"><i class="fa-solid fa-trash"></i><span>刪除</span></button>
+                    <button class="btn btn-sm btn-action-edit" type="button" title="編輯" aria-label="編輯 ${escapeHtml(tag.name)}" onclick="openProductTagForm(${quoteJs(tag.type)}, ${quoteJs(tag.id)})"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-sm btn-action-delete" type="button" title="刪除" aria-label="刪除 ${escapeHtml(tag.name)}" onclick="deleteProductTag(${quoteJs(tag.id)})"><i class="fa-solid fa-trash"></i></button>
                 </div>
             </div>`;
         }
@@ -9804,7 +10031,7 @@
                         </div>
                     </div>
                     <div class="brand-setting-actions">
-                        <button class="btn btn-primary" type="button" onclick="saveHomepageAppearanceSettings()"><i class="fa-solid fa-floppy-disk"></i> 儲存</button>
+                        <button class="btn btn-primary" type="button" title="儲存" aria-label="儲存" onclick="saveHomepageAppearanceSettings()"><i class="fa-solid fa-floppy-disk"></i></button>
                         <span id="site-banner-save-state-${index}" class="appearance-save-state"></span>
                     </div>
                     ` : ''}
@@ -10907,7 +11134,7 @@
                 memberLineNotificationSettings = normalizeMemberLineNotificationSettings(result.settings || {});
                 memberLineNotificationSettingsLoaded = true;
                 renderMemberLineNotificationSettings();
-                setMemberLineNotificationStatus('通知設定已載入。', 'success');
+                setMemberLineNotificationStatus('');
             } catch (error) {
                 console.error(error);
                 memberLineNotificationSettings = normalizeMemberLineNotificationSettings(memberLineNotificationSettings);
@@ -14125,7 +14352,7 @@
             tbody.innerHTML = filtered.map(function(group) {
                 const blocked = group.manualBlocked || group.atmExpiredCount >= atmThreshold || group.pickupFailedCount >= pickupThreshold;
                 const statusHtml = blocked
-                    ? '<span style="color:#dc2626;font-weight:700;">已列入' + (group.manualBlocked ? '（手動）' : '') + '</span>'
+                    ? '<span style="color:var(--danger-hover);font-weight:700;">已列入' + (group.manualBlocked ? '（手動）' : '') + '</span>'
                     : '<span style="color:var(--text-muted);">觀察中</span>';
                 const updated = group.updatedAt ? storefrontDateTime(group.updatedAt) : '-';
                 const blockedAtText = blacklistBlockedAtDisplay(group, atmThreshold, pickupThreshold);
@@ -14764,7 +14991,7 @@
                             <td rowspan="${rowspan}"><input type="text" class="community-order-notes-input" value="${escapeHtml(order.notes || '')}" placeholder="備註" onchange="updateCommunityOrder('${escapeHtml(order.orderId)}', 'notes', this.value)"></td>
                         `;
                     }
-                    html += `<td><span class="community-order-row-actions"><button class="btn btn-sm btn-action-edit" type="button" onclick="openCommunityOrderEditModal('${escapeHtml(order.orderId)}', '${escapeHtml(item.itemId)}')"><i class="fa-solid fa-pen"></i> 編輯</button><button class="btn btn-sm btn-action-delete" type="button" onclick="deleteCommunityOrderItem(${quoteJs(item.itemId)}, ${quoteJs(item.productName)})"><i class="fa-solid fa-trash-can"></i> 刪除</button></span></td>`;
+                    html += `<td><span class="community-order-row-actions"><button class="btn btn-sm btn-action-edit" type="button" title="編輯" aria-label="編輯" onclick="openCommunityOrderEditModal('${escapeHtml(order.orderId)}', '${escapeHtml(item.itemId)}')"><i class="fa-solid fa-pen"></i></button><button class="btn btn-sm btn-action-delete" type="button" title="刪除" aria-label="刪除" onclick="deleteCommunityOrderItem(${quoteJs(item.itemId)}, ${quoteJs(item.productName)})"><i class="fa-solid fa-trash-can"></i></button></span></td>`;
                     html += '</tr>';
                 });
             });
@@ -15469,7 +15696,7 @@
                             <div class="community-line-template-row-label">${escapeHtml(communityLineTemplateKindLabel(kind))}</div>
                             <div class="community-line-template-row-preview">${escapeHtml(preview)}</div>
                         </div>
-                        <button class="btn btn-sm btn-action-edit" type="button" style="white-space:nowrap;flex-shrink:0;padding:0.35rem 0.75rem;" onclick="openCommunityLineTemplateModal('${kind}')"><i class="fa-solid fa-pen"></i> 編輯訊息</button>
+                        <button class="btn btn-sm btn-action-edit" type="button" title="編輯訊息" aria-label="編輯訊息" style="white-space:nowrap;flex-shrink:0;" onclick="openCommunityLineTemplateModal('${kind}')"><i class="fa-solid fa-pen"></i></button>
                     </div>
                 `;
             }).join('');
@@ -15612,7 +15839,7 @@
                                 <div class="community-line-template-row-label">${escapeHtml(communityLivestreamReplyTemplateLabel(key))}</div>
                                 <div class="community-line-template-row-preview">${escapeHtml(preview)}</div>
                             </div>
-                            <button class="btn btn-sm btn-action-edit" type="button" style="white-space:nowrap;flex-shrink:0;padding:0.35rem 0.75rem;" onclick="openCommunityLivestreamReplyTemplateModal('${key}')"><i class="fa-solid fa-pen"></i> 編輯訊息</button>
+                            <button class="btn btn-sm btn-action-edit" type="button" title="編輯訊息" aria-label="編輯訊息" style="white-space:nowrap;flex-shrink:0;" onclick="openCommunityLivestreamReplyTemplateModal('${key}')"><i class="fa-solid fa-pen"></i></button>
                         </div>
                     `;
                 }).join('')}
@@ -16036,7 +16263,7 @@
                         : '<span class="text-muted">—</span>')
                     : `<div style="display:flex;gap:0.35rem;align-items:center;flex-wrap:wrap;">
                         <input type="text" id="community-shipment-marketplace-input-${id}" class="community-shipment-marketplace-input" value="${escapeHtml(request.marketplaceUrl || '')}" placeholder="https://...">
-                        <button class="btn btn-sm btn-primary" type="button" onclick="saveCommunityShipmentMarketplaceUrl('${id}', this)">保存</button>
+                        <button class="btn btn-sm btn-primary" type="button" title="保存" aria-label="保存" onclick="saveCommunityShipmentMarketplaceUrl('${id}', this)"><i class="fa-solid fa-floppy-disk"></i></button>
                     </div>${request.marketplaceOrderRef ? `<div style="margin-top:0.25rem;font-size:0.72rem;color:var(--text-muted);">${escapeHtml(request.marketplaceOrderRef)}</div>` : ''}`;
                 const statusControl = request.status === 'completed'
                     ? '<span class="community-payment-status approved">已完成</span>'
