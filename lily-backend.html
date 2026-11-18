@@ -1176,12 +1176,24 @@
             .blacklist-table td:nth-child(1),
             .blacklist-table td:nth-child(6),
             .blacklist-table td:nth-child(7),
-            .blacklist-table td:nth-child(8) { white-space: nowrap; }
+            .blacklist-table td:nth-child(8),
+            .blacklist-table td:nth-child(9),
+            .blacklist-table td:nth-child(10) { white-space: nowrap; }
         }
         .appearance-image-lightbox { position: fixed; inset: 0; z-index: 6500; display: none; place-items: center; background: rgba(40, 25, 35, 0.55); padding: 1.5rem; cursor: zoom-out; }
         .appearance-image-lightbox.open { display: grid; }
         .appearance-image-lightbox-box { background: var(--surface-color); border-radius: 1.1rem; padding: 0.9rem; text-align: center; font-size: 0.78rem; color: var(--text-muted); max-width: 320px; width: 100%; }
         .appearance-image-lightbox-box img { width: 100%; aspect-ratio: 1; border-radius: 0.85rem; margin-bottom: 0.5rem; border: 1px solid var(--border-color); object-fit: cover; display: block; }
+
+        /* 黑名單：手動加入表單的自動帶入候選清單（姓名查到多筆時顯示）、
+           三欄搜尋列。桌機／手機共用同一套，手機版在 720px 媒體查詢裡
+           再覆蓋成兩列排版。 */
+        .blacklist-manual-matches { margin-top: 0.6rem; display: flex; flex-direction: column; gap: 0.35rem; border: 1px solid var(--border-color); border-radius: 0.65rem; padding: 0.5rem; background: var(--gray-bg); }
+        .blacklist-manual-match-item { text-align: left; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--surface-color); padding: 0.45rem 0.6rem; font-size: 0.8rem; cursor: pointer; color: var(--text-dark); }
+        .blacklist-manual-match-item:hover { border-color: var(--primary-color); background: var(--sidebar-active); }
+        .blacklist-search-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-end; margin-top: 1rem; }
+        .blacklist-search-row .form-group { flex: 1; min-width: 140px; }
+        .blacklist-search-row .form-group input { width: 100%; }
         #section-brand-management[data-appearance-tab="brand"] .brand-settings-grid > .brand-setting-card:nth-child(n+2) { display: none; }
         #section-brand-management[data-appearance-tab="assets"] .brand-settings-grid > .brand-setting-card:nth-child(1),
         #section-brand-management[data-appearance-tab="assets"] .brand-settings-grid > .brand-setting-card:nth-child(4),
@@ -1785,17 +1797,18 @@
             .site-feature-flag-col-maintenance input[type="datetime-local"] { padding: 0.3rem 0.2rem; font-size: 0.68rem; }
             .site-feature-flag-col-message textarea { min-height: 2.2rem; font-size: 0.78rem; }
 
-            /* 黑名單：桌機版的 8 欄表格在手機上改成卡片（跟訂單/會員表同一套
+            /* 黑名單：桌機版的 10 欄表格在手機上改成卡片（跟訂單/會員表同一套
                CSS Grid 技巧，不動 JS render function，只動版面），姓名＋狀態
-               同一行，手機／Email 各自一行，兩個計次同一行並排，最後是
-               一顆滿版的「手動解除」按鈕。用 .blacklist-table 這個專屬 class
+               同一行，手機／Email 各自一行，兩個計次同一行並排，加入時間／
+               備註各自一行（空值用 :empty 省略，見下面），最後是一顆滿版
+               的「手動解除」按鈕。用 .blacklist-table 這個專屬 class
                限定範圍，不會影響其他共用 .table-wrapper 的頁面。 */
             .table-wrapper .blacklist-table { min-width: 0; width: 100%; border-collapse: separate; border-spacing: 0; }
             .blacklist-table thead { display: none; }
             .blacklist-table tbody tr {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
-                grid-template-areas: "name status" "phone phone" "email email" "count1 count2" "updated updated" "actions actions";
+                grid-template-areas: "name status" "phone phone" "email email" "count1 count2" "blockedat blockedat" "reason reason" "updated updated" "actions actions";
                 gap: 0.3rem 0.5rem;
                 padding: 0.75rem 0.85rem;
                 margin-bottom: 0.6rem;
@@ -1814,12 +1827,26 @@
             .blacklist-table td:nth-child(4)::before { content: "ATM逾期："; color: var(--text-muted); }
             .blacklist-table td:nth-child(5) { grid-area: count2; font-size: 0.78rem; text-align: left !important; }
             .blacklist-table td:nth-child(5)::before { content: "包裹未取："; color: var(--text-muted); }
-            .blacklist-table td:nth-child(6) { grid-area: status; text-align: right !important; font-size: 0.78rem; }
-            .blacklist-table td:nth-child(7) { grid-area: updated; font-size: 0.72rem; color: var(--text-muted); }
-            .blacklist-table td:nth-child(8) { grid-area: actions; margin-top: 0.3rem; }
-            .blacklist-table td:nth-child(8) .btn { width: 100%; }
+            /* 加入時間／備註空值時整列省略（不留空白行）：JS 端空值輸出
+               空字串，這裡用 :empty 直接讓該 grid item 收掉，不用額外判斷。 */
+            .blacklist-table td:nth-child(6) { grid-area: blockedat; font-size: 0.72rem; color: var(--text-muted); }
+            .blacklist-table td:nth-child(6)::before { content: "加入時間："; }
+            .blacklist-table td:nth-child(6):empty { display: none; }
+            .blacklist-table td:nth-child(7) { grid-area: reason; font-size: 0.78rem; word-break: break-all; }
+            .blacklist-table td:nth-child(7)::before { content: "備註："; color: var(--text-muted); }
+            .blacklist-table td:nth-child(7):empty { display: none; }
+            .blacklist-table td:nth-child(8) { grid-area: status; text-align: right !important; font-size: 0.78rem; }
+            .blacklist-table td:nth-child(9) { grid-area: updated; font-size: 0.72rem; color: var(--text-muted); }
+            .blacklist-table td:nth-child(10) { grid-area: actions; margin-top: 0.3rem; }
+            .blacklist-table td:nth-child(10) .btn { width: 100%; }
             .blacklist-table .empty-state,
             .blacklist-table tbody tr:has(td[colspan]) { display: block; padding: 1rem; }
+
+            /* 黑名單搜尋列：手機版兩列（姓名｜手機 / Email｜搜尋），清除鈕
+               獨立一列滿版。 */
+            .blacklist-search-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+            .blacklist-search-row .btn-secondary { grid-column: 1 / -1; }
+            .blacklist-manual-matches { max-height: 200px; overflow-y: auto; }
 
             /* 品牌管理：說明灰字（G3）全部隱藏——每個 .brand-setting-card
                標題下面那段純說明文字、每個 appearance-card-header 裡的
@@ -3410,26 +3437,45 @@
                         </div>
                     </div>
                     <div class="brand-setting-card" style="max-width:none;padding:1rem 1.25rem;">
-                        <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .75rem;margin-bottom:.6rem;"><h3 style="margin:0;"><i class="fa-solid fa-user-slash" style="color: var(--primary-color);"></i> 手動加入黑名單</h3><span style="font-size:.85rem;color:var(--text-muted);">手機、Email 至少填一個，立刻無法結帳；名字只供辨認，不參與比對。</span></div>
+                        <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .75rem;margin-bottom:.6rem;"><h3 style="margin:0;"><i class="fa-solid fa-user-slash" style="color: var(--primary-color);"></i> 手動加入黑名單</h3><span style="font-size:.85rem;color:var(--text-muted);">手機、Email 至少填一個，立刻無法結帳；名字只供辨認，不參與比對。輸入 Email／手機／姓名後可自動帶出其他欄位。</span></div>
                         <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;">
                             <div class="form-group" style="flex:1;min-width:110px;margin:0;">
                                 <label>名字（選填）</label>
-                                <input type="text" id="blacklist-manual-name" maxlength="40" placeholder="例如：王小明">
+                                <input type="text" id="blacklist-manual-name" maxlength="40" placeholder="例如：王小明" onblur="blacklistManualLookup('name')" oninput="resetBlacklistManualLookupState()">
                             </div>
                             <div class="form-group" style="flex:1;min-width:110px;margin:0;">
                                 <label>手機號碼</label>
-                                <input type="tel" id="blacklist-manual-phone" maxlength="20" placeholder="0912345678">
+                                <input type="tel" id="blacklist-manual-phone" maxlength="20" placeholder="0912345678" onblur="blacklistManualLookup('phone')" oninput="resetBlacklistManualLookupState()">
                             </div>
                             <div class="form-group" style="flex:1;min-width:110px;margin:0;">
                                 <label>Email（選填）</label>
-                                <input type="email" id="blacklist-manual-email" maxlength="200" placeholder="example@mail.com">
+                                <input type="email" id="blacklist-manual-email" maxlength="200" placeholder="example@mail.com" onblur="blacklistManualLookup('email')" oninput="resetBlacklistManualLookupState()">
                             </div>
+                            <div class="form-group" style="flex:1;min-width:140px;margin:0;">
+                                <label>備註原因（選填）</label>
+                                <input type="text" id="blacklist-manual-reason" maxlength="100" placeholder="例如：多次惡意棄單">
+                            </div>
+                            <button class="btn btn-secondary" type="button" onclick="blacklistManualLookupActiveField()"><i class="fa-solid fa-magnifying-glass"></i> 帶入</button>
                             <button class="btn btn-primary" type="button" onclick="addManualBlacklist(this)"><i class="fa-solid fa-ban"></i> 加入黑名單</button>
                         </div>
+                        <div id="blacklist-manual-matches" class="blacklist-manual-matches" style="display:none;"></div>
                     </div>
                 </div>
-                <div class="form-group" style="max-width:320px;margin:1rem 0 0;">
-                    <input type="text" id="blacklist-search" placeholder="搜尋姓名／手機／Email" oninput="renderBlacklistRows(blacklistEntriesCache)">
+                <div class="blacklist-search-row">
+                    <div class="form-group" style="margin:0;">
+                        <label>姓名</label>
+                        <input type="text" id="blacklist-search-name" placeholder="姓名">
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label>手機</label>
+                        <input type="text" id="blacklist-search-phone" placeholder="手機">
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label>Email</label>
+                        <input type="text" id="blacklist-search-email" placeholder="Email">
+                    </div>
+                    <button class="btn btn-primary" type="button" onclick="applyBlacklistSearch()"><i class="fa-solid fa-magnifying-glass"></i> 搜尋</button>
+                    <button class="btn btn-secondary" type="button" onclick="clearBlacklistSearch()"><i class="fa-solid fa-eraser"></i> 清除</button>
                 </div>
                 <div class="table-wrapper" style="margin-top: 0.5rem;">
                     <table class="blacklist-table">
@@ -3440,13 +3486,15 @@
                                 <th>Email</th>
                                 <th style="text-align:center;">ATM 逾期次數</th>
                                 <th style="text-align:center;">包裹未取次數</th>
+                                <th>加入時間</th>
+                                <th>備註</th>
                                 <th style="text-align:center;">狀態</th>
                                 <th>最後更新</th>
                                 <th style="text-align:center;">操作</th>
                             </tr>
                         </thead>
                         <tbody id="blacklist-tbody">
-                            <tr><td colspan="8" style="text-align:center;color:var(--text-muted);">載入中…</td></tr>
+                            <tr><td colspan="10" style="text-align:center;color:var(--text-muted);">載入中…</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -4943,6 +4991,40 @@
         <div class="appearance-image-lightbox-box">
             <img id="appearance-image-lightbox-img" alt="放大預覽">
             <p>前台顯示的樣子（正方形）。點任一處關閉。</p>
+        </div>
+    </div>
+
+    <!-- 會員管理「加入黑名單」確認視窗：姓名/Email 直接用列表已有的資料，
+         手機另外呼叫既有的 reveal=1 端點取得真正號碼（遮罩過的手機不能
+         直接拿去比對/寫入黑名單），備註原因選填。 -->
+    <div class="modal-overlay" id="blacklistMemberModal">
+        <div class="modal-content" style="max-width:420px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-user-slash"></i> 加入黑名單</h3>
+                <button class="close-btn" onclick="closeBlacklistMemberModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>姓名</label>
+                    <div id="blacklistMemberModalName" style="font-weight:700;">-</div>
+                </div>
+                <div class="form-group">
+                    <label>手機</label>
+                    <div id="blacklistMemberModalPhone">-</div>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <div id="blacklistMemberModalEmail">-</div>
+                </div>
+                <div class="form-group">
+                    <label>備註原因（選填）</label>
+                    <input type="text" id="blacklist-member-modal-reason" maxlength="100" placeholder="例如：多次惡意棄單">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeBlacklistMemberModal()">取消</button>
+                <button class="btn btn-danger" onclick="confirmBlacklistMember(this)"><i class="fa-solid fa-ban"></i> 加入黑名單</button>
+            </div>
         </div>
     </div>
 
@@ -11008,12 +11090,15 @@
                     <td>${maskFallback(member.displayName)}</td>
                     <td>${maskFallback(member.phoneMasked)}</td>
                     <td>${backendMemberLineBadge(member.lineLinked)}</td>
-                    <td>${backendMemberStatusBadge(member.status)}</td>
+                    <td>${backendMemberStatusBadge(member.status)}${member.isBlacklisted ? ' <span class="backend-member-pill off">黑名單</span>' : ''}</td>
                     <td>${Number(member.orderCount || 0).toLocaleString('zh-TW')}</td>
                     <td>${member.lastOrderAt ? storefrontDateTime(member.lastOrderAt) : '—'}</td>
                     <td style="text-align:center;"><div class="product-row-actions">
                         <button class="btn btn-sm btn-primary" type="button" onclick="openBackendMemberDetail('${escapeHtml(member.userId)}')"><i class="fa-solid fa-eye"></i> 詳情</button>
                         <button class="btn btn-sm ${member.status === 'disabled' ? 'btn-success' : 'btn-danger'}" type="button" onclick="updateBackendMemberStatus('${escapeHtml(member.userId)}', '${member.status === 'disabled' ? 'active' : 'disabled'}')">${member.status === 'disabled' ? '啟用' : '停用'}</button>
+                        ${member.isBlacklisted
+                            ? `<button class="btn btn-sm btn-secondary" type="button" onclick="unblacklistBackendMember('${escapeHtml(member.userId)}', '${escapeHtml(member.email)}')"><i class="fa-solid fa-ban"></i> 解除</button>`
+                            : `<button class="btn btn-sm btn-danger" type="button" onclick="openBlacklistMemberModal('${escapeHtml(member.userId)}')"><i class="fa-solid fa-user-slash"></i> 黑名單</button>`}
                     </div></td>
                 </tr>
             `).join('');
@@ -11105,6 +11190,115 @@
             } catch (error) {
                 console.error(error);
                 showToast('會員狀態更新失敗，請稍後再試', 'error')
+            }
+        }
+
+        // 會員管理「黑名單」按鈕：姓名/Email 直接用列表資料（list API 這次
+        // 多回傳 isBlacklisted，姓名/Email 本來就沒遮罩），手機是遮罩過的
+        // （既有隱私設計），所以另外呼叫既有的 reveal=1 端點取得真正號碼
+        // 再顯示在確認視窗裡，不會把真正手機放進列表資料或前端快取。
+        async function openBlacklistMemberModal(userId) {
+            const member = backendMembers.find(m => m.userId === userId);
+            if (!member) return;
+            const modal = document.getElementById('blacklistMemberModal');
+            if (!modal) return;
+            document.getElementById('blacklistMemberModalName').textContent = member.displayName || '(未命名)';
+            document.getElementById('blacklistMemberModalEmail').textContent = member.email || '-';
+            document.getElementById('blacklistMemberModalPhone').textContent = member.phoneMasked ? '讀取中…' : '（無手機）';
+            document.getElementById('blacklist-member-modal-reason').value = '';
+            modal.dataset.userId = userId;
+            modal.dataset.email = member.email || '';
+            modal.dataset.name = member.displayName || '';
+            modal.dataset.phone = '';
+            modal.classList.add('active');
+            if (!member.phoneMasked) return;
+            try {
+                const response = await fetch(`/api/backend/members/${encodeURIComponent(userId)}?reveal=1`, { cache: 'no-store' });
+                const result = await response.json().catch(() => null);
+                const phone = (response.ok && result?.ok) ? String(result.member?.profile?.phone || '') : '';
+                modal.dataset.phone = phone;
+                document.getElementById('blacklistMemberModalPhone').textContent = phone || '（無手機）';
+            } catch (error) {
+                console.error(error);
+                document.getElementById('blacklistMemberModalPhone').textContent = '讀取失敗';
+            }
+        }
+
+        function closeBlacklistMemberModal() {
+            document.getElementById('blacklistMemberModal')?.classList.remove('active');
+        }
+
+        async function confirmBlacklistMember(button) {
+            const modal = document.getElementById('blacklistMemberModal');
+            if (!modal) return;
+            const userId = modal.dataset.userId || '';
+            const name = modal.dataset.name || '';
+            const email = modal.dataset.email || '';
+            const phone = modal.dataset.phone || '';
+            const reason = (document.getElementById('blacklist-member-modal-reason')?.value || '').trim();
+            if (!phone && !email) {
+                showToast('這位會員沒有手機也沒有 Email，無法加入黑名單。', 'error');
+                return;
+            }
+            if (button) button.disabled = true;
+            try {
+                const response = await fetch('/api/backend/blacklist', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'add-manual', name, phone, email, reason })
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '加入失敗。');
+                showToast('已加入黑名單', 'success');
+                closeBlacklistMemberModal();
+                if (expandedBackendMemberId === userId) await openBackendMemberDetail(userId);
+                await loadBackendMembers(true);
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || '加入失敗，請稍後再試', 'error');
+            } finally {
+                if (button) button.disabled = false;
+            }
+        }
+
+        // 解除：先讀一次黑名單列表找出這個會員對應的紀錄 id（Email 先比對，
+        // 比對不到才去 reveal 手機再比對一次），找到才呼叫既有的 reset
+        // action（pair_key 相同的兩列會一起解除，沿用既有邏輯沒有另外
+        // 寫一套）。
+        async function unblacklistBackendMember(userId, email) {
+            const member = backendMembers.find(m => m.userId === userId);
+            const who = member?.displayName || email || '這位會員';
+            if (!confirm('確定要把' + who + '從黑名單解除嗎？')) return;
+            try {
+                const listResponse = await fetch('/api/backend/blacklist', { cache: 'no-store' });
+                const listResult = await listResponse.json().catch(() => null);
+                if (!listResponse.ok || !listResult?.ok) throw new Error(listResult?.error || '讀取黑名單失敗。');
+                const entries = Array.isArray(listResult.entries) ? listResult.entries : [];
+                const normalizedEmail = (email || '').trim().toLowerCase();
+                let match = entries.find(e => e.identityType === 'account' && e.identityValue === normalizedEmail);
+                if (!match && member?.phoneMasked) {
+                    const detailResponse = await fetch(`/api/backend/members/${encodeURIComponent(userId)}?reveal=1`, { cache: 'no-store' });
+                    const detailResult = await detailResponse.json().catch(() => null);
+                    const phone = (detailResponse.ok && detailResult?.ok) ? String(detailResult.member?.profile?.phone || '') : '';
+                    if (phone) match = entries.find(e => e.identityType === 'phone' && e.identityValue === phone);
+                }
+                if (!match) {
+                    showToast('找不到對應的黑名單紀錄。', 'error');
+                    return;
+                }
+                const resetResponse = await fetch('/api/backend/blacklist', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'reset', id: match.id })
+                });
+                const resetResult = await resetResponse.json().catch(() => null);
+                if (!resetResponse.ok || !resetResult?.ok) throw new Error(resetResult?.error || '解除失敗。');
+                showToast('已解除黑名單', 'success');
+                if (expandedBackendMemberId === userId) await openBackendMemberDetail(userId);
+                await loadBackendMembers(true);
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || '解除失敗，請稍後再試', 'error');
             }
         }
 
@@ -13828,6 +14022,8 @@
                     group.pickupFailedCount = Math.max(group.pickupFailedCount, entry.pickupFailedCount);
                     group.manualBlocked = group.manualBlocked || entry.manualBlocked;
                     if (!group.displayName && entry.displayName) group.displayName = entry.displayName;
+                    if (!group.blockedAt && entry.blockedAt) group.blockedAt = entry.blockedAt;
+                    if (!group.reason && entry.reason) group.reason = entry.reason;
                     if (new Date(entry.updatedAt) > new Date(group.updatedAt)) group.updatedAt = entry.updatedAt;
                     return;
                 }
@@ -13839,6 +14035,8 @@
                     atmExpiredCount: entry.atmExpiredCount,
                     pickupFailedCount: entry.pickupFailedCount,
                     manualBlocked: entry.manualBlocked,
+                    blockedAt: entry.blockedAt || '',
+                    reason: entry.reason || '',
                     updatedAt: entry.updatedAt,
                 };
                 groups.push(group);
@@ -13847,21 +14045,79 @@
             return groups;
         }
 
+        // 加入時間：手動加入顯示 blocked_at；自動達門檻（還沒手動列入但
+        // 計次已經到門檻）顯示 updated_at（「達門檻那次更新的時間」）；
+        // 都沒有則留空（手機版靠 :empty 整行省略，見 CSS）。
+        function blacklistBlockedAtDisplay(group, atmThreshold, pickupThreshold) {
+            if (group.manualBlocked) return group.blockedAt ? storefrontDateTime(group.blockedAt) : '';
+            if (group.atmExpiredCount >= atmThreshold || group.pickupFailedCount >= pickupThreshold) {
+                return group.updatedAt ? storefrontDateTime(group.updatedAt) : '';
+            }
+            return '';
+        }
+
+        function blacklistReasonDisplay(group, atmThreshold, pickupThreshold) {
+            if (group.manualBlocked) return group.reason || '';
+            const parts = [];
+            if (group.atmExpiredCount >= atmThreshold) parts.push('系統自動：ATM逾期');
+            if (group.pickupFailedCount >= pickupThreshold) parts.push('系統自動：包裹未取');
+            return parts.join('、');
+        }
+
+        // 三欄搜尋（姓名／手機／Email）：按「搜尋」才篩選，不是即時；填了
+        // 幾格比對幾格，且全部符合才顯示（AND），每格都是不分大小寫的
+        // 「包含」比對；手機比對前雙方都先正規化（去空白/連字號/括號，
+        // +886/886 轉 0 開頭），這樣查詢端打 0912-345-678 或資料是
+        // +886912345678 都能比對得到。
+        function blacklistSearchPhoneNormalize(value) {
+            let digits = String(value || '').trim().replace(/[\s\-()]/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('+886')) digits = '0' + digits.slice(4);
+            else if (digits.startsWith('886')) digits = '0' + digits.slice(3);
+            return digits.replace(/[^\d]/g, '');
+        }
+
+        function readBlacklistSearchFilters() {
+            return {
+                name: (document.getElementById('blacklist-search-name')?.value || '').trim().toLowerCase(),
+                phone: blacklistSearchPhoneNormalize(document.getElementById('blacklist-search-phone')?.value || ''),
+                email: (document.getElementById('blacklist-search-email')?.value || '').trim().toLowerCase(),
+            };
+        }
+
+        let blacklistActiveSearchFilters = { name: '', phone: '', email: '' };
+
+        function applyBlacklistSearch() {
+            blacklistActiveSearchFilters = readBlacklistSearchFilters();
+            renderBlacklistRows(blacklistEntriesCache);
+        }
+
+        function clearBlacklistSearch() {
+            ['blacklist-search-name', 'blacklist-search-phone', 'blacklist-search-email'].forEach(function(id) {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            blacklistActiveSearchFilters = { name: '', phone: '', email: '' };
+            renderBlacklistRows(blacklistEntriesCache);
+        }
+
         function renderBlacklistRows(entries) {
             blacklistEntriesCache = entries;
             const tbody = document.getElementById('blacklist-tbody');
             if (!tbody) return;
             const groups = groupBlacklistEntries(entries);
-            const keyword = (document.getElementById('blacklist-search')?.value || '').trim().toLowerCase();
-            const filtered = keyword
+            const filters = blacklistActiveSearchFilters;
+            const hasFilter = Boolean(filters.name || filters.phone || filters.email);
+            const filtered = hasFilter
                 ? groups.filter(function(g) {
-                    return (g.displayName || '').toLowerCase().includes(keyword) ||
-                        (g.phone || '').toLowerCase().includes(keyword) ||
-                        (g.email || '').toLowerCase().includes(keyword);
+                    if (filters.name && !(g.displayName || '').toLowerCase().includes(filters.name)) return false;
+                    if (filters.phone && !blacklistSearchPhoneNormalize(g.phone).includes(filters.phone)) return false;
+                    if (filters.email && !(g.email || '').toLowerCase().includes(filters.email)) return false;
+                    return true;
                 })
                 : groups;
             if (!filtered.length) {
-                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);">' + (keyword ? '沒有符合搜尋的紀錄' : '目前沒有任何計次紀錄') + '</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--text-muted);">' + (hasFilter ? '找不到符合的黑名單' : '目前沒有任何計次紀錄') + '</td></tr>';
                 return;
             }
             const atmThreshold = blacklistThresholdsCache.atmExpiredThreshold || 3;
@@ -13871,13 +14127,17 @@
                 const statusHtml = blocked
                     ? '<span style="color:#dc2626;font-weight:700;">已列入' + (group.manualBlocked ? '（手動）' : '') + '</span>'
                     : '<span style="color:var(--text-muted);">觀察中</span>';
-                const updated = group.updatedAt ? new Date(group.updatedAt).toLocaleString('zh-TW', { hour12: false }) : '-';
+                const updated = group.updatedAt ? storefrontDateTime(group.updatedAt) : '-';
+                const blockedAtText = blacklistBlockedAtDisplay(group, atmThreshold, pickupThreshold);
+                const reasonText = blacklistReasonDisplay(group, atmThreshold, pickupThreshold);
                 return '<tr>' +
                     '<td>' + (group.displayName ? escapeHtml(group.displayName) : '<span style="color:var(--text-muted);">-</span>') + '</td>' +
                     '<td>' + (group.phone ? escapeHtml(group.phone) : '<span style="color:var(--text-muted);">-</span>') + '</td>' +
                     '<td>' + (group.email ? escapeHtml(group.email) : '<span style="color:var(--text-muted);">-</span>') + '</td>' +
                     '<td style="text-align:center;">' + group.atmExpiredCount + '</td>' +
                     '<td style="text-align:center;">' + group.pickupFailedCount + '</td>' +
+                    '<td>' + escapeHtml(blockedAtText) + '</td>' +
+                    '<td>' + escapeHtml(reasonText) + '</td>' +
                     '<td style="text-align:center;">' + statusHtml + '</td>' +
                     '<td>' + escapeHtml(updated) + '</td>' +
                     '<td style="text-align:center;"><button class="btn btn-secondary" type="button" onclick="resetBlacklistEntry(\'' + group.id + '\', this)">手動解除</button></td>' +
@@ -13899,7 +14159,7 @@
                 renderBlacklistRows(Array.isArray(result.entries) ? result.entries : []);
             } catch (error) {
                 console.error(error);
-                if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);">讀取失敗</td></tr>';
+                if (tbody) tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--text-muted);">讀取失敗</td></tr>';
                 showToast(error.message || '黑名單讀取失敗', 'error');
             }
         }
@@ -13937,16 +14197,124 @@
             }
         }
 
-        async function addManualBlacklist(button) {
+        // 自動帶入：輸入姓名／手機／Email 失焦，或按「帶入」按鈕，就向
+        // /api/backend/blacklist/lookup 查會員資料。查到 1 筆直接帶入其他
+        // 欄位；查到多筆（目前只有姓名查詢才可能，最多 10 筆）列出清單讓
+        // 使用者挑；查不到就記下「這次查過、沒有命中」，送出時用這個狀態
+        // 決定要不要跳「查無此會員，仍要加入嗎？」的確認。欄位被使用者
+        // 重新打字時（oninput）要清掉這個狀態，避免帶著舊的「已確認是
+        // 會員」狀態送出跟畫面不一致的資料。
+        let blacklistManualLookupState = { matched: false, checked: false };
+        let blacklistManualMatches = [];
+
+        function resetBlacklistManualLookupState() {
+            blacklistManualLookupState = { matched: false, checked: false };
+            hideBlacklistManualMatches();
+        }
+
+        function hideBlacklistManualMatches() {
+            const box = document.getElementById('blacklist-manual-matches');
+            if (box) { box.innerHTML = ''; box.style.display = 'none'; }
+            blacklistManualMatches = [];
+        }
+
+        function applyBlacklistManualMatch(match) {
+            const nameEl = document.getElementById('blacklist-manual-name');
+            const phoneEl = document.getElementById('blacklist-manual-phone');
+            const emailEl = document.getElementById('blacklist-manual-email');
+            if (nameEl && match.name) nameEl.value = match.name;
+            if (phoneEl && match.phone) phoneEl.value = match.phone;
+            if (emailEl && match.email) emailEl.value = match.email;
+            hideBlacklistManualMatches();
+            blacklistManualLookupState = { matched: true, checked: true };
+        }
+
+        function selectBlacklistManualMatch(index) {
+            const match = blacklistManualMatches[index];
+            if (match) applyBlacklistManualMatch(match);
+        }
+
+        function showBlacklistManualMatches(matches) {
+            blacklistManualMatches = matches;
+            const box = document.getElementById('blacklist-manual-matches');
+            if (!box) return;
+            if (!matches.length) { hideBlacklistManualMatches(); return; }
+            box.innerHTML = '<div style="font-size:0.76rem;color:var(--text-muted);margin-bottom:0.2rem;">找到多筆，請選擇：</div>' +
+                matches.map(function(m, i) {
+                    return '<button type="button" class="blacklist-manual-match-item" onclick="selectBlacklistManualMatch(' + i + ')">' +
+                        escapeHtml(m.name || '(未命名)') + '　' + escapeHtml(m.phone || '-') + '　' + escapeHtml(m.email || '-') +
+                        '</button>';
+                }).join('');
+            box.style.display = 'flex';
+        }
+
+        async function blacklistManualLookup(field) {
             const nameEl = document.getElementById('blacklist-manual-name');
             const phoneEl = document.getElementById('blacklist-manual-phone');
             const emailEl = document.getElementById('blacklist-manual-email');
             const name = (nameEl?.value || '').trim();
             const phone = (phoneEl?.value || '').trim();
             const email = (emailEl?.value || '').trim();
+
+            let body = null;
+            if (field === 'email' && email) body = { email };
+            else if (field === 'phone' && phone) body = { phone };
+            else if (field === 'name' && name) body = { name };
+            if (!body) return;
+
+            try {
+                const response = await fetch('/api/backend/blacklist/lookup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) {
+                    blacklistManualLookupState = { matched: false, checked: true };
+                    return;
+                }
+                const matches = Array.isArray(result.matches) ? result.matches : [];
+                if (matches.length === 1) {
+                    applyBlacklistManualMatch(matches[0]);
+                } else if (matches.length > 1) {
+                    showBlacklistManualMatches(matches);
+                    blacklistManualLookupState = { matched: false, checked: true };
+                } else {
+                    hideBlacklistManualMatches();
+                    blacklistManualLookupState = { matched: false, checked: true };
+                }
+            } catch (error) {
+                console.error('黑名單會員查詢失敗', error);
+            }
+        }
+
+        function blacklistManualLookupActiveField() {
+            const email = (document.getElementById('blacklist-manual-email')?.value || '').trim();
+            const phone = (document.getElementById('blacklist-manual-phone')?.value || '').trim();
+            const name = (document.getElementById('blacklist-manual-name')?.value || '').trim();
+            if (email) blacklistManualLookup('email');
+            else if (phone) blacklistManualLookup('phone');
+            else if (name) blacklistManualLookup('name');
+            else showToast('請先輸入姓名、手機或 Email 其中一項。', 'error');
+        }
+
+        async function addManualBlacklist(button) {
+            const nameEl = document.getElementById('blacklist-manual-name');
+            const phoneEl = document.getElementById('blacklist-manual-phone');
+            const emailEl = document.getElementById('blacklist-manual-email');
+            const reasonEl = document.getElementById('blacklist-manual-reason');
+            const name = (nameEl?.value || '').trim();
+            const phone = (phoneEl?.value || '').trim();
+            const email = (emailEl?.value || '').trim();
+            const reason = (reasonEl?.value || '').trim();
             if (!phone && !email) {
                 showToast('請至少輸入手機號碼或 Email。', 'error');
                 return;
+            }
+            // 查無此會員：允許使用者自行輸入的手機／Email 直接加入（預防
+            // 尚未註冊的人），但要先跟使用者確認一次。
+            if (!blacklistManualLookupState.matched) {
+                if (!confirm('查無此會員，仍要加入黑名單嗎？')) return;
             }
             const who = name || phone || email;
             if (!confirm('確定要把' + who + '加入黑名單嗎？加入後無法結帳。')) return;
@@ -13955,13 +14323,15 @@
                 const response = await fetch('/api/backend/blacklist', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'add-manual', name, phone, email })
+                    body: JSON.stringify({ action: 'add-manual', name, phone, email, reason })
                 });
                 const result = await response.json().catch(() => null);
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '加入失敗。');
                 if (nameEl) nameEl.value = '';
                 if (phoneEl) phoneEl.value = '';
                 if (emailEl) emailEl.value = '';
+                if (reasonEl) reasonEl.value = '';
+                resetBlacklistManualLookupState();
                 showToast('已加入黑名單', 'success');
                 loadBlacklist();
             } catch (error) {
