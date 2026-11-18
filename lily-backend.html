@@ -1158,6 +1158,30 @@
         .appearance-date-picker-popover.active { display: block; }
         .appearance-date-picker-popover h4 { margin: 0 0 0.75rem; font-size: 0.95rem; font-weight: 700; color: var(--primary-color); }
         .appearance-date-picker-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.85rem; }
+        /* 公告內容手機版摘要列（排序徽章＋標題＋展開箭頭）：桌機版預設
+           不顯示，只在 ≤720px 那個區塊改成 display:flex（見下面），桌機
+           維持原本「全部展開、沒有摘要列」的樣子。 */
+        .appearance-mobile-summary-toggle { display: none; }
+        /* 黑名單桌機版表頭：欄位變多（新增 Email／拿掉類型）後欄位變窄，
+           中文表頭沒有空白可斷行，CJK 預設還是會逐字換行變得很醜，這裡
+           讓表頭維持單行，欄寬改由瀏覽器自動依內容加寬（table-layout
+           還是預設的 auto，不影響其他頁面）。 */
+        .blacklist-table th { white-space: nowrap; }
+        /* 黑名單桌機版欄位變多（姓名／手機／Email 都不換行）在較窄的桌機
+           寬度可能會比外層卡片寬，這裡讓外層改成可以橫向捲動而不是隱藏
+           裁切（.table-wrapper 預設 overflow:hidden，只在這張表這裡改成
+           auto，不影響其他頁面的 .table-wrapper）。 */
+        .table-wrapper:has(.blacklist-table) { overflow-x: auto; }
+        @media (min-width: 721px) {
+            .blacklist-table td:nth-child(1),
+            .blacklist-table td:nth-child(6),
+            .blacklist-table td:nth-child(7),
+            .blacklist-table td:nth-child(8) { white-space: nowrap; }
+        }
+        .appearance-image-lightbox { position: fixed; inset: 0; z-index: 6500; display: none; place-items: center; background: rgba(40, 25, 35, 0.55); padding: 1.5rem; cursor: zoom-out; }
+        .appearance-image-lightbox.open { display: grid; }
+        .appearance-image-lightbox-box { background: var(--surface-color); border-radius: 1.1rem; padding: 0.9rem; text-align: center; font-size: 0.78rem; color: var(--text-muted); max-width: 320px; width: 100%; }
+        .appearance-image-lightbox-box img { width: 100%; aspect-ratio: 1; border-radius: 0.85rem; margin-bottom: 0.5rem; border: 1px solid var(--border-color); object-fit: cover; display: block; }
         #section-brand-management[data-appearance-tab="brand"] .brand-settings-grid > .brand-setting-card:nth-child(n+2) { display: none; }
         #section-brand-management[data-appearance-tab="assets"] .brand-settings-grid > .brand-setting-card:nth-child(1),
         #section-brand-management[data-appearance-tab="assets"] .brand-settings-grid > .brand-setting-card:nth-child(4),
@@ -1743,6 +1767,140 @@
                自動收成 1 欄不需要再疊 !important）／.site-feature-flag-list
                （本身是 flex 不是 grid，grid-template-columns 對它無效），
                兩邊都是死規則，這輪一併清掉。 */
+
+            /* 這輪（後台手機版面第二輪）通用：欄位標籤裡的括號補充文字
+               （例如「維護開始（台灣時間，可留空）」）手機版隱藏，只留
+               前面的主標籤字；桌機版不受影響（這條只在 720px 以下生效）。
+               這個 class 這輪在好幾頁共用。 */
+            .mobile-hide-note { display: none; }
+
+            /* 網站功能開關：手機版隱藏說明灰字（G3），維護開始/結束兩個
+               欄位維持同一行並排（蓋掉上面 860px 那條改回直向堆疊的
+               規則），整體列距收緊。 */
+            .site-feature-flag-desc { display: none; }
+            .site-feature-flag-list { padding: 0 0.5rem; }
+            .site-feature-flag-table-row { padding: 0.7rem 0; gap: 0.5rem; }
+            .site-feature-flag-col-main { gap: 0.5rem; }
+            .site-feature-flag-col-maintenance { flex-direction: row !important; gap: 0.3rem; }
+            .site-feature-flag-col-maintenance input[type="datetime-local"] { padding: 0.3rem 0.2rem; font-size: 0.68rem; }
+            .site-feature-flag-col-message textarea { min-height: 2.2rem; font-size: 0.78rem; }
+
+            /* 黑名單：桌機版的 8 欄表格在手機上改成卡片（跟訂單/會員表同一套
+               CSS Grid 技巧，不動 JS render function，只動版面），姓名＋狀態
+               同一行，手機／Email 各自一行，兩個計次同一行並排，最後是
+               一顆滿版的「手動解除」按鈕。用 .blacklist-table 這個專屬 class
+               限定範圍，不會影響其他共用 .table-wrapper 的頁面。 */
+            .table-wrapper .blacklist-table { min-width: 0; width: 100%; border-collapse: separate; border-spacing: 0; }
+            .blacklist-table thead { display: none; }
+            .blacklist-table tbody tr {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                grid-template-areas: "name status" "phone phone" "email email" "count1 count2" "updated updated" "actions actions";
+                gap: 0.3rem 0.5rem;
+                padding: 0.75rem 0.85rem;
+                margin-bottom: 0.6rem;
+                border: 1px solid var(--border-color);
+                border-radius: 0.85rem;
+                background: var(--surface-color);
+            }
+            .blacklist-table tbody tr:last-child { margin-bottom: 0; }
+            .blacklist-table td { border: none !important; padding: 0 !important; }
+            .blacklist-table td:nth-child(1) { grid-area: name; font-weight: 700; }
+            .blacklist-table td:nth-child(2) { grid-area: phone; }
+            .blacklist-table td:nth-child(2)::before { content: "手機："; color: var(--text-muted); }
+            .blacklist-table td:nth-child(3) { grid-area: email; word-break: break-all; }
+            .blacklist-table td:nth-child(3)::before { content: "Email："; color: var(--text-muted); }
+            .blacklist-table td:nth-child(4) { grid-area: count1; font-size: 0.78rem; text-align: left !important; }
+            .blacklist-table td:nth-child(4)::before { content: "ATM逾期："; color: var(--text-muted); }
+            .blacklist-table td:nth-child(5) { grid-area: count2; font-size: 0.78rem; text-align: left !important; }
+            .blacklist-table td:nth-child(5)::before { content: "包裹未取："; color: var(--text-muted); }
+            .blacklist-table td:nth-child(6) { grid-area: status; text-align: right !important; font-size: 0.78rem; }
+            .blacklist-table td:nth-child(7) { grid-area: updated; font-size: 0.72rem; color: var(--text-muted); }
+            .blacklist-table td:nth-child(8) { grid-area: actions; margin-top: 0.3rem; }
+            .blacklist-table td:nth-child(8) .btn { width: 100%; }
+            .blacklist-table .empty-state,
+            .blacklist-table tbody tr:has(td[colspan]) { display: block; padding: 1rem; }
+
+            /* 品牌管理：說明灰字（G3）全部隱藏——每個 .brand-setting-card
+               標題下面那段純說明文字、每個 appearance-card-header 裡的
+               說明文字都算。警告／不可逆動作這幾個地方目前都沒有，所以
+               不用額外保留名單。 */
+            .brand-setting-card > p,
+            .appearance-card-header > div > p { display: none; }
+
+            /* 品牌管理最上層 4 個分頁（LOGO／首頁／圖片／聯絡）手機版不能
+               橫滑（G1），改成 4 等分格狀排滿一行，蓋掉桌機版
+               overflow-x:auto 橫向捲動＋固定寬度按鈕的寫法。 */
+            .appearance-nav { display: grid; grid-template-columns: repeat(4, 1fr); overflow-x: visible; gap: 0.4rem; padding: 0.5rem; }
+            .appearance-nav button { flex-basis: auto; min-height: 36px; padding: 0.5rem 0.3rem; font-size: 0.78rem; }
+
+            /* 子分頁（公告內容／Banner／導覽列）膠囊改小圓角長方形，
+               只在手機生效，桌機維持原來的全圓膠囊（.appearance-subnav
+               button 本身的 border-radius:999px 這條不動，這裡只是
+               手機覆蓋）。 */
+            .appearance-subnav { overflow-x: visible; flex-wrap: nowrap; }
+            .appearance-subnav button { border-radius: 0.5rem; flex: 1 1 0; padding: 0.5rem 0.4rem; font-size: 0.8rem; }
+
+            /* LOGO：商店名稱／英文品牌名稱手機版同一行各半（.brand-name-row
+               預設 display:contents，桌機完全不受影響，子元素就跟原來一樣
+               直接是 .brand-setting-card 的子項、各自佔一整行）。 */
+            .brand-name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+
+            /* LOGO 圖庫：每個縮圖改正方形＋全圓（含無圖佔位），卡片其餘
+               內容（狀態文字、保存/刪除按鈕）維持不變，不刪功能。 */
+            .brand-logo-gallery { grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+            .brand-logo-thumb { height: auto; aspect-ratio: 1; border-radius: 50%; }
+
+            /* 公告內容：手機版用「排序徽章＋標題＋展開箭頭」一行摘要取代
+               原本的卡片標頭，detail 區塊預設收合、展開後才看到完整欄位。
+               桌機版 .appearance-mobile-summary-toggle 預設 display:none、
+               .announcement-detail-grid 永遠顯示，兩條規則只在這個
+               ≤720px 區塊生效，桌機完全不受影響。 */
+            /* 刪除按鈕保留（不能因為收合就少功能），只隱藏「公告 N」這個
+               純序號標籤文字，標頭改成只靠右顯示刪除鈕。 */
+            #site-announcement-list .appearance-card-header { justify-content: flex-end; padding-bottom: 0.3rem; }
+            #site-announcement-list .appearance-card-header > .appearance-card-title { display: none; }
+            .appearance-mobile-summary-toggle {
+                display: flex; align-items: center; gap: 0.5rem; width: 100%;
+                border: 0; background: transparent; padding: 0.2rem 0; cursor: pointer; text-align: left;
+            }
+            .appearance-mobile-summary-badge { flex: 0 0 auto; min-width: 22px; height: 22px; border-radius: 0.4rem; background: var(--sidebar-active); color: var(--primary-color); font-weight: 700; font-size: 0.75rem; display: grid; place-items: center; }
+            .appearance-mobile-summary-title { flex: 1; min-width: 0; font-size: 0.85rem; font-weight: 700; color: var(--text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .appearance-chev { flex: 0 0 auto; color: var(--text-muted); font-size: 0.75rem; }
+            .announcement-detail-grid:not(.is-expanded) { display: none; }
+
+            /* Banner：縮圖改圓角正方形並佔 2 列高，右邊第一行標題＋箭頭、
+               第二行排序／狀態／刪除（刪除推到最右）。用既有的 5 個子
+               元素（縮圖／標題＋排序的 div／狀態 pill／刪除／展開按鈕），
+               把「標題＋排序」那個 div 用 display:contents 拆開變成直接
+               子項，才能各自分配 grid-area——跟訂單表那套技巧一樣，只動
+               CSS 不動 render function 的 JS 邏輯。 */
+            .appearance-collapse-summary {
+                grid-template-columns: 64px minmax(0,1fr) auto auto;
+                grid-template-areas: "thumb title title chev" "thumb sort pill del";
+                gap: 0.4rem 0.5rem;
+            }
+            .appearance-collapse-summary > .appearance-image-preview { grid-area: thumb; width: 64px; height: 64px; aspect-ratio: 1; border-radius: 0.9rem; }
+            .appearance-collapse-summary > div:nth-child(2) { display: contents; }
+            .appearance-collapse-summary > div:nth-child(2) > .appearance-card-title { grid-area: title; align-self: center; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .appearance-collapse-summary > div:nth-child(2) > div:last-child { grid-area: sort; align-self: center; margin-top: 0 !important; }
+            .appearance-collapse-summary > .appearance-status-pill { grid-area: pill; justify-self: start; padding: 0.3rem 0.55rem; font-size: 0.7rem; }
+            .appearance-collapse-summary > .appearance-danger-small { grid-area: del; justify-self: end; padding: 0.3rem 0.55rem; font-size: 0.7rem; }
+            .appearance-collapse-summary > .appearance-toggle-button { grid-area: chev; justify-self: end; align-self: start; padding: 0.2rem; background: transparent; border: 0; }
+            .appearance-collapse-summary > .appearance-toggle-button .toggle-label { display: none; }
+
+            /* 導覽列：手機版還原成跟樣張一樣的單行（把手／名稱／狀態／
+               上下箭頭都在同一行），蓋掉前面既有 920px 那條會拆成兩行的
+               規則；欄位標頭（導覽名稱／狀態／備用排序）純說明文字隱藏。 */
+            .appearance-nav-list > div:first-child { display: none !important; }
+            .appearance-nav-row {
+                grid-template-columns: 28px minmax(0,1fr) auto auto auto !important;
+                gap: 0.4rem; padding: 0.55rem 0.65rem;
+            }
+            .appearance-nav-row .appearance-status-pill { grid-column: auto !important; justify-self: auto !important; font-size: 0.68rem; padding: 0.28rem 0.5rem; }
+            .appearance-nav-order-buttons { grid-column: auto !important; justify-self: auto !important; }
+            .appearance-nav-label { font-size: 0.82rem; }
+            .appearance-drag-handle { width: 28px; height: 28px; font-size: 0.85rem; }
         }
 
         /* 匯款紀錄頁改版——這輪新增的版面只在這個頁籤生效（用
@@ -1806,7 +1964,10 @@
                 </div>
                 <div class="submenu open">
                     <div class="submenu-item" data-module-item-key="data-overview" onclick="openTab('data-overview', '數據總覽')">數據總覽</div>
-                    <div class="submenu-item" data-module-item-key="exchange-rates" onclick="openTab('exchange-rates', '匯率報表')">匯率報表</div>
+                    <!-- 匯率報表選單項目這輪移除（只是展示用的即時匯率表，沒有任何
+                         其他模組引用，程式碼／#section-exchange-rates／
+                         initExchangeRates()／fetchExchangeRates() 都保留，只是
+                         選單不再顯示、沒有入口可以點進去）。 -->
                     <div class="submenu-item" data-module-item-key="brand-management" onclick="openTab('brand-management', '品牌管理')">品牌管理</div>
                     <div class="submenu-item" data-module-item-key="site-feature-flags" onclick="openTab('site-feature-flags', '網站功能開關')">網站功能開關</div>
                     <div class="submenu-item" data-module-item-key="shipping-settings" onclick="openTab('shipping-settings', '運費設定')">運費設定</div>
@@ -2976,16 +3137,17 @@
                 </div>
                 <div class="appearance-center">
                 <div class="appearance-nav">
-                    <button type="button" class="active" data-appearance-nav="brand" onclick="switchAppearanceTab('brand')">&#21697;&#29260;&#35672;&#21029;</button>
-                    <button type="button" data-appearance-nav="home" onclick="switchAppearanceTab('home')">&#39318;&#38913;&#20839;&#23481;</button>
-                    <button type="button" data-appearance-nav="assets" onclick="switchAppearanceTab('assets')">&#22294;&#29255;&#32032;&#26448;</button>
-                    <button type="button" data-appearance-nav="info" onclick="switchAppearanceTab('info')">&#32178;&#31449;&#36039;&#35338;</button>
+                    <button type="button" class="active" data-appearance-nav="brand" onclick="switchAppearanceTab('brand')">LOGO</button>
+                    <button type="button" data-appearance-nav="home" onclick="switchAppearanceTab('home')">首頁</button>
+                    <button type="button" data-appearance-nav="assets" onclick="switchAppearanceTab('assets')">圖片</button>
+                    <button type="button" data-appearance-nav="info" onclick="switchAppearanceTab('info')">聯絡</button>
                 </div>
                 <div class="appearance-scroll-panel">
                 <div class="brand-settings-grid">
                     <div class="brand-setting-card">
                         <h3><i class="fa-solid fa-circle-nodes" style="color: var(--primary-color);"></i> 品牌LOGO設定</h3>
-                        <p>設定後會套用到前端網站首頁左上方的品牌圖案。</p>
+                        <p class="mobile-hide-note">設定後會套用到前端網站首頁左上方的品牌圖案。</p>
+                        <div class="brand-name-row">
                         <div class="form-group">
                             <label>商店名稱</label>
                             <input type="text" id="brand-store-name" placeholder="小企鵝選物" oninput="updateBrandStoreName(this.value)">
@@ -2993,6 +3155,7 @@
                         <div class="form-group">
                             <label>英文品牌名稱</label>
                             <input type="text" id="brand-store-name-en" placeholder="KOPENGUIN SELECT SHOP" oninput="updateBrandStoreNameEn(this.value)">
+                        </div>
                         </div>
                         <div class="form-group">
                             <label>LOGO 圖片</label>
@@ -3247,7 +3410,7 @@
                         </div>
                     </div>
                     <div class="brand-setting-card" style="max-width:none;padding:1rem 1.25rem;">
-                        <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .75rem;margin-bottom:.6rem;"><h3 style="margin:0;"><i class="fa-solid fa-user-slash" style="color: var(--primary-color);"></i> 手動加入黑名單</h3><span style="font-size:.85rem;color:var(--text-muted);">用手機號碼封鎖，立刻無法結帳；名字只供辨認，不參與比對。</span></div>
+                        <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .75rem;margin-bottom:.6rem;"><h3 style="margin:0;"><i class="fa-solid fa-user-slash" style="color: var(--primary-color);"></i> 手動加入黑名單</h3><span style="font-size:.85rem;color:var(--text-muted);">手機、Email 至少填一個，立刻無法結帳；名字只供辨認，不參與比對。</span></div>
                         <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;">
                             <div class="form-group" style="flex:1;min-width:110px;margin:0;">
                                 <label>名字（選填）</label>
@@ -3257,16 +3420,24 @@
                                 <label>手機號碼</label>
                                 <input type="tel" id="blacklist-manual-phone" maxlength="20" placeholder="0912345678">
                             </div>
+                            <div class="form-group" style="flex:1;min-width:110px;margin:0;">
+                                <label>Email（選填）</label>
+                                <input type="email" id="blacklist-manual-email" maxlength="200" placeholder="example@mail.com">
+                            </div>
                             <button class="btn btn-primary" type="button" onclick="addManualBlacklist(this)"><i class="fa-solid fa-ban"></i> 加入黑名單</button>
                         </div>
                     </div>
                 </div>
-                <div class="table-wrapper" style="margin-top: 1rem;">
-                    <table>
+                <div class="form-group" style="max-width:320px;margin:1rem 0 0;">
+                    <input type="text" id="blacklist-search" placeholder="搜尋姓名／手機／Email" oninput="renderBlacklistRows(blacklistEntriesCache)">
+                </div>
+                <div class="table-wrapper" style="margin-top: 0.5rem;">
+                    <table class="blacklist-table">
                         <thead>
                             <tr>
-                                <th>帳號／手機</th>
-                                <th>類型</th>
+                                <th>姓名</th>
+                                <th>手機</th>
+                                <th>Email</th>
                                 <th style="text-align:center;">ATM 逾期次數</th>
                                 <th style="text-align:center;">包裹未取次數</th>
                                 <th style="text-align:center;">狀態</th>
@@ -3275,7 +3446,7 @@
                             </tr>
                         </thead>
                         <tbody id="blacklist-tbody">
-                            <tr><td colspan="7" style="text-align:center;color:var(--text-muted);">載入中…</td></tr>
+                            <tr><td colspan="8" style="text-align:center;color:var(--text-muted);">載入中…</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -4766,6 +4937,15 @@
         </section>
     </div>
 
+    <!-- Banner 縮圖放大預覽（只在手機寬度點縮圖才會打開，見
+         openBannerImageLightbox()），點畫面任何地方關閉。 -->
+    <div class="appearance-image-lightbox" id="appearance-image-lightbox" onclick="closeBannerImageLightbox()">
+        <div class="appearance-image-lightbox-box">
+            <img id="appearance-image-lightbox-img" alt="放大預覽">
+            <p>前台顯示的樣子（正方形）。點任一處關閉。</p>
+        </div>
+    </div>
+
     <script>
         let backendToastTimer = null;
 
@@ -5034,6 +5214,7 @@
         let siteAnnouncements = [];
         let siteBanners = [];
         let expandedSiteBannerIds = new Set();
+        let expandedSiteAnnouncementIds = new Set();
         let homeAppearanceTab = 'announcements';
         let appearanceDatePickerState = null;
         let siteNavigation = [
@@ -9443,6 +9624,25 @@
             switchHomeAppearanceTab(homeAppearanceTab);
         }
 
+        function siteAnnouncementSummaryHtml(announcement, index) {
+            const expanded = expandedSiteAnnouncementIds.has(announcement.id);
+            const title = announcement.name || announcement.text || `公告 ${index + 1}`;
+            return `
+                <button class="appearance-mobile-summary-toggle" type="button" onclick="toggleSiteAnnouncementExpanded(${index})">
+                    <span class="appearance-mobile-summary-badge">${Number(announcement.sortOrder || index)}</span>
+                    <span class="appearance-mobile-summary-title">${escapeHtml(title)}</span>
+                    <span class="appearance-chev">${expanded ? '▲' : '▼'}</span>
+                </button>
+            `;
+        }
+
+        // 手機版用「排序徽章＋標題＋展開箭頭」一行摘要（跟 Banner 同一套
+        // expandedSiteAnnouncementIds 收合機制），桌機版完全不受影響：
+        // .appearance-mobile-summary-toggle 預設 display:none，detail grid
+        // 只在 ≤720px 媒體查詢裡才會依 is-expanded 決定要不要隱藏（見下面
+        // CSS），desktop 永遠維持原本「全部展開」的樣子。排序欄位這輪移到
+        // compact-grid 第一個（桌機＋手機都生效，是這輪唯一明列允許的
+        // 桌機改動）。
         function renderSiteAnnouncementList() {
             const list = document.getElementById('site-announcement-list');
             if (!list) return;
@@ -9451,15 +9651,18 @@
                 list.innerHTML = '<div class="appearance-row-card" style="color:var(--text-muted);font-size:0.85rem;">目前沒有公告，點「新增公告」建立第一筆。</div>';
                 return;
             }
-            list.innerHTML = siteAnnouncements.map((announcement, index) => `
+            list.innerHTML = siteAnnouncements.map((announcement, index) => {
+                const expanded = expandedSiteAnnouncementIds.has(announcement.id);
+                return `
                 <div class="appearance-row-card">
                     <div class="appearance-card-header">
                         <span class="appearance-card-title">公告 ${index + 1}</span>
                         <button class="appearance-danger-small" type="button" onclick="deleteSiteAnnouncement(${index})"><i class="fa-regular fa-trash-can"></i> 刪除</button>
                     </div>
-                    <div class="appearance-compact-grid">
-                        <div class="form-group"><label>公告名稱／備註</label><input type="text" value="${escapeHtml(announcement.name || '')}" onchange="updateSiteAnnouncement(${index}, 'name', this.value)"></div>
+                    ${siteAnnouncementSummaryHtml(announcement, index)}
+                    <div class="appearance-compact-grid announcement-detail-grid ${expanded ? 'is-expanded' : ''}">
                         <div class="form-group"><label>排序</label><input type="number" value="${Number(announcement.sortOrder || index)}" onchange="updateSiteAnnouncement(${index}, 'sortOrder', this.value)"></div>
+                        <div class="form-group"><label>公告名稱／備註</label><input type="text" value="${escapeHtml(announcement.name || '')}" onchange="updateSiteAnnouncement(${index}, 'name', this.value)"></div>
                         <div class="form-group wide"><label>公告文字</label><input type="text" value="${escapeHtml(announcement.text || '')}" onchange="updateSiteAnnouncement(${index}, 'text', this.value)"></div>
                         <div class="form-group wide"><label>公告連結</label><input type="url" value="${escapeHtml(announcement.href || '')}" placeholder="https://" onchange="updateSiteAnnouncement(${index}, 'href', this.value)"></div>
                         <div class="form-group"><label>是否顯示</label><select onchange="updateSiteAnnouncement(${index}, 'enabled', this.value === 'true')"><option value="true" ${announcement.enabled ? 'selected' : ''}>顯示</option><option value="false" ${!announcement.enabled ? 'selected' : ''}>停用</option></select></div>
@@ -9469,7 +9672,16 @@
                         </div>
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
+        }
+
+        function toggleSiteAnnouncementExpanded(index) {
+            const id = siteAnnouncements[index]?.id;
+            if (!id) return;
+            if (expandedSiteAnnouncementIds.has(id)) expandedSiteAnnouncementIds.delete(id);
+            else expandedSiteAnnouncementIds.add(id);
+            renderSiteAnnouncementList();
         }
 
         function renderSiteBannerList() {
@@ -9518,19 +9730,40 @@
             `).join('');
         }
 
+        // 手機版縮圖改圓角正方形＋可點擊放大預覽（前台 Banner 本來就是
+        // aspect-square，這裡縮圖改正方形是為了貼近前台實際比例）；放大
+        // 預覽只在手機寬度（≤720px）才會觸發，桌機點縮圖維持原樣（沒有
+        //任何 onclick 行為），不影響桌機操作。展開按鈕的文字（收合/展開）
+        // 包成 span，手機版只隱藏文字留下箭頭符號（G2），桌機版文字＋符號
+        // 都維持原樣不變。
+        function openBannerImageLightbox(imageUrl) {
+            if (!imageUrl) return;
+            if (!window.matchMedia('(max-width: 720px)').matches) return;
+            const overlay = document.getElementById('appearance-image-lightbox');
+            const img = document.getElementById('appearance-image-lightbox-img');
+            if (!overlay || !img) return;
+            img.src = imageUrl;
+            overlay.classList.add('open');
+        }
+
+        function closeBannerImageLightbox() {
+            const overlay = document.getElementById('appearance-image-lightbox');
+            if (overlay) overlay.classList.remove('open');
+        }
+
         function siteBannerSummaryHtml(banner, index) {
             const image = banner.desktopImageUrl || banner.mobileImageUrl || '';
             const expanded = expandedSiteBannerIds.has(banner.id);
             return `
                 <div class="appearance-collapse-summary">
-                    <div class="appearance-image-preview">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(banner.name || 'Banner')} 縮圖">` : '<i class="fa-regular fa-image"></i>'}</div>
+                    <div class="appearance-image-preview" ${image ? `onclick="openBannerImageLightbox('${escapeHtml(image)}')"` : ''}>${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(banner.name || 'Banner')} 縮圖">` : '<i class="fa-regular fa-image"></i>'}</div>
                     <div>
                         <div class="appearance-card-title">${escapeHtml(banner.name || `Banner ${index + 1}`)}</div>
                         <div style="font-size:0.76rem;color:var(--text-muted);margin-top:0.25rem;">排序 ${Number(banner.sortOrder || index)}</div>
                     </div>
                     <button class="appearance-status-pill ${banner.enabled ? 'on' : 'off'}" type="button" onclick="toggleSiteBannerEnabled(${index})">${banner.enabled ? '顯示中' : '隱藏中'}</button>
                     <button class="appearance-danger-small" type="button" onclick="deleteSiteBanner(${index})"><i class="fa-regular fa-trash-can"></i> 刪除</button>
-                    <button class="appearance-toggle-button" type="button" onclick="toggleSiteBannerExpanded(${index})">${expanded ? '收合 ▲' : '展開 ▼'}</button>
+                    <button class="appearance-toggle-button" type="button" onclick="toggleSiteBannerExpanded(${index})"><span class="toggle-label">${expanded ? '收合' : '展開'}</span> <span class="appearance-chev">${expanded ? '▲' : '▼'}</span></button>
                 </div>
             `;
         }
@@ -13411,11 +13644,11 @@
                     </div>
                     <div class="site-feature-flag-col-maintenance">
                         <div>
-                            <label>維護開始（台灣時間，可留空）</label>
+                            <label>維護開始<span class="mobile-hide-note">（台灣時間，可留空）</span></label>
                             <input type="datetime-local" id="${siteFeatureFlagMaintenanceStartId(def.key)}">
                         </div>
                         <div>
-                            <label>維護結束（台灣時間，可留空）</label>
+                            <label>維護結束<span class="mobile-hide-note">（台灣時間，可留空）</span></label>
                             <input type="datetime-local" id="${siteFeatureFlagMaintenanceEndId(def.key)}">
                         </div>
                     </div>
@@ -13576,31 +13809,78 @@
         }
 
         let blacklistThresholdsCache = { atmExpiredThreshold: 3, pickupFailedThreshold: 3 };
+        let blacklistEntriesCache = [];
+
+        // 依 pairKey 把手機那列跟 Email(account) 那列合併成一筆顯示；沒有
+        // pairKey 的（單純只用手機或只用 Email 加入、或系統自動計次產生的）
+        // 維持單獨一筆。計次欄位合併時取兩邊較大值，純粹是顯示方便，不影響
+        // 實際比對邏輯（isStorefrontCustomerBlacklisted 一律查 identity_value，
+        // 跟這裡的合併顯示無關）。
+        function groupBlacklistEntries(entries) {
+            const groups = [];
+            const pairSeen = new Map();
+            entries.forEach(function(entry) {
+                if (entry.pairKey && pairSeen.has(entry.pairKey)) {
+                    const group = pairSeen.get(entry.pairKey);
+                    if (entry.identityType === 'phone') group.phone = entry.identityValue;
+                    else group.email = entry.identityValue;
+                    group.atmExpiredCount = Math.max(group.atmExpiredCount, entry.atmExpiredCount);
+                    group.pickupFailedCount = Math.max(group.pickupFailedCount, entry.pickupFailedCount);
+                    group.manualBlocked = group.manualBlocked || entry.manualBlocked;
+                    if (!group.displayName && entry.displayName) group.displayName = entry.displayName;
+                    if (new Date(entry.updatedAt) > new Date(group.updatedAt)) group.updatedAt = entry.updatedAt;
+                    return;
+                }
+                const group = {
+                    id: entry.id,
+                    displayName: entry.displayName,
+                    phone: entry.identityType === 'phone' ? entry.identityValue : '',
+                    email: entry.identityType === 'account' ? entry.identityValue : '',
+                    atmExpiredCount: entry.atmExpiredCount,
+                    pickupFailedCount: entry.pickupFailedCount,
+                    manualBlocked: entry.manualBlocked,
+                    updatedAt: entry.updatedAt,
+                };
+                groups.push(group);
+                if (entry.pairKey) pairSeen.set(entry.pairKey, group);
+            });
+            return groups;
+        }
 
         function renderBlacklistRows(entries) {
+            blacklistEntriesCache = entries;
             const tbody = document.getElementById('blacklist-tbody');
             if (!tbody) return;
-            if (!entries.length) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">目前沒有任何計次紀錄</td></tr>';
+            const groups = groupBlacklistEntries(entries);
+            const keyword = (document.getElementById('blacklist-search')?.value || '').trim().toLowerCase();
+            const filtered = keyword
+                ? groups.filter(function(g) {
+                    return (g.displayName || '').toLowerCase().includes(keyword) ||
+                        (g.phone || '').toLowerCase().includes(keyword) ||
+                        (g.email || '').toLowerCase().includes(keyword);
+                })
+                : groups;
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);">' + (keyword ? '沒有符合搜尋的紀錄' : '目前沒有任何計次紀錄') + '</td></tr>';
                 return;
             }
             const atmThreshold = blacklistThresholdsCache.atmExpiredThreshold || 3;
             const pickupThreshold = blacklistThresholdsCache.pickupFailedThreshold || 3;
-            tbody.innerHTML = entries.map(function(entry) {
-                const blocked = entry.manualBlocked || entry.atmExpiredCount >= atmThreshold || entry.pickupFailedCount >= pickupThreshold;
-                const typeLabel = entry.identityType === 'account' ? '會員帳號' : '手機號碼';
+            tbody.innerHTML = filtered.map(function(group) {
+                const blocked = group.manualBlocked || group.atmExpiredCount >= atmThreshold || group.pickupFailedCount >= pickupThreshold;
                 const statusHtml = blocked
-                    ? '<span style="color:#dc2626;font-weight:700;">已列入' + (entry.manualBlocked ? '（手動）' : '') + '</span>'
+                    ? '<span style="color:#dc2626;font-weight:700;">已列入' + (group.manualBlocked ? '（手動）' : '') + '</span>'
                     : '<span style="color:var(--text-muted);">觀察中</span>';
-                const updated = entry.updatedAt ? new Date(entry.updatedAt).toLocaleString('zh-TW', { hour12: false }) : '-';
+                const updated = group.updatedAt ? new Date(group.updatedAt).toLocaleString('zh-TW', { hour12: false }) : '-';
                 return '<tr>' +
-                    '<td>' + escapeHtml(entry.identityValue) + (entry.displayName ? '<div style="font-size:0.85em;color:var(--text-muted);">' + escapeHtml(entry.displayName) + '</div>' : '') + '</td>' +
-                    '<td>' + typeLabel + '</td>' +
-                    '<td style="text-align:center;">' + entry.atmExpiredCount + '</td>' +
-                    '<td style="text-align:center;">' + entry.pickupFailedCount + '</td>' +
+                    '<td>' + (group.displayName ? escapeHtml(group.displayName) : '<span style="color:var(--text-muted);">-</span>') + '</td>' +
+                    '<td>' + (group.phone ? escapeHtml(group.phone) : '<span style="color:var(--text-muted);">-</span>') + '</td>' +
+                    '<td>' + (group.email ? escapeHtml(group.email) : '<span style="color:var(--text-muted);">-</span>') + '</td>' +
+                    '<td style="text-align:center;">' + group.atmExpiredCount + '</td>' +
+                    '<td style="text-align:center;">' + group.pickupFailedCount + '</td>' +
                     '<td style="text-align:center;">' + statusHtml + '</td>' +
                     '<td>' + escapeHtml(updated) + '</td>' +
-                    '<td style="text-align:center;"><button class="btn btn-secondary" type="button" onclick="resetBlacklistEntry(\'' + entry.id + '\', this)">手動解除</button></td>' +
+                    '<td style="text-align:center;"><button class="btn btn-secondary" type="button" onclick="resetBlacklistEntry(\'' + group.id + '\', this)">手動解除</button></td>' +
                     '</tr>';
             }).join('');
         }
@@ -13619,7 +13899,7 @@
                 renderBlacklistRows(Array.isArray(result.entries) ? result.entries : []);
             } catch (error) {
                 console.error(error);
-                if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">讀取失敗</td></tr>';
+                if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);">讀取失敗</td></tr>';
                 showToast(error.message || '黑名單讀取失敗', 'error');
             }
         }
@@ -13660,24 +13940,28 @@
         async function addManualBlacklist(button) {
             const nameEl = document.getElementById('blacklist-manual-name');
             const phoneEl = document.getElementById('blacklist-manual-phone');
+            const emailEl = document.getElementById('blacklist-manual-email');
             const name = (nameEl?.value || '').trim();
             const phone = (phoneEl?.value || '').trim();
-            if (!phone) {
-                showToast('請輸入手機號碼。', 'error');
+            const email = (emailEl?.value || '').trim();
+            if (!phone && !email) {
+                showToast('請至少輸入手機號碼或 Email。', 'error');
                 return;
             }
-            if (!confirm('確定要把' + (name ? name + '（' + phone + '）' : phone) + '加入黑名單嗎？加入後這支手機無法結帳。')) return;
+            const who = name || phone || email;
+            if (!confirm('確定要把' + who + '加入黑名單嗎？加入後無法結帳。')) return;
             if (button) button.disabled = true;
             try {
                 const response = await fetch('/api/backend/blacklist', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'add-manual', name, phone })
+                    body: JSON.stringify({ action: 'add-manual', name, phone, email })
                 });
                 const result = await response.json().catch(() => null);
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '加入失敗。');
                 if (nameEl) nameEl.value = '';
                 if (phoneEl) phoneEl.value = '';
+                if (emailEl) emailEl.value = '';
                 showToast('已加入黑名單', 'success');
                 loadBlacklist();
             } catch (error) {
