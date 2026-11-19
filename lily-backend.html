@@ -311,7 +311,8 @@
         }
         .filter-bar .form-group,
         .product-filter-card .form-group,
-        .schedule-filter-card .form-group {
+        .schedule-filter-card .form-group,
+        .customer-order-filterbar .form-group {
             position: relative;
         }
         .admin-filter-hint {
@@ -1525,6 +1526,11 @@
         .overview-icon.green { background: var(--status-success-bg); color: var(--status-success-fg); }
         .overview-icon.purple { background: var(--status-review-bg); color: var(--status-review-fg); }
 
+        /* 摘要列共用機制：新增的「桌機版不需要的新欄位」統一用這個 class
+           隱藏（desktop 預設就隱藏，不用等 720px media query），避免
+           手機版摘要列新增的合併欄位在桌機多長出一欄。 */
+        .mc-new { display: none; }
+
         @media (max-width: 720px) {
             :root { --mobile-nav-height: 60px; }
             html, body { width: 100%; min-height: 100%; background: var(--bg-color); }
@@ -1986,107 +1992,227 @@
             #section-storefront-orders .storefront-order-filter-field input,
             #section-storefront-orders .storefront-order-filter-field select { width: calc(50% - 0.25rem) !important; }
 
+            /* R9：擺攤/連線時程搜尋列——搜尋地點／搜尋時間＋搜尋／清除
+               四個元素同一行（兩個輸入框各自縮小），預設圖片 URL 那組
+               另外強制換到自己一行（flex-basis:100%），兩頁共用同一套
+               規則。 */
+            #section-stall-schedules .schedule-filter-card .form-row,
+            #section-connection-schedules .schedule-filter-card .form-row { flex-direction: row !important; flex-wrap: wrap; gap: 0.5rem !important; align-items: flex-end; }
+            #section-stall-schedules .schedule-filter-card .form-group,
+            #section-connection-schedules .schedule-filter-card .form-group { max-width: none !important; width: auto !important; }
+            #section-stall-schedules .schedule-filter-card .form-group:nth-child(1),
+            #section-connection-schedules .schedule-filter-card .form-group:nth-child(1),
+            #section-stall-schedules .schedule-filter-card .form-group:nth-child(2),
+            #section-connection-schedules .schedule-filter-card .form-group:nth-child(2) { flex: 1 1 0; min-width: 0; }
+            #section-stall-schedules .schedule-filter-card .form-group:nth-child(1) input,
+            #section-connection-schedules .schedule-filter-card .form-group:nth-child(1) input,
+            #section-stall-schedules .schedule-filter-card .form-group:nth-child(2) input,
+            #section-connection-schedules .schedule-filter-card .form-group:nth-child(2) input { width: 100%; min-width: 0; }
+            #section-stall-schedules .schedule-filter-card .form-group:nth-child(1)::before,
+            #section-connection-schedules .schedule-filter-card .form-group:nth-child(1)::before { content: "地點"; display: block; font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.2rem; }
+            #section-stall-schedules .schedule-filter-card .form-group:nth-child(2)::before,
+            #section-connection-schedules .schedule-filter-card .form-group:nth-child(2)::before { content: "時間/日期"; display: block; font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.2rem; }
+            #section-stall-schedules .schedule-filter-card .form-group:nth-child(3),
+            #section-connection-schedules .schedule-filter-card .form-group:nth-child(3) { flex: 1 1 100% !important; margin-left: 0 !important; min-width: 0 !important; }
+            #section-stall-schedules .schedule-filter-card .form-row > .btn-search-icon,
+            #section-connection-schedules .schedule-filter-card .form-row > .btn-search-icon,
+            #section-stall-schedules .schedule-filter-card .form-row > .btn-clear-icon,
+            #section-connection-schedules .schedule-filter-card .form-row > .btn-clear-icon { width: 34px !important; flex: 0 0 auto !important; }
+
+            /* R9：面交管理表單——日期｜地點同一行，開始｜結束｜新增時段
+               按鈕同一行，開放勾選框另外獨立一行。這個列原本是全站共用的
+               .backend-member-filter-row（2 欄 grid），只在這頁蓋成 6 欄，
+               用 order 調整視覺順序、span 控制每格寬度（6 可以被 2 跟 3
+               整除，兩種每行欄數才能共用同一個 grid）。 */
+            #section-community-fulfillment .backend-member-filter-row { grid-template-columns: repeat(6, minmax(0,1fr)) !important; }
+            #section-community-fulfillment .backend-member-filter-field:nth-child(1) { order: 1; grid-column: span 3 !important; width: 100% !important; }
+            #section-community-fulfillment .backend-member-filter-field:nth-child(4) { order: 2; grid-column: span 3 !important; width: 100% !important; min-width: 0 !important; }
+            #section-community-fulfillment .backend-member-filter-field:nth-child(2) { order: 3; grid-column: span 2 !important; width: 100% !important; }
+            #section-community-fulfillment .backend-member-filter-field:nth-child(3) { order: 4; grid-column: span 2 !important; width: 100% !important; }
+            #section-community-fulfillment .backend-member-filter-row > button { order: 5; grid-column: span 2 !important; width: 100% !important; }
+            #section-community-fulfillment .backend-member-filter-row > label { order: 6; grid-column: 1 / -1 !important; width: 100% !important; }
+
+            /* R9：會員管理搜尋列——LINE 狀態｜會員狀態同一行（搜尋框自己
+               一行，搜尋/清除圖示鈕另起一行）；筆數＋分頁壓成一行，塞不下
+               的部分用這個小控制條自己的橫向捲動吸收，不影響下面會員
+               表格本身。 */
+            #section-backend-members .backend-member-filter-field:nth-child(1) { order: 1; flex: 1 1 100% !important; }
+            #section-backend-members .backend-member-filter-field:nth-child(2) { order: 2; flex: 1 1 45% !important; }
+            #section-backend-members .backend-member-filter-field:nth-child(3) { order: 3; flex: 1 1 45% !important; }
+            #section-backend-members .backend-member-filter-row > .btn-search-icon,
+            #section-backend-members .backend-member-filter-row > .btn-clear-icon { order: 4; width: 34px !important; justify-self: start; }
+            #section-backend-members .backend-member-pagination-footer { flex-wrap: nowrap; overflow-x: auto; gap: 0.5rem; }
+            #section-backend-members .backend-member-pagination-footer > div:last-child { flex-wrap: nowrap; }
+            #section-backend-members #backend-member-result-count { flex: 0 0 auto; white-space: nowrap; }
+
+            /* R9：廠商叫貨明細搜尋列——廠商｜開始｜結束三格同一行（蓋掉
+               上面全站 .filter-bar 預設的 2 欄＋第一格強制滿版規則，只在
+               這頁套 3 欄＋用 order 調整視覺順序），商品名稱、搜尋/清除鈕
+               各自獨立一行。 */
+            #section-vendors-orders .filter-bar { grid-template-columns: repeat(3, minmax(0,1fr)) !important; }
+            #section-vendors-orders .filter-bar .form-group:nth-child(1) { grid-column: auto !important; order: 1; }
+            #section-vendors-orders .filter-bar .form-group:nth-child(3) { order: 2; }
+            #section-vendors-orders .filter-bar .form-group:nth-child(4) { order: 3; }
+            #section-vendors-orders .filter-bar .form-group:nth-child(2) { order: 4; grid-column: 1 / -1 !important; }
+            #section-vendors-orders .filter-bar > button:nth-of-type(1) { order: 5; }
+            #section-vendors-orders .filter-bar > button:nth-of-type(2) { order: 6; }
+            #section-vendors-orders .filter-bar > button.btn-search-icon,
+            #section-vendors-orders .filter-bar > button.btn-clear-icon { width: 34px !important; justify-self: start; grid-column: auto !important; }
+
+            /* R9：購物網站叫貨明細搜尋列——購物網站｜出貨狀態同一行、
+               開始｜結束同一行，商品名稱／搜尋清除鈕各自獨立一行。 */
+            #section-website-orders .filter-bar .form-group:nth-child(1) { grid-column: auto !important; order: 1; }
+            #section-website-orders .filter-bar .form-group:nth-child(5) { order: 2; }
+            #section-website-orders .filter-bar .form-group:nth-child(3) { order: 3; }
+            #section-website-orders .filter-bar .form-group:nth-child(4) { order: 4; }
+            #section-website-orders .filter-bar .form-group:nth-child(2) { order: 5; grid-column: 1 / -1 !important; }
+            #section-website-orders .filter-bar > button:nth-of-type(1) { order: 6; }
+            #section-website-orders .filter-bar > button:nth-of-type(2) { order: 7; }
+            #section-website-orders .filter-bar > button.btn-search-icon,
+            #section-website-orders .filter-bar > button.btn-clear-icon { width: 34px !important; justify-self: start; grid-column: auto !important; }
+
+            /* R9：客戶訂單明細搜尋列——開始｜結束｜出貨狀態三格同一行，
+               出貨狀態補上小標籤（開始/結束本來就有 admin-filter-hint，
+               出貨狀態原本只有 aria-label 沒有可見文字）。 */
+            #section-customer-orders .customer-order-filterbar { grid-template-columns: repeat(3, minmax(0,1fr)) !important; }
+            #section-customer-orders .customer-order-filterbar .form-group:nth-child(2) { order: 1; }
+            #section-customer-orders .customer-order-filterbar .form-group:nth-child(3) { order: 2; }
+            #section-customer-orders .customer-order-filterbar .form-group:nth-child(4) { order: 3; position: relative; padding-top: 1.1rem; }
+            #section-customer-orders .customer-order-filterbar .form-group:nth-child(4)::before { content: "出貨狀態"; position: absolute; top: 0; left: 0; font-size: 0.7rem; color: var(--text-muted); }
+            #section-customer-orders .customer-order-filterbar .form-group:nth-child(1) { grid-column: 1 / -1 !important; order: 4; }
+            #section-customer-orders .customer-order-filterbar > button:nth-of-type(1) { order: 5; }
+            #section-customer-orders .customer-order-filterbar > button:nth-of-type(2) { order: 6; }
+            #section-customer-orders .customer-order-filterbar > button.btn-search-icon,
+            #section-customer-orders .customer-order-filterbar > button.btn-clear-icon { width: 34px !important; justify-self: start; }
+
+            /* R10：預購系列管理／擺攤時程／連線時程這三頁只有「新增」
+               單顆按鈕（不是一排 toolbar），蓋掉上面 .page-header 手機版
+               預設直向堆疊，改回同一行、按鈕靠右。 */
+            #section-preorder-series .page-header,
+            #section-stall-schedules .page-header,
+            #section-connection-schedules .page-header { flex-direction: row !important; align-items: center !important; flex-wrap: nowrap; gap: 0.5rem; }
+            #section-preorder-series .page-header .page-title,
+            #section-stall-schedules .page-header .page-title,
+            #section-connection-schedules .page-header .page-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            #section-preorder-series .page-header > button,
+            #section-stall-schedules .page-header > button,
+            #section-connection-schedules .page-header > button { flex: 0 0 auto; white-space: nowrap; font-size: 0.78rem; padding: 0.45rem 0.7rem; }
+
             /* R8：空狀態全站縮成一行小字（桌機版的 .empty-state padding:3rem
                手機上太佔版面），套用範圍是整個 class，不用一頁一頁改。 */
             .empty-state { padding: 0.9rem 0.5rem; font-size: 0.8rem; }
 
-            /* ⑫ 現貨/預購商品管理：手機版把桌機 11（現貨）/12（預購）欄
-               的表格改成卡片。欄位全部直接顯示，不額外用 JS 切換收合/
-               展開狀態——這跟樣張裡「摘要＋▼展開才看到其餘欄位」的做法
-               不同，是這輪刻意的簡化：這張表本身已經有「規格明細」的
-               展開列（toggleProductVariantRow，第 1 欄那個 ▶/▼，這個功能
-               完全沒動），如果再疊一層「展開看成本/定價/編輯按鈕」的
-               收合邏輯，會變成同一張卡片有兩種不同意義的展開互動，容易
-               讓人搞混，風險也比較高（要多寫 JS 狀態切換）。改成全部欄位
-               都直接攤開顯示、編輯/刪除按鈕也一直看得到，雖然卡片會比
-               樣張高一些，但功能完全沒少、邏輯也最簡單可靠。商品類別/
-               勾選框（批次用，R7 例外保留）都維持可操作。 */
-            #section-stock-products .product-table,
-            #section-preorder-products .product-table { min-width: 0; width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
-            #section-stock-products .product-table thead,
-            #section-preorder-products .product-table thead { display: none; }
-            #section-stock-products .product-table tbody tr:not(.sub-row),
-            #section-preorder-products .product-table tbody tr:not(.sub-row) {
+            /* ============================================================
+               手機版「摘要列＋▼展開」共用機制（這輪新增，給多個頁面共用，
+               不用每張表手刻一份 grid-template-areas）。用法：
+               - <table> 加 class="mobile-card-table"
+               - 每個資料列 <tr> 加 class="mobile-card-row"
+               - 每個 <td> 用 data-mc 屬性標記角色：
+                 lead1/lead2（勾選框／縮圖，依序排在最左邊，沒有就不用加）
+                 line1（標題行，粗體）／line2（副標行，同一列只能有「一個」
+                 data-mc="line2" 的 td——同名 grid-area 的多個 grid item
+                 會疊在同一格蓋住彼此，不會自動並排；要合併顯示「A・B」
+                 這種摘要，要在同一個 td 裡把文字接在一起，不要拆成兩個
+                 line2 td）
+                 status（狀態徽章，固定在卡片右上角，chevron 左邊）
+                 chevron（展開鈕，固定在卡片最右上角）
+                 detail（收進展開區的欄位，可以有多個，展開後各自一行；
+                 可以另外加 data-mc-label="欄位名稱：" 當作這一行的小標籤，
+                 CSS content:attr() 直接帶出來不用寫在 HTML 文字裡）
+               - 展開／收合：呼叫共用函式 toggleMobileCardRow(buttonOrIcon)，
+                 會在這個 <tr> 上切換 .mc-open class
+               全部用 > 直接子代選擇器，不會「穿透」進巢狀表格（前一輪
+               商品規格明細表格字元直排的 bug 就是栽在描述選擇器，這次
+               刻意避開）。 */
+            .mobile-card-table thead { display: none; }
+            .mobile-card-table { table-layout: fixed; width: 100%; min-width: 0 !important; }
+            .mobile-card-table > tbody > tr.mobile-card-row {
                 display: grid;
-                grid-template-columns: 24px 44px 1fr 24px;
+                grid-template-columns: auto auto 1fr auto;
                 grid-template-areas:
-                    "check thumb name chev"
-                    "check thumb ip chev"
-                    "check thumb cat chev"
-                    "check thumb qty chev"
-                    "check thumb cost chev"
-                    "check thumb price chev"
-                    "status status status status"
-                    "actions actions actions actions";
-                gap: 0.3rem 0.5rem;
+                    "lead1 lead2 line1 status"
+                    "lead1 lead2 line2 chev";
+                grid-auto-rows: auto;
+                column-gap: 0.5rem; row-gap: 0.2rem;
                 padding: 0.75rem 0.7rem;
                 margin-bottom: 0.6rem;
                 border: 1px solid var(--border-color);
                 border-radius: 0.85rem;
                 background: var(--surface-color);
+                position: relative;
             }
-            #section-stock-products .product-table > tbody > tr > td,
-            #section-preorder-products .product-table > tbody > tr > td { display: block; border: none !important; padding: 0 !important; white-space: normal; font-size: 0.8rem; text-align: left !important; }
-            #section-stock-products .product-table > tbody > tr > td:nth-child(1),
-            #section-preorder-products .product-table > tbody > tr > td:nth-child(1) { grid-area: chev; justify-self: end; }
-            #section-stock-products .product-table > tbody > tr > td:nth-child(2),
-            #section-preorder-products .product-table > tbody > tr > td:nth-child(2) { grid-area: check; align-self: start; }
-            #section-stock-products .product-table > tbody > tr > td:nth-child(3),
-            #section-preorder-products .product-table > tbody > tr > td:nth-child(3) { grid-area: thumb; }
-            #section-stock-products .product-table > tbody > tr > td:nth-child(4),
-            #section-preorder-products .product-table > tbody > tr > td:nth-child(4) { grid-area: name; font-weight: 700; min-width: 0; }
-            #section-stock-products .product-table > tbody > tr > td:nth-child(4) strong,
-            #section-preorder-products .product-table > tbody > tr > td:nth-child(4) strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-            #section-stock-products .product-table > tbody > tr > td:nth-child(5),
-            #section-preorder-products .product-table > tbody > tr > td:nth-child(5) { grid-area: ip; }
-            #section-stock-products .product-table > tbody > tr > td:nth-child(5)::before,
-            #section-preorder-products .product-table > tbody > tr > td:nth-child(5)::before { content: "IP："; color: var(--text-muted); font-size: 0.72rem; }
-            #section-stock-products .product-table > tbody > tr > td:nth-child(6),
-            #section-preorder-products .product-table > tbody > tr > td:nth-child(6) { grid-area: cat; }
-            #section-stock-products .product-table > tbody > tr > td:nth-child(6)::before,
-            #section-preorder-products .product-table > tbody > tr > td:nth-child(6)::before { content: "類別："; color: var(--text-muted); font-size: 0.72rem; }
-            #section-stock-products .product-table > tbody > tr > td:nth-child(7),
-            #section-preorder-products .product-table > tbody > tr > td:nth-child(7) { grid-area: qty; }
-            #section-stock-products .product-table > tbody > tr > td:nth-child(7)::before,
-            #section-preorder-products .product-table > tbody > tr > td:nth-child(7)::before { content: "庫存："; color: var(--text-muted); }
-            #section-stock-products .product-table > tbody > tr > td:nth-child(8),
-            #section-preorder-products .product-table > tbody > tr > td:nth-child(8) { grid-area: cost; font-size: 0.76rem; color: var(--text-muted); }
-            #section-stock-products .product-table > tbody > tr > td:nth-child(8)::before,
-            #section-preorder-products .product-table > tbody > tr > td:nth-child(8)::before { content: "成本："; }
-            #section-stock-products .product-table > tbody > tr > td:nth-child(9),
-            #section-preorder-products .product-table > tbody > tr > td:nth-child(9) { grid-area: price; font-weight: 700; }
-            #section-stock-products .product-table > tbody > tr > td:nth-child(9)::before,
-            #section-preorder-products .product-table > tbody > tr > td:nth-child(9)::before { content: "定價："; color: var(--text-muted); font-weight: 500; }
-            #section-stock-products .product-table > tbody > tr > td:nth-child(10),
-            #section-preorder-products .product-table > tbody > tr > td:nth-child(10) { grid-area: status; margin-top: 0.3rem; }
-            #section-stock-products .product-table > tbody > tr > td:nth-child(11) { grid-area: actions; margin-top: 0.3rem; }
-            #section-preorder-products .product-table > tbody > tr > td:nth-child(11) { grid-area: countdown; font-size: 0.78rem; }
-            #section-preorder-products .product-table > tbody > tr > td:nth-child(11)::before { content: "結單倒數："; color: var(--text-muted); }
-            #section-preorder-products .product-table > tbody > tr > td:nth-child(12) { grid-area: actions; margin-top: 0.3rem; }
-            #section-stock-products .product-table > tbody > tr > td:nth-child(11) .product-row-actions,
-            #section-preorder-products .product-table > tbody > tr > td:nth-child(12) .product-row-actions { justify-content: flex-start; }
-            /* 預購版多一欄（結單倒數），補進 grid-template-areas 的額外一行，
-               用更高優先度的規則覆蓋上面共用的樣板（上面那份給現貨 11 欄用，
-               這裡針對預購 12 欄另外補一行 "countdown" 區域）。 */
-            #section-preorder-products .product-table tbody tr:not(.sub-row) {
-                grid-template-areas:
-                    "check thumb name chev"
-                    "check thumb ip chev"
-                    "check thumb cat chev"
-                    "check thumb qty chev"
-                    "check thumb cost chev"
-                    "check thumb price chev"
-                    "status status status status"
-                    "countdown countdown countdown countdown"
-                    "actions actions actions actions";
+            .mobile-card-table > tbody > tr.mobile-card-row > td {
+                display: none !important; border: none !important; padding: 0 !important; white-space: normal; font-size: 0.8rem; text-align: left !important; min-width: 0;
             }
-            #section-stock-products .product-table .empty-state,
-            #section-preorder-products .product-table .empty-state,
-            #section-stock-products .product-table tbody tr:has(td[colspan]),
-            #section-preorder-products .product-table tbody tr:has(td[colspan]) { display: block; padding: 1rem; }
-            /* 規格明細展開列（toggleProductVariantRow 控制，跟上面摘要卡片
-               是「同一個商品」但不同一列）維持原本的表格排版，不套用上面
-               的卡片化規則，只收緊內距避免跟手機版卡片寬度對不齊。 */
+            /* 上面這條蓋全部 td 預設隱藏的規則改成 !important，是因為這次
+               直接複用的桌機原始 td 不少帶了行內 style="display:flex"
+               （例如編輯/刪除按鈕那格）——行內樣式原本比沒有 !important
+               的 class 規則優先權更高，沒加 !important 的話這些沒標記
+               data-mc 的欄位會在手機版意外冒出來、疊到摘要列的格子裡。
+               下面每個 data-mc="..." 的顯示規則也要對應加 !important，
+               不然會被這條蓋掉。 */
+            .mobile-card-table > tbody > tr.mobile-card-row > td[data-mc="lead1"] { display: block !important; grid-area: lead1; align-self: start; }
+            .mobile-card-table > tbody > tr.mobile-card-row > td[data-mc="lead2"] { display: block !important; grid-area: lead2; align-self: start; }
+            .mobile-card-table > tbody > tr.mobile-card-row > td[data-mc="line1"] { display: block !important; grid-area: line1; font-weight: 700; }
+            .mobile-card-table > tbody > tr.mobile-card-row > td[data-mc="line1"] strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .mobile-card-table > tbody > tr.mobile-card-row > td[data-mc="line2"] { display: block !important; grid-area: line2; font-size: 0.78rem; color: var(--text-muted); }
+            .mobile-card-table > tbody > tr.mobile-card-row > td[data-mc="status"] { display: block !important; grid-area: status; justify-self: end; font-size: 0.76rem; }
+            .mobile-card-table > tbody > tr.mobile-card-row > td[data-mc="chevron"] { display: block !important; grid-area: chev; justify-self: end; align-self: center; cursor: pointer; }
+            /* detail 這幾個 td 故意不用 grid-area 命名區域（同一個名字的
+               多個 grid item 會疊在同一格，不會自動往下排）——改成
+               grid-column 撐滿整行、交給 grid 的隱性列自動往下排，DOM
+               順序就是顯示順序，每一個 detail td 各自一行，不會互相蓋住。 */
+            .mobile-card-table > tbody > tr.mobile-card-row > td[data-mc="detail"] {
+                grid-column: 1 / -1; margin-top: 0.3rem; padding-top: 0.4rem !important; border-top: 1px dashed var(--border-color);
+            }
+            .mobile-card-table > tbody > tr.mobile-card-row > td[data-mc="detail"][data-mc-label]::before { content: attr(data-mc-label); color: var(--text-muted); margin-right: 0.3rem; }
+            .mobile-card-table > tbody > tr.mobile-card-row > td[data-mc="detail"] ~ td[data-mc="detail"] { border-top: none; padding-top: 0.1rem !important; margin-top: 0; }
+            .mobile-card-table > tbody > tr.mobile-card-row.mc-open > td[data-mc="detail"] { display: block !important; }
+            .mobile-card-table .empty-state,
+            .mobile-card-table tbody tr:has(td.empty-state) { display: block; padding: 1rem; }
+            .mc-chev-icon::before { content: "▼"; font-size: 0.7rem; color: var(--text-muted); }
+            .mobile-card-row.mc-open .mc-chev-icon::before { content: "▲"; }
+            .mc-chev-btn { width: 26px; height: 26px; border: 0; border-radius: 0.5rem; background: var(--gray-bg); color: var(--text-muted); font-size: 0.68rem; display: grid; place-items: center; cursor: pointer; padding: 0; font-family: inherit; }
+            .mc-chev-btn::before { content: "▼"; }
+            .mobile-card-row.mc-open .mc-chev-btn::before { content: "▲"; }
+
+            /* ⑫ 現貨/預購商品管理：手機版把桌機 11（現貨）/12（預購）欄
+               的表格改成「摘要列＋▼展開」卡片，套用上面的共用機制。既有
+               的「規格明細」展開（toggleProductVariantRow，第1欄▶/▼）
+               這輪改成同時切換這一列自己的 .mc-open（見 JS），一個按鈕
+               同時控制「其餘欄位」跟「規格明細」兩塊，不會有兩層展開鈕
+               互相打架。IP・類別、庫存・價格這兩行摘要文字是 JS 端新增、
+               桌機版預設隱藏的 data-mc="line2" 專用欄位（.mobile-only-cell），
+               不是把桌機原本的 IP／類別／庫存／價格欄位合併或改掉，那些
+               欄位原封不動搬進展開區（data-mc="detail"）。 */
+            #section-stock-products .product-table,
+            #section-preorder-products .product-table { border-collapse: separate; border-spacing: 0; }
+            /* 摘要列的商品名稱只留單行省略，說明文字手機版改放進展開區
+               的新欄位（data-mc-label="說明："），不在桌機版那個 name+desc
+               合併儲存格裡重複顯示。 */
+            #section-stock-products .product-table .product-line1-desc,
+            #section-preorder-products .product-table .product-line1-desc { display: none; }
+            #section-stock-products .product-table > tbody > tr.mobile-card-row,
+            #section-preorder-products .product-table > tbody > tr.mobile-card-row { grid-template-columns: 20px 40px 1fr auto; }
+            .product-table .mobile-only-cell { display: none; }
+            #section-stock-products .product-table .mobile-only-cell,
+            #section-preorder-products .product-table .mobile-only-cell { display: inline; }
+            #section-stock-products .product-table > tbody > tr > td[data-mc="chevron"] i,
+            #section-preorder-products .product-table > tbody > tr > td[data-mc="chevron"] i { font-size: 0.75rem; color: var(--text-muted); transition: transform 0.15s ease; }
+            #section-stock-products .product-table > tbody > tr.mc-open > td[data-mc="chevron"] i,
+            #section-preorder-products .product-table > tbody > tr.mc-open > td[data-mc="chevron"] i { transform: rotate(90deg); }
+            #section-stock-products .product-table > tbody > tr > td[data-mc="detail"] .product-row-actions,
+            #section-preorder-products .product-table > tbody > tr > td[data-mc="detail"] .product-row-actions { justify-content: flex-start; }
+            /* 規格明細展開列（跟上面摘要卡片是「同一個商品」但不同一個
+               <tr>，colspan 整列）平常收起，開了（.mc-open，JS 端讓它跟
+               摘要卡片共用同一個狀態）才顯示，視覺上看起來像同一塊
+               展開區的延伸。 */
+            #section-stock-products .product-table tbody tr.sub-row,
+            #section-preorder-products .product-table tbody tr.sub-row { display: none; margin-top: -0.6rem; margin-bottom: 0.6rem; }
+            #section-stock-products .product-table tbody tr.sub-row.mc-open,
+            #section-preorder-products .product-table tbody tr.sub-row.mc-open { display: block; }
+            #section-stock-products .product-table > tbody > tr.sub-row > td,
+            #section-preorder-products .product-table > tbody > tr.sub-row > td { display: block; font-size: 0.76rem; padding: 0.5rem !important; }
             /* ⑥ 社群訂單：四張統計卡手機版一行放滿（原本 auto-fit
                minmax(150px,1fr) 在手機寬度只能放 2 張），縮小每張卡片的
                內距跟字級，4 張才塞得下。 */
@@ -2113,10 +2239,6 @@
             #section-stock-products .product-filter-card .form-group:nth-child(3)::before,
             #section-preorder-products .product-filter-card .form-group:nth-child(3)::before { content: "狀態"; display: block; font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.2rem; }
 
-            #section-stock-products .product-table tbody tr.sub-row,
-            #section-preorder-products .product-table tbody tr.sub-row { display: block; margin-bottom: 0.6rem; }
-            #section-stock-products .product-table > tbody > tr.sub-row > td,
-            #section-preorder-products .product-table > tbody > tr.sub-row > td { display: block; font-size: 0.76rem; padding: 0.5rem !important; }
             /* 規格明細（展開列裡的巢狀表格）欄位較多，390px 塞不下會擠成
                逐字換行。試過硬蓋回原生 table-cell 排版但有其他規則一直
                把 display 搶成 block（追到最後法不出確切是哪一條在搶，
@@ -2435,7 +2557,7 @@
                 </div>
                 <div style="border-bottom: 2px solid var(--border-color); margin-bottom: 1rem; margin-top: 1rem;"></div>
                 <div class="table-wrapper">
-                    <table class="website-order-table" style="table-layout: fixed;">
+                    <table class="website-order-table mobile-card-table" style="table-layout: fixed;">
                         <thead>
                             <tr>
                                 <th style="width: 50px; text-align: center;"><i class="fa-solid fa-chevron-down"></i></th>
@@ -2555,7 +2677,7 @@
                         <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityNotebookFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
                     </div>
                     <div class="table-wrapper" style="overflow-x:auto;">
-                        <table class="backend-member-table community-notebook-table">
+                        <table class="backend-member-table community-notebook-table mobile-card-table">
                             <thead>
                                 <tr>
                                     <th class="community-order-align-left">記事本名稱</th>
@@ -2628,7 +2750,7 @@
                         <button class="btn btn-line" type="button" id="community-line-notify-btn" onclick="sendCommunityLineNotifications()" disabled><i class="fa-brands fa-line"></i> LINE 通知</button>
                     </div>
                     <div class="table-wrapper" style="overflow-x:auto;margin-top:0.6rem;">
-                        <table class="backend-member-table">
+                        <table class="backend-member-table mobile-card-table">
                             <thead>
                                 <tr>
                                     <th style="width:42px;text-align:center;"><input id="community-order-select-all" type="checkbox" aria-label="全選社群訂單" onchange="toggleCommunityOrderSelectAll(this.checked)"></th>
@@ -2685,7 +2807,7 @@
                         <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityShipmentFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
                     </div>
                     <div class="table-wrapper" style="overflow-x:auto;margin-top:0.6rem;">
-                        <table class="backend-member-table">
+                        <table class="backend-member-table mobile-card-table">
                             <thead>
                                 <tr>
                                     <th style="width:42px;text-align:center;"></th>
@@ -2711,7 +2833,7 @@
                         <button class="btn btn-secondary" type="button" onclick="loadCommunityLineNotifications()"><i class="fa-solid fa-rotate"></i> 刷新</button>
                     </div>
                     <div class="table-wrapper" style="overflow-x:auto;">
-                        <table class="backend-member-table">
+                        <table class="backend-member-table mobile-card-table">
                             <thead><tr><th>類型</th><th>客人暱稱</th><th>狀態</th><th>失敗原因</th><th>時間</th></tr></thead>
                             <tbody id="community-line-notification-tbody"><tr><td colspan="5" class="empty-state">尚未載入通知紀錄</td></tr></tbody>
                         </table>
@@ -3082,7 +3204,7 @@
                 </div>
                 <div style="border-bottom: 2px solid var(--border-color); margin-bottom: 1rem; margin-top: 1rem;"></div>
                 <div class="table-wrapper">
-                    <table style="table-layout: fixed;">
+                    <table class="mobile-card-table" style="table-layout: fixed;">
                         <thead>
                             <tr>
                                 <th style="width: 50px; text-align: center;"><i class="fa-solid fa-chevron-down"></i></th>
@@ -3106,9 +3228,6 @@
             <div id="section-stock-products" class="section-container">
                 <div class="page-header">
                     <h2 class="page-title">現貨商品管理</h2>
-                    <div class="toolbar">
-                        <button class="btn btn-primary" type="button" onclick="openProductBatchModal('stock')"><i class="fa-solid fa-plus"></i> 新增</button>
-                    </div>
                 </div>
                 <div class="product-batch-toolbar">
                     <button class="btn btn-secondary" onclick="openProductBatchModal('stock')"><i class="fa-solid fa-layer-group"></i> 批量新增</button>
@@ -3141,7 +3260,7 @@
                     </div>
                 </div>
                 <div class="table-wrapper">
-                    <table class="product-table">
+                    <table class="product-table mobile-card-table">
                         <thead>
                             <tr>
                                 <th style="width: 46px; text-align:center;"><i class="fa-solid fa-chevron-down"></i></th>
@@ -3166,9 +3285,6 @@
             <div id="section-preorder-products" class="section-container">
                 <div class="page-header">
                     <h2 class="page-title">預購商品管理</h2>
-                    <div class="toolbar">
-                        <button class="btn btn-primary" type="button" onclick="openProductBatchModal('preorder')"><i class="fa-solid fa-plus"></i> 新增</button>
-                    </div>
                 </div>
                 <!-- 這兩顆從「商品標籤管理」搬過來（電腦版同步搬，不是複製）——
                      功能/行為完全不變，只是入口換了位置，見
@@ -3210,7 +3326,7 @@
                     </div>
                 </div>
                 <div class="table-wrapper">
-                    <table class="product-table">
+                    <table class="product-table mobile-card-table">
                         <thead>
                             <tr>
                                 <th style="width: 46px; text-align:center;"><i class="fa-solid fa-chevron-down"></i></th>
@@ -3244,7 +3360,7 @@
                     </div>
                 </div>
                 <div class="table-wrapper">
-                    <table>
+                    <table class="mobile-card-table">
                         <thead>
                             <tr><th style="width:90px;">主圖</th><th>名稱</th><th>底下商品數</th><th style="width:100px;">排序</th><th style="width:140px;">操作</th></tr>
                         </thead>
@@ -3311,7 +3427,7 @@
                     </div>
                 </div>
                 <div class="table-wrapper">
-                    <table class="schedule-table-stall">
+                    <table class="schedule-table-stall mobile-card-table">
                         <thead>
                             <tr>
                                 <th style="width: 100px;">預告圖</th>
@@ -3354,7 +3470,7 @@
                     </div>
                 </div>
                 <div class="table-wrapper">
-                    <table class="schedule-table-connection">
+                    <table class="schedule-table-connection mobile-card-table">
                         <thead>
                             <tr>
                                 <th style="width: 100px;">預告圖</th>
@@ -6964,6 +7080,17 @@
             return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
+        // 手機版「摘要列＋▼展開」共用機制：切換這個按鈕所在那一列
+        // （tr.mobile-card-row）的 .mc-open class，CSS 用這個 class
+        // 決定展開區（data-mc="detail" 的欄位）要不要顯示。這支函式給
+        // 這輪新套用共用機制的頁面共用，商品管理頁沿用自己既有的
+        // toggleProductVariantRow（因為它還要同時控制規格明細那個獨立
+        // 的 <tr>），兩邊互不影響。
+        function toggleMobileCardRow(button) {
+            const row = button.closest('tr');
+            if (row) row.classList.toggle('mc-open');
+        }
+
         // 社群綁定：三個既有顯示客人名稱的地方（社群連線訂單卡片／依客人
         // 統計／匯款紀錄）共用——binding 是 API 回傳的 { type, value } |
         // null（null 代表沒有任何綁定，新表跟舊表都查不到）。
@@ -7870,13 +7997,22 @@
             return `<button type="button" id="${id}" class="product-listing-toggle-pill ${active ? 'active' : 'inactive'}" data-active="${active}" onclick="event.preventDefault(); event.stopPropagation(); closeTagFilterMenus(); ${toggle}">${active ? '上架' : '下架'}</button>`;
         }
 
+        // 手機版「▼展開」跟桌機版「規格明細▶/▼」共用同一個按鈕、同一個
+        // 狀態：iconCell 所在的摘要列 <tr>（mobile-card-row）跟規格明細
+        // 子列（.sub-row）這輪改成同時切換同一個 .mc-open class——手機版
+        // 靠這個 class 決定要不要顯示「其餘欄位」跟「規格明細」；桌機版
+        // 用回原本 .active 這個 class（維持桌機版既有的顯示/隱藏行為跟
+        // CSS 完全不變，兩個 class 並存，互不影響）。
         function toggleProductVariantRow(type, id, iconCell) {
             const row = document.getElementById(`${type}-variant-row-${id}`);
             const icon = iconCell.querySelector('i');
+            const summaryRow = iconCell.closest('tr');
             if (!row || !icon) return;
             const active = row.classList.toggle('active');
+            row.classList.toggle('mc-open', active);
             icon.classList.toggle('fa-chevron-down', active);
             icon.classList.toggle('fa-chevron-right', !active);
+            if (summaryRow) summaryRow.classList.toggle('mc-open', active);
         }
 
         // 規格明細這個子列現在純粹是「不展開編輯表單也能看一眼」的唯讀
@@ -8160,16 +8296,45 @@
             </td></tr>`;
         }
 
+        // 手機版摘要列＋▼展開：只有一個展開互動（既有的 toggleProductVariantRow，
+        // 沒有改行為，只是這次額外讓它也切換這一列自己的 .mc-open class，
+        // 讓「其餘欄位」區塊跟「規格明細」子列同一個按鈕一起開合，不會有
+        // 兩層互相打架的展開鈕）。桌機版維持原本 11/12 欄完全不變——這裡
+        // 用新增、desktop 預設隱藏的 data-mc="line2" 欄位專門給手機摘要列用
+        // （IP・類別跟庫存・價格合併進同一個 td 裡）。只能用一個 line2 td：
+        // 同名 grid-area 的多個 grid item 會疊在同一格互相蓋住，不會像
+        // inline 文字一樣自動並排（CSS Grid 會把子項目的 display 值強制
+        // 轉成 block 等級，display:inline 在這裡不生效）。不去動/合併既有
+        // 的 ip/category/qty/cost/price 欄位本身（那些欄位原封不動搬進
+        // 展開區，標成 data-mc="detail"）。
         function productDisplayRow(product, type) {
-            const status = type === 'stock' ? productStatusSelectHtml(type, product, 'display') : productStatusSelectHtml(type, product, 'display');
+            const status = productStatusSelectHtml(type, product, 'display');
             const qty = productQuantityCell(product, type);
             const priceText = productPriceRange(product);
             const productId = quoteJs(product.id);
-            if (type === 'preorder') {
-                const countdown = `${getPreorderCountdown(product.deadline)}<div style="color:var(--text-muted);font-size:0.75rem;margin-top:0.2rem;">${product.deadline ? escapeHtml(product.deadline.replace('T', ' ')) : ''}</div>`;
-                return `<tr><td style="text-align:center;cursor:pointer;" onclick="toggleProductVariantRow('${type}', ${productId}, this)"><i class="fa-solid fa-chevron-right"></i></td><td style="text-align:center;"><input type="checkbox" class="${type}-product-check" value="${escapeHtml(product.id)}"></td><td>${productImageCell(productMainImage(product), product.name)}</td><td><strong>${escapeHtml(product.name)}</strong><div style="color:var(--text-muted);font-size:0.78rem;margin-top:0.25rem;">${escapeHtml(product.description || '')}</div></td><td>${tagPillsByType(product.tagIds, 'ip')}</td><td>${tagPillsByType(product.tagIds, 'category')}</td><td>${qty}</td><td>NT$ ${Number(product.costPrice || 0).toLocaleString()}</td><td>${priceText}</td><td>${status}</td><td>${countdown}</td><td><div class="product-row-actions"><button class="btn btn-sm btn-action-edit" onclick="editProductRow('${type}', ${productId})"><i class="fa-solid fa-pen"></i></button><button class="btn btn-sm btn-action-delete" onclick="deleteProduct('${type}', ${productId})"><i class="fa-solid fa-trash"></i></button></div></td></tr>`;
-            }
-            return `<tr><td style="text-align:center;cursor:pointer;" onclick="toggleProductVariantRow('${type}', ${productId}, this)"><i class="fa-solid fa-chevron-right"></i></td><td style="text-align:center;"><input type="checkbox" class="${type}-product-check" value="${escapeHtml(product.id)}"></td><td>${productImageCell(productMainImage(product), product.name)}</td><td><strong>${escapeHtml(product.name)}</strong><div style="color:var(--text-muted);font-size:0.78rem;margin-top:0.25rem;">${escapeHtml(product.description || '')}</div></td><td>${tagPillsByType(product.tagIds, 'ip')}</td><td>${tagPillsByType(product.tagIds, 'category')}</td><td>${qty}</td><td>NT$ ${Number(product.costPrice || 0).toLocaleString()}</td><td>${priceText}</td><td>${status}</td><td><div class="product-row-actions"><button class="btn btn-sm btn-action-edit" onclick="editProductRow('${type}', ${productId})"><i class="fa-solid fa-pen"></i></button><button class="btn btn-sm btn-action-delete" onclick="deleteProduct('${type}', ${productId})"><i class="fa-solid fa-trash"></i></button></div></td></tr>`;
+            const ipPills = tagPillsByType(product.tagIds, 'ip');
+            const categoryPills = tagPillsByType(product.tagIds, 'category');
+            const qtyPlain = Number(productDisplayQuantity(product, type).quantity || 0).toLocaleString();
+            const actionsHtml = `<div class="product-row-actions"><button class="btn btn-sm btn-action-edit" onclick="editProductRow('${type}', ${productId})"><i class="fa-solid fa-pen"></i></button><button class="btn btn-sm btn-action-delete" onclick="deleteProduct('${type}', ${productId})"><i class="fa-solid fa-trash"></i></button></div>`;
+            const countdownCell = type === 'preorder'
+                ? `<td data-mc="detail" data-mc-label="結單倒數：">${getPreorderCountdown(product.deadline)}<div style="color:var(--text-muted);font-size:0.75rem;margin-top:0.2rem;">${product.deadline ? escapeHtml(product.deadline.replace('T', ' ')) : ''}</div></td>`
+                : '';
+            return `<tr class="mobile-card-row">
+                <td data-mc="chevron" style="text-align:center;cursor:pointer;" onclick="toggleProductVariantRow('${type}', ${productId}, this)"><i class="fa-solid fa-chevron-right"></i></td>
+                <td data-mc="lead1" style="text-align:center;"><input type="checkbox" class="${type}-product-check" value="${escapeHtml(product.id)}"></td>
+                <td data-mc="lead2">${productImageCell(productMainImage(product), product.name)}</td>
+                <td data-mc="line1"><strong>${escapeHtml(product.name)}</strong><div class="product-line1-desc" style="color:var(--text-muted);font-size:0.78rem;margin-top:0.25rem;">${escapeHtml(product.description || '')}</div></td>
+                <td data-mc="detail" data-mc-label="說明：">${escapeHtml(product.description || '（無）')}</td>
+                <td data-mc="detail" data-mc-label="IP：">${ipPills}</td>
+                <td data-mc="detail" data-mc-label="類別：">${categoryPills}</td>
+                <td data-mc="detail" data-mc-label="庫存：">${qty}</td>
+                <td data-mc="detail" data-mc-label="成本：">NT$ ${Number(product.costPrice || 0).toLocaleString()}</td>
+                <td data-mc="detail" data-mc-label="定價：">${priceText}</td>
+                <td data-mc="status">${status}</td>
+                ${countdownCell}
+                <td data-mc="detail">${actionsHtml}</td>
+                <td data-mc="line2" class="mobile-only-cell">${ipPills}${categoryPills}${(ipPills || categoryPills) ? '　' : ''}庫存 ${qtyPlain}・${priceText}</td>
+            </tr>`;
         }
 
         function renderProductRows(type) {
@@ -8949,17 +9114,19 @@
                 return;
             }
             tbody.innerHTML = preorderSeriesList.map(series => `
-                <tr>
-                    <td>${productImageCell(series.coverImageUrl, series.name)}</td>
-                    <td><strong>${escapeHtml(series.name)}</strong></td>
-                    <td>${Number(series.productCount || 0)}</td>
-                    <td>${Number(series.sortOrder || 0)}</td>
-                    <td>
+                <tr class="mobile-card-row">
+                    <td data-mc="lead2">${productImageCell(series.coverImageUrl, series.name)}</td>
+                    <td data-mc="line1"><strong>${escapeHtml(series.name)}</strong></td>
+                    <td data-mc="detail" data-mc-label="底下商品數：">${Number(series.productCount || 0)}</td>
+                    <td data-mc="detail" data-mc-label="排序：">${Number(series.sortOrder || 0)}</td>
+                    <td data-mc="detail" data-mc-label="">
                         <div class="product-row-actions">
                             <button class="btn btn-sm btn-action-edit" onclick="openSeriesModal('${series.id}')"><i class="fa-solid fa-pen"></i></button>
                             <button class="btn btn-sm btn-action-delete" onclick="deleteSeries('${series.id}')"><i class="fa-solid fa-trash"></i></button>
                         </div>
                     </td>
+                    <td data-mc="line2" class="mc-new">底下商品 ${Number(series.productCount || 0)} 項</td>
+                    <td data-mc="chevron" class="mc-new"><button type="button" class="mc-chev-btn" onclick="toggleMobileCardRow(this)" aria-label="展開"></button></td>
                 </tr>
             `).join('');
         }
@@ -10701,21 +10868,27 @@
             }
             tbody.innerHTML = rows.map(item => {
                 const feeCells = type === 'stall'
-                    ? `<td>NT$ ${Number(item.stallFee || 0).toLocaleString()}</td>`
-                    : `<td>NT$ ${Number(item.flightFee || 0).toLocaleString()}</td><td>NT$ ${Number(item.hotelFee || 0).toLocaleString()}</td>`;
+                    ? `<td data-mc="detail" data-mc-label="場地費：">NT$ ${Number(item.stallFee || 0).toLocaleString()}</td>`
+                    : `<td data-mc="detail" data-mc-label="機票費：">NT$ ${Number(item.flightFee || 0).toLocaleString()}</td><td data-mc="detail" data-mc-label="住宿費：">NT$ ${Number(item.hotelFee || 0).toLocaleString()}</td>`;
                 const timeCells = type === 'connection'
                     ? `<td>${escapeHtml(scheduleDateWithWeekday(item.startDate || item.time || ''))}</td><td>${escapeHtml(scheduleDateWithWeekday(item.endDate || ''))}</td>`
-                    : `<td>${scheduleTimeHtml(item, type)}</td>`;
-                return `<tr>
-                    <td>${scheduleImageCell(item.image, item.period)}</td>
+                    : `<td data-mc="line2">${scheduleTimeHtml(item, type)}</td>`;
+                const connectionLine2 = type === 'connection'
+                    ? `<td data-mc="line2" class="mc-new">${escapeHtml(scheduleDateWithWeekday(item.startDate || item.time || ''))} ～ ${escapeHtml(scheduleDateWithWeekday(item.endDate || ''))}</td>`
+                    : '';
+                return `<tr class="mobile-card-row">
+                    <td data-mc="lead2">${scheduleImageCell(item.image, item.period)}</td>
                     <td><strong>${escapeHtml(item.period || '')}</strong></td>
                     <td>${escapeHtml(item.location || '')}</td>
                     ${timeCells}
                     ${feeCells}
-                    <td><div class="product-row-actions">
+                    <td data-mc="detail" data-mc-label=""><div class="product-row-actions">
                         <button class="btn btn-sm btn-action-edit" onclick="openScheduleModal('${type}', ${item.id})"><i class="fa-solid fa-pen"></i></button>
                         <button class="btn btn-sm btn-action-delete" onclick="deleteSchedule('${type}', ${item.id})"><i class="fa-solid fa-trash"></i></button>
                     </div></td>
+                    <td data-mc="line1" class="mc-new">${escapeHtml(item.period || '')}　<span style="color:var(--text-muted);font-weight:500;">${escapeHtml(item.location || '')}</span></td>
+                    <td data-mc="chevron" class="mc-new"><button type="button" class="mc-chev-btn" onclick="toggleMobileCardRow(this)" aria-label="展開"></button></td>
+                    ${connectionLine2}
                 </tr>`;
             }).join('');
         }
@@ -14863,6 +15036,10 @@
             return 'community-status-neutral';
         }
 
+        function communityStatusLabel(options, current) {
+            return escapeHtml((options.find(option => option.value === current) || {}).label || current || '—');
+        }
+
         function communityStatusSelect(options, current, onchange) {
             return `<select class="community-order-status-select ${communityStatusTone(current)}" onchange="${onchange}; this.className='community-order-status-select ' + communityStatusTone(this.value)">
                 ${options.map(option => `<option value="${option.value}" ${option.value === current ? 'selected' : ''}>${option.label}</option>`).join('')}
@@ -14961,8 +15138,8 @@
                 const rowspan = group.items.length;
                 const order = group.order;
                 group.items.forEach((item, index) => {
-                    html += '<tr>';
-                    html += `<td><input type="checkbox" class="community-order-row-checkbox" aria-label="選取此筆社群訂單項目" ${communitySelectedOrderItemIds.has(item.itemId) ? 'checked' : ''} onchange="toggleCommunityOrderRowSelect('${escapeHtml(item.itemId)}', this.checked)"></td>`;
+                    html += '<tr class="mobile-card-row">';
+                    html += `<td data-mc="lead1"><input type="checkbox" class="community-order-row-checkbox" aria-label="選取此筆社群訂單項目" ${communitySelectedOrderItemIds.has(item.itemId) ? 'checked' : ''} onchange="toggleCommunityOrderRowSelect('${escapeHtml(item.itemId)}', this.checked)"></td>`;
                     if (index === 0) {
                         html += `
                             <td class="community-order-align-left" rowspan="${rowspan}">${escapeHtml(order.notebookName)}</td>
@@ -14971,9 +15148,9 @@
                     }
                     html += `
                         <td class="community-order-align-left">${escapeHtml(item.productName)}</td>
-                        <td>${escapeHtml(item.variantSpec || '—')}</td>
+                        <td data-mc="detail" data-mc-label="規格：">${escapeHtml(item.variantSpec || '—')}</td>
                         <td>${Number(item.quantity || 0).toLocaleString('zh-TW')}</td>
-                        <td>${storefrontMoney(item.unitPrice)}</td>
+                        <td data-mc="detail" data-mc-label="單價：">${storefrontMoney(item.unitPrice)}</td>
                         <td>${storefrontMoney(item.itemSubtotal)}</td>
                     `;
                     if (index === 0) {
@@ -14982,7 +15159,7 @@
                             <td rowspan="${rowspan}"><strong>${storefrontMoney(order.remitAmount)}</strong></td>
                         `;
                     }
-                    html += `<td>${communityStatusSelect(COMMUNITY_PURCHASE_STATUS_OPTIONS, item.purchaseStatus || 'bought', `updateCommunityOrderItemCoreStatus('${escapeHtml(item.itemId)}', 'purchaseStatus', this.value)`)}</td>`;
+                    html += `<td data-mc="detail" data-mc-label="購買狀態：">${communityStatusSelect(COMMUNITY_PURCHASE_STATUS_OPTIONS, item.purchaseStatus || 'bought', `updateCommunityOrderItemCoreStatus('${escapeHtml(item.itemId)}', 'purchaseStatus', this.value)`)}</td>`;
                     if (index === 0) {
                         html += `
                             <td rowspan="${rowspan}">${communityStatusSelect(COMMUNITY_PAYMENT_STATUS_OPTIONS, order.paymentStatus, `updateCommunityOrder('${escapeHtml(order.orderId)}', 'paymentStatus', this.value)`)}</td>
@@ -14991,7 +15168,11 @@
                             <td rowspan="${rowspan}"><input type="text" class="community-order-notes-input" value="${escapeHtml(order.notes || '')}" placeholder="備註" onchange="updateCommunityOrder('${escapeHtml(order.orderId)}', 'notes', this.value)"></td>
                         `;
                     }
-                    html += `<td><span class="community-order-row-actions"><button class="btn btn-sm btn-action-edit" type="button" title="編輯" aria-label="編輯" onclick="openCommunityOrderEditModal('${escapeHtml(order.orderId)}', '${escapeHtml(item.itemId)}')"><i class="fa-solid fa-pen"></i></button><button class="btn btn-sm btn-action-delete" type="button" title="刪除" aria-label="刪除" onclick="deleteCommunityOrderItem(${quoteJs(item.itemId)}, ${quoteJs(item.productName)})"><i class="fa-solid fa-trash-can"></i></button></span></td>`;
+                    html += `<td data-mc="detail" data-mc-label=""><span class="community-order-row-actions"><button class="btn btn-sm btn-action-edit" type="button" title="編輯" aria-label="編輯" onclick="openCommunityOrderEditModal('${escapeHtml(order.orderId)}', '${escapeHtml(item.itemId)}')"><i class="fa-solid fa-pen"></i></button><button class="btn btn-sm btn-action-delete" type="button" title="刪除" aria-label="刪除" onclick="deleteCommunityOrderItem(${quoteJs(item.itemId)}, ${quoteJs(item.productName)})"><i class="fa-solid fa-trash-can"></i></button></span></td>`;
+                    html += `<td data-mc="line1" class="mc-new">${escapeHtml(order.nickname)}　${escapeHtml(item.productName)}×${Number(item.quantity || 0).toLocaleString('zh-TW')} ${storefrontMoney(item.itemSubtotal)}</td>`;
+                    html += `<td data-mc="line2" class="mc-new">${escapeHtml(order.notebookName)}</td>`;
+                    html += `<td data-mc="status" class="mc-new">匯${communityStatusLabel(COMMUNITY_PAYMENT_STATUS_OPTIONS, order.paymentStatus)}・到${communityStatusLabel(COMMUNITY_ARRIVAL_STATUS_OPTIONS, order.arrivalStatus)}・單${communityStatusLabel(COMMUNITY_ORDER_STAGE_OPTIONS, order.orderStage)}</td>`;
+                    html += `<td data-mc="chevron" class="mc-new"><button type="button" class="mc-chev-btn" onclick="toggleMobileCardRow(this)" aria-label="展開"></button></td>`;
                     html += '</tr>';
                 });
             });
@@ -15172,17 +15353,19 @@
                 const boughtCount = notebook.rows.reduce((sum, row) => sum + (row.purchaseStatus === 'bought' ? Number(row.quantity || 0) : 0), 0);
                 const notBoughtCount = notebook.rows.reduce((sum, row) => sum + (row.purchaseStatus === 'not_bought' ? Number(row.quantity || 0) : 0), 0);
                 return `
-                    <tr class="community-notebook-toggle-row">
-                        <td class="community-order-align-left community-notebook-name-cell">${escapeHtml(notebook.name)}</td>
+                    <tr class="community-notebook-toggle-row mobile-card-row ${isOpen ? 'mc-open' : ''}">
+                        <td data-mc="line1" class="community-order-align-left community-notebook-name-cell">${escapeHtml(notebook.name)}</td>
                         <td>${meta?.orderedDate ? escapeHtml(meta.orderedDate) : '<span class="text-muted">未設定</span>'}</td>
                         <td>${escapeHtml(formatCommunityNotebookExpectedShipment(meta))}</td>
                         <td><button class="btn btn-sm btn-secondary" type="button" onclick="openCommunityNotebookMetaModal(${quoteJs(notebook.name)})"><i class="fa-solid fa-pen"></i></button></td>
-                        <td><button class="community-notebook-toggle-btn ${isOpen ? 'open' : ''}" type="button" id="community-notebook-toggle-${rowId}" onclick="toggleCommunityNotebookDetail(${quoteJs(notebook.name)})" aria-label="展開明細"><i class="fa-solid fa-chevron-down"></i></button></td>
+                        <td data-mc="chevron"><button class="community-notebook-toggle-btn ${isOpen ? 'open' : ''}" type="button" id="community-notebook-toggle-${rowId}" onclick="toggleCommunityNotebookDetail(${quoteJs(notebook.name)})" aria-label="展開明細"><i class="fa-solid fa-chevron-down"></i></button></td>
+                        <td data-mc="line2" class="mc-new">${meta?.orderedDate ? escapeHtml(meta.orderedDate) : '<span class="text-muted">未設定</span>'}・${escapeHtml(formatCommunityNotebookExpectedShipment(meta))}</td>
                     </tr>
-                    <tr class="community-notebook-detail-row ${isOpen ? 'open' : ''}" id="community-notebook-detail-${rowId}" data-row-id="${rowId}">
+                    <tr class="community-notebook-detail-row ${isOpen ? 'open mc-open' : ''}" id="community-notebook-detail-${rowId}" data-row-id="${rowId}">
                         <td colspan="5">
                             <div class="community-notebook-detail-summary">
                                 <span>客人 ${notebook.orderIds.size}・商品 ${notebook.rows.length}・有買到 ${boughtCount}・沒買到 ${notBoughtCount}</span>
+                                <button class="btn btn-sm btn-secondary" type="button" onclick="openCommunityNotebookMetaModal(${quoteJs(notebook.name)})"><i class="fa-solid fa-pen"></i> 編輯訂購/出貨日期</button>
                                 <button class="btn btn-sm btn-primary" type="button" onclick="markCommunityNotebookArrived(${quoteJs(notebook.name)})">整本設為已到貨</button>
                             </div>
                             <div class="table-wrapper" style="overflow-x:auto;">
@@ -15585,16 +15768,19 @@
                 el.innerHTML = `
                     <h3 class="page-title" style="font-size:1.05rem;margin-bottom:0.5rem;">匯入紀錄</h3>
                     <div class="table-wrapper" style="overflow-x:auto;">
-                        <table class="backend-member-table">
+                        <table class="backend-member-table mobile-card-table">
                             <thead><tr><th>時間</th><th>檔名</th><th>資料列</th><th>訂單組數</th><th>商品項目</th></tr></thead>
                             <tbody>
                                 ${batches.map(batch => `
-                                    <tr>
+                                    <tr class="mobile-card-row">
                                         <td>${storefrontDateTime(batch.createdAt)}</td>
                                         <td>${escapeHtml(batch.sourceFilename || '—')}</td>
-                                        <td>${batch.rowCount}</td>
-                                        <td>${batch.orderCount}</td>
-                                        <td>${batch.itemCount}</td>
+                                        <td data-mc="detail" data-mc-label="資料列數：">${batch.rowCount}</td>
+                                        <td data-mc="detail" data-mc-label="訂單組數：">${batch.orderCount}</td>
+                                        <td data-mc="detail" data-mc-label="商品項目：">${batch.itemCount}</td>
+                                        <td data-mc="line1" class="mc-new">${storefrontDateTime(batch.createdAt)}　<span style="color:var(--text-muted);font-weight:500;">${escapeHtml(batch.sourceFilename || '—')}</span></td>
+                                        <td data-mc="status" class="mc-new">資料 ${batch.rowCount} 列</td>
+                                        <td data-mc="chevron" class="mc-new"><button type="button" class="mc-chev-btn" onclick="toggleMobileCardRow(this)" aria-label="展開"></button></td>
                                     </tr>
                                 `).join('')}
                             </tbody>
@@ -15662,12 +15848,14 @@
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '通知紀錄讀取失敗。');
                 const notifications = Array.isArray(result.notifications) ? result.notifications : [];
                 tbody.innerHTML = notifications.length ? notifications.map(item => `
-                    <tr>
+                    <tr class="mobile-card-row">
                         <td>${escapeHtml(communityLineNotificationKindLabel(item.kind))}</td>
                         <td>${escapeHtml(item.nickname || '—')}</td>
-                        <td>${communityLineNotificationStatusPill(item.status)}</td>
-                        <td>${escapeHtml(item.errorMessage || '—')}</td>
-                        <td>${storefrontDateTime(item.sentAt || item.updatedAt)}</td>
+                        <td data-mc="status">${communityLineNotificationStatusPill(item.status)}</td>
+                        <td data-mc="detail" data-mc-label="失敗原因：">${escapeHtml(item.errorMessage || '—')}</td>
+                        <td data-mc="detail" data-mc-label="時間：">${storefrontDateTime(item.sentAt || item.updatedAt)}</td>
+                        <td data-mc="line1" class="mc-new">${escapeHtml(communityLineNotificationKindLabel(item.kind))}　<span style="color:var(--text-muted);font-weight:500;">${escapeHtml(item.nickname || '—')}</span></td>
+                        <td data-mc="chevron" class="mc-new"><button type="button" class="mc-chev-btn" onclick="toggleMobileCardRow(this)" aria-label="展開"></button></td>
                     </tr>
                 `).join('') : '<tr><td colspan="5" class="empty-state">尚無通知紀錄</td></tr>';
             } catch (error) {
@@ -16290,16 +16478,17 @@
                     `).join('')
                     : '<div class="empty-state">尚無商品明細</div>';
                 return `
-                    <tr>
-                        <td><input type="checkbox" ${communitySelectedShipmentIds.has(request.id) ? 'checked' : ''} onchange="toggleCommunityShipmentSelect('${id}', this.checked)"></td>
+                    <tr class="mobile-card-row">
+                        <td data-mc="lead1"><input type="checkbox" ${communitySelectedShipmentIds.has(request.id) ? 'checked' : ''} onchange="toggleCommunityShipmentSelect('${id}', this.checked)"></td>
                         <td class="community-order-align-left">${escapeHtml(request.nickname)} / ${escapeHtml(request.lineDisplayName || 'LINE 使用者')}</td>
                         <td>${storefrontDateTime(request.submittedAt)}</td>
-                        <td class="community-order-align-left">${escapeHtml((request.notebookNames || []).join('、') || '—')}</td>
-                        <td>${statusControl}</td>
+                        <td data-mc="line2" class="community-order-align-left">${escapeHtml((request.notebookNames || []).join('、') || '—')}</td>
+                        <td data-mc="status">${statusControl}</td>
                         <td>${marketplaceField}</td>
                         <td>${notifiedField}</td>
                         <td>${actionButtons}</td>
-                        <td><button class="community-shipment-toggle-btn" type="button" id="community-shipment-toggle-${id}" onclick="toggleCommunityShipmentCardBody('${id}')" aria-label="展開明細"><i class="fa-solid fa-chevron-down"></i></button></td>
+                        <td data-mc="chevron"><button class="community-shipment-toggle-btn" type="button" id="community-shipment-toggle-${id}" onclick="toggleCommunityShipmentCardBody('${id}')" aria-label="展開明細"><i class="fa-solid fa-chevron-down"></i></button></td>
+                        <td data-mc="line1" class="mc-new">${escapeHtml(request.nickname)} / ${escapeHtml(request.lineDisplayName || 'LINE 使用者')}　<span style="color:var(--text-muted);font-weight:500;">${storefrontDateTime(request.submittedAt)}</span></td>
                     </tr>
                     <tr class="community-shipment-detail-row ${openIds.has(request.id) ? 'open' : ''}" id="community-shipment-detail-${id}" data-request-id="${id}">
                         <td colspan="9">${bodyHtml}</td>
@@ -17180,7 +17369,7 @@
                 tableWrapper.style.borderRadius = '0';
 
                 const table = document.createElement('table');
-                table.className = 'vendor-order-group-table';
+                table.className = 'vendor-order-group-table mobile-card-table';
                 table.style.tableLayout = 'fixed';
                 table.innerHTML = `
                     <thead>
@@ -17202,18 +17391,20 @@
                     const totalPrice = o.items.reduce((sum, i) => sum + (parseInt(i.price || 0) * parseInt(i.qty || 0)), 0);
                     
                     const tr = document.createElement('tr');
+                    tr.className = 'mobile-card-row';
                     tr.innerHTML = `
-                        <td style="text-align: center; cursor: pointer;" onclick="toggleOrderRow(${o.id}, this)">
+                        <td data-mc="chevron" style="text-align: center; cursor: pointer;" onclick="toggleOrderRow(${o.id}, this)">
                             <i class="fa-solid fa-chevron-right transition-transform"></i>
                         </td>
                         <td><span class="date-link" onclick="toggleOrderRow(${o.id}, this.parentElement.previousElementSibling)">${o.date}</span></td>
                         <td>${vendor.currency}</td>
-                        <td>${totalItems} 件</td>
+                        <td data-mc="line2">${totalItems} 件</td>
                         <td>${totalPrice.toLocaleString()}</td>
                         <td style="display: flex; gap: 0.5rem; justify-content: center;">
                             <button class="btn btn-sm btn-action-edit" onclick="openEditOrderMainModal(${o.id})"><i class="fa-solid fa-pen"></i></button>
                             <button class="btn btn-sm btn-action-delete" onclick="deleteOrder(${o.id})"><i class="fa-solid fa-trash"></i></button>
                         </td>
+                        <td data-mc="line1" class="mc-new">${o.date}　<span style="color:var(--text-muted);font-weight:500;">${vendor.currency}</span></td>
                     `;
                     tbody.appendChild(tr);
 
@@ -17313,8 +17504,9 @@
                 }
                 
                 const tr = document.createElement('tr');
+                tr.className = 'mobile-card-row';
                 tr.innerHTML = `
-                    <td style="text-align: center; cursor: pointer;" onclick="toggleOrderRow(${o.id}, this)">
+                    <td data-mc="chevron" style="text-align: center; cursor: pointer;" onclick="toggleOrderRow(${o.id}, this)">
                         <i class="fa-solid fa-chevron-right transition-transform"></i>
                     </td>
                     <td><span class="date-link" onclick="toggleOrderRow(${o.id}, this.parentElement.previousElementSibling)">${o.date}</span></td>
@@ -17322,7 +17514,7 @@
                     <td>${source.currency}</td>
                     <td>${totalItems} 件</td>
                     <td>${totalPrice.toLocaleString()}</td>
-                    <td style="text-align: center;">
+                    <td data-mc="status" style="text-align: center;">
                         <button class="btn btn-sm ${o.shipped === '已出貨' ? 'btn-success' : 'btn-danger'}" onclick="toggleOrderStatus(${o.id}, this, event)">
                             ${o.shipped === '已出貨' ? `<i class="fa-solid fa-check"></i> 已出貨 ${o.shippedDate ? `<br>(${o.shippedDate})` : ''}` : '<i class="fa-solid fa-xmark"></i> 未出貨'}
                         </button>
@@ -17331,6 +17523,8 @@
                         <button class="btn btn-sm btn-action-edit" onclick="openEditOrderMainModal(${o.id})"><i class="fa-solid fa-pen"></i></button>
                         <button class="btn btn-sm btn-action-delete" onclick="deleteOrder(${o.id})"><i class="fa-solid fa-trash"></i></button>
                     </td>
+                    <td data-mc="line1" class="mc-new">${o.date}　<span style="color:var(--text-muted);font-weight:500;">${sourceNameHtml}</span></td>
+                    <td data-mc="line2" class="mc-new">${source.currency}・${totalItems} 件</td>
                 `;
                 tbody.appendChild(tr);
 
@@ -17426,8 +17620,9 @@
                 const customerInfo = o.items.find(item => item.tracking)?.tracking || '';
 
                 const tr = document.createElement('tr');
+                tr.className = 'mobile-card-row';
                 tr.innerHTML = `
-                    <td style="text-align: center; cursor: pointer;" onclick="toggleOrderRow(${o.id}, this)">
+                    <td data-mc="chevron" style="text-align: center; cursor: pointer;" onclick="toggleOrderRow(${o.id}, this)">
                         <i class="fa-solid fa-chevron-right transition-transform"></i>
                     </td>
                     <td><span class="date-link" onclick="toggleOrderRow(${o.id}, this.parentElement.previousElementSibling)">${o.date}</span></td>
@@ -17435,7 +17630,7 @@
                     <td>TWD</td>
                     <td>${totalItems} 件</td>
                     <td>${totalPrice.toLocaleString()}</td>
-                    <td style="text-align: center;">
+                    <td data-mc="status" style="text-align: center;">
                         <button class="btn btn-sm ${o.shipped === '已出貨' ? 'btn-success' : 'btn-danger'}" onclick="toggleOrderStatus(${o.id}, this, event)">
                             ${o.shipped === '已出貨' ? `<i class="fa-solid fa-check"></i> 已出貨 ${o.shippedDate ? `<br>(${o.shippedDate})` : ''}` : '<i class="fa-solid fa-xmark"></i> 未出貨'}
                         </button>
@@ -17444,6 +17639,8 @@
                         <button class="btn btn-sm btn-action-edit" onclick="openEditOrderMainModal(${o.id})"><i class="fa-solid fa-pen"></i></button>
                         <button class="btn btn-sm btn-action-delete" onclick="deleteOrder(${o.id})"><i class="fa-solid fa-trash"></i></button>
                     </td>
+                    <td data-mc="line1" class="mc-new">${o.date}　<span style="color:var(--text-muted);font-weight:500;">前台客戶訂單</span></td>
+                    <td data-mc="line2" class="mc-new">TWD・${totalItems} 件・NT$ ${totalPrice.toLocaleString()}</td>
                 `;
                 tbody.appendChild(tr);
 
@@ -17506,15 +17703,13 @@
         function toggleOrderRow(orderId, iconCell) {
             const subRow = document.getElementById(`sub-row-${orderId}`);
             const icon = iconCell.querySelector('i');
-            if(subRow.classList.contains('active')) {
-                subRow.classList.remove('active');
-                icon.classList.remove('fa-chevron-down');
-                icon.classList.add('fa-chevron-right');
-            } else {
-                subRow.classList.add('active');
-                icon.classList.remove('fa-chevron-right');
-                icon.classList.add('fa-chevron-down');
-            }
+            const summaryRow = iconCell.closest('tr');
+            const active = !subRow.classList.contains('active');
+            subRow.classList.toggle('active', active);
+            subRow.classList.toggle('mc-open', active);
+            icon.classList.toggle('fa-chevron-down', active);
+            icon.classList.toggle('fa-chevron-right', !active);
+            if (summaryRow) summaryRow.classList.toggle('mc-open', active);
         }
 
         async function deleteOrder(id) {
