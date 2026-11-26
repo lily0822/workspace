@@ -1222,6 +1222,12 @@
            裁切（.table-wrapper 預設 overflow:hidden，只在這張表這裡改成
            auto，不影響其他頁面的 .table-wrapper）。 */
         .table-wrapper:has(.blacklist-table) { overflow-x: auto; }
+        /* ATM 逾期門檻先隱藏（2026-11-26，使用者決定）：ATM 已經不是結帳
+           付款選項，先把黑名單列表的「ATM 逾期次數」欄位隱藏（桌機版第 4
+           欄、手機卡片版 count1 區塊），資料庫欄位/計數邏輯/JS render
+           function 完全沒動，之後要恢復顯示只要刪掉這條規則即可。 */
+        .blacklist-table th:nth-child(4),
+        .blacklist-table td:nth-child(4) { display: none !important; }
         @media (min-width: 721px) {
             .blacklist-table td:nth-child(1),
             .blacklist-table td:nth-child(6),
@@ -1882,6 +1888,9 @@
             .blacklist-table td:nth-child(4)::before { content: "ATM逾期："; color: var(--text-muted); }
             .blacklist-table td:nth-child(5) { grid-area: count2; font-size: 0.78rem; text-align: left !important; }
             .blacklist-table td:nth-child(5)::before { content: "包裹未取："; color: var(--text-muted); }
+            /* count1（ATM 逾期，上面已隱藏）騰出的左半格讓 count2（包裹未取）
+               補滿整行，不要留空白；count1 恢復顯示時這條規則要一起拿掉。 */
+            .blacklist-table td:nth-child(5) { grid-column: 1 / -1; }
             /* 加入時間／備註空值時整列省略（不留空白行）：JS 端空值輸出
                空字串，這裡用 :empty 直接讓該 grid item 收掉，不用額外判斷。 */
             .blacklist-table td:nth-child(6) { grid-area: blockedat; font-size: 0.72rem; color: var(--text-muted); }
@@ -3755,7 +3764,12 @@
                     <div class="brand-setting-card" style="max-width:none;padding:1rem 1.25rem;">
                         <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .75rem;margin-bottom:.6rem;"><h3 style="margin:0;"><i class="fa-solid fa-sliders" style="color: var(--primary-color);"></i> 門檻次數</h3><span style="font-size:.85rem;color:var(--text-muted);">達到次數自動列入黑名單，結帳時擋下；兩種計次分開判斷，不自動解除。</span></div>
                         <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;">
-                            <div class="form-group" style="flex:1;min-width:110px;margin:0;">
+                            <!-- ATM 逾期門檻先隱藏（2026-11-26，使用者決定）：ATM 已經不是
+                                 結帳付款選項，這個輸入框底層的讀取/儲存邏輯完全沒動
+                                 （saveBlacklistThresholds 還是會連同這個欄位目前的值一起
+                                 送出，只是畫面上不給編輯），要恢復顯示只要拿掉這個
+                                 display:none 包住的 div 即可。 -->
+                            <div class="form-group" style="flex:1;min-width:110px;margin:0;display:none;">
                                 <label>ATM 逾期未付（次）</label>
                                 <input type="number" id="blacklist-atm-threshold" min="1" step="1" placeholder="3">
                             </div>
