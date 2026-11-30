@@ -3015,8 +3015,18 @@
                             <input type="url" id="site-info-instagram-url" placeholder="https://www.instagram.com/pinkkkuin.jp/">
                         </div>
                         <div class="form-group">
+                            <label>IG 顯示名稱（選填）</label>
+                            <input type="text" id="site-info-instagram-display-name" placeholder="例如：pinkkkuin.jp">
+                            <small>前台頁尾／聯絡頁會顯示這個文字，不填時退回從上面網址自動取出的帳號代碼。</small>
+                        </div>
+                        <div class="form-group">
                             <label>LINE URL</label>
                             <input type="url" id="site-info-line-url" placeholder="https://line.me/R/ti/p/@pinkkkuin">
+                        </div>
+                        <div class="form-group">
+                            <label>LINE 顯示名稱（選填）</label>
+                            <input type="text" id="site-info-line-display-name" placeholder="例如：@pinkkkuin">
+                            <small>前台頁尾／聯絡頁會顯示這個文字，不填時退回從上面網址自動取出的短網址代碼（通常客人看不懂也無法搜尋加好友，建議填寫）。</small>
                         </div>
                         <div class="form-group">
                             <label>&#32879;&#32097; Email</label>
@@ -4916,7 +4926,7 @@
         let brandSettings = { storeName: DEFAULT_STORE_NAME, storeNameEn: DEFAULT_STORE_NAME_EN, logo: DEFAULT_BRAND_LOGO_URL, logoPublicId: '', logoScale: 100, watermark: '', watermarkPublicId: '', watermarkOpacity: 70, watermarkSize: 45, watermarkPosition: 'bottom-right', textImage: '', textImagePublicId: '' };
         let brandLogoImages = [];
         let brandLogoEditorState = null;
-        let siteInfoSettings = { instagramUrl: 'https://www.instagram.com/pinkkkuin.jp/', lineUrl: 'https://line.me/R/ti/p/@pinkkkuin', contactEmail: '', description: '', faviconUrl: '', faviconPublicId: '', ogImageUrl: '', ogImagePublicId: '' };
+        let siteInfoSettings = { instagramUrl: 'https://www.instagram.com/pinkkkuin.jp/', lineUrl: 'https://line.me/R/ti/p/@pinkkkuin', instagramDisplayName: '', lineDisplayName: '', contactEmail: '', description: '', faviconUrl: '', faviconPublicId: '', ogImageUrl: '', ogImagePublicId: '' };
         let siteAnnouncements = [];
         let siteBanners = [];
         let expandedSiteBannerIds = new Set();
@@ -6562,6 +6572,8 @@
                 return {
                     instagramUrl: String(parsed.instagram_url || parsed.instagramUrl || siteInfoSettings.instagramUrl || '').trim(),
                     lineUrl: String(parsed.line_url || parsed.lineUrl || siteInfoSettings.lineUrl || '').trim(),
+                    instagramDisplayName: String(parsed.instagram_display_name || parsed.instagramDisplayName || '').trim(),
+                    lineDisplayName: String(parsed.line_display_name || parsed.lineDisplayName || '').trim(),
                     contactEmail: String(parsed.contact_email || parsed.contactEmail || '').trim(),
                     description: String(parsed.description || '').trim(),
                     faviconUrl: normalizeProductImageUrl(parsed.favicon_url || parsed.faviconUrl || ''),
@@ -6578,6 +6590,8 @@
             return JSON.stringify({
                 instagram_url: String(siteInfoSettings.instagramUrl || '').trim(),
                 line_url: String(siteInfoSettings.lineUrl || '').trim(),
+                instagram_display_name: String(siteInfoSettings.instagramDisplayName || '').trim(),
+                line_display_name: String(siteInfoSettings.lineDisplayName || '').trim(),
                 contact_email: String(siteInfoSettings.contactEmail || '').trim(),
                 description: String(siteInfoSettings.description || '').trim(),
                 favicon_url: normalizeProductImageUrl(siteInfoSettings.faviconUrl || ''),
@@ -9211,7 +9225,9 @@
         function renderSiteInfoSettings() {
             const fields = {
                 'site-info-instagram-url': siteInfoSettings.instagramUrl,
+                'site-info-instagram-display-name': siteInfoSettings.instagramDisplayName,
                 'site-info-line-url': siteInfoSettings.lineUrl,
+                'site-info-line-display-name': siteInfoSettings.lineDisplayName,
                 'site-info-contact-email': siteInfoSettings.contactEmail,
                 'site-info-description': siteInfoSettings.description,
                 'site-info-favicon-url': siteInfoSettings.faviconUrl,
@@ -9229,7 +9245,9 @@
 
         async function saveSiteInfoSettings() {
             siteInfoSettings.instagramUrl = String(document.getElementById('site-info-instagram-url')?.value || '').trim();
+            siteInfoSettings.instagramDisplayName = String(document.getElementById('site-info-instagram-display-name')?.value || '').trim();
             siteInfoSettings.lineUrl = String(document.getElementById('site-info-line-url')?.value || '').trim();
+            siteInfoSettings.lineDisplayName = String(document.getElementById('site-info-line-display-name')?.value || '').trim();
             siteInfoSettings.contactEmail = String(document.getElementById('site-info-contact-email')?.value || '').trim();
             siteInfoSettings.description = String(document.getElementById('site-info-description')?.value || '').trim();
             siteInfoSettings.faviconUrl = normalizeProductImageUrl(document.getElementById('site-info-favicon-url')?.value || '');
