@@ -648,16 +648,17 @@
         .community-remittances-overview-card .cr-ov-count::after { content: ' 人'; }
         .community-remittances-overview-card.cr-ov-textonly { flex: 1 1 0; align-items: center; justify-content: center; text-align: center; font-size: 0.82rem; font-weight: 700; }
         /* 「人名 → 匯款紀錄」雙層結構——人名這一層永遠展開（不是手風琴），
-           每一筆匯款紀錄由上往下直接列出，單筆紀錄本身才是可收合的
-           （展開看商品明細）。「未匯款」固定排在這個人紀錄的最後一行，
-           跟真正的匯款紀錄共用同一套 .community-remittances-row 外觀，
-           只是多一個 modifier class 做顏色區分。這輪對齊模板：卡片外框
-           改成跟其他頁面一致的白底／細邊框／無陰影（模板 .cust），
-           標頭改成下面有分隔線、每一筆紀錄改成底部分隔線（原本是上面
-           虛線），卡片本身改 overflow:hidden、padding 交給標頭/清單
-           自己的 padding，不再整張卡統一留白。 */
+           下方摘要列只有一個展開鈕（見 .community-remittances-summary-row／
+           .community-remittances-customer-toggle），展開後每一筆匯款紀錄
+           跟「未匯款」直接全部列出，不再各自可收合。「未匯款」固定排在
+           這個人紀錄的最後一行，跟真正的匯款紀錄共用同一套
+           .community-remittances-row 外觀，只是多一個 modifier class 做
+           顏色區分。卡片外框是跟其他頁面一致的白底／細邊框／無陰影
+           （模板 .cust），標頭改成下面有分隔線、每一筆紀錄改成底部分隔線
+           （原本是上面虛線），卡片本身改 overflow:hidden、padding 交給
+           標頭/摘要列/清單自己的 padding，不再整張卡統一留白。 */
         .community-remittances-customer-block { border: 1px solid var(--border-color); border-radius: 0.875rem; background: var(--surface-color); padding: 0; overflow: hidden; }
-        .community-remittances-customer-header { margin-bottom: 0; padding: 0.62rem 0.85rem; border-bottom: 1px solid var(--border-color); display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem; }
+        .community-remittances-customer-header { margin-bottom: 0; padding: 0.62rem 0.85rem 0.3rem; display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem; }
         .community-remittances-customer-name { font-size: 0.84rem; font-weight: 700; color: var(--text-dark); }
         .community-remittances-customer-paren { font-weight: 500; color: var(--text-muted); margin-left: 0.3rem; }
         .community-remittances-customer-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
@@ -666,20 +667,37 @@
         .community-remittances-tag-refund { color: var(--cr-refund-fg); background: var(--cr-refund-bg); }
         .community-remittances-tag-owedpaid { color: var(--cr-owed-fg); background: var(--cr-owed-bg); }
         .community-remittances-tag-anomaly { color: var(--cr-anomaly-fg); background: var(--cr-anomaly-bg); }
-        .community-remittances-customer-body { display: grid; gap: 0; padding: 0 0.85rem; }
+        .community-remittances-tag-inprogress { color: var(--cr-unpaid-fg); background: var(--cr-unpaid-bg); }
+        /* 標頭下方唯一一行摘要——單一展開鈕＋五個數字＋採買中小標籤。
+           展開鈕外觀跟 .community-remittances-icon-btn 同家族但稍大
+           （28px），展開時變成實心主色、箭頭轉 90 度（比照模板
+           .toggle[aria-expanded="true"]）。 */
+        .community-remittances-summary-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.85rem 0.62rem; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; }
+        .community-remittances-customer-toggle { all: unset; box-sizing: border-box; flex: none; width: 28px; height: 28px; border-radius: 0.5rem; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-muted); cursor: pointer; display: grid; place-items: center; font-size: 0.72rem; }
+        .community-remittances-customer-toggle:hover { border-color: var(--primary-color); color: var(--primary-color); }
+        .community-remittances-customer-toggle[aria-expanded="true"] { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+        .community-remittances-customer-toggle[aria-expanded="true"] i { display: inline-block; transform: rotate(90deg); }
+        .community-remittances-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 1rem; font-size: 0.78rem; font-weight: 500; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+        .community-remittances-summary b { color: var(--text-dark); font-weight: 700; }
+        .community-remittances-summary-pay b { color: var(--cr-reviewed-fg); }
+        .community-remittances-summary-wait b { color: var(--cr-unpaid-fg); font-weight: 500; }
+        .community-remittances-summary-refund { background: var(--cr-refund-bg); border-radius: 0.4rem; padding: 0.05rem 0.5rem; }
+        .community-remittances-summary-refund b { color: var(--cr-refund-fg); }
+        .community-remittances-customer-body { display: none; gap: 0; padding: 0 0.85rem 0.7rem; }
+        .community-remittances-customer-body.open { display: grid; }
         .community-remittances-row { border-top: none; border-bottom: 1px solid var(--border-color); padding: 0.55rem 0; }
         .community-remittances-customer-body > .community-remittances-row:last-child { border-bottom: none; }
-        /* row-main：桌機單行（toggle/銀行/末五碼/時間在左，系統/回報金額＋
-           ✓/垃圾桶靠右）；.community-remittances-row-head 用 display:contents
-           讓裡面四個元素直接變成 row-main 的 flex item，不額外產生一層。
-           手機版（≤640px，見下方 @media）改成 grid 兩行，見該處註解。
-           銀行／末五碼／回報金額這輪改成模板那種 1px 邊線＋淺底的「靜態
-           小框」外觀（圓角 6px，回報金額 8px），但維持原本的
-           select/input，照樣可以點、可以打字——只是外觀比較不像傳統
-           表單欄位，不影響原有的 onchange 互動。 */
+        /* row-main：桌機單行（第 N 筆匯款／銀行/末五碼/時間在左，系統/
+           回報金額＋✓/垃圾桶靠右）；.community-remittances-row-head 用
+           display:contents 讓裡面幾個元素直接變成 row-main 的 flex item，
+           不額外產生一層。手機版（≤640px，見下方 @media）改成 grid
+           兩行，見該處註解。銀行／末五碼／回報金額這輪改成模板那種 1px
+           邊線＋淺底的「靜態小框」外觀（圓角 6px，回報金額 8px），但
+           維持原本的 select/input，照樣可以點、可以打字——只是外觀比較
+           不像傳統表單欄位，不影響原有的 onchange 互動。 */
         .community-remittances-row-main { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
         .community-remittances-row-head { display: contents; }
-        .community-remittances-row-toggle { all: unset; box-sizing: border-box; width: 24px; height: 24px; border-radius: 0.4rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 0.68rem; color: var(--text-muted); flex-shrink: 0; }
+        .community-remittances-row-no { font-size: 0.78rem; font-weight: 700; color: var(--text-dark); flex-shrink: 0; }
         .community-remittances-bank-select { min-height: 32px; border: 1px solid var(--border-color); border-radius: 0.375rem; padding: 0.2rem 0.4rem; font-size: 0.75rem; font-weight: 500; color: var(--text-dark); background: var(--bg-color); }
         .community-remittances-last5-input { width: 72px; min-height: 32px; border: 1px solid var(--border-color); border-radius: 0.375rem; padding: 0.2rem 0.4rem; font-size: 0.75rem; font-weight: 500; color: var(--text-dark); background: var(--bg-color); outline: none; text-align: center; }
         .community-remittances-bank-select:focus, .community-remittances-last5-input:focus, .community-remittances-amount-input:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(217, 70, 126, 0.12); }
@@ -693,28 +711,37 @@
         .community-remittances-unpaid-row { background: transparent; border-radius: 0; padding: 0.55rem 0; margin-top: 0; }
         .community-remittances-unpaid-row .community-remittances-row-amounts { margin-left: 0; }
         .community-remittances-unpaid-label { font-size: 0.78rem; font-weight: 500; color: var(--cr-owed-fg); flex-shrink: 0; }
-        /* 展開後的商品明細——左右兩欄（有買到／沒買到），手機改上下疊
-           （見下方 @media）。沒買到那欄商品用淺紅底／邊框突顯，這輪
-           對齊模板：欄位標題改成模板的「色塊標頭」（左邊文字、右邊
-           件數/金額，背景色＋圓角），沒買到商品名稱/金額改紅字＋金額
-           加刪除線，「沒買到」/「訂N・買M」兩種標籤改成不同樣式（前者
-           實心小標、後者描邊小標，比照模板 .tag / .tag.soft）。 */
-        .community-remittances-order-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
-        .community-remittances-order-col { display: grid; gap: 0.35rem; align-content: start; }
+        /* 展開後的商品明細——三欄（有買到／沒買到／採買中），手機改上下疊
+           （見下方 @media，1fr 不管幾欄都會疊）。沒買到那欄商品用淺紅底／
+           邊框突顯，採買中那欄用中性灰（沿用 --cr-unpaid-*，跟「未匯款」
+           標籤同一組顏色，不另外發明新色票）。欄位標題是「色塊標頭」
+           （左邊文字、右邊件數/金額，背景色＋圓角），沒買到商品名稱/金額
+           改紅字＋金額加刪除線，「沒買到」/「訂N・買M」兩種標籤用不同
+           樣式（前者實心小標、後者描邊小標，比照模板 .tag / .tag.soft）。 */
+        .community-remittances-order-columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+        .community-remittances-order-col { display: grid; gap: 0.35rem; align-content: start; min-width: 0; }
         .community-remittances-order-col-title { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; font-size: 0.72rem; font-weight: 700; padding: 0.25rem 0.5rem; border-radius: 0.5rem; font-variant-numeric: tabular-nums; }
         .community-remittances-order-col-bought .community-remittances-order-col-title { color: var(--cr-reviewed-fg); background: var(--cr-reviewed-bg); }
         .community-remittances-order-col-notbought .community-remittances-order-col-title { color: var(--cr-notbought-fg); background: var(--cr-notbought-bg); border: 1px solid var(--cr-notbought-border); }
+        .community-remittances-order-col-inprogress .community-remittances-order-col-title { color: var(--cr-unpaid-fg); background: var(--cr-unpaid-bg); }
         .community-remittances-order-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.76rem; font-weight: 500; color: var(--text-dark); padding: 0.3rem 0.4rem; border-radius: 0.5rem; }
         .community-remittances-order-item-notbought { background: var(--cr-notbought-bg); border: 1px solid var(--cr-notbought-border); padding: 0.3rem 0.45rem; }
         .community-remittances-order-item-notbought .community-remittances-order-name { color: var(--cr-notbought-fg); }
         .community-remittances-order-item-notbought .community-remittances-order-total { color: var(--cr-notbought-fg); text-decoration: line-through; font-weight: 500; }
+        .community-remittances-order-item-inprogress { background: var(--cr-unpaid-bg); }
+        .community-remittances-order-item-inprogress .community-remittances-order-name { color: var(--cr-unpaid-fg); }
         .community-remittances-order-badge { margin-left: 0.3rem; font-size: 0.66rem; }
         .community-remittances-order-badge.is-full { color: var(--surface-color); background: var(--cr-notbought-fg); border-radius: 0.25rem; padding: 0 0.4rem; font-weight: 700; }
         .community-remittances-order-badge.is-partial { color: var(--cr-notbought-fg); border: 1px solid var(--cr-notbought-border); border-radius: 999px; padding: 0.05rem 0.45rem; font-weight: 500; }
-        .community-remittances-order-thumb, .community-remittances-order-thumb-placeholder { width: 36px; height: 36px; border-radius: 0.375rem; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border-color); background: var(--gray-bg); }
-        .community-remittances-order-thumb-placeholder { display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
+        /* 縮圖這輪改成 40px，有圖片才包一層按鈕（可點、可鍵盤 focus）；
+           沒圖片的灰色佔位不是按鈕，純展示用，不接任何 onclick。 */
+        .community-remittances-order-thumb-btn { all: unset; box-sizing: border-box; width: 40px; height: 40px; border-radius: 0.375rem; overflow: hidden; flex-shrink: 0; border: 1px solid var(--border-color); cursor: zoom-in; display: block; }
+        .community-remittances-order-thumb-btn:hover, .community-remittances-order-thumb-btn:focus-visible { border-color: var(--primary-color); }
+        .community-remittances-order-item-notbought .community-remittances-order-thumb-btn { border-color: var(--cr-notbought-border); }
+        .community-remittances-order-thumb { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .community-remittances-order-thumb-placeholder { width: 40px; height: 40px; border-radius: 0.375rem; flex-shrink: 0; border: 1px solid var(--border-color); background: var(--gray-bg); display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
         .community-remittances-order-item-notbought .community-remittances-order-thumb-placeholder { background: var(--cr-notbought-border); color: var(--cr-notbought-fg); }
-        .community-remittances-order-name { flex: 1; min-width: 0; font-weight: 500; color: var(--text-dark); }
+        .community-remittances-order-name { flex: 1; min-width: 0; font-weight: 500; color: var(--text-dark); overflow-wrap: anywhere; }
         .community-remittances-order-qty { flex-shrink: 0; color: var(--text-muted); }
         .community-remittances-order-total { flex-shrink: 0; font-weight: 700; color: var(--primary-color); }
         .community-remittances-empty-row { font-size: 0.78rem; font-weight: 500; color: var(--text-muted); }
@@ -1465,10 +1492,16 @@
         @keyframes spin { to { transform: rotate(360deg); } }
 
         /* 商品圖片點擊放大預覽——全站共用一份 DOM，由 openImagePreview()
-           在第一次用到時才建立並插進 body，不是每個縮圖各自生成一份。 */
-        .image-preview-modal { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(15, 23, 42, 0.78); align-items: center; justify-content: center; padding: 2.5rem; }
+           在第一次用到時才建立並插進 body，不是每個縮圖各自生成一份。
+           改成 flex-direction:column 是為了給匯款紀錄頁改版新加的
+           .image-preview-modal-caption（圖下方商品名稱）留位置；既有
+           呼叫端沒有傳 caption 時這個 <p> 是空的，:empty 直接隱藏，
+           版面跟改之前完全一樣。 */
+        .image-preview-modal { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(15, 23, 42, 0.78); flex-direction: column; align-items: center; justify-content: center; gap: 0.85rem; padding: 2.5rem; }
         .image-preview-modal.open { display: flex; }
         .image-preview-modal-img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 0.6rem; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4); }
+        .image-preview-modal-caption { margin: 0; color: #fff; font-size: 0.88rem; font-weight: 700; text-align: center; max-width: 90vw; }
+        .image-preview-modal-caption:empty { display: none; }
         .image-preview-modal-close { position: fixed; top: 1.2rem; right: 1.2rem; width: 40px; height: 40px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, 0.92); color: #0f172a; font-size: 1.1rem; display: grid; place-items: center; cursor: pointer; }
         .image-preview-modal-close:hover { background: #fff; }
         /* 規格表格那顆「指定代表圖」縮圖按鈕本身的 onclick 是開指定圖片
@@ -2290,17 +2323,22 @@
 
             .community-remittances-customer-header { flex-direction: column; align-items: flex-start; }
 
-            /* row-main 兩行：第一行 toggle/銀行/末五碼/時間＋✓/垃圾桶（固定
-               最右），第二行系統/回報金額，左邊對齊銀行欄（縮排展開鈕
-               寬度＋間距）。.community-remittances-row-head 在桌機版是
-               display:contents（直接變成 row-main 的 flex item），這裡
-               改回真正的 flex 容器塞進 grid-area。 */
+            /* row-main 兩行：第一行「第 N 筆匯款」/銀行/末五碼/時間＋
+               ✓/垃圾桶（固定最右），第二行系統/回報金額。
+               .community-remittances-row-head 在桌機版是 display:contents
+               （直接變成 row-main 的 flex item），這裡改回真正的 flex
+               容器塞進 grid-area。 */
             .community-remittances-row-main { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "head actions" "amounts amounts"; align-items: center; gap: 0.35rem 0.5rem; }
             .community-remittances-row-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; grid-area: head; min-width: 0; }
             .community-remittances-row-actions { grid-area: actions; }
-            .community-remittances-row-amounts { grid-area: amounts; margin-left: 0; padding-left: calc(26px + 0.5rem); }
+            .community-remittances-row-amounts { grid-area: amounts; margin-left: 0; }
 
             .community-remittances-order-columns { grid-template-columns: 1fr; }
+
+            /* 摘要列五個數字手機寬度逐行換行即可，不橫向捲動；展開鈕
+               維持跟桌機一樣大小，不用額外調整。 */
+            .community-remittances-summary-row { gap: 0.5rem; }
+            .community-remittances-summary { gap: 0.15rem 0.7rem; font-size: 0.74rem; }
         }
 
         /* 篩選卡在電腦寬度改成模板的 2 欄並排（場次＋銀行 | 搜尋列），
@@ -5427,7 +5465,7 @@
             if(name === 'community-fulfillment') { loadCommunityMeetupSlots(); loadCommunityMeetupRequests(); loadCommunityPendingSummary(); }
             if(name === 'community-livestream-sessions') loadCommunityLivestreamSessions();
             if(name === 'community-livestream-orders') { loadCommunityLivestreamSessionOptions(); loadCommunityLivestreamOrders(); }
-            if(name === 'community-livestream-remittances') { loadCommunityRemittancesSessionOptions(); loadCommunityLivestreamRemittances(); }
+            if(name === 'community-livestream-remittances') { loadCommunityRemittancesSessionOptions().then(() => loadCommunityLivestreamRemittances()); }
             if(name === 'community-line-identities') { loadCommunityLineIdentities(); loadCommunityOrderGateSetting(); }
             if(name === 'customer-orders') renderCustomerOrders();
             if(name === 'stock-products') renderStockProducts();
@@ -7135,6 +7173,9 @@
 
         // 商品圖片點擊放大預覽——全站共用一份 modal DOM，第一次呼叫
         // openImagePreview() 時才建立並插進 body，不是每個縮圖各自生成。
+        // caption（選填）是匯款紀錄頁改版新加的，圖下方顯示商品名稱——
+        // 既有呼叫端都沒有傳第三個參數，textContent 空字串＋CSS :empty
+        // 自動隱藏，外觀完全不受影響。
         function ensureImagePreviewModal() {
             if (document.getElementById('image-preview-modal')) return;
             const modal = document.createElement('div');
@@ -7143,6 +7184,7 @@
             modal.innerHTML = `
                 <button type="button" class="image-preview-modal-close" title="關閉" onclick="closeImagePreview()"><i class="fa-solid fa-xmark"></i></button>
                 <img class="image-preview-modal-img" alt="">
+                <p class="image-preview-modal-caption"></p>
             `;
             modal.addEventListener('click', (event) => {
                 if (event.target === modal) closeImagePreview();
@@ -7153,13 +7195,15 @@
             document.body.appendChild(modal);
         }
 
-        function openImagePreview(url, altText) {
+        function openImagePreview(url, altText, caption) {
             if (!url) return;
             ensureImagePreviewModal();
             const modal = document.getElementById('image-preview-modal');
             const img = modal.querySelector('.image-preview-modal-img');
             img.src = url;
             img.alt = altText || '';
+            const captionEl = modal.querySelector('.image-preview-modal-caption');
+            if (captionEl) captionEl.textContent = caption || '';
             modal.classList.add('open');
         }
 
@@ -13079,11 +13123,12 @@
         // id → 場次名稱，給每一筆匯款紀錄顯示場次標籤用（下拉選單載入時
         // 順便存一份，不用另外多打一支 API）。
         let communityRemittancesSessionNameById = new Map();
-        // 哪些匯款紀錄/哪些人的「未匯款」行目前展開著——跟社群連線訂單的
-        // openIds 不同，這裡不用每次重繪前去 DOM 反查，直接拿這兩個 Set
-        // 當唯一的狀態來源即可（渲染函式本身就是純函式，讀這兩個 Set）。
-        const communityLivestreamRemittanceExpandedIds = new Set();
-        const communityLivestreamRemittanceExpandedUnpaidIds = new Set();
+        // 哪些客人的卡片目前展開著——這輪改版起每人一張卡只有一個展開鈕
+        // （見 communityRemittanceCustomerSummaryRowHtml），不再分別記
+        // 每一筆匯款/未匯款自己的展開狀態；key 是 lineUserId。跟社群連線
+        // 訂單的 openIds 不同，這裡不用每次重繪前去 DOM 反查，直接拿這個
+        // Set 當唯一的狀態來源即可（渲染函式本身就是純函式，讀這個 Set）。
+        const communityRemittanceExpandedCustomerIds = new Set();
 
         // 跟後端 livestream-bank-aliases.ts 的 LIVESTREAM_STANDARD_BANK_NAMES
         // 是同一份清單（中信/富邦/國泰），這裡沒有共用模組可以直接 import，
@@ -13109,11 +13154,38 @@
             if (bankSelect) bankSelect.value = communityRemittancesFilters.bank || '';
         }
 
-        // 場次下拉選單：跟 loadCommunityLivestreamSessionOptions 共用同一支
-        // 場次列表 API，但預設選項是「全部場次」不是「目前連線（自動
-        // 判斷）」——匯款紀錄本身隨時開放、不限場次，沒選任何場次時後端
-        // 不會做任何場次篩選（見 route.ts 的 sessionIdFilter）。只載入
-        // 一次，重新整理匯款紀錄列表不用重打。
+        // 開啟時的預設場次：優先選「連線中」的場次（開始時間 <= 現在 <
+        // 結束時間，沿用既有的 communityLivestreamSessionStatus 判斷，跟
+        // 「場次管理」頁同一套邏輯，不另外發明一套）；沒有連線中的場次
+        // 就退回「最近的一個場次」——定義：場次列表本來就已經依開始時間
+        // 新到舊排序（見 livestream-sessions route.ts 的
+        // .order('starts_at', { ascending: false })），所以「最近」＝
+        // 掃過這份清單，取第一個「已經開始」（starts_at <= 現在）的場次；
+        // 如果全部場次都還沒開始（極端情況），退回開始時間最早、最快要
+        // 開始的那一個。這個預設只在「本頁第一次載入」套用一次（見
+        // communityRemittancesSessionOptionsLoaded 的 guard）；使用者手動
+        // 切換過（含切回「全部場次」）之後，重新整理/刷新都不會再覆蓋
+        // 使用者的選擇，只有整頁重新載入（例如換一天重新打開後台）才會
+        // 重新判斷一次。
+        function communityRemittancesResolveDefaultSessionId(sessions) {
+            if (!sessions.length) return '';
+            const now = Date.now();
+            const live = sessions.find(session => communityLivestreamSessionStatus(session.starts_at, session.ends_at).label === '進行中');
+            if (live) return String(live.id);
+            const started = sessions.find(session => new Date(session.starts_at).getTime() <= now);
+            if (started) return String(started.id);
+            // 全部場次都還沒開始：sessions 本身是新到舊排序，最後一筆就是
+            // 開始時間最早（最快要開始）的那一個。
+            return String(sessions[sessions.length - 1].id);
+        }
+
+        // 場次下拉選單：跟 loadCommunityLivestreamSessionOptions（社群連線
+        // 訂單頁）共用同一支場次列表 API。這輪改版起，第一次載入時預設
+        // 選「連線中／最近的一個場次」（見上面
+        // communityRemittancesResolveDefaultSessionId），不再是「全部
+        // 場次」——避免舊場次「沒匯款」的舊資料混進畫面；「全部場次」
+        // 選項還是保留，使用者隨時可以手動切回去。只載入一次，重新整理
+        // 匯款紀錄列表不用重打這支。
         async function loadCommunityRemittancesSessionOptions() {
             const select = document.getElementById('community-remittances-session-filter');
             if (!select || communityRemittancesSessionOptionsLoaded) return;
@@ -13128,9 +13200,11 @@
                     ${sessions.map(session => `<option value="${session.id}">${escapeHtml(session.name)}</option>`).join('')}
                     <option value="unassigned">未分場次</option>
                 `;
+                if (!communityRemittancesFilters.sessionId) {
+                    communityRemittancesFilters.sessionId = communityRemittancesResolveDefaultSessionId(sessions);
+                }
                 select.value = communityRemittancesFilters.sessionId || '';
                 communityRemittancesSessionOptionsLoaded = true;
-                renderCommunityLivestreamRemittances();
             } catch (error) {
                 console.error(error);
             }
@@ -13143,9 +13217,9 @@
         // 捲動容器的 scrollTop 被瀏覽器夾到底，之後內容長回來也不會自動
         // 恢復，造成畫面閃爍＋捲動跳回頂端。silent 模式跳過這個中間態，
         // 抓完新資料後一次重畫、再把捲動位置設回去。
-        // 展開中的商品明細（communityLivestreamRemittanceExpandedIds／
-        // ...UnpaidIds）跟搜尋/篩選條件都是獨立於這份客人清單的全域變數，
-        // renderCommunityLivestreamRemittances() 重畫時本來就會依照這些
+        // 哪些客人卡片展開著（communityRemittanceExpandedCustomerIds）跟
+        // 搜尋/篩選條件都是獨立於這份客人清單的全域變數，
+        // renderCommunityLivestreamRemittances() 重畫時本來就會依照這個
         // 變數決定要不要展開，不需要額外處理就會保留。
         async function loadCommunityLivestreamRemittances(options = {}) {
             const silent = Boolean(options.silent);
@@ -13169,15 +13243,19 @@
         }
 
         // 商品明細一列：縮圖＋名稱＋數量×單價＋小計，比照社群連線訂單卡片
-        // 縮圖風格但尺寸更小（這裡只是輔助展示，不是主要互動對象）。匯款
-        // 紀錄底下跟「未匯款」底下的商品明細都呼叫這同一支函式。opts 可選
-        // displayQty（覆寫數量，左右分欄用）跟 badge/notBought（沒買到那
-        // 欄的標記＋底色，見 communityRemittanceOrdersDetailHtml）。
+        // 縮圖風格。匯款紀錄底下跟「未匯款」底下的商品明細都呼叫這同一支
+        // 函式。opts 可選 displayQty（覆寫數量，分欄用）、badge（沒買到/
+        // 部分買到那欄的文字標記）、variant（'notBought'/'inProgress'，
+        // 控制底色——不給就是「有買到」那欄的預設樣式，見
+        // communityRemittanceOrdersDetailHtml）。縮圖點擊open共用的全站
+        // 商品圖預覽 modal（openImagePreview，見其定義處），有圖才能點，
+        // 沒圖是純展示用的灰色佔位，不接 onclick。
         function communityRemittanceOrderItemHtml(order, opts) {
             opts = opts || {};
             const qty = opts.displayQty !== undefined ? opts.displayQty : Number(order.quantity || 1);
+            const productName = order.productName || '商品';
             const thumb = order.photoUrl
-                ? `<img class="community-remittances-order-thumb" src="${escapeHtml(order.photoUrl)}" alt="商品照片" loading="lazy">`
+                ? `<button type="button" class="community-remittances-order-thumb-btn" onclick="openImagePreview(${quoteJs(order.photoUrl)}, ${quoteJs(productName)}, ${quoteJs(productName)})" aria-label="放大預覽${escapeHtml(productName)}的圖片"><img class="community-remittances-order-thumb" src="${escapeHtml(order.photoUrl)}" alt="" loading="lazy"></button>`
                 : `<div class="community-remittances-order-thumb-placeholder"><i class="fa-regular fa-image"></i></div>`;
             const unitPriceText = order.unitPrice === null ? '—' : storefrontMoney(order.unitPrice);
             const lineAmount = order.unitPrice === null ? null : order.unitPrice * qty;
@@ -13186,56 +13264,68 @@
             // 實心 / .tag.soft 描邊），用 opts.badge 的文字判斷是哪一種,
             // 純粹加一個外觀用的 class，不影響文字本身的資料來源。
             const badge = opts.badge ? `<span class="community-remittances-order-badge ${opts.badge === '沒買到' ? 'is-full' : 'is-partial'}">${escapeHtml(opts.badge)}</span>` : '';
-            const itemClass = opts.notBought ? 'community-remittances-order-item community-remittances-order-item-notbought' : 'community-remittances-order-item';
+            const itemClassParts = ['community-remittances-order-item'];
+            if (opts.variant === 'notBought') itemClassParts.push('community-remittances-order-item-notbought');
+            if (opts.variant === 'inProgress') itemClassParts.push('community-remittances-order-item-inprogress');
             return `
-                <div class="${itemClass}">
+                <div class="${itemClassParts.join(' ')}">
                     ${thumb}
-                    <span class="community-remittances-order-name">${escapeHtml(order.productName || '商品')}${badge}</span>
+                    <span class="community-remittances-order-name">${escapeHtml(productName)}${badge}</span>
                     <span class="community-remittances-order-qty">${qty} × ${unitPriceText}</span>
                     <span class="community-remittances-order-total">${lineTotalText}</span>
                 </div>
             `;
         }
 
-        // 展開後的商品明細——分左右兩欄（手機改上下疊，見 CSS）。分欄規則
+        // 展開後的商品明細——分三欄：有買到／沒買到／採買中（手機改上下疊，
+        // 見 CSS，grid-template-columns 用 1fr 不管幾欄都能疊）。分欄規則
         // （用訂購數量 orderedQuantity 跟買到數量 purchasedQuantity）：
-        //   purchasedQuantity 為 null（還沒採買）→ 只進左欄，數量＝訂購數量。
-        //   purchasedQuantity = 0（缺貨）→ 只進右欄，數量＝訂購數量，標記
-        //     「沒買到」。
-        //   0 < purchasedQuantity < orderedQuantity（買到一部分）→ 左欄數量＝
-        //     買到數量，右欄數量＝差額，標記「訂 N・買 M」。
-        //   purchasedQuantity >= orderedQuantity（買齊）→ 只進左欄，數量＝
-        //     買到數量。
+        //   purchasedQuantity 為 null（還沒按「買到」或「沒買到」任一個
+        //     按鈕，代表還不確定）→ 只進「採買中」欄，數量＝訂購數量。
+        //   purchasedQuantity = 0（按了「沒買到」）→ 只進「沒買到」欄，
+        //     數量＝訂購數量，標記「沒買到」。
+        //   0 < purchasedQuantity < orderedQuantity（買到一部分）→「有
+        //     買到」欄數量＝買到數量，「沒買到」欄數量＝差額，標記
+        //     「訂 N・買 M」。
+        //   purchasedQuantity >= orderedQuantity（按了「買到」或買齊）→
+        //     只進「有買到」欄，數量＝買到數量。
         // 只給「匯款紀錄」這種有申報過的列用；「未匯款」那一行維持現有
-        // 樣式（單欄、不分有買到/沒買到），不呼叫這支函式。
+        // 樣式（單欄、不分三種狀態），不呼叫這支函式——那些商品本來就還
+        // 沒有被標記過任何採買狀態，分欄沒有意義。
         function communityRemittanceOrdersDetailHtml(orders) {
             const bought = [];
             const notBought = [];
+            const inProgress = [];
             orders.forEach(order => {
                 const ordered = Number(order.orderedQuantity || 1);
                 const purchased = order.purchasedQuantity === null || order.purchasedQuantity === undefined ? null : Number(order.purchasedQuantity);
                 if (purchased === null) {
-                    bought.push({ order, displayQty: ordered, badge: null, notBought: false });
+                    inProgress.push({ order, displayQty: ordered, badge: null, variant: 'inProgress' });
                 } else if (purchased === 0) {
-                    notBought.push({ order, displayQty: ordered, badge: '沒買到', notBought: true });
+                    notBought.push({ order, displayQty: ordered, badge: '沒買到', variant: 'notBought' });
                 } else if (purchased < ordered) {
-                    bought.push({ order, displayQty: purchased, badge: null, notBought: false });
-                    notBought.push({ order, displayQty: ordered - purchased, badge: `訂 ${ordered}・買 ${purchased}`, notBought: true });
+                    bought.push({ order, displayQty: purchased, badge: null, variant: null });
+                    notBought.push({ order, displayQty: ordered - purchased, badge: `訂 ${ordered}・買 ${purchased}`, variant: 'notBought' });
                 } else {
-                    bought.push({ order, displayQty: purchased, badge: null, notBought: false });
+                    bought.push({ order, displayQty: purchased, badge: null, variant: null });
                 }
             });
             const lineAmount = (entry) => entry.order.unitPrice === null ? 0 : entry.order.unitPrice * entry.displayQty;
             const boughtPieces = bought.reduce((sum, entry) => sum + entry.displayQty, 0);
             const notBoughtPieces = notBought.reduce((sum, entry) => sum + entry.displayQty, 0);
+            const inProgressPieces = inProgress.reduce((sum, entry) => sum + entry.displayQty, 0);
             const boughtTotal = bought.reduce((sum, entry) => sum + lineAmount(entry), 0);
             const notBoughtTotal = notBought.reduce((sum, entry) => sum + lineAmount(entry), 0);
+            const inProgressTotal = inProgress.reduce((sum, entry) => sum + lineAmount(entry), 0);
             const boughtHtml = bought.length
                 ? bought.map(entry => communityRemittanceOrderItemHtml(entry.order, entry)).join('')
                 : '<div class="community-remittances-empty-row">沒有買到的商品</div>';
             const notBoughtHtml = notBought.length
                 ? notBought.map(entry => communityRemittanceOrderItemHtml(entry.order, entry)).join('')
                 : '<div class="community-remittances-empty-row">全部都買到了</div>';
+            const inProgressHtml = inProgress.length
+                ? inProgress.map(entry => communityRemittanceOrderItemHtml(entry.order, entry)).join('')
+                : '<div class="community-remittances-empty-row">沒有採買中的商品</div>';
             return `
                 <div class="community-remittances-order-columns">
                     <div class="community-remittances-order-col community-remittances-order-col-bought">
@@ -13245,6 +13335,10 @@
                     <div class="community-remittances-order-col community-remittances-order-col-notbought">
                         <div class="community-remittances-order-col-title"><span>沒買到</span><span>${notBoughtPieces} 件　${storefrontMoney(notBoughtTotal)}</span></div>
                         ${notBoughtHtml}
+                    </div>
+                    <div class="community-remittances-order-col community-remittances-order-col-inprogress">
+                        <div class="community-remittances-order-col-title"><span>採買中</span><span>${inProgressPieces} 件　${storefrontMoney(inProgressTotal)}</span></div>
+                        ${inProgressHtml}
                     </div>
                 </div>
             `;
@@ -13264,8 +13358,11 @@
             return `<select class="community-remittances-bank-select" onchange="patchCommunityLivestreamRemittance('${remittanceId}', { bankName: this.value })">${anomalyOption}${standardOptions}</select>`;
         }
 
-        function communityRemittanceRowHtml(remittance) {
-            const expanded = communityLivestreamRemittanceExpandedIds.has(remittance.id);
+        // 整個客人卡片只剩一個展開鈕（見 communityRemittanceCustomerBlockHtml），
+        // 這裡不再各自管自己的展開狀態——展開後「直接全部列出」，index
+        // 是這位客人第幾筆匯款（從 1 開始），純粹顯示用的「第 N 筆匯款」
+        // 標籤，跟資料庫排序無關（呼叫端已經依時間新到舊排好）。
+        function communityRemittanceRowHtml(remittance, index) {
             const reviewed = Boolean(remittance.reviewedAt);
             const toggleLabel = reviewed ? '取消標記' : '標記已核對';
             const toggleIcon = reviewed ? 'fa-rotate-left' : 'fa-check';
@@ -13287,9 +13384,7 @@
                 <div class="community-remittances-row">
                     <div class="community-remittances-row-main">
                         <div class="community-remittances-row-head">
-                            <button type="button" class="community-remittances-row-toggle" onclick="toggleCommunityRemittanceOrdersExpanded('${remittance.id}')" aria-label="展開商品明細">
-                                <i class="fa-solid fa-chevron-${expanded ? 'down' : 'right'}"></i>
-                            </button>
+                            <span class="community-remittances-row-no">第 ${index} 筆匯款</span>
                             ${communityRemittanceBankSelectHtml(remittance.id, remittance.bankName, remittance.isBankAnomaly)}
                             <input type="text" class="community-remittances-last5-input" maxlength="5" inputmode="numeric" placeholder="末五碼" value="${escapeHtml(remittance.accountLast5 || '')}" onchange="patchCommunityLivestreamRemittance('${remittance.id}', { accountLast5: this.value })">
                             <span class="community-remittances-row-time">${storefrontDateTime(remittance.submittedAt)}</span>
@@ -13304,7 +13399,7 @@
                             <button class="community-remittances-icon-btn danger" type="button" onclick="deleteCommunityLivestreamRemittance('${remittance.id}', ${quoteJs(deleteLabel)})" aria-label="刪除"><i class="fa-solid fa-trash"></i></button>
                         </div>
                     </div>
-                    <div class="community-remittances-row-orders${expanded ? ' open' : ''}">
+                    <div class="community-remittances-row-orders open">
                         ${communityRemittanceOrdersDetailHtml(remittance.orders)}
                     </div>
                 </div>
@@ -13313,20 +13408,18 @@
 
         // 「未匯款」固定排在每個人紀錄的最後一行——只展示系統計算總額跟
         // 商品明細，沒有銀行/末五碼/核對狀態（本來就不是一筆匯款申報）。
+        // 跟其他匯款紀錄一樣，這輪改版拿掉自己的展開鈕，整個客人卡片
+        // 展開時直接全部列出。
         function communityRemittanceUnpaidRowHtml(customer) {
-            const expanded = communityLivestreamRemittanceExpandedUnpaidIds.has(customer.lineUserId);
             return `
                 <div class="community-remittances-row community-remittances-unpaid-row">
                     <div class="community-remittances-row-main">
                         <div class="community-remittances-row-head">
-                            <button type="button" class="community-remittances-row-toggle" onclick="toggleCommunityRemittanceUnpaidExpanded(${quoteJs(customer.lineUserId)})" aria-label="展開未付款商品明細">
-                                <i class="fa-solid fa-chevron-${expanded ? 'down' : 'right'}"></i>
-                            </button>
                             <span class="community-remittances-unpaid-label">未匯款</span>
                         </div>
                         <span class="community-remittances-row-amounts"><span>系統 ${storefrontMoney(customer.unpaid.systemCalculatedTotal)}</span></span>
                     </div>
-                    <div class="community-remittances-row-orders${expanded ? ' open' : ''}">
+                    <div class="community-remittances-row-orders open">
                         ${customer.unpaid.orders.map(order => communityRemittanceOrderItemHtml(order)).join('')}
                     </div>
                 </div>
@@ -13370,8 +13463,48 @@
             return `<div class="community-remittances-customer-tags">${sessionTags.join('')}${statusTags.join('')}</div>`;
         }
 
+        // 標頭下方唯一一行摘要：單一展開鈕＋五個數字（匯款N筆／匯款金額／
+        // 預估金額／實際應付／應退款，定義見 route.ts 的
+        // buildCustomerHeaderSummary，前端這裡不重算）＋還有採買中商品時
+        // 的「N 件採買中」小標籤。實際應付在還有任何一筆「採買中」商品時
+        // 顯示文字「採買中」而不是數字（避免看起來像是已經算好的最終
+        // 金額）；應退款只有在實際應付已知、且匯款金額大於實際應付時
+        // 才顯示。
+        function communityRemittanceCustomerSummaryRowHtml(customer) {
+            const expanded = communityRemittanceExpandedCustomerIds.has(customer.lineUserId);
+            const s = customer.headerSummary || {};
+            const remittedAnomalyBadge = s.remittedAmountHasAnomaly
+                ? '<span class="community-remittances-mismatch-badge" title="有匯款的回報金額空白或不是數字，已當 0 計算">⚠</span>'
+                : '';
+            const actualPayableHtml = s.actualPayableKnown
+                ? `<span class="community-remittances-summary-pay">實際應付 <b>${storefrontMoney(s.actualPayable || 0)}</b></span>`
+                : `<span class="community-remittances-summary-wait">實際應付 <b>採買中</b></span>`;
+            const refundHtml = (s.refundAmount !== null && s.refundAmount !== undefined)
+                ? `<span class="community-remittances-summary-refund">應退款 <b>${storefrontMoney(s.refundAmount)}</b></span>`
+                : '';
+            const inProgressTag = s.inProgressPieces > 0
+                ? `<span class="community-remittances-tag community-remittances-tag-inprogress">${s.inProgressPieces} 件採買中</span>`
+                : '';
+            return `
+                <div class="community-remittances-summary-row">
+                    <button type="button" class="community-remittances-customer-toggle" aria-expanded="${expanded ? 'true' : 'false'}" aria-controls="community-remittances-body-${escapeHtml(customer.lineUserId)}" onclick="toggleCommunityRemittanceCustomerExpanded(${quoteJs(customer.lineUserId)})" aria-label="展開或收合匯款明細">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                    <div class="community-remittances-summary">
+                        <span>匯款 <b>${s.remittanceCount || 0}</b> 筆</span>
+                        <span>匯款金額 <b>${storefrontMoney(s.remittedAmount || 0)}</b>${remittedAnomalyBadge}</span>
+                        <span>預估金額 <b>${storefrontMoney(s.estimatedAmount || 0)}</b></span>
+                        ${actualPayableHtml}
+                        ${refundHtml}
+                        ${inProgressTag}
+                    </div>
+                </div>
+            `;
+        }
+
         function communityRemittanceCustomerBlockHtml(customer) {
-            const remittanceRows = customer.remittances.map(communityRemittanceRowHtml).join('');
+            const expanded = communityRemittanceExpandedCustomerIds.has(customer.lineUserId);
+            const remittanceRows = customer.remittances.map((remittance, index) => communityRemittanceRowHtml(remittance, index + 1)).join('');
             const unpaidRow = customer.unpaid ? communityRemittanceUnpaidRowHtml(customer) : '';
             const emptyRow = (!customer.remittances.length && !customer.unpaid)
                 ? '<div class="community-remittances-empty-row">目前沒有匯款紀錄</div>'
@@ -13382,7 +13515,8 @@
                         ${communityRemittanceCustomerTitleHtml(customer.binding, customer.lineDisplayName)}
                         ${communityRemittanceCustomerTagsHtml(customer)}
                     </div>
-                    <div class="community-remittances-customer-body">
+                    ${communityRemittanceCustomerSummaryRowHtml(customer)}
+                    <div class="community-remittances-customer-body${expanded ? ' open' : ''}" id="community-remittances-body-${escapeHtml(customer.lineUserId)}">
                         ${remittanceRows}
                         ${unpaidRow}
                         ${emptyRow}
@@ -13496,15 +13630,9 @@
             list.innerHTML = filtered.map(communityRemittanceCustomerBlockHtml).join('');
         }
 
-        function toggleCommunityRemittanceOrdersExpanded(id) {
-            if (communityLivestreamRemittanceExpandedIds.has(id)) communityLivestreamRemittanceExpandedIds.delete(id);
-            else communityLivestreamRemittanceExpandedIds.add(id);
-            renderCommunityLivestreamRemittances();
-        }
-
-        function toggleCommunityRemittanceUnpaidExpanded(lineUserId) {
-            if (communityLivestreamRemittanceExpandedUnpaidIds.has(lineUserId)) communityLivestreamRemittanceExpandedUnpaidIds.delete(lineUserId);
-            else communityLivestreamRemittanceExpandedUnpaidIds.add(lineUserId);
+        function toggleCommunityRemittanceCustomerExpanded(lineUserId) {
+            if (communityRemittanceExpandedCustomerIds.has(lineUserId)) communityRemittanceExpandedCustomerIds.delete(lineUserId);
+            else communityRemittanceExpandedCustomerIds.add(lineUserId);
             renderCommunityLivestreamRemittances();
         }
 
@@ -13544,7 +13672,6 @@
                 const result = await response.json().catch(() => null);
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '刪除失敗。');
                 showToast('已刪除', 'success');
-                communityLivestreamRemittanceExpandedIds.delete(id);
                 await loadCommunityLivestreamRemittances({ silent: true });
             } catch (error) {
                 console.error(error);
