@@ -744,6 +744,108 @@
         .community-remittances-order-qty { flex-shrink: 0; color: var(--text-muted); }
         .community-remittances-order-total { flex-shrink: 0; font-weight: 700; color: var(--primary-color); }
         .community-remittances-empty-row { font-size: 0.78rem; font-weight: 500; color: var(--text-muted); }
+
+        /* LINE 許願功能：後台「許願清單」管理頁——桌面版（>720px）一列
+           卡片橫排，手機版（≤720px）可切換「一般」（56px收合列+展開鈕）
+           跟「簡約」（3欄縮圖grid+詳細視窗 modal），桌面版沒有這個切換。
+           斷點跟既有側邊選單手機判斷（isMobileSidebarLayout）同一個
+           720px，是這個後台既有的手機寬度慣例。打勾/刪除用的顏色全部
+           沿用既有色票（--cr-reviewed-*／--cr-anomaly-*／
+           --cr-notbought-border），這幾個 token 本來就有
+           @media(prefers-color-scheme:dark) 的深色模式覆寫，不用另外寫
+           一套新顏色。 */
+        .community-wishes-view-toggle { display: none; }
+        @media (max-width: 720px) {
+            .community-wishes-view-toggle { display: inline-flex; border: 1px solid var(--border-color); border-radius: 0.625rem; overflow: hidden; background: var(--surface-color); }
+        }
+        .community-wishes-view-toggle button { border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: 0.78rem; padding: 0.3rem 0.65rem; cursor: pointer; }
+        .community-wishes-view-toggle button.active { background: var(--primary-color); color: #fff; font-weight: 700; }
+
+        .community-wishes-filter-card { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.85rem; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 1rem; }
+        .community-wishes-fbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+        .community-wishes-fsel { display: flex; gap: 0.5rem; min-width: 0; }
+        .community-wishes-fbar select { min-height: 34px; border: 1px solid var(--border-color); border-radius: 0.625rem; padding: 0.3rem 0.5rem; background: var(--surface-color); color: var(--text-dark); font-size: 0.82rem; font-weight: 500; outline: none; min-width: 0; }
+        .community-wishes-status-select { width: 5.6rem; }
+        .community-wishes-sort-select { width: 7rem; }
+        .community-wishes-session-select { max-width: 15rem; }
+        .community-wishes-fsearch { display: flex; gap: 0.5rem; flex: 1 1 160px; min-width: 0; }
+        .community-wishes-fsearch input { flex: 1 1 auto; min-width: 0; min-height: 34px; border: 1px solid var(--border-color); border-radius: 0.625rem; padding: 0.3rem 0.5rem; background: var(--surface-color); color: var(--text-dark); font-size: 0.82rem; font-weight: 500; outline: none; }
+        .community-wishes-sbtn { flex: none; width: 34px; height: 34px; border: 1px solid var(--border-color); border-radius: 0.625rem; background: var(--gray-bg); color: var(--text-muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        .community-wishes-sbtn.go { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+        @media (max-width: 720px) {
+            .community-wishes-fbar { gap: 0.4rem; }
+            .community-wishes-fsel { flex: 1 1 100%; gap: 0.4rem; }
+            .community-wishes-fbar select, .community-wishes-fsearch input { font-size: 0.72rem; min-height: 30px; padding: 0.15rem 0.4rem; border-radius: 0.5rem; }
+            .community-wishes-status-select { width: 4.6rem; }
+            .community-wishes-sort-select { width: 5.6rem; }
+            .community-wishes-session-select { flex: 1 1 0; width: auto; max-width: none; }
+            .community-wishes-sbtn { width: 30px; height: 30px; border-radius: 0.5rem; }
+            .community-wishes-fsearch { flex: 1 1 100%; }
+            .community-wishes-filter-card { padding: 0.65rem; }
+        }
+
+        .community-wishes-list { display: grid; gap: 0.6rem; }
+
+        .community-wishes-thumb { flex: none; border: 1px solid var(--border-color); border-radius: 0.625rem; overflow: hidden; padding: 0; cursor: zoom-in; display: block; background: var(--gray-bg); }
+        .community-wishes-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .community-wishes-thumb-text { cursor: default; display: flex; align-items: center; justify-content: center; padding: 0.3rem; text-align: center; font-size: 0.68rem; font-weight: 700; line-height: 1.3; color: var(--text-dark); overflow: hidden; }
+        .community-wishes-thumb-72 { width: 72px; height: 72px; }
+        .community-wishes-thumb-56 { width: 56px; height: 56px; }
+
+        .community-wishes-row { border: 1px solid var(--border-color); border-radius: 0.875rem; background: var(--surface-color); padding: 0.75rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; }
+        .community-wishes-row.is-done { border-color: var(--cr-reviewed-fg); }
+        .community-wishes-main { min-width: 0; display: grid; gap: 0.45rem; }
+        .community-wishes-l1, .community-wishes-l2 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.55rem; min-width: 0; }
+        .community-wishes-num { font-size: 0.76rem; color: var(--cr-reviewed-fg); white-space: nowrap; }
+        .community-wishes-title { font-weight: 700; color: var(--text-dark); overflow-wrap: anywhere; }
+        .community-wishes-who { font-size: 0.78rem; color: var(--text-dark); }
+        .community-wishes-who small { color: var(--text-muted); font-weight: 500; }
+        .community-wishes-time { font-size: 0.74rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+        .community-wishes-memo { flex: 1 1 140px; min-width: 0; min-height: 30px; border: 1px solid var(--border-color); border-radius: 0.5rem; padding: 0.25rem 0.5rem; background: var(--surface-color); color: var(--text-dark); font: inherit; font-size: 0.74rem; }
+        .community-wishes-acts { display: flex; align-items: center; gap: 0.4rem; }
+
+        .community-wishes-ck { width: 30px; height: 30px; border-radius: 0.55rem; border: 1px solid var(--cr-reviewed-fg); background: var(--surface-color); color: var(--cr-reviewed-fg); cursor: pointer; font-size: 0.85rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .community-wishes-ck.active { background: var(--cr-reviewed-fg); border-color: var(--cr-reviewed-fg); color: var(--surface-color); }
+        .community-wishes-del { width: 30px; height: 30px; border-radius: 0.55rem; border: 1px solid var(--cr-notbought-border); background: var(--cr-anomaly-bg); color: var(--cr-anomaly-fg); cursor: pointer; font-size: 0.8rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .community-wishes-del:hover { filter: brightness(0.96); }
+
+        .community-wishes-prow { border: 1px solid var(--border-color); border-radius: 0.875rem; background: var(--surface-color); padding: 0.5rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem; align-items: stretch; }
+        .community-wishes-prow.is-done { border-color: var(--cr-reviewed-fg); }
+        .community-wishes-pmain { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; height: 56px; }
+        .community-wishes-p1, .community-wishes-p2 { display: flex; align-items: center; gap: 0.4rem; min-width: 0; height: 24px; }
+        .community-wishes-ptitle { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; font-weight: 700; color: var(--text-dark); }
+        .community-wishes-pnum { flex: none; display: inline-flex; align-items: center; gap: 0.2rem; color: var(--cr-reviewed-fg); font-weight: 700; font-size: 0.72rem; font-variant-numeric: tabular-nums; }
+        .community-wishes-pwho { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.74rem; color: var(--text-muted); }
+        .community-wishes-pwho small { font-size: 0.72rem; }
+        .community-wishes-exp { flex: none; width: 24px; height: 24px; border-radius: 0.5rem; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-muted); cursor: pointer; font-size: 0.72rem; padding: 0; }
+        .community-wishes-exp[aria-expanded="true"] { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+        .community-wishes-exp[aria-expanded="true"] span { display: inline-block; transform: rotate(180deg); }
+        .community-wishes-ptools { display: flex; flex-direction: column; justify-content: space-between; gap: 0.25rem; }
+        .community-wishes-ptools .community-wishes-ck, .community-wishes-ptools .community-wishes-del { width: 26px; height: 26px; font-size: 0.74rem; }
+        .community-wishes-pdet { grid-column: 1 / -1; border-top: 1px dashed var(--border-color); padding-top: 0.5rem; display: grid; gap: 0.4rem; font-size: 0.78rem; }
+        .community-wishes-kv { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+        .community-wishes-kv > span:first-child { flex: none; color: var(--text-muted); font-size: 0.72rem; }
+        .community-wishes-kv .community-wishes-memo { flex: 1 1 auto; }
+
+        .community-wishes-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+        .community-wishes-pic { position: relative; width: 100%; aspect-ratio: 1; border-radius: 0.75rem; border: 1px solid var(--border-color); overflow: hidden; cursor: pointer; padding: 0; font: inherit; display: block; background: var(--gray-bg); }
+        .community-wishes-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .community-wishes-pic-text { display: flex; align-items: center; justify-content: center; padding: 0.4rem; text-align: center; font-size: 0.68rem; font-weight: 700; line-height: 1.3; color: var(--text-dark); }
+        .community-wishes-done-badge { position: absolute; right: 5px; top: 5px; width: 20px; height: 20px; border-radius: 50%; background: var(--cr-reviewed-fg); color: var(--surface-color); display: grid; place-items: center; font-size: 0.65rem; }
+        .community-wishes-by { display: flex; align-items: center; gap: 0.3rem; min-width: 0; font-size: 0.72rem; color: var(--text-muted); }
+        .community-wishes-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .community-wishes-cbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+        .community-wishes-cbtns .community-wishes-ck, .community-wishes-cbtns .community-wishes-del { width: 100%; height: 28px; }
+
+        .community-wishes-modal { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(43, 35, 48, 0.55); padding: 1rem; }
+        .community-wishes-modal-card { width: min(360px, 100%); max-height: 90vh; overflow-y: auto; background: var(--surface-color); border-radius: 1rem; }
+        .community-wishes-modal-big { width: 100%; aspect-ratio: 4 / 3; }
+        .community-wishes-modal-big img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .community-wishes-modal-big-text { display: flex; align-items: center; justify-content: center; padding: 1rem; text-align: center; font-weight: 700; color: var(--text-dark); }
+        .community-wishes-modal-body { padding: 0.85rem 1rem 1rem; display: grid; gap: 0.6rem; }
+        .community-wishes-modal-acts { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; }
+        .community-wishes-modal-close { justify-self: end; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-muted); border-radius: 0.5rem; font: inherit; font-size: 0.78rem; padding: 0.3rem 0.8rem; cursor: pointer; }
+
         .community-notebook-table td, .community-notebook-table th { white-space: nowrap; }
         .community-notebook-table td.community-notebook-name-cell { white-space: normal; }
         .community-notebook-toggle-row td { padding: 0.4rem 0.6rem; }
@@ -3051,43 +3153,53 @@
             </div>
 
             <!-- LINE 許願牆：客人端打關鍵字開的「許願池」，後台這裡是管理清單。
-                 跟匯款紀錄同一層級/同一後台分頁群組，外觀沿用同一套卡片風格
-                 （community-remittances-* 共用 class 外觀，但功能完全獨立，
-                 wish 相關 class 前綴改 community-wishes-，不共用 JS 狀態變數）。 -->
+                 這輪整頁重新設計（移除「隱藏」功能，改成「打勾完成/刪除」），
+                 桌面版一律是橫列卡片；手機版（≤720px）右上角可以切換「一般」
+                 （56px收合列+展開鈕）跟「簡約」（3欄縮圖grid+詳細視窗），
+                 桌面版沒有這個切換。class 前綴 community-wishes-，場次標籤
+                 沿用 community-remittances-tag 這個共用樣式，其餘不跟匯款
+                 紀錄共用 JS 狀態變數。 -->
             <div id="section-community-wishes" class="section-container">
                 <div class="page-header">
                     <h2 class="page-title">許願清單</h2>
                     <div class="toolbar">
+                        <div class="community-wishes-view-toggle" role="group" aria-label="畫面">
+                            <button type="button" id="community-wishes-view-normal-btn" class="active" onclick="setCommunityWishesView('normal')">一般</button>
+                            <button type="button" id="community-wishes-view-simple-btn" onclick="setCommunityWishesView('simple')">簡約</button>
+                        </div>
                         <button class="btn btn-secondary" type="button" onclick="loadCommunityWishes()"><i class="fa-solid fa-rotate"></i><span class="btn-label"> 刷新</span></button>
                     </div>
                 </div>
-                <div class="community-remittances-filter-card">
-                    <div class="community-remittances-filter-selects">
-                        <select id="community-wishes-status-filter" class="community-remittances-filter-select" aria-label="狀態" onchange="applyCommunityWishesFilters()">
-                            <option value="">全部狀態</option>
-                            <option value="new">新許願</option>
-                            <option value="done">已處理</option>
-                        </select>
-                        <select id="community-wishes-sort" class="community-remittances-filter-select" aria-label="排序" onchange="applyCommunityWishesFilters()">
-                            <option value="new">時間新到舊</option>
-                            <option value="likes">我也要人數高到低</option>
-                        </select>
-                        <select id="community-wishes-session-filter" class="community-remittances-filter-select" aria-label="場次" onchange="applyCommunityWishesFilters()">
-                            <option value="">全部場次</option>
-                        </select>
-                    </div>
-                    <div class="community-remittances-search-row">
-                        <input id="community-wishes-search" type="search" placeholder="暱稱、內容關鍵字" aria-label="搜尋" onkeydown="handleCommunityWishesSearchKey(event)">
-                        <button class="community-remittances-search-btn go" type="button" onclick="applyCommunityWishesFilters()" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="community-remittances-search-btn" type="button" onclick="clearCommunityWishesFilters()" aria-label="清除"><i class="fa-solid fa-xmark"></i></button>
+                <div class="community-wishes-filter-card">
+                    <div class="community-wishes-fbar">
+                        <div class="community-wishes-fsel">
+                            <select id="community-wishes-status-filter" class="community-wishes-status-select" aria-label="狀態" onchange="applyCommunityWishesFilters()">
+                                <option value="">全部</option>
+                                <option value="new">未完成</option>
+                                <option value="done">已完成</option>
+                            </select>
+                            <select id="community-wishes-sort" class="community-wishes-sort-select" aria-label="排序" onchange="applyCommunityWishesFilters()">
+                                <option value="new">時間最新</option>
+                                <option value="likes">人數最多</option>
+                            </select>
+                            <select id="community-wishes-session-filter" class="community-wishes-session-select" aria-label="場次" onchange="applyCommunityWishesFilters()">
+                                <option value="">全部場次</option>
+                            </select>
+                        </div>
+                        <div class="community-wishes-fsearch">
+                            <input id="community-wishes-search" type="search" placeholder="暱稱、內容關鍵字" aria-label="搜尋" onkeydown="handleCommunityWishesSearchKey(event)">
+                            <button class="community-wishes-sbtn go" type="button" onclick="applyCommunityWishesFilters()" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
+                            <button class="community-wishes-sbtn" type="button" onclick="clearCommunityWishesFilters()" aria-label="清除"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
                     </div>
                 </div>
                 <div id="community-wishes-count-line" class="community-remittances-count-line">
                     <span id="community-wishes-total-count-text">共 0 筆</span>
                 </div>
-                <div id="community-wishes-list" class="community-remittances-list">
+                <div id="community-wishes-list" class="community-wishes-list">
                     <div class="empty-state">尚未載入許願清單</div>
                 </div>
+                <div id="community-wishes-modal-root"></div>
             </div>
 
             <!-- Community Line Identities Section (社群綁定：暱稱／IG，跟社群名單審核是獨立的新機制，不碰社群名單任何既有邏輯) -->
@@ -13797,20 +13909,54 @@
         }
 
         // ===== LINE 許願牆：後台「許願清單」管理 =====
-        // 跟匯款紀錄外觀共用同一套 .community-remittances-* class（卡片/
-        // 篩選列/搜尋列長相一致），但 JS 狀態/函式完全獨立，不跟匯款紀錄
-        // 共用任何全域變數——兩個是完全不同的 feature，只是外觀風格相同。
+        // 這輪整頁重新設計（取代舊版「隱藏」機制，改成「打勾完成/刪除」）：
+        // 桌面版（>720px）一律是橫列卡片；手機版（≤720px）可切換「一般」
+        // （56px收合列+展開鈕，每筆各自展開/收合）跟「簡約」（3欄縮圖
+        // grid+詳細視窗 modal）；桌面版沒有這個切換（CSS 只在 ≤720px 顯示
+        // 切換鈕）。一般/簡約共用同一份 communityWishes 資料跟篩選狀態，
+        // 純粹是重新渲染，不會重新打 API、不會清掉篩選/搜尋條件。
         let communityWishes = [];
         const communityWishesFilters = { q: '', status: '', sort: 'new', sessionId: '' };
         // 場次篩選預設「當前場次」——連線中的那一場，沒有連線中就用下一個
         // 即將到來的場次，跟客人端許願視窗判斷同一套邏輯（見
-        // communityWishesResolveDefaultSessionId）。使用者明確要求預設不是
-        // 「全部場次」。只在第一次載入套用一次，之後使用者手動切換過
-        // （含切回「全部場次」），重新整理列表不會再覆蓋。
+        // communityWishesResolveDefaultSessionId）。只在第一次載入套用
+        // 一次，之後使用者手動切換過（含切回「全部場次」），重新整理
+        // 列表不會再覆蓋。
         let communityWishesSessionOptionsLoaded = false;
         let communityWishesSessionNameById = new Map();
+        // 'normal' | 'simple'——只有手機寬度（≤720px）才有意義，桌面版
+        // 一律用桌面排法（CSS 隱藏切換鈕，JS 這裡也在 isPhone=false 時
+        // 直接忽略這個值）。
+        let communityWishesViewMode = 'normal';
+        // 手機一般畫面：哪些願望目前展開著（看場次/時間/備註），每筆各自
+        // 獨立，不是全部一起展開/收合。
+        const communityWishesExpandedIds = new Set();
+        // 手機簡約畫面：點圖開的詳細視窗目前顯示哪一筆，null 代表沒開。
+        let communityWishesModalId = null;
+        // 備註輸入框 debounce：每個願望各自一個計時器，打字中不會每個
+        // 字都送一次 PATCH，停下來 600ms 後才存檔；存檔成功只更新本地
+        // 資料，不整份重新打 API/重畫，輸入框不會因此被打斷。
+        const communityWishMemoTimers = new Map();
+        let communityWishesResizeTimer = null;
 
-        const COMMUNITY_WISH_STATUS_LABELS = { new: '新許願', done: '已處理' };
+        // 沒附圖片的願望用純色塊顯示——跟客人端許願池同一套「用願望 id
+        // 雜湊出粉彩色」邏輯（見前端 live-wish-view.tsx 的 colorForWish），
+        // 這裡後台獨立重算一次，不跨檔案耦合客人端元件。
+        const COMMUNITY_WISH_PASTEL_COLORS = ['#fde2e4', '#e2ece9', '#fff1d6', '#e2d7f5', '#d8eef7', '#fde8d0'];
+        function communityWishColorForId(id) {
+            let hash = 0;
+            const str = String(id);
+            for (let i = 0; i < str.length; i += 1) hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+            return COMMUNITY_WISH_PASTEL_COLORS[hash % COMMUNITY_WISH_PASTEL_COLORS.length];
+        }
+
+        function communityWishIsPhone() {
+            return window.matchMedia('(max-width: 720px)').matches;
+        }
+
+        function communityWishNickname(wish) {
+            return wish.binding && wish.binding.value ? wish.binding.value : '已解除綁定';
+        }
 
         // 當前場次：連線中優先，沒有連線中就取「即將到來」裡 starts_at
         // 最早的那一個；兩者都沒有就沒有合理的「當前」可選，退回全部場次
@@ -13830,7 +13976,8 @@
 
         // 場次下拉選單：跟匯款紀錄頁共用同一支場次列表 API
         // （/api/backend/community/livestream-sessions），但維護獨立的
-        // name-by-id map 跟 loaded guard，不跟匯款紀錄共用全域變數。
+        // name-by-id map 跟 loaded guard，不跟匯款紀錄共用全域變數。選項
+        // 文字就是場次名稱本身，不加「（當前）」之類的字樣。
         async function loadCommunityWishesSessionOptions() {
             const select = document.getElementById('community-wishes-session-filter');
             if (!select || communityWishesSessionOptionsLoaded) return;
@@ -13855,43 +14002,191 @@
             }
         }
 
-        function communityWishBindingText(wish) {
-            if (!wish.binding || !wish.binding.value) return '';
-            const label = wish.binding.type === 'ig' ? 'IG' : '社群';
-            const value = wish.binding.type === 'ig' ? ('@' + wish.binding.value) : wish.binding.value;
-            return `（${label}：${escapeHtml(value)}）`;
+        function setCommunityWishesView(mode) {
+            communityWishesViewMode = mode === 'simple' ? 'simple' : 'normal';
+            const normalBtn = document.getElementById('community-wishes-view-normal-btn');
+            const simpleBtn = document.getElementById('community-wishes-view-simple-btn');
+            if (normalBtn) normalBtn.classList.toggle('active', communityWishesViewMode === 'normal');
+            if (simpleBtn) simpleBtn.classList.toggle('active', communityWishesViewMode === 'simple');
+            renderCommunityWishes();
         }
 
-        function communityWishRowHtml(wish) {
-            const thumb = wish.imageUrl
-                ? `<button type="button" class="community-remittances-order-thumb-btn" onclick="openImagePreview(${quoteJs(wish.imageUrl)}, '許願圖片', ${quoteJs(wish.content.slice(0, 60))})" aria-label="放大預覽願望圖片"><img class="community-remittances-order-thumb" src="${escapeHtml(wish.imageUrl)}" alt="" loading="lazy"></button>`
-                : `<div class="community-remittances-order-thumb-placeholder"><i class="fa-regular fa-image"></i></div>`;
-            const hiddenBadge = wish.hidden
-                ? '<span class="community-remittances-tag community-remittances-tag-anomaly">已隱藏</span>'
-                : '';
+        function toggleCommunityWishExpand(id) {
+            if (communityWishesExpandedIds.has(id)) communityWishesExpandedIds.delete(id);
+            else communityWishesExpandedIds.add(id);
+            renderCommunityWishes();
+        }
+
+        function openCommunityWishModal(id) {
+            communityWishesModalId = id;
+            renderCommunityWishModal();
+        }
+
+        function closeCommunityWishModal() {
+            communityWishesModalId = null;
+            renderCommunityWishModal();
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && communityWishesModalId !== null) closeCommunityWishModal();
+        });
+
+        window.addEventListener('resize', () => {
+            if (!document.getElementById('community-wishes-list')) return;
+            clearTimeout(communityWishesResizeTimer);
+            communityWishesResizeTimer = setTimeout(renderCommunityWishes, 150);
+        });
+
+        // 打勾／刪除兩顆按鈕——桌面橫列卡片、手機一般畫面（直向排列）、
+        // 手機簡約畫面（並排各佔一半寬度）、詳細視窗全部共用同一組
+        // HTML，靠外層容器的 CSS 決定排法，不用各自重寫一份。
+        function communityWishCkBtnHtml(wish) {
+            const active = wish.status === 'done';
+            return `<button type="button" class="community-wishes-ck${active ? ' active' : ''}" aria-pressed="${active}" title="${active ? '已完成（再按一次改回未完成）' : '標成已完成'}" aria-label="標成已完成" onclick="toggleCommunityWishDone(${quoteJs(wish.id)})"><i class="fa-solid fa-check"></i></button>`;
+        }
+        function communityWishDelBtnHtml(wish) {
+            return `<button type="button" class="community-wishes-del" aria-label="刪除" title="刪除" onclick="deleteCommunityWish(${quoteJs(wish.id)})"><i class="fa-solid fa-trash"></i></button>`;
+        }
+
+        // 一般縮圖（桌面72px／手機一般56px）：有圖片可以點了放大預覽
+        // （沿用既有的 openImagePreview 共用 lightbox），沒圖片顯示純色塊
+        // +願望文字，不能點。
+        function communityWishThumbHtml(wish, sizeClass) {
+            if (wish.imageUrl) {
+                return `<button type="button" class="community-wishes-thumb ${sizeClass}" onclick="openImagePreview(${quoteJs(wish.imageUrl)}, '許願圖片', ${quoteJs(wish.content.slice(0, 60))})" aria-label="放大預覽願望圖片"><img src="${escapeHtml(wish.imageUrl)}" alt="" loading="lazy"></button>`;
+            }
+            return `<div class="community-wishes-thumb community-wishes-thumb-text ${sizeClass}" style="background:${communityWishColorForId(wish.id)}">${escapeHtml(wish.content)}</div>`;
+        }
+
+        // 簡約 grid 的縮圖：點了是開詳細視窗（modal），不是簡單放大
+        // ——跟一般畫面的縮圖刻意不同，因為簡約畫面的格子本身看不到願望
+        // 文字/場次/時間/備註，要靠 modal 才看得到這些。
+        function communityWishGridThumbHtml(wish) {
+            const doneBadge = wish.status === 'done' ? '<span class="community-wishes-done-badge" aria-hidden="true"><i class="fa-solid fa-check"></i></span>' : '';
+            if (wish.imageUrl) {
+                return `<button type="button" class="community-wishes-pic" onclick="openCommunityWishModal(${quoteJs(wish.id)})" aria-label="看詳細內容"><img src="${escapeHtml(wish.imageUrl)}" alt="" loading="lazy">${doneBadge}</button>`;
+            }
+            return `<button type="button" class="community-wishes-pic community-wishes-pic-text" style="background:${communityWishColorForId(wish.id)}" onclick="openCommunityWishModal(${quoteJs(wish.id)})" aria-label="看詳細內容">${escapeHtml(wish.content)}${doneBadge}</button>`;
+        }
+
+        // 桌面版橫列卡片：縮圖72px＋第一行（人數/標題/暱稱）＋第二行
+        // （場次/時間/備註，備註即時 debounce 存檔）＋右邊打勾/刪除。
+        function communityWishesDesktopRowHtml(wish) {
             const sessionName = wish.sessionId ? (communityWishesSessionNameById.get(String(wish.sessionId)) || '場次讀取中…') : '未分場次';
+            const nickname = communityWishNickname(wish);
             return `
-                <div class="community-remittances-row">
-                    <div class="community-remittances-row-main">
-                        <div class="community-remittances-row-head">
-                            ${thumb}
-                            <span class="community-remittances-row-no">${escapeHtml(wish.lineDisplayName)}${communityWishBindingText(wish)}</span>
-                            <span class="community-remittances-tag">${escapeHtml(sessionName)}</span>
-                            <span class="community-remittances-row-time">${storefrontDateTime(wish.createdAt)}</span>
-                            ${hiddenBadge}
+                <div class="community-wishes-row${wish.status === 'done' ? ' is-done' : ''}">
+                    ${communityWishThumbHtml(wish, 'community-wishes-thumb-72')}
+                    <div class="community-wishes-main">
+                        <div class="community-wishes-l1">
+                            <span class="community-wishes-num">許願人數：<b>${wish.likeCount}</b></span>
+                            <span class="community-wishes-title">${escapeHtml(wish.content)}</span>
+                            <span class="community-wishes-who">${escapeHtml(nickname)}<small>（${escapeHtml(wish.lineDisplayName || 'LINE 使用者')}）</small></span>
                         </div>
-                        <div class="community-remittances-row-actions">
-                            <select class="community-remittances-bank-select" aria-label="狀態" onchange="patchCommunityWish(${quoteJs(wish.id)}, { status: this.value })">
-                                <option value="new" ${wish.status === 'new' ? 'selected' : ''}>新許願</option>
-                                <option value="done" ${wish.status === 'done' ? 'selected' : ''}>已處理</option>
-                            </select>
-                            <button class="community-remittances-icon-btn${wish.hidden ? ' active' : ''}" type="button" onclick="patchCommunityWish(${quoteJs(wish.id)}, { hidden: ${wish.hidden ? 'false' : 'true'} })" aria-label="${wish.hidden ? '取消隱藏' : '隱藏'}" title="${wish.hidden ? '取消隱藏' : '隱藏'}"><i class="fa-solid ${wish.hidden ? 'fa-eye' : 'fa-eye-slash'}"></i></button>
-                            <button class="community-remittances-icon-btn danger" type="button" onclick="deleteCommunityWish(${quoteJs(wish.id)})" aria-label="刪除"><i class="fa-solid fa-trash"></i></button>
+                        <div class="community-wishes-l2">
+                            <span class="community-remittances-tag community-remittances-tag-session">${escapeHtml(sessionName)}</span>
+                            <span class="community-wishes-time">${storefrontDateTime(wish.createdAt)}</span>
+                            <input class="community-wishes-memo" type="text" placeholder="備註（只有後台看得到）" value="${escapeHtml(wish.adminNote || '')}" oninput="handleCommunityWishMemoInput(${quoteJs(wish.id)}, this.value)" aria-label="備註">
                         </div>
                     </div>
-                    <div style="margin-top:0.5rem;font-size:0.8rem;font-weight:700;color:var(--text-dark);">${escapeHtml(wish.content)}</div>
-                    <div style="margin-top:0.35rem;font-size:0.76rem;font-weight:700;color:var(--cr-reviewed-fg);">我也要　${wish.likeCount} 人</div>
-                    <textarea placeholder="備註（只有後台看得到）" style="margin-top:0.5rem;width:100%;min-height:2.2rem;font-size:0.76rem;" onchange="patchCommunityWish(${quoteJs(wish.id)}, { adminNote: this.value })">${escapeHtml(wish.adminNote || '')}</textarea>
+                    <div class="community-wishes-acts">
+                        ${communityWishCkBtnHtml(wish)}
+                        ${communityWishDelBtnHtml(wish)}
+                    </div>
+                </div>
+            `;
+        }
+
+        // 手機一般畫面：56px 收合列，點展開鈕才看到場次/時間/備註。
+        function communityWishesPhoneRowHtml(wish) {
+            const expanded = communityWishesExpandedIds.has(wish.id);
+            const sessionName = wish.sessionId ? (communityWishesSessionNameById.get(String(wish.sessionId)) || '場次讀取中…') : '未分場次';
+            const nickname = communityWishNickname(wish);
+            return `
+                <div class="community-wishes-prow${wish.status === 'done' ? ' is-done' : ''}">
+                    ${communityWishThumbHtml(wish, 'community-wishes-thumb-56')}
+                    <div class="community-wishes-pmain">
+                        <div class="community-wishes-p1">
+                            <span class="community-wishes-ptitle">${escapeHtml(wish.content)}</span>
+                            <span class="community-wishes-pnum"><i class="fa-regular fa-user"></i> ${wish.likeCount}</span>
+                        </div>
+                        <div class="community-wishes-p2">
+                            <span class="community-wishes-pwho">${escapeHtml(nickname)}<small>（${escapeHtml(wish.lineDisplayName || 'LINE 使用者')}）</small></span>
+                            <button type="button" class="community-wishes-exp" aria-expanded="${expanded}" aria-label="展開或收合" onclick="toggleCommunityWishExpand(${quoteJs(wish.id)})"><span>▾</span></button>
+                        </div>
+                    </div>
+                    <div class="community-wishes-ptools">
+                        ${communityWishCkBtnHtml(wish)}
+                        ${communityWishDelBtnHtml(wish)}
+                    </div>
+                    ${expanded ? `
+                        <div class="community-wishes-pdet">
+                            <div class="community-wishes-kv"><span>場次：</span><span>${escapeHtml(sessionName)}</span></div>
+                            <div class="community-wishes-kv"><span>時間：</span><span>${storefrontDateTime(wish.createdAt)}</span></div>
+                            <div class="community-wishes-kv"><span>備註：</span><input class="community-wishes-memo" type="text" placeholder="只有後台看得到" value="${escapeHtml(wish.adminNote || '')}" oninput="handleCommunityWishMemoInput(${quoteJs(wish.id)}, this.value)" aria-label="備註"></div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // 手機簡約畫面：3欄縮圖 grid（固定3欄，不像客人端許願池在極窄
+        // 螢幕會變2欄），每格下面人形圖示+暱稱、打勾/刪除並排。
+        function communityWishesGridCellHtml(wish) {
+            const nickname = communityWishNickname(wish);
+            return `
+                <div class="community-wishes-cell">
+                    ${communityWishGridThumbHtml(wish)}
+                    <div class="community-wishes-by"><i class="fa-regular fa-user"></i><span class="community-wishes-nm">${escapeHtml(nickname)}</span></div>
+                    <div class="community-wishes-cbtns">
+                        ${communityWishCkBtnHtml(wish)}
+                        ${communityWishDelBtnHtml(wish)}
+                    </div>
+                </div>
+            `;
+        }
+
+        // 手機簡約畫面點圖開的詳細視窗——獨立容器（#community-wishes-
+        // modal-root），不混在 #community-wishes-list 裡，開關 modal 不用
+        // 整份清單重畫一次。renderCommunityWishes() 每次重畫完也會呼叫
+        // 這支，讓打勾/刪除之類的狀態變化同步反映到目前開著的 modal
+        // （刪除後這筆資料消失，這裡會自動找不到而關閉 modal）。
+        function renderCommunityWishModal() {
+            const root = document.getElementById('community-wishes-modal-root');
+            if (!root) return;
+            const wish = communityWishesModalId !== null ? communityWishes.find(w => w.id === communityWishesModalId) : null;
+            if (!wish) {
+                communityWishesModalId = null;
+                root.innerHTML = '';
+                return;
+            }
+            const sessionName = wish.sessionId ? (communityWishesSessionNameById.get(String(wish.sessionId)) || '場次讀取中…') : '未分場次';
+            const nickname = communityWishNickname(wish);
+            const big = wish.imageUrl
+                ? `<div class="community-wishes-modal-big"><img src="${escapeHtml(wish.imageUrl)}" alt=""></div>`
+                : `<div class="community-wishes-modal-big community-wishes-modal-big-text" style="background:${communityWishColorForId(wish.id)}">${escapeHtml(wish.content)}</div>`;
+            root.innerHTML = `
+                <div class="community-wishes-modal" onclick="if (event.target === this) closeCommunityWishModal();">
+                    <div class="community-wishes-modal-card">
+                        ${big}
+                        <div class="community-wishes-modal-body">
+                            <div class="community-wishes-l1">
+                                <span class="community-wishes-num">許願人數：<b>${wish.likeCount}</b></span>
+                                <span class="community-wishes-title">${escapeHtml(wish.content)}</span>
+                            </div>
+                            <div class="community-wishes-who">${escapeHtml(nickname)}<small>（${escapeHtml(wish.lineDisplayName || 'LINE 使用者')}）</small></div>
+                            <div class="community-wishes-l2">
+                                <span class="community-remittances-tag community-remittances-tag-session">${escapeHtml(sessionName)}</span>
+                                <span class="community-wishes-time">${storefrontDateTime(wish.createdAt)}</span>
+                            </div>
+                            <input class="community-wishes-memo" type="text" placeholder="備註（只有後台看得到）" value="${escapeHtml(wish.adminNote || '')}" oninput="handleCommunityWishMemoInput(${quoteJs(wish.id)}, this.value)" aria-label="備註">
+                            <div class="community-wishes-modal-acts">
+                                ${communityWishCkBtnHtml(wish)}
+                                ${communityWishDelBtnHtml(wish)}
+                            </div>
+                            <button type="button" class="community-wishes-modal-close" onclick="closeCommunityWishModal()">關閉</button>
+                        </div>
+                    </div>
                 </div>
             `;
         }
@@ -13907,15 +14202,30 @@
             if (countEl) countEl.textContent = `共 ${sorted.length} 筆`;
             if (!sorted.length) {
                 list.innerHTML = '<div class="empty-state">沒有符合條件的許願</div>';
+                renderCommunityWishModal();
                 return;
             }
-            list.innerHTML = sorted.map(communityWishRowHtml).join('');
+            const isPhone = communityWishIsPhone();
+            if (isPhone && communityWishesViewMode === 'simple') {
+                list.innerHTML = `<div class="community-wishes-grid">${sorted.map(communityWishesGridCellHtml).join('')}</div>`;
+            } else if (isPhone) {
+                list.innerHTML = sorted.map(communityWishesPhoneRowHtml).join('');
+            } else {
+                list.innerHTML = sorted.map(communityWishesDesktopRowHtml).join('');
+            }
+            renderCommunityWishModal();
         }
 
-        async function loadCommunityWishes() {
+        // silent=true（打勾／刪除之後用這個）：不顯示「讀取中」、保留
+        // .content 捲動容器當下的捲動位置，比照匯款紀錄頁
+        // loadCommunityLivestreamRemittances 同一套做法。
+        async function loadCommunityWishes(options = {}) {
+            const silent = Boolean(options.silent);
             const list = document.getElementById('community-wishes-list');
             if (!list) return;
-            list.innerHTML = '<div class="empty-state">許願清單讀取中...</div>';
+            const scrollContainer = document.querySelector('.content');
+            const preservedScrollTop = scrollContainer ? scrollContainer.scrollTop : null;
+            if (!silent) list.innerHTML = '<div class="empty-state">許願清單讀取中...</div>';
             try {
                 const params = new URLSearchParams();
                 if (communityWishesFilters.q) params.set('q', communityWishesFilters.q);
@@ -13926,6 +14236,7 @@
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '許願清單讀取失敗。');
                 communityWishes = Array.isArray(result.wishes) ? result.wishes : [];
                 renderCommunityWishes();
+                if (silent && scrollContainer) scrollContainer.scrollTop = preservedScrollTop;
             } catch (error) {
                 console.error(error);
                 list.innerHTML = '<div class="empty-state">許願清單讀取失敗，請稍後再試。</div>';
@@ -13957,17 +14268,46 @@
             loadCommunityWishes();
         }
 
-        async function patchCommunityWish(id, patch) {
+        // 備註 debounce：停止輸入 600ms 後才存檔，存檔成功只更新本地
+        // communityWishes 的那一筆，不整份重新打 API/重畫（輸入框不會
+        // 因此失焦或被打斷）。
+        function handleCommunityWishMemoInput(id, value) {
+            clearTimeout(communityWishMemoTimers.get(id));
+            communityWishMemoTimers.set(id, setTimeout(() => saveCommunityWishMemo(id, value), 600));
+        }
+
+        async function saveCommunityWishMemo(id, value) {
             try {
                 const response = await fetch(`/api/backend/community/wishes/${encodeURIComponent(id)}`, {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(patch)
+                    body: JSON.stringify({ adminNote: value })
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '備註儲存失敗。');
+                const wish = communityWishes.find(w => w.id === id);
+                if (wish) wish.adminNote = value;
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || '備註儲存失敗，請稍後再試', 'error');
+            }
+        }
+
+        // 打勾＝標成「已完成」，再按一次改回「未完成」——純粹給管理員自己
+        // 分辨處理過的願望，客人端完全不會有任何變化、不通知客人。
+        async function toggleCommunityWishDone(id) {
+            const wish = communityWishes.find(w => w.id === id);
+            if (!wish) return;
+            const nextStatus = wish.status === 'done' ? 'new' : 'done';
+            try {
+                const response = await fetch(`/api/backend/community/wishes/${encodeURIComponent(id)}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: nextStatus })
                 });
                 const result = await response.json().catch(() => null);
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '更新失敗。');
-                showToast('已更新', 'success');
-                await loadCommunityWishes();
+                await loadCommunityWishes({ silent: true });
             } catch (error) {
                 console.error(error);
                 showToast(error.message || '更新失敗，請稍後再試', 'error');
@@ -13981,7 +14321,7 @@
                 const result = await response.json().catch(() => null);
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '刪除失敗。');
                 showToast('已刪除', 'success');
-                await loadCommunityWishes();
+                await loadCommunityWishes({ silent: true });
             } catch (error) {
                 console.error(error);
                 showToast(error.message || '刪除失敗，請稍後再試', 'error');
