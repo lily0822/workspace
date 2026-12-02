@@ -3072,6 +3072,9 @@
                             <option value="new">時間新到舊</option>
                             <option value="likes">我也要人數高到低</option>
                         </select>
+                        <select id="community-wishes-session-filter" class="community-remittances-filter-select" aria-label="場次" onchange="applyCommunityWishesFilters()">
+                            <option value="">全部場次</option>
+                        </select>
                     </div>
                     <div class="community-remittances-search-row">
                         <input id="community-wishes-search" type="search" placeholder="暱稱、內容關鍵字" aria-label="搜尋" onkeydown="handleCommunityWishesSearchKey(event)">
@@ -5520,7 +5523,7 @@
             if(name === 'community-livestream-sessions') loadCommunityLivestreamSessions();
             if(name === 'community-livestream-orders') { loadCommunityLivestreamSessionOptions(); loadCommunityLivestreamOrders(); }
             if(name === 'community-livestream-remittances') { loadCommunityRemittancesSessionOptions().then(() => loadCommunityLivestreamRemittances()); }
-            if(name === 'community-wishes') loadCommunityWishes();
+            if(name === 'community-wishes') loadCommunityWishesSessionOptions().then(() => loadCommunityWishes());
             if(name === 'community-line-identities') { loadCommunityLineIdentities(); loadCommunityOrderGateSetting(); }
             if(name === 'customer-orders') renderCustomerOrders();
             if(name === 'stock-products') renderStockProducts();
@@ -13798,9 +13801,39 @@
         // 篩選列/搜尋列長相一致），但 JS 狀態/函式完全獨立，不跟匯款紀錄
         // 共用任何全域變數——兩個是完全不同的 feature，只是外觀風格相同。
         let communityWishes = [];
-        const communityWishesFilters = { q: '', status: '', sort: 'new' };
+        const communityWishesFilters = { q: '', status: '', sort: 'new', sessionId: '' };
+        // 場次篩選預設「全部場次」（空字串）——跟匯款紀錄頁故意不同，
+        // 匯款紀錄預設挑「進行中/最近一場」是為了避免舊場次的「未匯款」
+        // 舊資料洗版；許願清單資料量小、本來就常態需要跨場次整理/補
+        // 備註，預設看全部對管理員更直覺，篩選能力仍然完整保留。
+        let communityWishesSessionOptionsLoaded = false;
+        let communityWishesSessionNameById = new Map();
 
         const COMMUNITY_WISH_STATUS_LABELS = { new: '新許願', done: '已處理' };
+
+        // 場次下拉選單：跟匯款紀錄頁共用同一支場次列表 API
+        // （/api/backend/community/livestream-sessions），但維護獨立的
+        // name-by-id map 跟 loaded guard，不跟匯款紀錄共用全域變數。
+        async function loadCommunityWishesSessionOptions() {
+            const select = document.getElementById('community-wishes-session-filter');
+            if (!select || communityWishesSessionOptionsLoaded) return;
+            try {
+                const response = await fetch('/api/backend/community/livestream-sessions', { cache: 'no-store' });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '場次讀取失敗。');
+                const sessions = result.sessions || [];
+                communityWishesSessionNameById = new Map(sessions.map(session => [String(session.id), session.name]));
+                select.innerHTML = `
+                    <option value="">全部場次</option>
+                    ${sessions.map(session => `<option value="${session.id}">${escapeHtml(session.name)}</option>`).join('')}
+                    <option value="unassigned">未分場次</option>
+                `;
+                select.value = communityWishesFilters.sessionId || '';
+                communityWishesSessionOptionsLoaded = true;
+            } catch (error) {
+                console.error(error);
+            }
+        }
 
         function communityWishBindingText(wish) {
             if (!wish.binding || !wish.binding.value) return '';
@@ -13816,12 +13849,14 @@
             const hiddenBadge = wish.hidden
                 ? '<span class="community-remittances-tag community-remittances-tag-anomaly">已隱藏</span>'
                 : '';
+            const sessionName = wish.sessionId ? (communityWishesSessionNameById.get(String(wish.sessionId)) || '場次讀取中…') : '未分場次';
             return `
                 <div class="community-remittances-row">
                     <div class="community-remittances-row-main">
                         <div class="community-remittances-row-head">
                             ${thumb}
                             <span class="community-remittances-row-no">${escapeHtml(wish.lineDisplayName)}${communityWishBindingText(wish)}</span>
+                            <span class="community-remittances-tag">${escapeHtml(sessionName)}</span>
                             <span class="community-remittances-row-time">${storefrontDateTime(wish.createdAt)}</span>
                             ${hiddenBadge}
                         </div>
@@ -13865,6 +13900,7 @@
                 const params = new URLSearchParams();
                 if (communityWishesFilters.q) params.set('q', communityWishesFilters.q);
                 if (communityWishesFilters.status) params.set('status', communityWishesFilters.status);
+                if (communityWishesFilters.sessionId) params.set('sessionId', communityWishesFilters.sessionId);
                 const response = await fetch(`/api/backend/community/wishes?${params.toString()}`, { cache: 'no-store' });
                 const result = await response.json().catch(() => null);
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '許願清單讀取失敗。');
@@ -13884,16 +13920,20 @@
             communityWishesFilters.q = document.getElementById('community-wishes-search')?.value.trim() || '';
             communityWishesFilters.status = document.getElementById('community-wishes-status-filter')?.value || '';
             communityWishesFilters.sort = document.getElementById('community-wishes-sort')?.value || 'new';
+            communityWishesFilters.sessionId = document.getElementById('community-wishes-session-filter')?.value || '';
             loadCommunityWishes();
         }
 
         function clearCommunityWishesFilters() {
             communityWishesFilters.q = '';
             communityWishesFilters.status = '';
+            communityWishesFilters.sessionId = '';
             const searchEl = document.getElementById('community-wishes-search');
             const statusEl = document.getElementById('community-wishes-status-filter');
+            const sessionEl = document.getElementById('community-wishes-session-filter');
             if (searchEl) searchEl.value = '';
             if (statusEl) statusEl.value = '';
+            if (sessionEl) sessionEl.value = '';
             loadCommunityWishes();
         }
 
