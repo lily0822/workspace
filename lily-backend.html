@@ -667,9 +667,8 @@
         .community-remittances-tag-refund { color: var(--cr-refund-fg); background: var(--cr-refund-bg); }
         .community-remittances-tag-owedpaid { color: var(--cr-owed-fg); background: var(--cr-owed-bg); }
         .community-remittances-tag-anomaly { color: var(--cr-anomaly-fg); background: var(--cr-anomaly-bg); }
-        .community-remittances-tag-inprogress { color: var(--cr-unpaid-fg); background: var(--cr-unpaid-bg); }
-        /* 標頭下方唯一一行摘要——單一展開鈕＋五個數字＋採買中小標籤。
-           展開鈕外觀跟 .community-remittances-icon-btn 同家族但稍大
+        /* 標頭下方唯一一行摘要——單一展開鈕＋四個數字（第五個應退款視情況
+           顯示）。展開鈕外觀跟 .community-remittances-icon-btn 同家族但稍大
            （28px），展開時變成實心主色、箭頭轉 90 度（比照模板
            .toggle[aria-expanded="true"]）。 */
         .community-remittances-summary-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.85rem 0.62rem; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; }
@@ -13424,21 +13423,30 @@
             `;
         }
 
-        // 「未匯款」固定排在每個人紀錄的最後一行——只展示系統計算總額跟
-        // 商品明細，沒有銀行/末五碼/核對狀態（本來就不是一筆匯款申報）。
-        // 跟其他匯款紀錄一樣，這輪改版拿掉自己的展開鈕，整個客人卡片
-        // 展開時直接全部列出。
+        // 「未匯款」固定排在每個人紀錄的最後一行——不管這位客人有沒有
+        // 未匯款商品都一定顯示這個區塊，沒有的話顯示固定提示文字，不是
+        // 整塊省略（最終版規格：這個區塊是「固定」的）。有未匯款商品時
+        // 只展示系統計算總額跟商品明細，沒有銀行/末五碼/核對狀態（本來
+        // 就不是一筆匯款申報）。跟其他匯款紀錄一樣，這輪改版拿掉自己的
+        // 展開鈕，整個客人卡片展開時直接全部列出。
         function communityRemittanceUnpaidRowHtml(customer) {
+            const hasUnpaid = Boolean(customer.unpaid);
+            const amountsHtml = hasUnpaid
+                ? `<span class="community-remittances-row-amounts"><span>系統 ${storefrontMoney(customer.unpaid.systemCalculatedTotal)}</span></span>`
+                : '';
+            const bodyHtml = hasUnpaid
+                ? customer.unpaid.orders.map(order => communityRemittanceOrderItemHtml(order)).join('')
+                : '<div class="community-remittances-empty-row">這位客人沒有未匯款的商品</div>';
             return `
                 <div class="community-remittances-row community-remittances-unpaid-row">
                     <div class="community-remittances-row-main">
                         <div class="community-remittances-row-head">
                             <span class="community-remittances-unpaid-label">未匯款</span>
                         </div>
-                        <span class="community-remittances-row-amounts"><span>系統 ${storefrontMoney(customer.unpaid.systemCalculatedTotal)}</span></span>
+                        ${amountsHtml}
                     </div>
                     <div class="community-remittances-row-orders open">
-                        ${customer.unpaid.orders.map(order => communityRemittanceOrderItemHtml(order)).join('')}
+                        ${bodyHtml}
                     </div>
                 </div>
             `;
@@ -13457,21 +13465,48 @@
             return `<span class="community-remittances-customer-name">${name}<span class="community-remittances-customer-paren">(${label}：${value})</span></span>`;
         }
 
-        // 狀態標籤：場次標籤（這個人名下所有匯款紀錄涵蓋到的場次，去重）
-        // 排最前面，然後依序待退款／待補款／金額異常（各帶金額，來自後端
-        // 算好的 customer.summary，前端不重算）。不顯示「未匯款」標籤。
+        // 狀態標籤：場次標籤排最前面，然後依序待退款／待補款／金額異常
+        // （各帶金額，來自後端算好的 customer.summary，前端不重算）。不
+        // 顯示「未匯款」標籤。
+        //
+        // 最終版規格：場次標籤文字＝場次名稱，若這位客人有任何「採買中」
+        // 商品，文字後面加「　·　N 件採買中」。場次標籤本身的來源分兩種
+        // 情況：
+        //   (a) 目前有選特定場次（含「未分場次」）：不管這位客人在這個
+        //       場次有沒有匯款紀錄，一律顯示「目前篩選的這個場次」——
+        //       否則只有未匯款商品、還沒匯過款的客人會完全沒有場次標籤
+        //       可顯示（舊版是從 customer.remittances 反推，零匯款時
+        //       反推不出任何場次）。
+        //   (b) 「全部場次」：退回舊邏輯，從這個人名下所有匯款紀錄涵蓋
+        //       到的場次反推、去重，可能顯示多個標籤。
         function communityRemittanceCustomerTagsHtml(customer) {
-            const seen = new Set();
-            const sessionTags = [];
-            customer.remittances.forEach(remittance => {
-                const key = remittance.sessionId || '__unassigned__';
-                if (seen.has(key)) return;
-                seen.add(key);
-                const label = remittance.sessionId
-                    ? (communityRemittancesSessionNameById.get(remittance.sessionId) || '場次讀取中…')
-                    : '未分場次';
-                sessionTags.push(`<span class="community-remittances-tag community-remittances-tag-session">${escapeHtml(label)}</span>`);
-            });
+            const activeSessionId = communityRemittancesFilters.sessionId || '';
+            let sessionLabels;
+            if (activeSessionId) {
+                sessionLabels = [
+                    activeSessionId === 'unassigned'
+                        ? '未分場次'
+                        : (communityRemittancesSessionNameById.get(activeSessionId) || '場次讀取中…'),
+                ];
+            } else {
+                const seen = new Set();
+                sessionLabels = [];
+                customer.remittances.forEach(remittance => {
+                    const key = remittance.sessionId || '__unassigned__';
+                    if (seen.has(key)) return;
+                    seen.add(key);
+                    sessionLabels.push(
+                        remittance.sessionId
+                            ? (communityRemittancesSessionNameById.get(remittance.sessionId) || '場次讀取中…')
+                            : '未分場次'
+                    );
+                });
+            }
+            const inProgressPieces = (customer.headerSummary && customer.headerSummary.inProgressPieces) || 0;
+            const suffix = inProgressPieces > 0 ? `　·　${inProgressPieces} 件採買中` : '';
+            const sessionTags = sessionLabels.map(label =>
+                `<span class="community-remittances-tag community-remittances-tag-session">${escapeHtml(label + suffix)}</span>`
+            );
             const s = customer.summary || {};
             const statusTags = [];
             if (s.hasRefundDue) statusTags.push(`<span class="community-remittances-tag community-remittances-tag-refund">待退款 ${storefrontMoney(s.refundDueAmount)}</span>`);
@@ -13481,13 +13516,14 @@
             return `<div class="community-remittances-customer-tags">${sessionTags.join('')}${statusTags.join('')}</div>`;
         }
 
-        // 標頭下方唯一一行摘要：單一展開鈕＋五個數字（匯款N筆／匯款金額／
-        // 預估金額／實際應付／應退款，定義見 route.ts 的
-        // buildCustomerHeaderSummary，前端這裡不重算）＋還有採買中商品時
-        // 的「N 件採買中」小標籤。實際應付在還有任何一筆「採買中」商品時
-        // 顯示文字「採買中」而不是數字（避免看起來像是已經算好的最終
-        // 金額）；應退款只有在實際應付已知、且匯款金額大於實際應付時
-        // 才顯示。
+        // 標頭下方唯一一行摘要：單一展開鈕＋四個數字（匯款N筆／匯款金額／
+        // 預估金額／實際應付，定義見 route.ts 的 buildCustomerHeaderSummary，
+        // 前端這裡不重算）＋視情況顯示的應退款。實際應付在還有任何一筆
+        // 「採買中」商品時，改顯示「還有 N 件採買中，暫不計算」文字取代
+        // 數字（避免看起來像是已經算好的最終金額；件數已經在標頭的場次
+        // 標籤上顯示過一次，這裡文字裡再帶一次是為了這一行單獨看也看得懂
+        // 原因，不是重複資訊）；應退款只有在實際應付已知、且匯款金額大於
+        // 實際應付時才顯示。
         function communityRemittanceCustomerSummaryRowHtml(customer) {
             const expanded = communityRemittanceExpandedCustomerIds.has(customer.lineUserId);
             const s = customer.headerSummary || {};
@@ -13496,12 +13532,9 @@
                 : '';
             const actualPayableHtml = s.actualPayableKnown
                 ? `<span class="community-remittances-summary-pay">實際應付 <b>${storefrontMoney(s.actualPayable || 0)}</b></span>`
-                : `<span class="community-remittances-summary-wait">實際應付 <b>採買中</b></span>`;
+                : `<span class="community-remittances-summary-wait">實際應付　還有 <b>${s.inProgressPieces || 0}</b> 件採買中，暫不計算</span>`;
             const refundHtml = (s.refundAmount !== null && s.refundAmount !== undefined)
                 ? `<span class="community-remittances-summary-refund">應退款 <b>${storefrontMoney(s.refundAmount)}</b></span>`
-                : '';
-            const inProgressTag = s.inProgressPieces > 0
-                ? `<span class="community-remittances-tag community-remittances-tag-inprogress">${s.inProgressPieces} 件採買中</span>`
                 : '';
             return `
                 <div class="community-remittances-summary-row">
@@ -13514,7 +13547,6 @@
                         <span>預估金額 <b>${storefrontMoney(s.estimatedAmount || 0)}</b></span>
                         ${actualPayableHtml}
                         ${refundHtml}
-                        ${inProgressTag}
                     </div>
                 </div>
             `;
@@ -13523,10 +13555,10 @@
         function communityRemittanceCustomerBlockHtml(customer) {
             const expanded = communityRemittanceExpandedCustomerIds.has(customer.lineUserId);
             const remittanceRows = customer.remittances.map((remittance, index) => communityRemittanceRowHtml(remittance, index + 1)).join('');
-            const unpaidRow = customer.unpaid ? communityRemittanceUnpaidRowHtml(customer) : '';
-            const emptyRow = (!customer.remittances.length && !customer.unpaid)
-                ? '<div class="community-remittances-empty-row">目前沒有匯款紀錄</div>'
-                : '';
+            // 「未匯款」這次改成固定區塊，一律呼叫、不再用
+            // customer.unpaid 有沒有值來決定要不要整塊省略（見
+            // communityRemittanceUnpaidRowHtml 內部自己處理空狀態文字）。
+            const unpaidRow = communityRemittanceUnpaidRowHtml(customer);
             return `
                 <div class="community-remittances-customer-block">
                     <div class="community-remittances-customer-header">
@@ -13537,7 +13569,6 @@
                     <div class="community-remittances-customer-body${expanded ? ' open' : ''}" id="community-remittances-body-${escapeHtml(customer.lineUserId)}">
                         ${remittanceRows}
                         ${unpaidRow}
-                        ${emptyRow}
                     </div>
                 </div>
             `;
