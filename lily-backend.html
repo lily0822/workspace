@@ -2414,6 +2414,7 @@
                     <div class="submenu-item" data-module-item-key="community-livestream-sessions" onclick="openTab('community-livestream-sessions', '連線場次')">連線場次</div>
                     <div class="submenu-item" data-module-item-key="community-livestream-orders" onclick="openTab('community-livestream-orders', '社群連線訂單')">社群連線訂單</div>
                     <div class="submenu-item" data-module-item-key="community-livestream-remittances" onclick="openTab('community-livestream-remittances', '匯款紀錄')">匯款紀錄</div>
+                    <div class="submenu-item" data-module-item-key="community-wishes" onclick="openTab('community-wishes', '許願清單')">許願清單</div>
                 </div>
             </div>
             <div class="menu-group" data-module-key="products">
@@ -3046,6 +3047,43 @@
                 </div>
                 <div id="community-remittances-list" class="community-remittances-list">
                     <div class="empty-state">尚未載入匯款紀錄</div>
+                </div>
+            </div>
+
+            <!-- LINE 許願牆：客人端打關鍵字開的「許願池」，後台這裡是管理清單。
+                 跟匯款紀錄同一層級/同一後台分頁群組，外觀沿用同一套卡片風格
+                 （community-remittances-* 共用 class 外觀，但功能完全獨立，
+                 wish 相關 class 前綴改 community-wishes-，不共用 JS 狀態變數）。 -->
+            <div id="section-community-wishes" class="section-container">
+                <div class="page-header">
+                    <h2 class="page-title">許願清單</h2>
+                    <div class="toolbar">
+                        <button class="btn btn-secondary" type="button" onclick="loadCommunityWishes()"><i class="fa-solid fa-rotate"></i><span class="btn-label"> 刷新</span></button>
+                    </div>
+                </div>
+                <div class="community-remittances-filter-card">
+                    <div class="community-remittances-filter-selects">
+                        <select id="community-wishes-status-filter" class="community-remittances-filter-select" aria-label="狀態" onchange="applyCommunityWishesFilters()">
+                            <option value="">全部狀態</option>
+                            <option value="new">新許願</option>
+                            <option value="done">已處理</option>
+                        </select>
+                        <select id="community-wishes-sort" class="community-remittances-filter-select" aria-label="排序" onchange="applyCommunityWishesFilters()">
+                            <option value="new">時間新到舊</option>
+                            <option value="likes">我也要人數高到低</option>
+                        </select>
+                    </div>
+                    <div class="community-remittances-search-row">
+                        <input id="community-wishes-search" type="search" placeholder="暱稱、內容關鍵字" aria-label="搜尋" onkeydown="handleCommunityWishesSearchKey(event)">
+                        <button class="community-remittances-search-btn go" type="button" onclick="applyCommunityWishesFilters()" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button class="community-remittances-search-btn" type="button" onclick="clearCommunityWishesFilters()" aria-label="清除"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+                <div id="community-wishes-count-line" class="community-remittances-count-line">
+                    <span id="community-wishes-total-count-text">共 0 筆</span>
+                </div>
+                <div id="community-wishes-list" class="community-remittances-list">
+                    <div class="empty-state">尚未載入許願清單</div>
                 </div>
             </div>
 
@@ -5052,6 +5090,13 @@
                     </div>
                     <textarea id="community-livestream-keyword-remittance_cancel" rows="2" placeholder="取消匯款"></textarea>
                 </div>
+                <div class="form-group">
+                    <div class="community-livestream-keyword-group-header">
+                        <label>許願觸發詞（客人用這些字開啟許願牆，隨時可用，不需要連線中的場次）</label>
+                        <button type="button" class="community-livestream-keyword-toggle" id="community-livestream-keyword-enabled-wish" data-enabled="true" onclick="toggleCommunityLivestreamKeywordEnabled('wish')">啟用中</button>
+                    </div>
+                    <textarea id="community-livestream-keyword-wish" rows="2" placeholder="許願, 我要許願"></textarea>
+                </div>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-secondary" type="button" onclick="closeCommunityLivestreamKeywordModal()">取消</button>
@@ -5475,6 +5520,7 @@
             if(name === 'community-livestream-sessions') loadCommunityLivestreamSessions();
             if(name === 'community-livestream-orders') { loadCommunityLivestreamSessionOptions(); loadCommunityLivestreamOrders(); }
             if(name === 'community-livestream-remittances') { loadCommunityRemittancesSessionOptions().then(() => loadCommunityLivestreamRemittances()); }
+            if(name === 'community-wishes') loadCommunityWishes();
             if(name === 'community-line-identities') { loadCommunityLineIdentities(); loadCommunityOrderGateSetting(); }
             if(name === 'customer-orders') renderCustomerOrders();
             if(name === 'stock-products') renderStockProducts();
@@ -13747,6 +13793,141 @@
             loadCommunityLivestreamRemittances();
         }
 
+        // ===== LINE 許願牆：後台「許願清單」管理 =====
+        // 跟匯款紀錄外觀共用同一套 .community-remittances-* class（卡片/
+        // 篩選列/搜尋列長相一致），但 JS 狀態/函式完全獨立，不跟匯款紀錄
+        // 共用任何全域變數——兩個是完全不同的 feature，只是外觀風格相同。
+        let communityWishes = [];
+        const communityWishesFilters = { q: '', status: '', sort: 'new' };
+
+        const COMMUNITY_WISH_STATUS_LABELS = { new: '新許願', done: '已處理' };
+
+        function communityWishBindingText(wish) {
+            if (!wish.binding || !wish.binding.value) return '';
+            const label = wish.binding.type === 'ig' ? 'IG' : '社群';
+            const value = wish.binding.type === 'ig' ? ('@' + wish.binding.value) : wish.binding.value;
+            return `（${label}：${escapeHtml(value)}）`;
+        }
+
+        function communityWishRowHtml(wish) {
+            const thumb = wish.imageUrl
+                ? `<button type="button" class="community-remittances-order-thumb-btn" onclick="openImagePreview(${quoteJs(wish.imageUrl)}, '許願圖片', ${quoteJs(wish.content.slice(0, 60))})" aria-label="放大預覽願望圖片"><img class="community-remittances-order-thumb" src="${escapeHtml(wish.imageUrl)}" alt="" loading="lazy"></button>`
+                : `<div class="community-remittances-order-thumb-placeholder"><i class="fa-regular fa-image"></i></div>`;
+            const hiddenBadge = wish.hidden
+                ? '<span class="community-remittances-tag community-remittances-tag-anomaly">已隱藏</span>'
+                : '';
+            return `
+                <div class="community-remittances-row">
+                    <div class="community-remittances-row-main">
+                        <div class="community-remittances-row-head">
+                            ${thumb}
+                            <span class="community-remittances-row-no">${escapeHtml(wish.lineDisplayName)}${communityWishBindingText(wish)}</span>
+                            <span class="community-remittances-row-time">${storefrontDateTime(wish.createdAt)}</span>
+                            ${hiddenBadge}
+                        </div>
+                        <div class="community-remittances-row-actions">
+                            <select class="community-remittances-bank-select" aria-label="狀態" onchange="patchCommunityWish(${quoteJs(wish.id)}, { status: this.value })">
+                                <option value="new" ${wish.status === 'new' ? 'selected' : ''}>新許願</option>
+                                <option value="done" ${wish.status === 'done' ? 'selected' : ''}>已處理</option>
+                            </select>
+                            <button class="community-remittances-icon-btn${wish.hidden ? ' active' : ''}" type="button" onclick="patchCommunityWish(${quoteJs(wish.id)}, { hidden: ${wish.hidden ? 'false' : 'true'} })" aria-label="${wish.hidden ? '取消隱藏' : '隱藏'}" title="${wish.hidden ? '取消隱藏' : '隱藏'}"><i class="fa-solid ${wish.hidden ? 'fa-eye' : 'fa-eye-slash'}"></i></button>
+                            <button class="community-remittances-icon-btn danger" type="button" onclick="deleteCommunityWish(${quoteJs(wish.id)})" aria-label="刪除"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <div style="margin-top:0.5rem;font-size:0.8rem;font-weight:700;color:var(--text-dark);">${escapeHtml(wish.content)}</div>
+                    <div style="margin-top:0.35rem;font-size:0.76rem;font-weight:700;color:var(--cr-reviewed-fg);">我也要　${wish.likeCount} 人</div>
+                    <textarea placeholder="備註（只有後台看得到）" style="margin-top:0.5rem;width:100%;min-height:2.2rem;font-size:0.76rem;" onchange="patchCommunityWish(${quoteJs(wish.id)}, { adminNote: this.value })">${escapeHtml(wish.adminNote || '')}</textarea>
+                </div>
+            `;
+        }
+
+        function renderCommunityWishes() {
+            const list = document.getElementById('community-wishes-list');
+            const countEl = document.getElementById('community-wishes-total-count-text');
+            if (!list) return;
+            const sorted = [...communityWishes].sort((a, b) => {
+                if (communityWishesFilters.sort === 'likes') return b.likeCount - a.likeCount;
+                return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+            });
+            if (countEl) countEl.textContent = `共 ${sorted.length} 筆`;
+            if (!sorted.length) {
+                list.innerHTML = '<div class="empty-state">沒有符合條件的許願</div>';
+                return;
+            }
+            list.innerHTML = sorted.map(communityWishRowHtml).join('');
+        }
+
+        async function loadCommunityWishes() {
+            const list = document.getElementById('community-wishes-list');
+            if (!list) return;
+            list.innerHTML = '<div class="empty-state">許願清單讀取中...</div>';
+            try {
+                const params = new URLSearchParams();
+                if (communityWishesFilters.q) params.set('q', communityWishesFilters.q);
+                if (communityWishesFilters.status) params.set('status', communityWishesFilters.status);
+                const response = await fetch(`/api/backend/community/wishes?${params.toString()}`, { cache: 'no-store' });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '許願清單讀取失敗。');
+                communityWishes = Array.isArray(result.wishes) ? result.wishes : [];
+                renderCommunityWishes();
+            } catch (error) {
+                console.error(error);
+                list.innerHTML = '<div class="empty-state">許願清單讀取失敗，請稍後再試。</div>';
+            }
+        }
+
+        function handleCommunityWishesSearchKey(event) {
+            if (event.key === 'Enter') applyCommunityWishesFilters();
+        }
+
+        function applyCommunityWishesFilters() {
+            communityWishesFilters.q = document.getElementById('community-wishes-search')?.value.trim() || '';
+            communityWishesFilters.status = document.getElementById('community-wishes-status-filter')?.value || '';
+            communityWishesFilters.sort = document.getElementById('community-wishes-sort')?.value || 'new';
+            loadCommunityWishes();
+        }
+
+        function clearCommunityWishesFilters() {
+            communityWishesFilters.q = '';
+            communityWishesFilters.status = '';
+            const searchEl = document.getElementById('community-wishes-search');
+            const statusEl = document.getElementById('community-wishes-status-filter');
+            if (searchEl) searchEl.value = '';
+            if (statusEl) statusEl.value = '';
+            loadCommunityWishes();
+        }
+
+        async function patchCommunityWish(id, patch) {
+            try {
+                const response = await fetch(`/api/backend/community/wishes/${encodeURIComponent(id)}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(patch)
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '更新失敗。');
+                showToast('已更新', 'success');
+                await loadCommunityWishes();
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || '更新失敗，請稍後再試', 'error');
+            }
+        }
+
+        async function deleteCommunityWish(id) {
+            if (!confirm('確定要刪除這個願望嗎？此操作無法復原，連同圖片一起刪除。')) return;
+            try {
+                const response = await fetch(`/api/backend/community/wishes/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '刪除失敗。');
+                showToast('已刪除', 'success');
+                await loadCommunityWishes();
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || '刪除失敗，請稍後再試', 'error');
+            }
+        }
+
         // 匯出 Excel——直接用已經載入的 communityLivestreamRemittanceCustomers
         // 攤平成一筆匯款紀錄一列，不額外打 API。只匯出真正的匯款紀錄
         // （不含每筆的商品明細、也不含「未匯款」那一行——那不是一筆
@@ -14267,7 +14448,7 @@
         }
 
         // ===== 社群連線訂單：四組觸發關鍵字設定 (schedule_settings 通用 KV，比照收款帳號設定) =====
-        const COMMUNITY_LIVESTREAM_KEYWORD_GROUP_LABELS = { bind: '綁定', order: '下單', remittance: '匯款', cancel: '取消', order_query: '查詢訂單', photo_confirm: '傳照片確認', remittance_cancel: '取消匯款' };
+        const COMMUNITY_LIVESTREAM_KEYWORD_GROUP_LABELS = { bind: '綁定', order: '下單', remittance: '匯款', cancel: '取消', order_query: '查詢訂單', photo_confirm: '傳照片確認', remittance_cancel: '取消匯款', wish: '許願' };
 
         function communityLivestreamKeywordTextareaId(group) {
             return `community-livestream-keyword-${group}`;
@@ -16171,6 +16352,7 @@
                 'remittance_custom_amount_too_large',
                 'remittance_ask_last5', 'remittance_last5_invalid', 'remittance_cancelled', 'remittance_done', 'remittance_done_topup',
             ] },
+            { label: '許願牆', keys: ['wish_card_title', 'wish_card_body', 'wish_button_open'] },
         ];
         const COMMUNITY_LIVESTREAM_REPLY_TEMPLATE_LABELS = {
             bind_card_title: '綁定卡片標題', bind_card_body_unbound: '綁定卡片內文（尚未綁定）', bind_card_body_bound: '綁定卡片內文（已經綁定）',
@@ -16188,6 +16370,7 @@
             remittance_ask_last5: '請輸入轉帳帳號末五碼', remittance_last5_invalid: '末五碼格式錯誤',
             remittance_cancelled: '取消匯款申報成功', remittance_done: '匯款申報已收到',
             remittance_done_topup: '匯款申報已收到（這筆是補差額）',
+            wish_card_title: '許願卡片標題', wish_card_body: '許願卡片說明文字', wish_button_open: '許願卡片「打開許願牆」按鈕文字',
         };
         const COMMUNITY_LIVESTREAM_REPLY_TEMPLATE_VARS = {
             bind_card_body_bound: ['值'],
