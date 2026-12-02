@@ -13802,14 +13802,31 @@
         // 共用任何全域變數——兩個是完全不同的 feature，只是外觀風格相同。
         let communityWishes = [];
         const communityWishesFilters = { q: '', status: '', sort: 'new', sessionId: '' };
-        // 場次篩選預設「全部場次」（空字串）——跟匯款紀錄頁故意不同，
-        // 匯款紀錄預設挑「進行中/最近一場」是為了避免舊場次的「未匯款」
-        // 舊資料洗版；許願清單資料量小、本來就常態需要跨場次整理/補
-        // 備註，預設看全部對管理員更直覺，篩選能力仍然完整保留。
+        // 場次篩選預設「當前場次」——連線中的那一場，沒有連線中就用下一個
+        // 即將到來的場次，跟客人端許願視窗判斷同一套邏輯（見
+        // communityWishesResolveDefaultSessionId）。使用者明確要求預設不是
+        // 「全部場次」。只在第一次載入套用一次，之後使用者手動切換過
+        // （含切回「全部場次」），重新整理列表不會再覆蓋。
         let communityWishesSessionOptionsLoaded = false;
         let communityWishesSessionNameById = new Map();
 
         const COMMUNITY_WISH_STATUS_LABELS = { new: '新許願', done: '已處理' };
+
+        // 當前場次：連線中優先，沒有連線中就取「即將到來」裡 starts_at
+        // 最早的那一個；兩者都沒有就沒有合理的「當前」可選，退回全部場次
+        // （空字串）——跟客人端 resolveWishSession 的判斷方向一致，差別
+        // 只在「都沒有」時這裡退回全部場次，客人端是直接擋住。
+        function communityWishesResolveDefaultSessionId(sessions) {
+            if (!sessions.length) return '';
+            const now = Date.now();
+            const live = sessions.find(session => communityLivestreamSessionStatus(session.starts_at, session.ends_at).label === '進行中');
+            if (live) return String(live.id);
+            const upcoming = sessions
+                .filter(session => new Date(session.starts_at).getTime() > now)
+                .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
+            if (upcoming.length) return String(upcoming[0].id);
+            return '';
+        }
 
         // 場次下拉選單：跟匯款紀錄頁共用同一支場次列表 API
         // （/api/backend/community/livestream-sessions），但維護獨立的
@@ -13828,6 +13845,9 @@
                     ${sessions.map(session => `<option value="${session.id}">${escapeHtml(session.name)}</option>`).join('')}
                     <option value="unassigned">未分場次</option>
                 `;
+                if (!communityWishesFilters.sessionId) {
+                    communityWishesFilters.sessionId = communityWishesResolveDefaultSessionId(sessions);
+                }
                 select.value = communityWishesFilters.sessionId || '';
                 communityWishesSessionOptionsLoaded = true;
             } catch (error) {
