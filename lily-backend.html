@@ -476,7 +476,7 @@
         .community-livestream-thumb-time { display: block; margin-top: 0.3rem; font-size: 0.68rem; font-weight: 500; color: var(--text-muted); text-align: center; }
         .community-livestream-product-input { width: 100%; min-height: 34px; border: 1px solid var(--border-color); border-radius: 0.6rem; padding: 0.35rem 0.6rem; font-size: 0.82rem; font-weight: 500; color: var(--text-dark); outline: none; }
         .community-livestream-product-input:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(217, 70, 126, 0.12); }
-        /* 「尚未輸入單價」警示：這輪改成淺紅底小標籤（沿用匯款頁沒買到/
+        /* 「尚未輸入單價」警示：這輪改成淺紅底小標籤（沿用匯款頁缺貨/
            異常的色票 --cr-notbought-*），比照模板「異常用淺紅底」的風格，
            不再是單純一行紅字。 */
         .community-livestream-unrecognized { display: inline-block; color: var(--cr-notbought-fg); background: var(--cr-notbought-bg); border: 1px solid var(--cr-notbought-border); border-radius: 0.4rem; padding: 0.1rem 0.4rem; font-size: 0.7rem; font-weight: 700; margin-top: 0.2rem; }
@@ -539,13 +539,13 @@
         .community-livestream-summary-qty-text { min-width: 14px; text-align: center; font-size: 0.8rem; font-weight: 500; color: var(--text-dark); }
         .community-livestream-summary-qty-input { width: 46px; min-height: 28px; border: 1px solid var(--border-color); border-radius: 0.5rem; padding: 0.15rem 0.3rem; font-size: 0.8rem; font-weight: 500; color: var(--text-dark); outline: none; text-align: center; }
         .community-livestream-summary-qty-input:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(217, 70, 126, 0.12); }
-        /* 卡片改版：✓ 全部買到／✗ 沒買到／「買到 N」自填，三顆都呼叫既有的
+        /* 卡片改版：✓ 全部買到／✗ 缺貨／「買到 N」自填，三顆都呼叫既有的
            買到幾個寫入函式，不是新 API；ok/bad 是顏色基底，.active 是
            「目前就是這個狀態」的實心高亮（見 communityLivestreamPurchasedQtyActionJs）。 */
         .community-livestream-buy-actions-row { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
         /* ok/bad 的綠／紅這輪刻意保留原本色號，不改成 --cr-reviewed-fg／
            --cr-notbought-fg（數值不同），理由跟上面 icon-btn.danger 一樣：
-           這是「買到／沒買到」狀態色，不是危險操作，但一樣希望保留原本
+           這是「買到／缺貨」狀態色，不是危險操作，但一樣希望保留原本
            的辨識度，不確定是否要跟著統一，留給使用者決定。 */
         .community-livestream-buy-btn { width: 30px; height: 30px; flex-shrink: 0; border-radius: 0.55rem; border: 1px solid var(--border-color); background: var(--surface-color); display: inline-flex; align-items: center; justify-content: center; font-size: 0.82rem; cursor: pointer; padding: 0; }
         .community-livestream-buy-btn.ok { color: var(--success-hover); }
@@ -710,12 +710,12 @@
         .community-remittances-unpaid-row { background: transparent; border-radius: 0; padding: 0.55rem 0; margin-top: 0; }
         .community-remittances-unpaid-row .community-remittances-row-amounts { margin-left: 0; }
         .community-remittances-unpaid-label { font-size: 0.78rem; font-weight: 500; color: var(--cr-owed-fg); flex-shrink: 0; }
-        /* 展開後的商品明細——三欄（有買到／沒買到／採買中），手機改上下疊
-           （見下方 @media，1fr 不管幾欄都會疊）。沒買到那欄商品用淺紅底／
+        /* 展開後的商品明細——三欄（有買到／缺貨／採買中），手機改上下疊
+           （見下方 @media，1fr 不管幾欄都會疊）。缺貨那欄商品用淺紅底／
            邊框突顯，採買中那欄用中性灰（沿用 --cr-unpaid-*，跟「未匯款」
            標籤同一組顏色，不另外發明新色票）。欄位標題是「色塊標頭」
-           （左邊文字、右邊件數/金額，背景色＋圓角），沒買到商品名稱/金額
-           改紅字＋金額加刪除線，「沒買到」/「訂N・買M」兩種標籤用不同
+           （左邊文字、右邊件數/金額，背景色＋圓角），缺貨商品名稱/金額
+           改紅字＋金額加刪除線，「缺貨」/「訂N・買M」兩種標籤用不同
            樣式（前者實心小標、後者描邊小標，比照模板 .tag / .tag.soft）。 */
         .community-remittances-order-columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
         .community-remittances-order-col { display: grid; gap: 0.35rem; align-content: start; min-width: 0; }
@@ -3963,6 +3963,33 @@
                         </div>
                         <p id="push-status-text" style="margin-top:0.5rem;font-size:0.82rem;color:var(--text-muted);">檢查中…</p>
                     </div>
+                    <div class="form-group" style="margin-top:0.75rem;border-top:1px solid var(--border-color);padding-top:0.75rem;">
+                        <p style="margin:0 0 0.5rem;font-size:0.8rem;color:var(--text-muted);">連線下單視窗送出訂單／匯款時，額外推播這兩種通知（預設開啟）：</p>
+                        <div class="site-feature-flag-table-row" style="padding:0.5rem 0;">
+                            <div class="site-feature-flag-col-main">
+                                <label class="site-feature-flag-switch">
+                                    <input type="checkbox" id="community-push-order-toggle" onchange="handleCommunityPushSettingToggle('orderSubmitted', this.checked)">
+                                    <span class="site-feature-flag-switch-track"></span>
+                                </label>
+                                <div class="site-feature-flag-name-wrap">
+                                    <div class="site-feature-flag-name">客人送出訂單時通知</div>
+                                </div>
+                                <span class="site-feature-flag-status" id="community-push-order-status">啟用中</span>
+                            </div>
+                        </div>
+                        <div class="site-feature-flag-table-row" style="padding:0.5rem 0;">
+                            <div class="site-feature-flag-col-main">
+                                <label class="site-feature-flag-switch">
+                                    <input type="checkbox" id="community-push-remittance-toggle" onchange="handleCommunityPushSettingToggle('remittanceSubmitted', this.checked)">
+                                    <span class="site-feature-flag-switch-track"></span>
+                                </label>
+                                <div class="site-feature-flag-name-wrap">
+                                    <div class="site-feature-flag-name">客人申報匯款時通知</div>
+                                </div>
+                                <span class="site-feature-flag-status" id="community-push-remittance-status">啟用中</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -5687,7 +5714,7 @@
             if(name === 'general-ledger') renderGeneralLedger();
             if(name === 'exchange-rates') initExchangeRates();
             if(name === 'brand-management') renderBrandManagement();
-            if(name === 'site-feature-flags') { loadSiteFeatureFlags(); initAdminPush(); }
+            if(name === 'site-feature-flags') { loadSiteFeatureFlags(); initAdminPush(); loadCommunityPushSettings(); }
             if(name === 'shipping-settings') loadShippingSettings();
             if(name === 'blacklist') loadBlacklist();
             if(name === 'data-overview') renderMobileDashboard();
@@ -12319,7 +12346,7 @@
         // ✓／✗／「買到 N」三個按鈕呼叫的是同一支既有的買到幾個寫入函式
         // （一般模式 patchCommunityLivestreamPurchasedQuantity／批次編輯
         // 模式 stageCommunityLivestreamFieldChange），只是帶的值不同：
-        // 全部買到＝訂購數量、沒買到＝0、再點一次目前已經高亮的那顆＝空字串
+        // 全部買到＝訂購數量、缺貨＝0、再點一次目前已經高亮的那顆＝空字串
         // （取消回「未採買」）。這支小函式把「組 onclick 字串」抽出來，
         // 讓初次渲染（buildCommunityLivestreamOrderCardHtml）跟按下後的
         // 免刷新局部更新（下面兩支 patch/stage 函式裡要重算高亮跟下一次
@@ -12428,7 +12455,7 @@
                                 </div>
                                 <div class="community-livestream-buy-actions-row">
                                     <button class="community-livestream-buy-btn ok${isAllBought ? ' active' : ''}" type="button" onclick="${communityLivestreamPurchasedQtyActionJs(order.id, allBoughtTarget)}" aria-label="全部買到" title="全部買到"><i class="fa-solid fa-check"></i></button>
-                                    <button class="community-livestream-buy-btn bad${isNoneBought ? ' active' : ''}" type="button" onclick="${communityLivestreamPurchasedQtyActionJs(order.id, noneBoughtTarget)}" aria-label="沒買到" title="沒買到"><i class="fa-solid fa-xmark"></i></button>
+                                    <button class="community-livestream-buy-btn bad${isNoneBought ? ' active' : ''}" type="button" onclick="${communityLivestreamPurchasedQtyActionJs(order.id, noneBoughtTarget)}" aria-label="缺貨" title="缺貨"><i class="fa-solid fa-xmark"></i></button>
                                     <div class="community-livestream-purchased-qty-wrap">
                                         <label>買到</label>
                                         ${purchasedQtyInputHtml('community-livestream-summary-purchased-qty-input')}
@@ -13462,7 +13489,7 @@
 
         // 商品明細一列：縮圖＋名稱＋數量×單價＋小計，比照社群連線訂單卡片
         // 縮圖風格。匯款紀錄底下跟「未匯款」底下的商品明細都呼叫這同一支
-        // 函式。opts 可選 displayQty（覆寫數量，分欄用）、badge（沒買到/
+        // 函式。opts 可選 displayQty（覆寫數量，分欄用）、badge（缺貨/
         // 部分買到那欄的文字標記）、variant（'notBought'/'inProgress'，
         // 控制底色——不給就是「有買到」那欄的預設樣式，見
         // communityRemittanceOrdersDetailHtml）。縮圖點擊open共用的全站
@@ -13478,10 +13505,10 @@
             const unitPriceText = order.unitPrice === null ? '—' : storefrontMoney(order.unitPrice);
             const lineAmount = order.unitPrice === null ? null : order.unitPrice * qty;
             const lineTotalText = lineAmount === null ? '—' : storefrontMoney(lineAmount);
-            // 「沒買到」跟「訂N・買M」這輪改成不同小標樣式（比照模板 .tag
+            // 「缺貨」跟「訂N・買M」這輪改成不同小標樣式（比照模板 .tag
             // 實心 / .tag.soft 描邊），用 opts.badge 的文字判斷是哪一種,
             // 純粹加一個外觀用的 class，不影響文字本身的資料來源。
-            const badge = opts.badge ? `<span class="community-remittances-order-badge ${opts.badge === '沒買到' ? 'is-full' : 'is-partial'}">${escapeHtml(opts.badge)}</span>` : '';
+            const badge = opts.badge ? `<span class="community-remittances-order-badge ${opts.badge === '缺貨' ? 'is-full' : 'is-partial'}">${escapeHtml(opts.badge)}</span>` : '';
             const itemClassParts = ['community-remittances-order-item'];
             if (opts.variant === 'notBought') itemClassParts.push('community-remittances-order-item-notbought');
             if (opts.variant === 'inProgress') itemClassParts.push('community-remittances-order-item-inprogress');
@@ -13495,15 +13522,15 @@
             `;
         }
 
-        // 展開後的商品明細——分三欄：有買到／沒買到／採買中（手機改上下疊，
+        // 展開後的商品明細——分三欄：有買到／缺貨／採買中（手機改上下疊，
         // 見 CSS，grid-template-columns 用 1fr 不管幾欄都能疊）。分欄規則
         // （用訂購數量 orderedQuantity 跟買到數量 purchasedQuantity）：
-        //   purchasedQuantity 為 null（還沒按「買到」或「沒買到」任一個
+        //   purchasedQuantity 為 null（還沒按「買到」或「缺貨」任一個
         //     按鈕，代表還不確定）→ 只進「採買中」欄，數量＝訂購數量。
-        //   purchasedQuantity = 0（按了「沒買到」）→ 只進「沒買到」欄，
-        //     數量＝訂購數量，標記「沒買到」。
+        //   purchasedQuantity = 0（按了「缺貨」）→ 只進「缺貨」欄，
+        //     數量＝訂購數量，標記「缺貨」。
         //   0 < purchasedQuantity < orderedQuantity（買到一部分）→「有
-        //     買到」欄數量＝買到數量，「沒買到」欄數量＝差額，標記
+        //     買到」欄數量＝買到數量，「缺貨」欄數量＝差額，標記
         //     「訂 N・買 M」。
         //   purchasedQuantity >= orderedQuantity（按了「買到」或買齊）→
         //     只進「有買到」欄，數量＝買到數量。
@@ -13520,7 +13547,7 @@
                 if (purchased === null) {
                     inProgress.push({ order, displayQty: ordered, badge: null, variant: 'inProgress' });
                 } else if (purchased === 0) {
-                    notBought.push({ order, displayQty: ordered, badge: '沒買到', variant: 'notBought' });
+                    notBought.push({ order, displayQty: ordered, badge: '缺貨', variant: 'notBought' });
                 } else if (purchased < ordered) {
                     bought.push({ order, displayQty: purchased, badge: null, variant: null });
                     notBought.push({ order, displayQty: ordered - purchased, badge: `訂 ${ordered}・買 ${purchased}`, variant: 'notBought' });
@@ -13551,7 +13578,7 @@
                         ${boughtHtml}
                     </div>
                     <div class="community-remittances-order-col community-remittances-order-col-notbought">
-                        <div class="community-remittances-order-col-title"><span>沒買到</span><span>${notBoughtPieces} 件　${storefrontMoney(notBoughtTotal)}</span></div>
+                        <div class="community-remittances-order-col-title"><span>缺貨</span><span>${notBoughtPieces} 件　${storefrontMoney(notBoughtTotal)}</span></div>
                         ${notBoughtHtml}
                     </div>
                     <div class="community-remittances-order-col community-remittances-order-col-inprogress">
@@ -15928,6 +15955,57 @@
             }
         }
 
+        // ---- 連線下單視窗送出訂單／匯款的推播通知開關（schedule_settings
+        // KV，預設都開啟）——放在既有「手機通知」卡片裡，不是另開一個
+        // 設定區。 ----
+        function applyCommunityPushSettingUi(key, enabled) {
+            const toggle = document.getElementById(key === 'orderSubmitted' ? 'community-push-order-toggle' : 'community-push-remittance-toggle');
+            const status = document.getElementById(key === 'orderSubmitted' ? 'community-push-order-status' : 'community-push-remittance-status');
+            if (toggle) toggle.checked = Boolean(enabled);
+            if (status) {
+                status.textContent = enabled ? '啟用中' : '已停用';
+                status.classList.toggle('active', Boolean(enabled));
+            }
+        }
+        async function loadCommunityPushSettings() {
+            try {
+                const response = await fetch('/api/backend/community/livestream-push-settings', { cache: 'no-store' });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '讀取失敗');
+                applyCommunityPushSettingUi('orderSubmitted', result.settings?.orderSubmitted !== false);
+                applyCommunityPushSettingUi('remittanceSubmitted', result.settings?.remittanceSubmitted !== false);
+            } catch (error) {
+                console.error(error);
+            }
+        }
+        async function handleCommunityPushSettingToggle(key, checked) {
+            try {
+                const response = await fetch('/api/backend/community/livestream-push-settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ [key]: checked })
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '儲存失敗');
+                applyCommunityPushSettingUi(key, checked);
+                showToast(checked ? '已開啟通知' : '已關閉通知', 'success');
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || '設定儲存失敗，請稍後再試', 'error');
+                applyCommunityPushSettingUi(key, !checked);
+            }
+        }
+
+        // 推播通知點擊後開 /backend?communityTab=orders 或 =remittances——
+        // 比照既有 openOrderDeepLinkIfRequested 的做法，但這裡只需要切到
+        // 對應分頁，不用像訂單編號那樣額外搜尋/展開特定一筆。
+        function openCommunityTabDeepLinkIfRequested() {
+            const target = new URLSearchParams(window.location.search).get('communityTab');
+            if (target === 'orders') openTab('community-livestream-orders', '社群連線訂單');
+            else if (target === 'remittances') openTab('community-livestream-remittances', '匯款紀錄');
+        }
+        window.addEventListener('DOMContentLoaded', openCommunityTabDeepLinkIfRequested);
+
         function communityOrderQueryString() {
             const params = new URLSearchParams();
             if (communityOrderFilters.q) params.set('q', communityOrderFilters.q);
@@ -16070,7 +16148,7 @@
         ];
         const COMMUNITY_PURCHASE_STATUS_OPTIONS = [
             { value: 'bought', label: '有買到' },
-            { value: 'not_bought', label: '沒買到' }
+            { value: 'not_bought', label: '缺貨' }
         ];
         function communityStatusTone(value) {
             if (['bought', 'unpaid', 'arrived_taiwan'].includes(value)) return 'community-status-green';
@@ -16407,7 +16485,7 @@
                     <tr class="community-notebook-detail-row ${isOpen ? 'open mc-open' : ''}" id="community-notebook-detail-${rowId}" data-row-id="${rowId}">
                         <td colspan="5">
                             <div class="community-notebook-detail-summary">
-                                <span>客人 ${notebook.orderIds.size}・商品 ${notebook.rows.length}・有買到 ${boughtCount}・沒買到 ${notBoughtCount}</span>
+                                <span>客人 ${notebook.orderIds.size}・商品 ${notebook.rows.length}・有買到 ${boughtCount}・缺貨 ${notBoughtCount}</span>
                                 <button class="btn btn-sm btn-secondary" type="button" onclick="openCommunityNotebookMetaModal(${quoteJs(notebook.name)})"><i class="fa-solid fa-pen"></i> 編輯訂購/出貨日期</button>
                                 <button class="btn btn-sm btn-primary" type="button" onclick="markCommunityNotebookArrived(${quoteJs(notebook.name)})">整本設為已到貨</button>
                             </div>
@@ -16498,7 +16576,7 @@
         }
 
         async function markCommunityNotebookArrived(notebookName) {
-            if (!confirm(`確定要將記事本「${notebookName}」內所有有買到的商品設為已到貨嗎？\n沒買到的商品不會變更。`)) return;
+            if (!confirm(`確定要將記事本「${notebookName}」內所有有買到的商品設為已到貨嗎？\n缺貨的商品不會變更。`)) return;
             try {
                 const response = await fetch('/api/backend/community/notebooks', {
                     method: 'PATCH',
