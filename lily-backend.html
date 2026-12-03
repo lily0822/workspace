@@ -799,8 +799,25 @@
         .community-wishes-num { font-size: 0.76rem; color: var(--cr-reviewed-fg); white-space: nowrap; }
         .community-wishes-num-btn, .community-wishes-pnum-btn { border: 0; background: none; padding: 0; margin: 0; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-style: dotted; }
         .community-wishes-select-checkbox { width: 18px; height: 18px; flex: none; cursor: pointer; accent-color: var(--primary-color); }
-        .community-wishes-select-all { display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; }
-        .community-wishes-bulk-delete-btn { width: auto; height: 30px; padding: 0 0.75rem; font-size: 0.76rem; font-weight: 700; }
+        /* 全選／共N筆／刪除已選 一定要排在同一行，窄螢幕也不換行——
+           .community-remittances-count-line 本身預設 flex-wrap:wrap，
+           這裡用 id 疊加的 .community-wishes-count-line 覆寫成
+           nowrap，三個子元素各自 flex-shrink:0 不被擠縮，「刪除」按鈕
+           用 margin-left:auto 推到最右邊。 */
+        .community-wishes-count-line { flex-wrap: nowrap; }
+        .community-wishes-select-all { display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; flex-shrink: 0; white-space: nowrap; }
+        #community-wishes-total-count-text { flex-shrink: 0; white-space: nowrap; }
+        /* 按鈕本身的顏色/圓角跟其他動作按鈕（.community-wishes-ck／
+           .community-wishes-del）同一套色票/圓角，但這顆是「文字+圖示」
+           的一般按鈕，不是 30px 正方形小圖示鈕，所以獨立寫一份，不繼承
+           .community-wishes-del（避免寬度被它的固定 30px 規則蓋掉）。
+           沒有勾選時用 hidden 屬性整個不渲染——這裡額外用 id 選擇器疊加
+           [hidden] 的 display:none，蓋掉下面 inline-flex 的宣告（class
+           跟屬性選擇器特異度相同時看先後順序，直接用 id 疊加最保險，
+           不會被其他 .community-wishes-del 共用規則影響到）。 */
+        .community-wishes-bulk-delete-btn { flex-shrink: 0; margin-left: auto; display: inline-flex; align-items: center; gap: 0.3rem; width: auto; height: 30px; padding: 0 0.75rem; border-radius: 0.55rem; border: 1px solid var(--cr-notbought-border); background: var(--cr-anomaly-bg); color: var(--cr-anomaly-fg); font-size: 0.76rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+        .community-wishes-bulk-delete-btn:hover { filter: brightness(0.96); }
+        #community-wishes-bulk-delete-btn[hidden] { display: none; }
         .community-wishes-title { font-weight: 700; color: var(--text-dark); overflow-wrap: anywhere; }
         .community-wishes-who { font-size: 0.78rem; color: var(--text-dark); }
         .community-wishes-who small { color: var(--text-muted); font-weight: 500; }
@@ -3209,13 +3226,13 @@
                         </div>
                     </div>
                 </div>
-                <div id="community-wishes-count-line" class="community-remittances-count-line">
+                <div id="community-wishes-count-line" class="community-remittances-count-line community-wishes-count-line">
                     <label class="community-wishes-select-all">
                         <input type="checkbox" id="community-wishes-select-all-checkbox" aria-label="全選目前篩選出的願望" onchange="toggleCommunityWishesSelectAll(this.checked)">
                         全選
                     </label>
                     <span id="community-wishes-total-count-text">共 0 筆</span>
-                    <button type="button" id="community-wishes-bulk-delete-btn" class="community-wishes-del community-wishes-bulk-delete-btn" hidden onclick="confirmCommunityWishesBulkDelete()">刪除已選（0）</button>
+                    <button type="button" id="community-wishes-bulk-delete-btn" class="community-wishes-bulk-delete-btn" hidden onclick="confirmCommunityWishesBulkDelete()" aria-label="刪除已選取的願望"><i class="fa-solid fa-trash"></i>刪除</button>
                 </div>
                 <div id="community-wishes-list" class="community-wishes-list">
                     <div class="empty-state">尚未載入許願清單</div>
@@ -14121,11 +14138,10 @@
                 selectAllCheckbox.indeterminate = state === 'some';
             }
             const bulkDeleteBtn = document.getElementById('community-wishes-bulk-delete-btn');
-            if (bulkDeleteBtn) {
-                const count = communityWishesSelectedIds.size;
-                bulkDeleteBtn.hidden = count === 0;
-                bulkDeleteBtn.textContent = `刪除已選（${count}）`;
-            }
+            // 按鈕本身只顯示「刪除」，不帶已選數量——數量留給按下去之後
+            // 的確認視窗顯示（renderCommunityWishesBulkConfirm），這裡只
+            // 負責決定這顆按鈕要不要出現（沒有勾選就整個不渲染）。
+            if (bulkDeleteBtn) bulkDeleteBtn.hidden = communityWishesSelectedIds.size === 0;
         }
 
         // 許願人數可點擊開「許願名單」視窗——N=0 時不做成按鈕，純文字
