@@ -792,11 +792,15 @@
         .community-wishes-thumb-72 { width: 72px; height: 72px; }
         .community-wishes-thumb-56 { width: 56px; height: 56px; }
 
-        .community-wishes-row { border: 1px solid var(--border-color); border-radius: 0.875rem; background: var(--surface-color); padding: 0.75rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; }
+        .community-wishes-row { border: 1px solid var(--border-color); border-radius: 0.875rem; background: var(--surface-color); padding: 0.75rem; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; }
         .community-wishes-row.is-done { border-color: var(--cr-reviewed-fg); }
         .community-wishes-main { min-width: 0; display: grid; gap: 0.45rem; }
         .community-wishes-l1, .community-wishes-l2 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.55rem; min-width: 0; }
         .community-wishes-num { font-size: 0.76rem; color: var(--cr-reviewed-fg); white-space: nowrap; }
+        .community-wishes-num-btn, .community-wishes-pnum-btn { border: 0; background: none; padding: 0; margin: 0; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-style: dotted; }
+        .community-wishes-select-checkbox { width: 18px; height: 18px; flex: none; cursor: pointer; accent-color: var(--primary-color); }
+        .community-wishes-select-all { display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; }
+        .community-wishes-bulk-delete-btn { width: auto; height: 30px; padding: 0 0.75rem; font-size: 0.76rem; font-weight: 700; }
         .community-wishes-title { font-weight: 700; color: var(--text-dark); overflow-wrap: anywhere; }
         .community-wishes-who { font-size: 0.78rem; color: var(--text-dark); }
         .community-wishes-who small { color: var(--text-muted); font-weight: 500; }
@@ -809,8 +813,9 @@
         .community-wishes-del { width: 30px; height: 30px; border-radius: 0.55rem; border: 1px solid var(--cr-notbought-border); background: var(--cr-anomaly-bg); color: var(--cr-anomaly-fg); cursor: pointer; font-size: 0.8rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .community-wishes-del:hover { filter: brightness(0.96); }
 
-        .community-wishes-prow { border: 1px solid var(--border-color); border-radius: 0.875rem; background: var(--surface-color); padding: 0.5rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem; align-items: stretch; }
+        .community-wishes-prow { border: 1px solid var(--border-color); border-radius: 0.875rem; background: var(--surface-color); padding: 0.5rem; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 0.5rem; align-items: stretch; }
         .community-wishes-prow.is-done { border-color: var(--cr-reviewed-fg); }
+        .community-wishes-prow-select { display: flex; align-items: center; justify-content: center; }
         .community-wishes-pmain { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; height: 56px; }
         .community-wishes-p1, .community-wishes-p2 { display: flex; align-items: center; gap: 0.4rem; min-width: 0; height: 24px; }
         .community-wishes-ptitle { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; font-weight: 700; color: var(--text-dark); }
@@ -828,6 +833,8 @@
         .community-wishes-kv .community-wishes-memo { flex: 1 1 auto; }
 
         .community-wishes-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+        .community-wishes-cell-media { position: relative; }
+        .community-wishes-cell-select { position: absolute; left: 5px; top: 5px; z-index: 2; display: inline-flex; padding: 2px; border-radius: 0.3rem; background: rgba(255, 255, 255, 0.85); }
         .community-wishes-pic { position: relative; width: 100%; aspect-ratio: 1; border-radius: 0.75rem; border: 1px solid var(--border-color); overflow: hidden; cursor: pointer; padding: 0; font: inherit; display: block; background: var(--gray-bg); }
         .community-wishes-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
         .community-wishes-pic-text { display: flex; align-items: center; justify-content: center; padding: 0.4rem; text-align: center; font-size: 0.68rem; font-weight: 700; line-height: 1.3; color: var(--text-dark); }
@@ -845,6 +852,15 @@
         .community-wishes-modal-body { padding: 0.85rem 1rem 1rem; display: grid; gap: 0.6rem; }
         .community-wishes-modal-acts { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; }
         .community-wishes-modal-close { justify-self: end; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-muted); border-radius: 0.5rem; font: inherit; font-size: 0.78rem; padding: 0.3rem 0.8rem; cursor: pointer; }
+        .community-wishes-confirm-text { font-size: 0.86rem; font-weight: 700; color: var(--text-dark); line-height: 1.5; }
+        .community-wishes-confirm-danger-btn { width: auto; height: 32px; padding: 0 0.9rem; font-weight: 700; }
+
+        .community-wishes-likers-card { width: min(320px, 92vw); max-height: 80vh; }
+        .community-wishes-likers-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+        .community-wishes-likers-header h3 { font-size: 0.9rem; margin: 0; color: var(--text-dark); }
+        .community-wishes-likers-list { display: grid; gap: 0.3rem; max-height: 55vh; overflow-y: auto; margin-top: 0.5rem; }
+        .community-wishes-likers-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; font-size: 0.78rem; color: var(--text-dark); padding: 0.35rem 0; border-bottom: 1px dashed var(--border-color); }
+        .community-wishes-likers-row:last-child { border-bottom: none; }
 
         .community-notebook-table td, .community-notebook-table th { white-space: nowrap; }
         .community-notebook-table td.community-notebook-name-cell { white-space: normal; }
@@ -3194,12 +3210,19 @@
                     </div>
                 </div>
                 <div id="community-wishes-count-line" class="community-remittances-count-line">
+                    <label class="community-wishes-select-all">
+                        <input type="checkbox" id="community-wishes-select-all-checkbox" aria-label="全選目前篩選出的願望" onchange="toggleCommunityWishesSelectAll(this.checked)">
+                        全選
+                    </label>
                     <span id="community-wishes-total-count-text">共 0 筆</span>
+                    <button type="button" id="community-wishes-bulk-delete-btn" class="community-wishes-del community-wishes-bulk-delete-btn" hidden onclick="confirmCommunityWishesBulkDelete()">刪除已選（0）</button>
                 </div>
                 <div id="community-wishes-list" class="community-wishes-list">
                     <div class="empty-state">尚未載入許願清單</div>
                 </div>
                 <div id="community-wishes-modal-root"></div>
+                <div id="community-wishes-bulk-confirm-root"></div>
+                <div id="community-wishes-likers-modal-root"></div>
             </div>
 
             <!-- Community Line Identities Section (社群綁定：暱稱／IG，跟社群名單審核是獨立的新機制，不碰社群名單任何既有邏輯) -->
@@ -13938,6 +13961,16 @@
         // 資料，不整份重新打 API/重畫，輸入框不會因此被打斷。
         const communityWishMemoTimers = new Map();
         let communityWishesResizeTimer = null;
+        // 全選＋批次刪除：只記 id，跨「一般/簡約」畫面切換共用同一份，
+        // 畫面重畫（排序/篩選不變）不會清掉；篩選條件真的變了
+        // （applyCommunityWishesFilters／clearCommunityWishesFilters）才
+        // 清空，避免勾到「現在篩選結果根本看不到」的願望還殘留勾選。
+        const communityWishesSelectedIds = new Set();
+        // 批次刪除確認視窗（自己做的 modal，不是瀏覽器內建 confirm()）
+        // 目前開著/關著的狀態。
+        let communityWishesBulkConfirmOpen = false;
+        // 「許願名單」詳細視窗目前顯示哪一筆的名單，null 代表沒開。
+        let communityWishLikersModalState = null;
 
         // 沒附圖片的願望用純色塊顯示——跟客人端許願池同一套「用願望 id
         // 雜湊出粉彩色」邏輯（見前端 live-wish-view.tsx 的 colorForWish），
@@ -14028,7 +14061,10 @@
         }
 
         document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && communityWishesModalId !== null) closeCommunityWishModal();
+            if (event.key !== 'Escape') return;
+            if (communityWishesModalId !== null) closeCommunityWishModal();
+            if (communityWishesBulkConfirmOpen) closeCommunityWishesBulkConfirm();
+            if (communityWishLikersModalState) closeCommunityWishLikersModal();
         });
 
         window.addEventListener('resize', () => {
@@ -14036,6 +14072,79 @@
             clearTimeout(communityWishesResizeTimer);
             communityWishesResizeTimer = setTimeout(renderCommunityWishes, 150);
         });
+
+        // 目前畫面上實際顯示的那份清單（已經依排序排好）——全選／批次刪除
+        // 只作用在這份清單上，不是整個資料庫全部。跟 renderCommunityWishes()
+        // 用同一套排序規則，不要各自重複一份排序邏輯。
+        function communityWishesVisibleSortedList() {
+            return [...communityWishes].sort((a, b) => {
+                if (communityWishesFilters.sort === 'likes') return b.likeCount - a.likeCount;
+                return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+            });
+        }
+
+        function communityWishSelectCheckboxHtml(wish) {
+            const checked = communityWishesSelectedIds.has(wish.id) ? 'checked' : '';
+            return `<input type="checkbox" class="community-wishes-select-checkbox" aria-label="選取這個願望" ${checked} onchange="toggleCommunityWishSelected(${quoteJs(wish.id)})">`;
+        }
+
+        function toggleCommunityWishSelected(id) {
+            if (communityWishesSelectedIds.has(id)) communityWishesSelectedIds.delete(id);
+            else communityWishesSelectedIds.add(id);
+            renderCommunityWishes();
+        }
+
+        function toggleCommunityWishesSelectAll(checked) {
+            const visibleIds = communityWishesVisibleSortedList().map(w => w.id);
+            visibleIds.forEach(id => {
+                if (checked) communityWishesSelectedIds.add(id);
+                else communityWishesSelectedIds.delete(id);
+            });
+            renderCommunityWishes();
+        }
+
+        // 'all' | 'some' | 'none'——目前篩選結果裡實際被選中的比例，用來
+        // 決定「全選」checkbox 要顯示打勾／半選（indeterminate）／空白。
+        function communityWishesSelectAllState(visibleIds) {
+            if (!visibleIds.length) return 'none';
+            const selectedCount = visibleIds.filter(id => communityWishesSelectedIds.has(id)).length;
+            if (selectedCount === 0) return 'none';
+            if (selectedCount === visibleIds.length) return 'all';
+            return 'some';
+        }
+
+        function updateCommunityWishesSelectionControls(visibleIds) {
+            const selectAllCheckbox = document.getElementById('community-wishes-select-all-checkbox');
+            if (selectAllCheckbox) {
+                const state = communityWishesSelectAllState(visibleIds);
+                selectAllCheckbox.checked = state === 'all';
+                selectAllCheckbox.indeterminate = state === 'some';
+            }
+            const bulkDeleteBtn = document.getElementById('community-wishes-bulk-delete-btn');
+            if (bulkDeleteBtn) {
+                const count = communityWishesSelectedIds.size;
+                bulkDeleteBtn.hidden = count === 0;
+                bulkDeleteBtn.textContent = `刪除已選（${count}）`;
+            }
+        }
+
+        // 許願人數可點擊開「許願名單」視窗——N=0 時不做成按鈕，純文字
+        // 顯示（不能點），跟其他 N>0 的視覺上自然不一樣（有沒有底線）。
+        // 桌面版/簡約詳細視窗用完整文字「許願人數：N」；手機一般畫面
+        // 空間比較小，用緊湊的圖示+數字版本，但一樣可以點開同一個視窗。
+        function communityWishLikersTriggerHtml(wish) {
+            if (!wish.likeCount) {
+                return `<span class="community-wishes-num">許願人數：<b>${wish.likeCount}</b></span>`;
+            }
+            return `<button type="button" class="community-wishes-num community-wishes-num-btn" onclick="openCommunityWishLikersModal(${quoteJs(wish.id)})">許願人數：<b>${wish.likeCount}</b></button>`;
+        }
+
+        function communityWishLikersPnumHtml(wish) {
+            if (!wish.likeCount) {
+                return `<span class="community-wishes-pnum"><i class="fa-regular fa-user"></i> ${wish.likeCount}</span>`;
+            }
+            return `<button type="button" class="community-wishes-pnum community-wishes-pnum-btn" onclick="openCommunityWishLikersModal(${quoteJs(wish.id)})"><i class="fa-regular fa-user"></i> ${wish.likeCount}</button>`;
+        }
 
         // 打勾／刪除兩顆按鈕——桌面橫列卡片、手機一般畫面（直向排列）、
         // 手機簡約畫面（並排各佔一半寬度）、詳細視窗全部共用同一組
@@ -14076,10 +14185,11 @@
             const nickname = communityWishNickname(wish);
             return `
                 <div class="community-wishes-row${wish.status === 'done' ? ' is-done' : ''}">
+                    ${communityWishSelectCheckboxHtml(wish)}
                     ${communityWishThumbHtml(wish, 'community-wishes-thumb-72')}
                     <div class="community-wishes-main">
                         <div class="community-wishes-l1">
-                            <span class="community-wishes-num">許願人數：<b>${wish.likeCount}</b></span>
+                            ${communityWishLikersTriggerHtml(wish)}
                             <span class="community-wishes-title">${escapeHtml(wish.content)}</span>
                             <span class="community-wishes-who">${escapeHtml(nickname)}<small>（${escapeHtml(wish.lineDisplayName || 'LINE 使用者')}）</small></span>
                         </div>
@@ -14104,11 +14214,12 @@
             const nickname = communityWishNickname(wish);
             return `
                 <div class="community-wishes-prow${wish.status === 'done' ? ' is-done' : ''}">
+                    <div class="community-wishes-prow-select">${communityWishSelectCheckboxHtml(wish)}</div>
                     ${communityWishThumbHtml(wish, 'community-wishes-thumb-56')}
                     <div class="community-wishes-pmain">
                         <div class="community-wishes-p1">
                             <span class="community-wishes-ptitle">${escapeHtml(wish.content)}</span>
-                            <span class="community-wishes-pnum"><i class="fa-regular fa-user"></i> ${wish.likeCount}</span>
+                            ${communityWishLikersPnumHtml(wish)}
                         </div>
                         <div class="community-wishes-p2">
                             <span class="community-wishes-pwho">${escapeHtml(nickname)}<small>（${escapeHtml(wish.lineDisplayName || 'LINE 使用者')}）</small></span>
@@ -14136,7 +14247,10 @@
             const nickname = communityWishNickname(wish);
             return `
                 <div class="community-wishes-cell">
-                    ${communityWishGridThumbHtml(wish)}
+                    <div class="community-wishes-cell-media">
+                        ${communityWishGridThumbHtml(wish)}
+                        <label class="community-wishes-cell-select">${communityWishSelectCheckboxHtml(wish)}</label>
+                    </div>
                     <div class="community-wishes-by"><i class="fa-regular fa-user"></i><span class="community-wishes-nm">${escapeHtml(nickname)}</span></div>
                     <div class="community-wishes-cbtns">
                         ${communityWishCkBtnHtml(wish)}
@@ -14171,7 +14285,7 @@
                         ${big}
                         <div class="community-wishes-modal-body">
                             <div class="community-wishes-l1">
-                                <span class="community-wishes-num">許願人數：<b>${wish.likeCount}</b></span>
+                                ${communityWishLikersTriggerHtml(wish)}
                                 <span class="community-wishes-title">${escapeHtml(wish.content)}</span>
                             </div>
                             <div class="community-wishes-who">${escapeHtml(nickname)}<small>（${escapeHtml(wish.lineDisplayName || 'LINE 使用者')}）</small></div>
@@ -14195,11 +14309,9 @@
             const list = document.getElementById('community-wishes-list');
             const countEl = document.getElementById('community-wishes-total-count-text');
             if (!list) return;
-            const sorted = [...communityWishes].sort((a, b) => {
-                if (communityWishesFilters.sort === 'likes') return b.likeCount - a.likeCount;
-                return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-            });
+            const sorted = communityWishesVisibleSortedList();
             if (countEl) countEl.textContent = `共 ${sorted.length} 筆`;
+            updateCommunityWishesSelectionControls(sorted.map(w => w.id));
             if (!sorted.length) {
                 list.innerHTML = '<div class="empty-state">沒有符合條件的許願</div>';
                 renderCommunityWishModal();
@@ -14252,6 +14364,7 @@
             communityWishesFilters.status = document.getElementById('community-wishes-status-filter')?.value || '';
             communityWishesFilters.sort = document.getElementById('community-wishes-sort')?.value || 'new';
             communityWishesFilters.sessionId = document.getElementById('community-wishes-session-filter')?.value || '';
+            communityWishesSelectedIds.clear();
             loadCommunityWishes();
         }
 
@@ -14265,6 +14378,7 @@
             if (searchEl) searchEl.value = '';
             if (statusEl) statusEl.value = '';
             if (sessionEl) sessionEl.value = '';
+            communityWishesSelectedIds.clear();
             loadCommunityWishes();
         }
 
@@ -14320,12 +14434,154 @@
                 const response = await fetch(`/api/backend/community/wishes/${encodeURIComponent(id)}`, { method: 'DELETE' });
                 const result = await response.json().catch(() => null);
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '刪除失敗。');
+                communityWishesSelectedIds.delete(id);
                 showToast('已刪除', 'success');
                 await loadCommunityWishes({ silent: true });
             } catch (error) {
                 console.error(error);
                 showToast(error.message || '刪除失敗，請稍後再試', 'error');
             }
+        }
+
+        // 批次刪除確認視窗——自己做的 modal，不是瀏覽器內建 confirm()，
+        // 獨立容器（#community-wishes-bulk-confirm-root），跟許願詳細
+        // 視窗/許願名單視窗各自獨立，互不干擾。
+        function confirmCommunityWishesBulkDelete() {
+            if (!communityWishesSelectedIds.size) return;
+            communityWishesBulkConfirmOpen = true;
+            renderCommunityWishesBulkConfirm();
+        }
+
+        function closeCommunityWishesBulkConfirm() {
+            communityWishesBulkConfirmOpen = false;
+            renderCommunityWishesBulkConfirm();
+        }
+
+        function renderCommunityWishesBulkConfirm() {
+            const root = document.getElementById('community-wishes-bulk-confirm-root');
+            if (!root) return;
+            if (!communityWishesBulkConfirmOpen) {
+                root.innerHTML = '';
+                return;
+            }
+            const count = communityWishesSelectedIds.size;
+            root.innerHTML = `
+                <div class="community-wishes-modal" onclick="if (event.target === this) closeCommunityWishesBulkConfirm();">
+                    <div class="community-wishes-modal-card">
+                        <div class="community-wishes-modal-body">
+                            <p class="community-wishes-confirm-text">確定要刪除這 ${count} 筆願望嗎？刪除後無法復原。</p>
+                            <div class="community-wishes-modal-acts">
+                                <button type="button" class="community-wishes-modal-close" onclick="closeCommunityWishesBulkConfirm()">取消</button>
+                                <button type="button" class="community-wishes-del community-wishes-confirm-danger-btn" onclick="runCommunityWishesBulkDelete()">確定刪除</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 批次刪除真正送出：對應後端新增的批次刪除端點（一次帶多個 id，
+        // 跟單筆刪除走同一套清理邏輯——community_wish_likes 靠
+        // on delete cascade 自動清掉，Cloudinary 圖片盡力刪）。部分失敗
+        // 時提示「已刪除 X 筆，Y 筆失敗」，失敗的 id 維持勾選狀態（從
+        // communityWishesSelectedIds 保留下來，方便使用者看到哪些沒刪
+        // 成功、可以重試），成功的才從勾選清單移除。
+        async function runCommunityWishesBulkDelete() {
+            const ids = [...communityWishesSelectedIds];
+            closeCommunityWishesBulkConfirm();
+            if (!ids.length) return;
+            try {
+                const response = await fetch('/api/backend/community/wishes/batch', {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ids })
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '批次刪除失敗。');
+                const resultsList = Array.isArray(result.results) ? result.results : [];
+                const succeededIds = resultsList.filter(row => row.ok).map(row => row.id);
+                const failedCount = ids.length - succeededIds.length;
+                succeededIds.forEach(id => communityWishesSelectedIds.delete(id));
+                if (failedCount > 0) {
+                    showToast(`已刪除 ${succeededIds.length} 筆，${failedCount} 筆失敗`, succeededIds.length ? 'success' : 'error');
+                } else {
+                    showToast(`已刪除 ${succeededIds.length} 筆`, 'success');
+                }
+                await loadCommunityWishes({ silent: true });
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || '批次刪除失敗，請稍後再試', 'error');
+            }
+        }
+
+        // 許願名單視窗——只透過後台 API 取得（要求後台登入驗證），公開
+        // API 不會回傳這份名單或任何人的 line_user_id/暱稱以外的個資。
+        function openCommunityWishLikersModal(wishId) {
+            communityWishLikersModalState = { wishId, loading: true, error: '', likers: [] };
+            renderCommunityWishLikersModal();
+            loadCommunityWishLikers(wishId);
+        }
+
+        function closeCommunityWishLikersModal() {
+            communityWishLikersModalState = null;
+            renderCommunityWishLikersModal();
+        }
+
+        async function loadCommunityWishLikers(wishId) {
+            try {
+                const response = await fetch(`/api/backend/community/wishes/${encodeURIComponent(wishId)}/likers`, { cache: 'no-store' });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '名單讀取失敗。');
+                if (!communityWishLikersModalState || communityWishLikersModalState.wishId !== wishId) return;
+                communityWishLikersModalState = { wishId, loading: false, error: '', likers: Array.isArray(result.likers) ? result.likers : [] };
+            } catch (error) {
+                if (!communityWishLikersModalState || communityWishLikersModalState.wishId !== wishId) return;
+                communityWishLikersModalState = { wishId, loading: false, error: error.message || '名單讀取失敗，請稍後再試。', likers: [] };
+            }
+            renderCommunityWishLikersModal();
+        }
+
+        function renderCommunityWishLikersModal() {
+            const root = document.getElementById('community-wishes-likers-modal-root');
+            if (!root) return;
+            if (!communityWishLikersModalState) {
+                root.innerHTML = '';
+                return;
+            }
+            const { loading, error, likers } = communityWishLikersModalState;
+            const count = likers.length;
+            let body;
+            if (loading) {
+                body = '<p class="empty-state">讀取中...</p>';
+            } else if (error) {
+                body = `<p class="empty-state">${escapeHtml(error)}</p>`;
+            } else if (!count) {
+                body = '<p class="empty-state">還沒有人按「我也要」</p>';
+            } else {
+                body = `
+                    <div class="community-wishes-likers-list">
+                        ${likers.map(liker => `
+                            <div class="community-wishes-likers-row">
+                                <span>${escapeHtml(liker.nickname)}</span>
+                                <span>${escapeHtml(liker.lineName)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+            root.innerHTML = `
+                <div class="community-wishes-modal" onclick="if (event.target === this) closeCommunityWishLikersModal();">
+                    <div class="community-wishes-modal-card community-wishes-likers-card">
+                        <div class="community-wishes-modal-body">
+                            <div class="community-wishes-likers-header">
+                                <h3>許願名單（共 ${count} 人）</h3>
+                                <button type="button" class="community-wishes-modal-close" onclick="closeCommunityWishLikersModal()">關閉</button>
+                            </div>
+                            ${body}
+                        </div>
+                    </div>
+                </div>
+            `;
         }
 
         // 匯出 Excel——直接用已經載入的 communityLivestreamRemittanceCustomers
