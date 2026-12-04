@@ -1344,9 +1344,6 @@
         .home-appearance-pane { display: none; gap: 0.75rem; }
         .home-appearance-pane.active { display: grid; }
         .appearance-collapse-summary { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto auto auto; gap: 0.75rem; align-items: center; }
-        .appearance-status-pill { border: 0; border-radius: 999px; padding: 0.45rem 0.75rem; font-size: 0.78rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
-        .appearance-status-pill.on { background: var(--status-success-bg); color: var(--status-success-fg); }
-        .appearance-status-pill.off { background: var(--gray-bg); color: var(--text-muted); }
         .appearance-toggle-button { border: 1px solid var(--border-color); border-radius: 999px; background: var(--surface-color); color: var(--primary-color); padding: 0.45rem 0.75rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
         .appearance-nav-list { display: grid; gap: 0.55rem; user-select: none; }
         .appearance-nav-sortable { display: grid; gap: 0.55rem; }
@@ -1435,7 +1432,7 @@
             .appearance-collapse-summary { grid-template-columns: 84px minmax(0, 1fr); }
             .appearance-collapse-summary > button { justify-self: start; }
             .appearance-nav-row { grid-template-columns: 42px minmax(0, 1fr); }
-            .appearance-nav-row .appearance-status-pill { grid-column: 2; justify-self: start; }
+            .appearance-nav-row .sw { grid-column: 2; justify-self: start; }
             .appearance-nav-order-buttons { grid-column: 2; justify-self: start; }
             .appearance-datetime-row .form-group { max-width: none; flex-basis: 100%; }
             .banner-media-layout { grid-template-columns: 1fr; }
@@ -1467,9 +1464,6 @@
         .product-tag-main { min-width: 0; }
         .product-tag-meta { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.28rem; color: var(--text-muted); font-size: 0.74rem; }
         .product-tag-actions { display: flex; align-items: center; justify-content: flex-end; gap: 0.4rem; }
-        .product-tag-status { border: 0; border-radius: 999px; padding: 0.42rem 0.7rem; font-size: 0.76rem; font-weight: 500; cursor: pointer; }
-        .product-tag-status.on { background: var(--status-success-bg); color: var(--status-success-fg); }
-        .product-tag-status.off { background: var(--gray-bg); color: var(--text-muted); }
         .product-edit-card { display: block; border: 1px solid var(--border-color); border-radius: 1rem; background: var(--surface-color); padding: 1rem; box-shadow: none; min-width: 0; }
         .product-edit-card .product-image-editor { max-width: none; }
         .product-edit-actions { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 0.6rem; border-top: 1px solid var(--border-color); background: rgba(255,255,255,0.96); padding-top: 0.75rem; margin-top: 0.9rem; z-index: 2; }
@@ -2020,7 +2014,6 @@
             .product-tag-handle { width: 28px; height: 28px; border-radius: 0.52rem; }
             .product-tag-main .product-tag-preview-pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding: 0.2rem 0.5rem; font-size: 0.74rem; }
             .product-tag-meta { gap: 0.4rem; margin-top: 0.22rem; font-size: 0.68rem; white-space: nowrap; }
-            .product-tag-status { padding: 0.2rem 0.45rem; font-size: 0.66rem; }
             .product-tag-actions { gap: 0.3rem; }
             .product-tag-actions .btn { width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0; }
             .product-tag-actions .btn span { display: none; }
@@ -2170,7 +2163,7 @@
             .appearance-collapse-summary > div:nth-child(2) { display: contents; }
             .appearance-collapse-summary > div:nth-child(2) > .appearance-card-title { grid-area: title; align-self: center; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .appearance-collapse-summary > div:nth-child(2) > div:last-child { grid-area: sort; align-self: center; margin-top: 0 !important; }
-            .appearance-collapse-summary > .appearance-status-pill { grid-area: pill; justify-self: start; padding: 0.3rem 0.55rem; font-size: 0.7rem; }
+            .appearance-collapse-summary > .sw { grid-area: pill; justify-self: start; }
             .appearance-collapse-summary > .appearance-danger-small { grid-area: del; justify-self: end; padding: 0.3rem 0.55rem; font-size: 0.7rem; }
             .appearance-collapse-summary > .appearance-toggle-button { grid-area: chev; justify-self: end; align-self: start; padding: 0.2rem; background: transparent; border: 0; }
             .appearance-collapse-summary > .appearance-toggle-button .toggle-label { display: none; }
@@ -2183,7 +2176,7 @@
                 grid-template-columns: 28px minmax(0,1fr) auto auto auto !important;
                 gap: 0.4rem; padding: 0.55rem 0.65rem;
             }
-            .appearance-nav-row .appearance-status-pill { grid-column: auto !important; justify-self: auto !important; font-size: 0.68rem; padding: 0.28rem 0.5rem; }
+            .appearance-nav-row .sw { grid-column: auto !important; justify-self: auto !important; }
             .appearance-nav-order-buttons { grid-column: auto !important; justify-self: auto !important; }
             .appearance-nav-label { font-size: 0.82rem; }
             .appearance-drag-handle { width: 28px; height: 28px; font-size: 0.85rem; }
@@ -3294,7 +3287,7 @@
                     <h2 class="page-title">社群訂單</h2>
                     <div class="toolbar">
                         <button class="btn btn-primary" type="button" onclick="openCommunityOrderAddModal()"><i class="fa-solid fa-plus"></i> 新增</button>
-                        <button class="btn btn-primary" onclick="document.getElementById('community-excel-upload').click()"><i class="fa-solid fa-file-excel"></i> 匯入</button>
+                        <button class="btn btn-primary" onclick="document.getElementById('community-excel-upload').click()"><svg class="isvg"><use href="#i-excel"></use></svg> 匯入</button>
                         <input type="file" id="community-excel-upload" accept=".xlsx, .xls" style="display:none;" onchange="handleCommunityExcelUpload(event)">
                         <button class="btn btn-line" type="button" onclick="openCommunityLineTemplateSettingsModal()"><i class="fa-brands fa-line"></i> 文案</button>
                         <button class="btn btn-secondary" onclick="loadCommunityOrders(true)"><i class="fa-solid fa-rotate"></i> 刷新</button>
@@ -3548,7 +3541,7 @@
                         <button class="btn btn-secondary" type="button" onclick="openCommunityLivestreamKeywordModal()"><i class="fa-solid fa-key"></i><span class="btn-label"> 關鍵字設定</span></button>
                         <button class="btn btn-secondary" type="button" onclick="openCommunityLivestreamReplyTemplateSettingsModal()"><i class="fa-solid fa-comment-dots"></i><span class="btn-label"> 訊息文案設定</span></button>
                         <button class="btn btn-secondary" type="button" onclick="openCommunityLivestreamBankInfoModal()"><i class="fa-solid fa-building-columns"></i><span class="btn-label"> 收款帳號設定</span></button>
-                        <button class="btn btn-secondary" type="button" onclick="document.getElementById('community-livestream-excel-upload').click()"><i class="fa-solid fa-file-excel"></i><span class="btn-label"> 匯入</span></button>
+                        <button class="btn btn-secondary" type="button" onclick="document.getElementById('community-livestream-excel-upload').click()"><svg class="isvg"><use href="#i-excel"></use></svg><span class="btn-label"> 匯入</span></button>
                         <input type="file" id="community-livestream-excel-upload" accept=".xlsx, .xls" style="display:none;" onchange="handleCommunityLivestreamExcelUpload(event)">
                         <button class="btn btn-secondary" type="button" onclick="exportCommunityLivestreamOrders()"><i class="fa-solid fa-file-arrow-down"></i><span class="btn-label"> 匯出 Excel</span></button>
                         <button class="btn btn-secondary" type="button" onclick="loadCommunityLivestreamOrders()"><i class="fa-solid fa-rotate"></i><span class="btn-label"> 刷新</span></button>
@@ -4324,7 +4317,7 @@
                             <label>圖片 URL</label>
                             <input type="url" id="brand-watermark-image" placeholder="貼上品牌水印圖片連結" oninput="previewBrandSetting('watermark')">
                             <input type="hidden" id="brand-watermark-public-id">
-                            <button class="btn btn-secondary" type="button" onclick="openBrandAssetPicker('watermark')"><i class="fa-solid fa-upload"></i> 上傳水印</button>
+                            <button class="btn btn-secondary" type="button" onclick="openBrandAssetPicker('watermark')"><svg class="isvg"><use href="#i-upload"></use></svg> 上傳水印</button>
                             <input type="file" id="brand-watermark-file-input" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleBrandAssetFile('watermark', this.files); this.value='';">
                         </div>
                         <div class="form-group">
@@ -4358,7 +4351,7 @@
                             <label>圖片 URL</label>
                             <input type="url" id="brand-text-image" placeholder="貼上品牌文字圖片連結" oninput="previewBrandSetting('textImage')">
                             <input type="hidden" id="brand-text-public-id">
-                            <button class="btn btn-secondary" type="button" onclick="openBrandAssetPicker('textImage')"><i class="fa-solid fa-upload"></i> 上傳文字圖</button>
+                            <button class="btn btn-secondary" type="button" onclick="openBrandAssetPicker('textImage')"><svg class="isvg"><use href="#i-upload"></use></svg> 上傳文字圖</button>
                             <input type="file" id="brand-text-file-input" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleBrandAssetFile('textImage', this.files); this.value='';">
                         </div>
                         <div class="brand-setting-actions">
@@ -4446,7 +4439,7 @@
                             <label>網站小圖示（Favicon）</label>
                             <input type="url" id="site-info-favicon-url" placeholder="網站小圖示圖片網址" readonly>
                             <input type="hidden" id="site-info-favicon-public-id">
-                            <button class="btn btn-secondary" type="button" onclick="openSiteInfoAssetPicker('favicon')"><i class="fa-solid fa-upload"></i> 上傳網站小圖示</button>
+                            <button class="btn btn-secondary" type="button" onclick="openSiteInfoAssetPicker('favicon')"><svg class="isvg"><use href="#i-upload"></use></svg> 上傳網站小圖示</button>
                             <input type="file" id="site-info-favicon-file-input" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleSiteInfoAssetFile('favicon', this.files); this.value='';">
                         </div>
                         <div class="brand-setting-actions">
@@ -4457,7 +4450,7 @@
                             <label>OG 分享圖</label>
                             <input type="url" id="site-info-og-url" placeholder="OG 分享圖網址" readonly>
                             <input type="hidden" id="site-info-og-public-id">
-                            <button class="btn btn-secondary" type="button" onclick="openSiteInfoAssetPicker('og')"><i class="fa-solid fa-upload"></i> 上傳 OG 圖</button>
+                            <button class="btn btn-secondary" type="button" onclick="openSiteInfoAssetPicker('og')"><svg class="isvg"><use href="#i-upload"></use></svg> 上傳 OG 圖</button>
                             <input type="file" id="site-info-og-file-input" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleSiteInfoAssetFile('og', this.files); this.value='';">
                         </div>
                         <div class="brand-setting-actions">
@@ -5209,7 +5202,7 @@
                     </div>
                 </div>
                 <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
-                    <button class="btn btn-secondary" onclick="document.getElementById('excel-upload').click()"><i class="fa-solid fa-file-excel" style="color: #10b981;"></i> 匯入 EXCEL 訂單</button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('excel-upload').click()"><svg class="isvg" style="color:#10b981;"><use href="#i-excel"></use></svg> 匯入 EXCEL 訂單</button>
                     <input type="file" id="excel-upload" accept=".xlsx, .xls, .csv" style="display:none;" onchange="handleExcelUpload(event)">
                 </div>
                 <hr style="border:0; border-top: 1px solid #e2e8f0; margin: 1rem 0;">
@@ -6122,7 +6115,7 @@
     <div class="modal-overlay" id="communityLivestreamGachaResultPreviewModal" onclick="if (event.target === this) closeCommunityLivestreamGachaResultPreview()">
         <div class="modal-content" style="max-width:640px;">
             <div class="modal-header">
-                <h3><i class="fa-solid fa-camera"></i> 扭蛋照片</h3>
+                <h3><svg class="isvg"><use href="#i-camera"></use></svg> 扭蛋照片</h3>
                 <button class="close-btn" type="button" onclick="closeCommunityLivestreamGachaResultPreview()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body" style="align-items:center;">
@@ -10020,7 +10013,7 @@
                     ${tagPill(tag.id)}
                     <div class="product-tag-meta">
                         <span>${usage} 個商品使用</span>
-                        <button type="button" class="product-tag-status ${tag.enabled ? 'on' : 'off'}" onclick="toggleProductTagEnabled(${quoteJs(tag.id)})">${tag.enabled ? '顯示中' : '隱藏中'}</button>
+                        <button type="button" class="sw ${tag.enabled ? 'on' : ''}" onclick="toggleProductTagEnabled(${quoteJs(tag.id)})" title="${tag.enabled ? '顯示中，點擊隱藏' : '隱藏中，點擊顯示'}" aria-label="${tag.enabled ? '顯示中' : '隱藏中'}"></button>
                     </div>
                 </div>
                 <div class="product-tag-actions">
@@ -12414,7 +12407,7 @@
                         <div class="appearance-card-title">${escapeHtml(banner.name || `Banner ${index + 1}`)}</div>
                         <div style="font-size:0.76rem;color:var(--text-muted);margin-top:0.25rem;">排序 ${Number(banner.sortOrder || index)}</div>
                     </div>
-                    <button class="appearance-status-pill ${banner.enabled ? 'on' : 'off'}" type="button" onclick="toggleSiteBannerEnabled(${index})">${banner.enabled ? '顯示中' : '隱藏中'}</button>
+                    <button class="sw ${banner.enabled ? 'on' : ''}" type="button" onclick="toggleSiteBannerEnabled(${index})" title="${banner.enabled ? '顯示中，點擊隱藏' : '隱藏中，點擊顯示'}" aria-label="${banner.enabled ? '顯示中' : '隱藏中'}"></button>
                     <button class="appearance-danger-small" type="button" onclick="deleteSiteBanner(${index})"><i class="fa-regular fa-trash-can"></i> 刪除</button>
                     <button class="appearance-toggle-button" type="button" onclick="toggleSiteBannerExpanded(${index})"><span class="toggle-label">${expanded ? '收合' : '展開'}</span> <span class="appearance-chev">${expanded ? '▲' : '▼'}</span></button>
                 </div>
@@ -12438,7 +12431,7 @@
                     <div class="appearance-nav-row locked" data-nav-key="home">
                         <button class="appearance-drag-handle" type="button" disabled title="首頁固定第一個">🔒</button>
                         <div class="appearance-nav-label">${escapeHtml(home.label || '首頁')}</div>
-                        <button class="appearance-status-pill on" type="button" disabled title="首頁固定顯示">顯示中</button>
+                        <button class="sw on" type="button" disabled title="首頁固定顯示" aria-label="顯示中"></button>
                         <div class="appearance-nav-order-buttons"><button type="button" disabled>↑</button><button type="button" disabled>↓</button></div>
                     </div>
                     <div class="appearance-nav-sortable" id="site-navigation-sortable">
@@ -12448,7 +12441,7 @@
                         <div class="appearance-nav-row" data-nav-key="${escapeHtml(item.key)}">
                             <button class="appearance-drag-handle" type="button" title="拖曳排序" aria-label="拖曳 ${escapeHtml(item.label || '')}">⋮⋮</button>
                             <div class="appearance-nav-label">${escapeHtml(item.label || '')}</div>
-                            <button class="appearance-status-pill ${item.enabled ? 'on' : 'off'}" type="button" onclick="toggleSiteNavigationEnabled(${index})">${item.enabled ? '顯示中' : '隱藏中'}</button>
+                            <button class="sw ${item.enabled ? 'on' : ''}" type="button" onclick="toggleSiteNavigationEnabled(${index})" title="${item.enabled ? '顯示中，點擊隱藏' : '隱藏中，點擊顯示'}" aria-label="${item.enabled ? '顯示中' : '隱藏中'}"></button>
                             <div class="appearance-nav-order-buttons">
                                 <button type="button" onclick="moveSiteNavigationItem(${index}, -1)" ${listIndex === 0 ? 'disabled' : ''} aria-label="上移 ${escapeHtml(item.label || '')}">↑</button>
                                 <button type="button" onclick="moveSiteNavigationItem(${index}, 1)" ${listIndex === sortableItems.length - 1 ? 'disabled' : ''} aria-label="下移 ${escapeHtml(item.label || '')}">↓</button>
@@ -12678,7 +12671,7 @@
                 delayOnTouchOnly: true,
                 scroll: true,
                 bubbleScroll: true,
-                filter: '.appearance-status-pill, .appearance-nav-order-buttons button',
+                filter: '.sw, .appearance-nav-order-buttons button',
                 preventOnFilter: false,
                 onEnd: () => {
                     syncSiteNavigationFromSortable();
@@ -14296,7 +14289,7 @@
             const gachaBadgeHtml = order.category === 'gacha'
                 ? (order.gachaResultImageUrl
                     ? `<img class="community-livestream-gacha-badge-thumb" src="${escapeHtml(order.gachaResultImageUrl)}" alt="扭蛋照片" loading="lazy" onclick="openCommunityLivestreamGachaResultPreview(${quoteJs(order.id)})">`
-                    : `<button type="button" class="community-livestream-gacha-badge-btn" aria-label="上傳扭蛋照片" title="上傳扭蛋照片" onclick="openCommunityLivestreamGachaResultPicker(${quoteJs(order.id)})"><i class="fa-solid fa-camera"></i></button>`)
+                    : `<button type="button" class="community-livestream-gacha-badge-btn" aria-label="上傳扭蛋照片" title="上傳扭蛋照片" onclick="openCommunityLivestreamGachaResultPicker(${quoteJs(order.id)})"><svg class="isvg"><use href="#i-camera"></use></svg></button>`)
                 : '';
             return `
                 <div class="community-livestream-card ${isOpen ? 'expanded' : ''}" id="community-livestream-card-${id}" data-row-id="${id}">
