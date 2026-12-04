@@ -4061,20 +4061,19 @@
                     </div>
                 </div>
                 <div class="table-wrapper">
-                    <table class="product-table mobile-card-table">
+                    <table class="product-table mobile-card-table std">
                         <thead>
                             <tr>
                                 <th style="width: 46px; text-align:center;"><i class="fa-solid fa-chevron-down"></i></th>
                                 <th style="width: 44px; text-align:center;"><input type="checkbox" onchange="toggleAllProductRows('preorder', this)"></th>
-                                <th style="width: 88px;">圖片</th>
-                                <th>商品名稱</th>
-                                <th>IP</th>
-                                <th>商品類別</th>
-                                <th>名額</th>
-                                <th>成本價</th>
-                                <th>定價</th>
-                                <th>狀態</th>
-                                <th>結單倒數</th>
+                                <th style="width: 72px;">商品圖</th>
+                                <th>名稱</th>
+                                <th>系列</th>
+                                <th style="width: 100px;">初始價格</th>
+                                <th style="width: 100px;">定價（台幣）</th>
+                                <th style="width: 80px;">限購</th>
+                                <th style="width: 100px;">下單狀態</th>
+                                <th style="width: 100px;">貨運狀態</th>
                                 <th style="width: 120px; text-align: center;">操作</th>
                             </tr>
                         </thead>
@@ -8972,7 +8971,7 @@
         }
 
         function productVariantSubRow(product, type) {
-            const colspan = type === 'preorder' ? 12 : 11;
+            const colspan = 11;
             return `<tr class="sub-row" id="${type}-variant-row-${product.id}">
                 <td colspan="${colspan}">
                     <div class="product-variant-detail-panel" id="${type}-variant-detail-${product.id}">
@@ -9170,16 +9169,58 @@
             if (el) el.textContent = productSeriesDeadlineDisplayText(seriesId);
         }
 
+        // 成本價＝初始價格(日圓) × 折數÷100 × 匯率（折數/discountRate 是系列
+        // 層級欄位，202612050001 改名自 discount_percent，85＝×0.85，沒填
+        // 就當 100＝原價不打折）。三個輸入缺一個就不算，回 null 讓呼叫端
+        // 顯示「—」，不要顯示一個誤導的 0。
+        function computePreorderCost(originalJpy, exchangeRate, discountRate) {
+            const jpy = Number(originalJpy || 0);
+            const rate = Number(exchangeRate || 0);
+            if (!jpy || !rate) return null;
+            const discount = discountRate != null && discountRate !== '' ? Number(discountRate) : 100;
+            return jpy * (discount / 100) * rate;
+        }
+
+        function preorderCostPreviewText(product, series) {
+            const cost = computePreorderCost(product?.originalPriceJpy, product?.exchangeRateAtSave, series?.discountRate);
+            return cost != null ? `NT$ ${Math.round(cost).toLocaleString()}` : '—';
+        }
+
+        function updatePreorderCostPreview(productId) {
+            const el = document.getElementById(`preorder-edit-cost-preview-${productId}`);
+            if (!el) return;
+            const jpy = document.getElementById(`preorder-edit-original-jpy-${productId}`)?.value;
+            const rate = document.getElementById(`preorder-edit-exchange-rate-${productId}`)?.value;
+            const product = preorderProducts.find(item => sameId(item.id, productId));
+            const series = product ? preorderSeriesList.find(item => String(item.id) === String(product.seriesId)) : null;
+            const cost = computePreorderCost(jpy, rate, series?.discountRate);
+            el.textContent = cost != null ? `NT$ ${Math.round(cost).toLocaleString()}` : '—';
+        }
+
+        function applyPreorderCostPreview(type, productId) {
+            const jpy = document.getElementById(`${type}-edit-original-jpy-${productId}`)?.value;
+            const rate = document.getElementById(`${type}-edit-exchange-rate-${productId}`)?.value;
+            const product = preorderProducts.find(item => sameId(item.id, productId));
+            const series = product ? preorderSeriesList.find(item => String(item.id) === String(product.seriesId)) : null;
+            const cost = computePreorderCost(jpy, rate, series?.discountRate);
+            if (cost == null) return showToast('請先填初始價格與匯率', 'error');
+            const costInput = document.querySelector(`#${type}-edit-variant-tbody-${productId} .product-edit-variant-row .variant-edit-cost`);
+            if (!costInput) return showToast('找不到規格成本價輸入框，請先新增一個規格', 'error');
+            costInput.value = Math.round(cost);
+            showToast('已套用到第一個規格的成本價', 'success');
+        }
+
         function productEditRow(product, type) {
             const statusCell = productStatusSelectHtml(type, product, 'edit');
             const productId = quoteJs(product.id);
-            const colSpan = type === 'preorder' ? 12 : 11;
+            const colSpan = 11;
+            const series = type === 'preorder' ? preorderSeriesList.find(item => String(item.id) === String(product.seriesId)) : null;
             const deadlineFieldHtml = type === 'preorder' ? `
                 <div class="tag-group-inline" style="margin-bottom:0.9rem;flex-wrap:wrap;">
                     <span class="tag-group-inline-label">所屬系列：</span>
                     <select class="product-edit-field" id="${type}-edit-series-${product.id}" style="max-width:220px;" onchange="updateProductSeriesDeadlineDisplay('${type}', ${productId})">
                         <option value="">請選擇系列</option>
-                        ${preorderSeriesList.map(series => `<option value="${escapeHtml(series.id)}" ${String(product.seriesId || '') === String(series.id) ? 'selected' : ''}>${escapeHtml(series.name)}</option>`).join('')}
+                        ${preorderSeriesList.map(s => `<option value="${escapeHtml(s.id)}" ${String(product.seriesId || '') === String(s.id) ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('')}
                     </select>
                     <span class="tag-group-inline-label">結單時間：</span>
                     <span id="${type}-edit-deadline-display-${product.id}" style="font-size:0.82rem;color:var(--text-muted);">${escapeHtml(productSeriesDeadlineDisplayText(product.seriesId))}</span>
@@ -9187,6 +9228,17 @@
                     <input class="product-edit-field" type="date" id="${type}-edit-arrival-${product.id}" value="${escapeHtml(product.estimatedArrivalDate || '')}" style="max-width:160px;">
                     <span class="tag-group-inline-label">限購數量（LINE 預購視窗，留空＝不限）：</span>
                     <input class="product-edit-field" type="number" min="1" step="1" id="${type}-edit-preorder-limit-${product.id}" value="${product.preorderLimitQuantity != null ? escapeHtml(String(product.preorderLimitQuantity)) : ''}" style="max-width:100px;">
+                </div>
+                <div class="tag-group-inline" style="margin-bottom:0.9rem;flex-wrap:wrap;">
+                    <span class="tag-group-inline-label">初始價格（日圓）：</span>
+                    <input class="product-edit-field ctl w-s" type="number" min="0" step="1" id="${type}-edit-original-jpy-${product.id}" value="${product.originalPriceJpy != null ? escapeHtml(String(product.originalPriceJpy)) : ''}" oninput="updatePreorderCostPreview('${product.id}')">
+                    <span class="tag-group-inline-label">匯率：</span>
+                    <input class="product-edit-field ctl w-s" type="number" min="0" step="0.0001" id="${type}-edit-exchange-rate-${product.id}" value="${product.exchangeRateAtSave != null ? escapeHtml(String(product.exchangeRateAtSave)) : ''}" oninput="updatePreorderCostPreview('${product.id}')">
+                    <span class="tag-group-inline-label">折數：</span>
+                    <span style="font-size:0.82rem;color:var(--text-muted);">${series?.discountRate != null ? escapeHtml(String(series.discountRate)) : '（系列未設定）'}</span>
+                    <span class="tag-group-inline-label">成本價預覽：</span>
+                    <span id="${type}-edit-cost-preview-${product.id}" style="font-size:0.82rem;font-weight:700;color:var(--primary-color);">${preorderCostPreviewText(product, series)}</span>
+                    <button class="btn btn-secondary btn-sm" type="button" onclick="applyPreorderCostPreview('${type}', ${quoteJs(product.id)})">套用到成本價</button>
                 </div>
             ` : '';
             return `<tr class="product-edit-row"><td colspan="${colSpan}">
@@ -9225,6 +9277,7 @@
         // 的 ip/category/qty/cost/price 欄位本身（那些欄位原封不動搬進
         // 展開區，標成 data-mc="detail"）。
         function productDisplayRow(product, type) {
+            if (type === 'preorder') return preorderProductDisplayRow(product);
             const status = productStatusSelectHtml(type, product, 'display');
             const qty = productQuantityCell(product, type);
             const priceText = productPriceRange(product);
@@ -9233,9 +9286,6 @@
             const categoryPills = tagPillsByType(product.tagIds, 'category');
             const qtyPlain = Number(productDisplayQuantity(product, type).quantity || 0).toLocaleString();
             const actionsHtml = `<div class="product-row-actions"><button class="btn btn-sm btn-action-edit" onclick="editProductRow('${type}', ${productId})"><i class="fa-solid fa-pen"></i></button><button class="btn btn-sm btn-action-delete" onclick="deleteProduct('${type}', ${productId})"><i class="fa-solid fa-trash"></i></button></div>`;
-            const countdownCell = type === 'preorder'
-                ? `<td data-mc="detail" data-mc-label="結單倒數：">${getPreorderCountdown(product.deadline)}<div style="color:var(--text-muted);font-size:0.75rem;margin-top:0.2rem;">${product.deadline ? escapeHtml(product.deadline.replace('T', ' ')) : ''}</div></td>`
-                : '';
             return `<tr class="mobile-card-row">
                 <td data-mc="chevron" style="text-align:center;cursor:pointer;" onclick="toggleProductVariantRow('${type}', ${productId}, this)"><i class="fa-solid fa-chevron-right"></i></td>
                 <td data-mc="lead1" style="text-align:center;"><input type="checkbox" class="${type}-product-check" value="${escapeHtml(product.id)}"></td>
@@ -9248,9 +9298,44 @@
                 <td data-mc="detail" data-mc-label="成本：">NT$ ${Number(product.costPrice || 0).toLocaleString()}</td>
                 <td data-mc="detail" data-mc-label="定價：">${priceText}</td>
                 <td data-mc="status">${status}</td>
-                ${countdownCell}
                 <td data-mc="detail">${actionsHtml}</td>
                 <td data-mc="line2" class="mobile-only-cell">${ipPills}${categoryPills}${(ipPills || categoryPills) ? '　' : ''}庫存 ${qtyPlain}・${priceText}</td>
+            </tr>`;
+        }
+
+        // 預購商品列表主列：這輪「後台統一元件改版」把欄位改成商品圖/名稱/
+        // 系列/初始價格(日圓)/定價(台幣)/限購/下單狀態/貨運狀態/操作——
+        // IP/類別標籤跟說明不是拿掉，只是不再放主列（還是可以在編輯表單
+        // 裡改），上/下架改放進操作格裡的 pill（不獨立佔一欄，這份新規格
+        // 的主列欄位清單沒有列「狀態」這一欄）。下單/貨運狀態是系列層級的
+        // 唯讀顯示（真正可以點擊切換的地方在「預購系列管理」列表，這裡只
+        // 是跟著系列秀出目前狀態，避免兩個地方各自可以改、彼此不同步）。
+        function preorderProductDisplayRow(product) {
+            const status = productStatusSelectHtml('preorder', product, 'display');
+            const priceText = productPriceRange(product);
+            const productId = quoteJs(product.id);
+            const series = preorderSeriesList.find(item => String(item.id) === String(product.seriesId));
+            const seriesName = series ? escapeHtml(series.name) : '<span style="color:var(--bad-fg);">未選系列</span>';
+            const orderStatus = series?.orderStatus || 'not_ordered';
+            const shippingStatus = series?.shippingStatus || 'not_shipped';
+            const orderPill = `<span class="pill ${SERIES_ORDER_STATUS_PILL[orderStatus] || 'gray'}">${escapeHtml(SERIES_ORDER_STATUS_LABELS[orderStatus] || orderStatus)}</span>`;
+            const shippingPill = `<span class="pill ${SERIES_SHIPPING_STATUS_PILL[shippingStatus] || 'gray'}">${escapeHtml(SERIES_SHIPPING_STATUS_LABELS[shippingStatus] || shippingStatus)}</span>`;
+            const initialPriceText = product.originalPriceJpy ? `¥${Number(product.originalPriceJpy).toLocaleString()}` : '未填';
+            const limitText = product.preorderLimitQuantity ? `${Number(product.preorderLimitQuantity).toLocaleString()} 件` : '不限';
+            const actionsHtml = `<div class="product-row-actions">${status}<button class="ibtn edit" title="編輯" aria-label="編輯" onclick="editProductRow('preorder', ${productId})"><svg class="isvg"><use href="#i-edit"></use></svg></button><button class="ibtn trash" title="刪除" aria-label="刪除" onclick="deleteProduct('preorder', ${productId})"><svg class="isvg"><use href="#i-trash"></use></svg></button></div>`;
+            return `<tr class="mobile-card-row">
+                <td data-mc="chevron" style="text-align:center;cursor:pointer;" onclick="toggleProductVariantRow('preorder', ${productId}, this)"><i class="fa-solid fa-chevron-right"></i></td>
+                <td data-mc="lead1" style="text-align:center;"><input type="checkbox" class="preorder-product-check" value="${escapeHtml(product.id)}"></td>
+                <td data-mc="lead2">${productImageCell(productMainImage(product), product.name)}</td>
+                <td data-mc="line1"><strong>${escapeHtml(product.name)}</strong><div class="product-line1-desc" style="color:var(--text-muted);font-size:0.78rem;margin-top:0.25rem;">${escapeHtml(product.description || '')}</div></td>
+                <td data-mc="detail" data-mc-label="系列：">${seriesName}</td>
+                <td data-mc="detail" data-mc-label="初始價格：">${initialPriceText}</td>
+                <td data-mc="detail" data-mc-label="定價（台幣）：">${priceText}</td>
+                <td data-mc="detail" data-mc-label="限購：">${limitText}</td>
+                <td data-mc="detail" data-mc-label="下單狀態：">${orderPill}</td>
+                <td data-mc="detail" data-mc-label="貨運狀態：">${shippingPill}</td>
+                <td data-mc="detail">${actionsHtml}</td>
+                <td data-mc="line2" class="mobile-only-cell">${seriesName}・${limitText}・${priceText}</td>
             </tr>`;
         }
 
@@ -9259,7 +9344,7 @@
             if (!tbody) return;
             const products = type === 'stock' ? stockProducts : preorderProducts;
             const rows = products.filter(product => matchesProductSearch(product, type));
-            if (!rows.length) { tbody.innerHTML = `<tr><td colspan="${type === 'preorder' ? 12 : 11}" class="empty-state">尚無符合的${type === 'stock' ? '現貨' : '預購'}商品</td></tr>`; return; }
+            if (!rows.length) { tbody.innerHTML = `<tr><td colspan="11" class="empty-state">尚無符合的${type === 'stock' ? '現貨' : '預購'}商品</td></tr>`; return; }
             tbody.innerHTML = rows.map(product => `${sameId(editingProductRows[type], product.id) ? productEditRow(product, type) : productDisplayRow(product, type)}${productVariantSubRow(product, type)}`).join('');
             if (editingProductRows[type]) setTimeout(() => renderProductImageEditor(type, editingProductRows[type]), 0);
         }
@@ -9361,6 +9446,10 @@
                     updated.estimatedArrivalDate = document.getElementById(`${type}-edit-arrival-${id}`)?.value || '';
                     const limitRaw = document.getElementById(`${type}-edit-preorder-limit-${id}`)?.value || '';
                     updated.preorderLimitQuantity = limitRaw.trim() ? Math.max(1, Math.floor(Number(limitRaw))) : null;
+                    const jpyRaw = document.getElementById(`${type}-edit-original-jpy-${id}`)?.value || '';
+                    updated.originalPriceJpy = jpyRaw.trim() ? Number(jpyRaw) : null;
+                    const rateRaw = document.getElementById(`${type}-edit-exchange-rate-${id}`)?.value || '';
+                    updated.exchangeRateAtSave = rateRaw.trim() ? Number(rateRaw) : null;
                 }
                 if (!updated.name) return showToast('請填寫商品名稱', 'error')
                 if (type === 'preorder' && !updated.seriesId) return showToast('請選擇所屬系列', 'error')
