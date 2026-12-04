@@ -675,7 +675,7 @@
         .community-remittances-customer-toggle { all: unset; box-sizing: border-box; flex: none; width: 28px; height: 28px; border-radius: 0.5rem; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-muted); cursor: pointer; display: grid; place-items: center; font-size: 0.72rem; }
         .community-remittances-customer-toggle:hover { border-color: var(--primary-color); color: var(--primary-color); }
         .community-remittances-customer-toggle[aria-expanded="true"] { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
-        .community-remittances-customer-toggle[aria-expanded="true"] i { display: inline-block; transform: rotate(90deg); }
+        .community-remittances-customer-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
         .community-remittances-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 1rem; font-size: 0.78rem; font-weight: 500; color: var(--text-muted); font-variant-numeric: tabular-nums; }
         .community-remittances-summary b { color: var(--text-dark); font-weight: 700; }
         .community-remittances-summary-pay b { color: var(--cr-reviewed-fg); }
@@ -2401,10 +2401,10 @@
             .product-table .mobile-only-cell { display: none; }
             #section-stock-products .product-table .mobile-only-cell,
             #section-preorder-products .product-table .mobile-only-cell { display: inline; }
-            #section-stock-products .product-table > tbody > tr > td[data-mc="chevron"] i,
-            #section-preorder-products .product-table > tbody > tr > td[data-mc="chevron"] i { font-size: 0.75rem; color: var(--text-muted); transition: transform 0.15s ease; }
-            #section-stock-products .product-table > tbody > tr.mc-open > td[data-mc="chevron"] i,
-            #section-preorder-products .product-table > tbody > tr.mc-open > td[data-mc="chevron"] i { transform: rotate(90deg); }
+            #section-stock-products .product-table > tbody > tr > td[data-mc="chevron"] svg,
+            #section-preorder-products .product-table > tbody > tr > td[data-mc="chevron"] svg { font-size: 0.75rem; color: var(--text-muted); transition: transform 0.15s ease; }
+            #section-stock-products .product-table > tbody > tr.mc-open > td[data-mc="chevron"] svg,
+            #section-preorder-products .product-table > tbody > tr.mc-open > td[data-mc="chevron"] svg { transform: rotate(90deg); }
             #section-stock-products .product-table > tbody > tr > td[data-mc="detail"] .product-row-actions,
             #section-preorder-products .product-table > tbody > tr > td[data-mc="detail"] .product-row-actions { justify-content: flex-start; }
             /* 規格明細展開列（跟上面摘要卡片是「同一個商品」但不同一個
@@ -2623,6 +2623,11 @@
         .ibtn.expand { background: transparent; color: var(--primary); }
         .ibtn.expand svg { transition: transform 0.2s; }
         .ibtn.expand.open svg { transform: rotate(180deg); }
+        /* 通用展開/收合圖示（不是包在 .ibtn 按鈕裡的，例如表格裡單純
+           cursor:pointer 的 <td>）：預設朝下，展開時轉180度朝上，統一
+           跟 .ibtn.expand 同一個視覺規則，不換成別的箭頭圖案。 */
+        .chev-toggle { color: var(--primary); transition: transform 0.2s; display: inline-block; }
+        .chev-toggle.open { transform: rotate(180deg); }
         .ibtn.search-go { width: 34px; height: 34px; border-radius: var(--r); background: var(--primary); color: #fff; }
         .ibtn.search-go:hover { background: var(--primary-hover); }
         .ibtn.clear { width: 34px; height: 34px; border-radius: var(--r); background: var(--gray-bg); color: var(--muted); }
@@ -2957,7 +2962,7 @@
                 <div class="menu-item expanded" onclick="toggleSubmenu(this)">
                     <i class="icon fa-solid fa-briefcase"></i>
                     <span>運營管理</span>
-                    <i class="chevron fa-solid fa-angle-down"></i>
+                    <svg class="chevron isvg"><use href="#i-chev"></use></svg>
                 </div>
                 <div class="submenu open">
                     <div class="submenu-item" data-module-item-key="data-overview" onclick="openTab('data-overview', '數據總覽')">數據總覽</div>
@@ -2975,7 +2980,7 @@
                 <div class="menu-item" onclick="toggleSubmenu(this)">
                     <i class="icon fa-solid fa-users-gear"></i>
                     <span>叫貨管理</span>
-                    <i class="chevron fa-solid fa-angle-down"></i>
+                    <svg class="chevron isvg"><use href="#i-chev"></use></svg>
                 </div>
                 <div class="submenu">
                     <div class="submenu-item" data-module-item-key="backend-members" onclick="openTab('backend-members', '會員管理')">會員管理</div>
@@ -2988,7 +2993,7 @@
                 <div class="menu-item" onclick="toggleSubmenu(this)">
                     <i class="icon fa-solid fa-receipt"></i>
                     <span>訂單管理</span>
-                    <i class="chevron fa-solid fa-angle-down"></i>
+                    <svg class="chevron isvg"><use href="#i-chev"></use></svg>
                 </div>
                 <div class="submenu">
                     <div class="submenu-item" data-module-item-key="storefront-orders" onclick="openTab('storefront-orders', '訂單管理')">訂單管理</div>
@@ -2999,7 +3004,7 @@
                 <div class="menu-item" onclick="toggleSubmenu(this)">
                     <i class="icon fa-solid fa-user-group"></i>
                     <span>社群管理</span>
-                    <i class="chevron fa-solid fa-angle-down"></i>
+                    <svg class="chevron isvg"><use href="#i-chev"></use></svg>
                 </div>
                 <div class="submenu">
                     <div class="submenu-item" data-module-item-key="community-orders" onclick="openTab('community-orders', '社群訂單')">社群訂單</div>
@@ -3016,7 +3021,7 @@
                 <div class="menu-item" onclick="toggleSubmenu(this)">
                     <i class="icon fa-solid fa-boxes-stacked"></i>
                     <span>商品管理</span>
-                    <i class="chevron fa-solid fa-angle-down"></i>
+                    <svg class="chevron isvg"><use href="#i-chev"></use></svg>
                 </div>
                 <div class="submenu">
                     <div class="submenu-item" data-module-item-key="stock-products" onclick="openTab('stock-products', '現貨商品管理')">現貨商品管理</div>
@@ -3029,7 +3034,7 @@
                 <div class="menu-item" onclick="toggleSubmenu(this)">
                     <i class="icon fa-solid fa-calendar-days"></i>
                     <span>擺攤連線管理</span>
-                    <i class="chevron fa-solid fa-angle-down"></i>
+                    <svg class="chevron isvg"><use href="#i-chev"></use></svg>
                 </div>
                 <div class="submenu">
                     <div class="submenu-item" data-module-item-key="stall-schedules" onclick="openTab('stall-schedules', '擺攤時程')">擺攤時程</div>
@@ -3040,7 +3045,7 @@
                 <div class="menu-item" onclick="toggleSubmenu(this)">
                     <i class="icon fa-solid fa-chart-line"></i>
                     <span>帳表管理</span>
-                    <i class="chevron fa-solid fa-angle-down"></i>
+                    <svg class="chevron isvg"><use href="#i-chev"></use></svg>
                 </div>
                 <div class="submenu">
                     <div class="submenu-item" data-module-item-key="general-ledger" onclick="openTab('general-ledger', '總帳表')">總帳表</div>
@@ -3202,7 +3207,7 @@
                     <table class="website-order-table mobile-card-table" style="table-layout: fixed;">
                         <thead>
                             <tr>
-                                <th style="width: 50px; text-align: center;"><i class="fa-solid fa-chevron-down"></i></th>
+                                <th style="width: 50px; text-align: center;"><svg class="isvg"><use href="#i-chev"></use></svg></th>
                                 <th style="width: 150px;">訂貨日期</th>
                                 <th>購物網站</th>
                                 <th style="width: 80px;">幣種</th>
@@ -3967,7 +3972,7 @@
                     <table class="mobile-card-table" style="table-layout: fixed;">
                         <thead>
                             <tr>
-                                <th style="width: 50px; text-align: center;"><i class="fa-solid fa-chevron-down"></i></th>
+                                <th style="width: 50px; text-align: center;"><svg class="isvg"><use href="#i-chev"></use></svg></th>
                                 <th style="width: 150px;">訂單日期</th>
                                 <th>訂單來源</th>
                                 <th style="width: 80px;">幣種</th>
@@ -4023,7 +4028,7 @@
                     <table class="product-table mobile-card-table">
                         <thead>
                             <tr>
-                                <th style="width: 46px; text-align:center;"><i class="fa-solid fa-chevron-down"></i></th>
+                                <th style="width: 46px; text-align: center;"><svg class="isvg"><use href="#i-chev"></use></svg></th>
                                 <th style="width: 44px; text-align:center;"><input type="checkbox" onchange="toggleAllProductRows('stock', this)"></th>
                                 <th style="width: 88px;">圖片</th>
                                 <th>商品名稱</th>
@@ -4089,7 +4094,7 @@
                     <table class="product-table mobile-card-table std">
                         <thead>
                             <tr>
-                                <th style="width: 46px; text-align:center;"><i class="fa-solid fa-chevron-down"></i></th>
+                                <th style="width: 46px; text-align: center;"><svg class="isvg"><use href="#i-chev"></use></svg></th>
                                 <th style="width: 44px; text-align:center;"><input type="checkbox" onchange="toggleAllProductRows('preorder', this)"></th>
                                 <th style="width: 72px;">商品圖</th>
                                 <th>名稱</th>
@@ -4694,7 +4699,7 @@
                 <div class="mobile-dashboard-alert" id="mobile-dashboard-alert">
                     <span class="mobile-dashboard-alert-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
                     <span><strong id="mobile-dashboard-alert-title">正在整理待辦事項</strong><small id="mobile-dashboard-alert-copy">資料載入後會顯示需要注意的項目</small></span>
-                    <i class="fa-solid fa-chevron-right"></i>
+                    <svg class="isvg"><use href="#i-chev-r"></use></svg>
                 </div>
                 <div class="mobile-dashboard-section-title"><h3>快速處理</h3><button type="button" onclick="openMobileModuleSheet()">全部功能</button></div>
                 <div class="mobile-dashboard-actions">
@@ -4705,9 +4710,9 @@
                 </div>
                 <div class="mobile-dashboard-section-title"><h3>營運概況</h3></div>
                 <div class="mobile-dashboard-overview">
-                    <button type="button" onclick="openTab('vendors', '叫貨處管理')"><span class="overview-icon blue"><i class="fa-solid fa-store"></i></span><span><strong>叫貨來源</strong><small>廠商與購物網站</small></span><b id="mobile-dashboard-source-count">0</b><i class="fa-solid fa-chevron-right"></i></button>
-                    <button type="button" onclick="openTab('stall-schedules', '擺攤時程')"><span class="overview-icon green"><i class="fa-solid fa-calendar-days"></i></span><span><strong>活動行程</strong><small>擺攤與連線時程</small></span><b id="mobile-dashboard-schedule-count">0</b><i class="fa-solid fa-chevron-right"></i></button>
-                    <button type="button" onclick="openTab('community-livestream-orders', '社群連線訂單')"><span class="overview-icon purple"><i class="fa-solid fa-comments"></i></span><span><strong>社群管理</strong><small>訂單、名單與面交</small></span><b>進入</b><i class="fa-solid fa-chevron-right"></i></button>
+                    <button type="button" onclick="openTab('vendors', '叫貨處管理')"><span class="overview-icon blue"><i class="fa-solid fa-store"></i></span><span><strong>叫貨來源</strong><small>廠商與購物網站</small></span><b id="mobile-dashboard-source-count">0</b><svg class="isvg"><use href="#i-chev-r"></use></svg></button>
+                    <button type="button" onclick="openTab('stall-schedules', '擺攤時程')"><span class="overview-icon green"><i class="fa-solid fa-calendar-days"></i></span><span><strong>活動行程</strong><small>擺攤與連線時程</small></span><b id="mobile-dashboard-schedule-count">0</b><svg class="isvg"><use href="#i-chev-r"></use></svg></button>
+                    <button type="button" onclick="openTab('community-livestream-orders', '社群連線訂單')"><span class="overview-icon purple"><i class="fa-solid fa-comments"></i></span><span><strong>社群管理</strong><small>訂單、名單與面交</small></span><b>進入</b><svg class="isvg"><use href="#i-chev-r"></use></svg></button>
                 </div>
             </div>
 
@@ -8640,7 +8645,7 @@
             container.innerHTML = `
                 <button type="button" class="tag-select-button" onclick="toggleTagFilterMenu('${type}')">
                     <span id="${type}-tag-filter-label">${label}</span>
-                    <i class="fa-solid fa-chevron-down"></i>
+                    <svg class="isvg"><use href="#i-chev"></use></svg>
                 </button>
                 <div class="tag-select-panel">
                     ${['ip', 'category'].map(tagType => {
@@ -8951,13 +8956,12 @@
         // CSS 完全不變，兩個 class 並存，互不影響）。
         function toggleProductVariantRow(type, id, iconCell) {
             const row = document.getElementById(`${type}-variant-row-${id}`);
-            const icon = iconCell.querySelector('i');
+            const icon = iconCell.querySelector('.chev-toggle');
             const summaryRow = iconCell.closest('tr');
             if (!row || !icon) return;
             const active = row.classList.toggle('active');
             row.classList.toggle('mc-open', active);
-            icon.classList.toggle('fa-chevron-down', active);
-            icon.classList.toggle('fa-chevron-right', !active);
+            icon.classList.toggle('open', active);
             if (summaryRow) summaryRow.classList.toggle('mc-open', active);
         }
 
@@ -9335,7 +9339,7 @@
             const qtyPlain = Number(productDisplayQuantity(product, type).quantity || 0).toLocaleString();
             const actionsHtml = `<div class="product-row-actions"><button class="ibtn edit" onclick="editProductRow('${type}', ${productId})" title="編輯" aria-label="編輯"><svg class="isvg"><use href="#i-edit"></use></svg></button><button class="ibtn trash" onclick="deleteProduct('${type}', ${productId})" title="刪除" aria-label="刪除"><svg class="isvg"><use href="#i-trash"></use></svg></button></div>`;
             return `<tr class="mobile-card-row">
-                <td data-mc="chevron" style="text-align:center;cursor:pointer;" onclick="toggleProductVariantRow('${type}', ${productId}, this)"><i class="fa-solid fa-chevron-right"></i></td>
+                <td data-mc="chevron" style="text-align:center;cursor:pointer;" onclick="toggleProductVariantRow('${type}', ${productId}, this)"><svg class="isvg chev-toggle"><use href="#i-chev"></use></svg></td>
                 <td data-mc="lead1" style="text-align:center;"><input type="checkbox" class="${type}-product-check" value="${escapeHtml(product.id)}"></td>
                 <td data-mc="lead2">${productImageCell(productMainImage(product), product.name)}</td>
                 <td data-mc="line1"><strong>${escapeHtml(product.name)}</strong><div class="product-line1-desc" style="color:var(--text-muted);font-size:0.78rem;margin-top:0.25rem;">${escapeHtml(product.description || '')}</div></td>
@@ -9372,7 +9376,7 @@
             const limitText = product.preorderLimitQuantity ? `${Number(product.preorderLimitQuantity).toLocaleString()} 件` : '不限';
             const actionsHtml = `<div class="product-row-actions">${status}<button class="ibtn edit" title="編輯" aria-label="編輯" onclick="editProductRow('preorder', ${productId})"><svg class="isvg"><use href="#i-edit"></use></svg></button><button class="ibtn trash" title="刪除" aria-label="刪除" onclick="deleteProduct('preorder', ${productId})"><svg class="isvg"><use href="#i-trash"></use></svg></button></div>`;
             return `<tr class="mobile-card-row">
-                <td data-mc="chevron" style="text-align:center;cursor:pointer;" onclick="toggleProductVariantRow('preorder', ${productId}, this)"><i class="fa-solid fa-chevron-right"></i></td>
+                <td data-mc="chevron" style="text-align:center;cursor:pointer;" onclick="toggleProductVariantRow('preorder', ${productId}, this)"><svg class="isvg chev-toggle"><use href="#i-chev"></use></svg></td>
                 <td data-mc="lead1" style="text-align:center;"><input type="checkbox" class="preorder-product-check" value="${escapeHtml(product.id)}"></td>
                 <td data-mc="lead2">${productImageCell(productMainImage(product), product.name)}</td>
                 <td data-mc="line1"><strong>${escapeHtml(product.name)}</strong><div class="product-line1-desc" style="color:var(--text-muted);font-size:0.78rem;margin-top:0.25rem;">${escapeHtml(product.description || '')}</div></td>
@@ -14414,7 +14418,7 @@
                                 <span style="color:#9a5b1f;">待收 ${storefrontMoney(summary.owedTotal)}</span>
                                 <span style="color:#9a5b1f;">應退 ${storefrontMoney(summary.refundDueTotal)}</span>
                             </span>
-                            <i class="fa-solid fa-angle-down community-livestream-customer-group-chevron${expanded ? ' open' : ''}"></i>
+                            <svg class="isvg community-livestream-customer-group-chevron${expanded ? ' open' : ''}"><use href="#i-chev"></use></svg>
                         </button>
                         ${refundActionsHtml}
                         <div class="community-livestream-customer-group-body${expanded ? ' open' : ''}">
@@ -15637,7 +15641,7 @@
             return `
                 <div class="community-remittances-summary-row">
                     <button type="button" class="community-remittances-customer-toggle" aria-expanded="${expanded ? 'true' : 'false'}" aria-controls="community-remittances-body-${escapeHtml(customer.lineUserId)}" onclick="toggleCommunityRemittanceCustomerExpanded(${quoteJs(customer.lineUserId)})" aria-label="展開或收合匯款明細">
-                        <i class="fa-solid fa-chevron-right"></i>
+                        <svg class="isvg"><use href="#i-chev-r"></use></svg>
                     </button>
                     <div class="community-remittances-summary">
                         <span>匯款 <b>${s.remittanceCount || 0}</b> 筆</span>
@@ -18586,7 +18590,7 @@
                         <td>${meta?.orderedDate ? escapeHtml(meta.orderedDate) : '<span class="text-muted">未設定</span>'}</td>
                         <td>${escapeHtml(formatCommunityNotebookExpectedShipment(meta))}</td>
                         <td><button class="btn btn-sm btn-secondary" type="button" onclick="openCommunityNotebookMetaModal(${quoteJs(notebook.name)})"><i class="fa-solid fa-pen"></i></button></td>
-                        <td data-mc="chevron"><button class="community-notebook-toggle-btn ${isOpen ? 'open' : ''}" type="button" id="community-notebook-toggle-${rowId}" onclick="toggleCommunityNotebookDetail(${quoteJs(notebook.name)})" aria-label="展開明細"><i class="fa-solid fa-chevron-down"></i></button></td>
+                        <td data-mc="chevron"><button class="community-notebook-toggle-btn ${isOpen ? 'open' : ''}" type="button" id="community-notebook-toggle-${rowId}" onclick="toggleCommunityNotebookDetail(${quoteJs(notebook.name)})" aria-label="展開明細"><svg class="isvg"><use href="#i-chev"></use></svg></button></td>
                         <td data-mc="line2" class="mc-new">${meta?.orderedDate ? escapeHtml(meta.orderedDate) : '<span class="text-muted">未設定</span>'}・${escapeHtml(formatCommunityNotebookExpectedShipment(meta))}</td>
                     </tr>
                     <tr class="community-notebook-detail-row ${isOpen ? 'open mc-open' : ''}" id="community-notebook-detail-${rowId}" data-row-id="${rowId}">
@@ -19725,7 +19729,7 @@
                         <td>${marketplaceField}</td>
                         <td>${notifiedField}</td>
                         <td>${actionButtons}</td>
-                        <td data-mc="chevron"><button class="community-shipment-toggle-btn" type="button" id="community-shipment-toggle-${id}" onclick="toggleCommunityShipmentCardBody('${id}')" aria-label="展開明細"><i class="fa-solid fa-chevron-down"></i></button></td>
+                        <td data-mc="chevron"><button class="community-shipment-toggle-btn" type="button" id="community-shipment-toggle-${id}" onclick="toggleCommunityShipmentCardBody('${id}')" aria-label="展開明細"><svg class="isvg"><use href="#i-chev"></use></svg></button></td>
                         <td data-mc="line1" class="mc-new">${escapeHtml(request.nickname)} / ${escapeHtml(request.lineDisplayName || 'LINE 使用者')}　<span style="color:var(--text-muted);font-weight:500;">${storefrontDateTime(request.submittedAt)}</span></td>
                     </tr>
                     <tr class="community-shipment-detail-row ${openIds.has(request.id) ? 'open' : ''}" id="community-shipment-detail-${id}" data-request-id="${id}">
@@ -20612,7 +20616,7 @@
                 table.innerHTML = `
                     <thead>
                         <tr>
-                            <th style="width: 50px; text-align: center;"><i class="fa-solid fa-chevron-down"></i></th>
+                            <th style="width: 50px; text-align: center;"><svg class="isvg"><use href="#i-chev"></use></svg></th>
                             <th style="width: 200px;">訂貨日期</th>
                             <th style="width: 100px;">幣種</th>
                             <th style="width: 150px;">總項目數</th>
@@ -20632,7 +20636,7 @@
                     tr.className = 'mobile-card-row';
                     tr.innerHTML = `
                         <td data-mc="chevron" style="text-align: center; cursor: pointer;" onclick="toggleOrderRow(${o.id}, this)">
-                            <i class="fa-solid fa-chevron-right transition-transform"></i>
+                            <svg class="isvg chev-toggle"><use href="#i-chev"></use></svg>
                         </td>
                         <td><span class="date-link" onclick="toggleOrderRow(${o.id}, this.parentElement.previousElementSibling)">${o.date}</span></td>
                         <td>${vendor.currency}</td>
@@ -20745,7 +20749,7 @@
                 tr.className = 'mobile-card-row';
                 tr.innerHTML = `
                     <td data-mc="chevron" style="text-align: center; cursor: pointer;" onclick="toggleOrderRow(${o.id}, this)">
-                        <i class="fa-solid fa-chevron-right transition-transform"></i>
+                        <svg class="isvg chev-toggle"><use href="#i-chev"></use></svg>
                     </td>
                     <td><span class="date-link" onclick="toggleOrderRow(${o.id}, this.parentElement.previousElementSibling)">${o.date}</span></td>
                     <td>${sourceNameHtml}</td>
@@ -20861,7 +20865,7 @@
                 tr.className = 'mobile-card-row';
                 tr.innerHTML = `
                     <td data-mc="chevron" style="text-align: center; cursor: pointer;" onclick="toggleOrderRow(${o.id}, this)">
-                        <i class="fa-solid fa-chevron-right transition-transform"></i>
+                        <svg class="isvg chev-toggle"><use href="#i-chev"></use></svg>
                     </td>
                     <td><span class="date-link" onclick="toggleOrderRow(${o.id}, this.parentElement.previousElementSibling)">${o.date}</span></td>
                     <td><span class="customer-order-source-label"><i class="fa-solid fa-cart-shopping" style="margin-right:0.25rem;"></i>前台客戶訂單</span></td>
@@ -20940,13 +20944,12 @@
 
         function toggleOrderRow(orderId, iconCell) {
             const subRow = document.getElementById(`sub-row-${orderId}`);
-            const icon = iconCell.querySelector('i');
+            const icon = iconCell.querySelector('.chev-toggle');
             const summaryRow = iconCell.closest('tr');
             const active = !subRow.classList.contains('active');
             subRow.classList.toggle('active', active);
             subRow.classList.toggle('mc-open', active);
-            icon.classList.toggle('fa-chevron-down', active);
-            icon.classList.toggle('fa-chevron-right', !active);
+            if (icon) icon.classList.toggle('open', active);
             if (summaryRow) summaryRow.classList.toggle('mc-open', active);
         }
 
@@ -21159,8 +21162,7 @@
                 const row = document.getElementById(`sub-row-${orderId}`);
                 if(row) {
                     row.classList.add('active');
-                    const icon = row.previousElementSibling.querySelector('i');
-                    icon.classList.remove('fa-chevron-right'); icon.classList.add('fa-chevron-down');
+                    row.previousElementSibling.querySelector('.chev-toggle')?.classList.add('open');
                 }
             }, 100);
         }
@@ -21180,7 +21182,7 @@
                     const row = document.getElementById(`sub-row-${orderId}`);
                     if(row) {
                         row.classList.add('active');
-                        row.previousElementSibling.querySelector('i').classList.replace('fa-chevron-right', 'fa-chevron-down');
+                        row.previousElementSibling.querySelector('.chev-toggle')?.classList.add('open');
                     }
                 }, 100);
             }
@@ -21243,7 +21245,7 @@
                 const row = document.getElementById(`sub-row-${editOrderId}`);
                 if(row) {
                     row.classList.add('active');
-                    row.previousElementSibling.querySelector('i').classList.replace('fa-chevron-right', 'fa-chevron-down');
+                    row.previousElementSibling.querySelector('.chev-toggle')?.classList.add('open');
                 }
             }, 100);
         }
@@ -21410,7 +21412,7 @@
                     return `<button type="button" ${enabled ? `onclick="openMobileModule('${escapeHtml(key)}', '${escapeHtml(title)}')"` : 'disabled'}>
                         <span><i class="fa-solid ${icon}"></i></span>
                         <span>${escapeHtml(title)}${enabled ? '' : '<small style="display:block;color:var(--text-muted);margin-top:2px;">尚未啟用</small>'}</span>
-                        <i class="fa-solid fa-chevron-right"></i>
+                        <svg class="isvg"><use href="#i-chev-r"></use></svg>
                     </button>`;
                 }).join('');
                 return `<section class="mobile-module-group"><h3>${escapeHtml(groupTitle)}</h3><div class="mobile-module-grid">${buttons}</div></section>`;
