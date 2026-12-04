@@ -10165,6 +10165,373 @@
             return Array.from(document.querySelectorAll(selector)).map(input => String(input.value));
         }
 
+        // ===================================================================
+        // 後台統一元件改版 第②段：日期時間元件（遮罩/驗證/月曆彈窗＋手機
+        // 底部抽屜）。這一段只建立可重用的元件本身，還沒有接到任何實際
+        // 頁面欄位——預購系列管理的「收單時間」要換成這個元件是下一段
+        // （第③段）的事。
+        //
+        // 核心設計：全站只有一份彈窗 DOM（#dt-pop-global 電腦版、
+        // #dt-drawer-global 手機版，第一次用到才動態建立），哪個輸入框
+        // 觸發就重新畫內容/搬過去定位，不是每個輸入框各自維護一份彈窗
+        // DOM——這樣批量新增系列那種「同一頁可能同時有好幾個收單時間
+        // 欄位」才不會疊出一堆閒置的彈窗節點。每個輸入框自己的狀態
+        // （目前月曆顯示到哪一年哪一月、目前選到的日期時間、存檔時要
+        // 呼叫誰）存在 dtFieldInstances[輸入框id] 這個物件裡。
+        // ===================================================================
+
+        const DT_QUICK_OPTIONS = [
+            { label: '今天', days: 0 },
+            { label: '明天', days: 1 },
+            { label: '一週後', days: 7 },
+            { label: '兩週後', days: 14 },
+            { label: '本月底', endOfMonth: true }
+        ];
+
+        // maskD()：8 位數字自動插入「/」變成 YYYY/MM/DD；maskT()：4 位數字
+        // 插入「:」變成 HH:MM；maskDT()：合併處理最多 12 位數字，第 8 位
+        // 之後自動換成時間部分（YYYYMMDDHHMM → "YYYY/MM/DD HH:MM"）。只拿
+        // 使用者實際打的數字重新排列，不管使用者自己打了什麼符號進去。
+        function maskD(raw) {
+            const digits = String(raw || '').replace(/\D/g, '').slice(0, 8);
+            if (digits.length <= 4) return digits;
+            if (digits.length <= 6) return `${digits.slice(0, 4)}/${digits.slice(4)}`;
+            return `${digits.slice(0, 4)}/${digits.slice(4, 6)}/${digits.slice(6)}`;
+        }
+        function maskT(raw) {
+            const digits = String(raw || '').replace(/\D/g, '').slice(0, 4);
+            if (digits.length <= 2) return digits;
+            return `${digits.slice(0, 2)}:${digits.slice(2)}`;
+        }
+        function maskDT(raw) {
+            const digits = String(raw || '').replace(/\D/g, '').slice(0, 12);
+            const datePart = maskD(digits.slice(0, 8));
+            if (digits.length <= 8) return datePart;
+            return `${datePart} ${maskT(digits.slice(8))}`;
+        }
+
+        // parseD()/parseT()：驗證格式跟數值合法性，日期用 Date 物件實際
+        // 建構後比對三個欄位有沒有「跑掉」（像 2/30 這種輸入會被 Date
+        // 自動推成 3/2，比對不吃起來就當作不合法，不是只檢查數字範圍）。
+        function parseD(str) {
+            const m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(String(str || '').trim());
+            if (!m) return null;
+            const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+            if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+            const check = new Date(y, mo - 1, d);
+            if (check.getFullYear() !== y || check.getMonth() !== mo - 1 || check.getDate() !== d) return null;
+            return { y, m: mo, d };
+        }
+        function parseT(str) {
+            const m = /^(\d{1,2}):(\d{1,2})$/.exec(String(str || '').trim());
+            if (!m) return null;
+            const h = Number(m[1]), mi = Number(m[2]);
+            if (h < 0 || h > 23 || mi < 0 || mi > 59) return null;
+            return { h, mi };
+        }
+        function parseDT(str) {
+            const parts = String(str || '').trim().split(/\s+/);
+            if (parts.length !== 2) return null;
+            const d = parseD(parts[0]);
+            const t = parseT(parts[1]);
+            if (!d || !t) return null;
+            return { y: d.y, m: d.m, d: d.d, h: t.h, mi: t.mi };
+        }
+        function formatDT(d) {
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.y}/${pad(d.m)}/${pad(d.d)} ${pad(d.h)}:${pad(d.mi)}`;
+        }
+
+        const dtFieldInstances = {};
+        let currentDtFieldId = null;
+
+        function ensureDtGlobalDom() {
+            if (document.getElementById('dt-pop-global')) return;
+            const pop = document.createElement('div');
+            pop.id = 'dt-pop-global';
+            pop.className = 'dt-pop';
+            document.body.appendChild(pop);
+            const mask = document.createElement('div');
+            mask.id = 'dt-drawer-mask-global';
+            mask.className = 'dt-drawer-mask';
+            mask.onclick = closeDatetimeField;
+            document.body.appendChild(mask);
+            const drawer = document.createElement('div');
+            drawer.id = 'dt-drawer-global';
+            drawer.className = 'dt-drawer';
+            document.body.appendChild(drawer);
+            // 點彈窗/抽屜以外的地方關閉——不用每個輸入框各自綁一份，
+            // 全域一個 document click 判斷「目前有沒有開著、點的地方
+            // 是不是彈窗本身或正在編輯的那個輸入框」就夠。
+            document.addEventListener('mousedown', (event) => {
+                if (!currentDtFieldId) return;
+                const activeInput = document.getElementById(currentDtFieldId);
+                if (pop.contains(event.target) || drawer.contains(event.target)) return;
+                if (activeInput && activeInput.contains(event.target)) return;
+                closeDatetimeField();
+            });
+        }
+
+        function dtQuickButtonsHtml() {
+            return DT_QUICK_OPTIONS.map((q, i) => `<button type="button" onclick="applyDtQuick(${i})">${q.label}</button>`).join('');
+        }
+
+        function applyDtQuick(index) {
+            const q = DT_QUICK_OPTIONS[index];
+            const now = new Date();
+            const target = q.endOfMonth
+                ? new Date(now.getFullYear(), now.getMonth() + 1, 0)
+                : new Date(now.getFullYear(), now.getMonth(), now.getDate() + q.days);
+            const state = dtFieldInstances[currentDtFieldId];
+            if (!state) return;
+            state.viewY = target.getFullYear();
+            state.viewM = target.getMonth() + 1;
+            // 快捷鈕只改日期，不動時間——還沒選過時間才給預設 23:59。
+            state.picked = {
+                y: target.getFullYear(), m: target.getMonth() + 1, d: target.getDate(),
+                h: state.picked ? state.picked.h : 23, mi: state.picked ? state.picked.mi : 59
+            };
+            refreshDtContent();
+        }
+
+        function shiftDtMonth(delta) {
+            const state = dtFieldInstances[currentDtFieldId];
+            if (!state) return;
+            let m = state.viewM + delta, y = state.viewY;
+            if (m < 1) { m = 12; y -= 1; }
+            if (m > 12) { m = 1; y += 1; }
+            state.viewM = m;
+            state.viewY = y;
+            refreshDtContent();
+        }
+
+        function pickDtDate(day) {
+            const state = dtFieldInstances[currentDtFieldId];
+            if (!state) return;
+            const hadPicked = Boolean(state.picked);
+            // 第一次選日期才預設帶 23:59，已經選過時間的話維持原本時間。
+            state.picked = {
+                y: state.viewY, m: state.viewM, d: day,
+                h: hadPicked ? state.picked.h : 23, mi: hadPicked ? state.picked.mi : 59
+            };
+            refreshDtContent();
+        }
+
+        function pickDtHour(h) {
+            const state = dtFieldInstances[currentDtFieldId];
+            if (!state) return;
+            if (!state.picked) state.picked = { y: state.viewY, m: state.viewM, d: new Date().getDate(), h: 23, mi: 59 };
+            state.picked.h = h;
+            refreshDtContent();
+        }
+        function pickDtMinute(mi) {
+            const state = dtFieldInstances[currentDtFieldId];
+            if (!state) return;
+            if (!state.picked) state.picked = { y: state.viewY, m: state.viewM, d: new Date().getDate(), h: 23, mi: 59 };
+            state.picked.mi = mi;
+            refreshDtContent();
+        }
+
+        function dtCalendarHtml(id) {
+            const state = dtFieldInstances[id];
+            const y = state.viewY, m = state.viewM;
+            const startDow = new Date(y, m - 1, 1).getDay();
+            const daysInMonth = new Date(y, m, 0).getDate();
+            const daysInPrevMonth = new Date(y, m - 1, 0).getDate();
+            const today = new Date();
+            const cells = [];
+            for (let i = 0; i < startDow; i++) cells.push({ day: daysInPrevMonth - startDow + 1 + i, out: true });
+            for (let d = 1; d <= daysInMonth; d++) cells.push({ day: d, out: false });
+            let nextDay = 1;
+            while (cells.length % 7 !== 0) { cells.push({ day: nextDay, out: true }); nextDay += 1; }
+            const dow = ['日', '一', '二', '三', '四', '五', '六'];
+            const cellsHtml = cells.map(c => {
+                const isToday = !c.out && y === today.getFullYear() && m === today.getMonth() + 1 && c.day === today.getDate();
+                const isSel = !c.out && state.picked && state.picked.y === y && state.picked.m === m && state.picked.d === c.day;
+                const cls = ['day'];
+                if (c.out) cls.push('out');
+                if (isToday) cls.push('today');
+                if (isSel) cls.push('sel');
+                return `<div class="${cls.join(' ')}" ${c.out ? '' : `onclick="pickDtDate(${c.day})"`}>${c.day}</div>`;
+            }).join('');
+            return `
+                <div class="cal-head">
+                    <button type="button" onclick="shiftDtMonth(-1)" aria-label="上一月"><svg class="isvg"><use href="#i-back"></use></svg></button>
+                    <strong>${y}年${m}月</strong>
+                    <button type="button" onclick="shiftDtMonth(1)" aria-label="下一月"><svg class="isvg"><use href="#i-chev-r"></use></svg></button>
+                </div>
+                <div class="cal-grid">${dow.map(x => `<div class="dow">${x}</div>`).join('')}${cellsHtml}</div>
+            `;
+        }
+
+        function dtTimeColsHtml(id) {
+            const state = dtFieldInstances[id];
+            const h = state.picked ? state.picked.h : null;
+            const mi = state.picked ? state.picked.mi : null;
+            const hours = [];
+            for (let i = 0; i < 24; i++) hours.push(`<div class="choice${h === i ? ' sel' : ''}" onclick="pickDtHour(${i})">${String(i).padStart(2, '0')}</div>`);
+            const mins = [];
+            for (let i = 0; i < 60; i++) mins.push(`<div class="choice${mi === i ? ' sel' : ''}" onclick="pickDtMinute(${i})">${String(i).padStart(2, '0')}</div>`);
+            return `<div class="cols"><div class="col" id="dt-col-h">${hours.join('')}</div><div class="col" id="dt-col-m">${mins.join('')}</div></div>`;
+        }
+
+        function dtContentHtml(id) {
+            return `
+                <div class="row">
+                    <div class="quick">${dtQuickButtonsHtml()}</div>
+                    <div class="cal">${dtCalendarHtml(id)}</div>
+                    ${dtTimeColsHtml(id)}
+                </div>
+                <div class="foot">
+                    <button type="button" class="clear-btn" onclick="clearDtField()">清除</button>
+                    <button type="button" class="done-btn" onclick="commitDtField()">完成</button>
+                </div>
+            `;
+        }
+
+        function refreshDtContent() {
+            if (!currentDtFieldId) return;
+            const isMobile = window.innerWidth <= 768;
+            const container = document.getElementById(isMobile ? 'dt-drawer-global' : 'dt-pop-global');
+            if (container) container.innerHTML = dtContentHtml(currentDtFieldId);
+        }
+
+        function scrollDtTimeColsIntoView() {
+            const isMobile = window.innerWidth <= 768;
+            const container = document.getElementById(isMobile ? 'dt-drawer-global' : 'dt-pop-global');
+            if (!container) return;
+            const selH = container.querySelector('#dt-col-h .choice.sel');
+            const selM = container.querySelector('#dt-col-m .choice.sel');
+            if (selH) selH.parentElement.scrollTop = Math.max(0, selH.offsetTop - selH.parentElement.clientHeight / 2 + selH.clientHeight / 2);
+            if (selM) selM.parentElement.scrollTop = Math.max(0, selM.offsetTop - selM.parentElement.clientHeight / 2 + selM.clientHeight / 2);
+        }
+
+        // 開啟：電腦版把全域 .dt-pop 搬到目前這個輸入框的 .dt-wrap 裡面
+        // 定位（position:absolute 相對 .dt-wrap），手機版改顯示底部抽屜
+        // ＋遮罩，是兩種完全不同的定位方式，不是同一份 DOM 換個 class。
+        function openDatetimeField(id) {
+            ensureDtGlobalDom();
+            const state = dtFieldInstances[id];
+            const inputEl = document.getElementById(id);
+            if (!state || !inputEl) return;
+            currentDtFieldId = id;
+            const parsed = parseDT(inputEl.value);
+            if (parsed) { state.picked = parsed; state.viewY = parsed.y; state.viewM = parsed.m; }
+            const isMobile = window.innerWidth <= 768;
+            if (isMobile) {
+                document.getElementById('dt-drawer-mask-global').classList.add('open');
+                document.getElementById('dt-drawer-global').classList.add('open');
+            } else {
+                const pop = document.getElementById('dt-pop-global');
+                const wrap = inputEl.closest('.dt-wrap');
+                if (wrap) wrap.appendChild(pop);
+                pop.classList.add('open');
+            }
+            refreshDtContent();
+            requestAnimationFrame(scrollDtTimeColsIntoView);
+        }
+
+        function closeDatetimeField() {
+            document.getElementById('dt-pop-global')?.classList.remove('open');
+            document.getElementById('dt-drawer-global')?.classList.remove('open');
+            document.getElementById('dt-drawer-mask-global')?.classList.remove('open');
+            currentDtFieldId = null;
+        }
+
+        function clearDtField() {
+            if (!currentDtFieldId) return;
+            const state = dtFieldInstances[currentDtFieldId];
+            const inputEl = document.getElementById(currentDtFieldId);
+            state.picked = null;
+            if (inputEl) { inputEl.value = ''; inputEl.classList.remove('err'); }
+            const onChange = state.onChange;
+            closeDatetimeField();
+            if (onChange) onChange('');
+        }
+
+        function commitDtField() {
+            if (!currentDtFieldId) return;
+            const state = dtFieldInstances[currentDtFieldId];
+            const inputEl = document.getElementById(currentDtFieldId);
+            if (state.picked && inputEl) {
+                inputEl.value = formatDT(state.picked);
+                inputEl.classList.remove('err');
+            }
+            const onChange = state.onChange;
+            const value = inputEl ? inputEl.value : '';
+            closeDatetimeField();
+            if (onChange) onChange(value);
+        }
+
+        // blur 時若格式不對，input 加 .err，旁邊的 .hint 顯示具體錯誤
+        // 原因——只填日期沒填時間（或反過來）視為格式不對，不能存檔，
+        // 跟使用者規格「只填日期不能儲存」一致（parseDT 要求兩段都要有
+        // 才算合法）。
+        function validateDatetimeField(id) {
+            const inputEl = document.getElementById(id);
+            if (!inputEl) return true;
+            const hintEl = inputEl.closest('.field')?.querySelector('.hint') || inputEl.parentElement.querySelector('.dt-hint');
+            const value = inputEl.value.trim();
+            if (!value) {
+                inputEl.classList.remove('err');
+                if (hintEl) { hintEl.textContent = ''; hintEl.classList.remove('err'); }
+                return true;
+            }
+            const parsed = parseDT(value);
+            if (!parsed) {
+                inputEl.classList.add('err');
+                if (hintEl) { hintEl.textContent = '格式要是 2026/12/20 23:59，日期要存在、時 0–23、分 0–59。'; hintEl.classList.add('err'); }
+                return false;
+            }
+            inputEl.classList.remove('err');
+            if (hintEl) { hintEl.textContent = ''; hintEl.classList.remove('err'); }
+            inputEl.value = formatDT(parsed);
+            dtFieldInstances[id].picked = parsed;
+            return true;
+        }
+
+        // 給呼叫端用——把一個既有的 <input> 元素變成日期時間欄位。
+        // opts.onChange(value) 在「完成」「清除」「blur 驗證通過」時都會
+        // 被呼叫，呼叫端不用自己監聽 input 的任何事件。重複呼叫同一個
+        // 元素是安全的（用 dataset.dtInit 擋住重複綁定事件）。
+        function initDatetimeField(inputEl, opts) {
+            opts = opts || {};
+            if (!inputEl || inputEl.dataset.dtInit) return;
+            inputEl.dataset.dtInit = '1';
+            if (!inputEl.id) inputEl.id = `dt${Date.now()}${Math.floor(Math.random() * 10000)}`;
+            inputEl.classList.add('ctl', 'dt-input');
+            if (!inputEl.getAttribute('placeholder')) inputEl.setAttribute('placeholder', 'YYYY/MM/DD HH:mm');
+            if (!inputEl.closest('.dt-wrap')) {
+                const wrap = document.createElement('span');
+                wrap.className = 'dt-wrap';
+                wrap.style.display = 'inline-block';
+                inputEl.parentNode.insertBefore(wrap, inputEl);
+                wrap.appendChild(inputEl);
+            }
+            dtFieldInstances[inputEl.id] = {
+                viewY: new Date().getFullYear(),
+                viewM: new Date().getMonth() + 1,
+                picked: parseDT(inputEl.value),
+                onChange: opts.onChange
+            };
+            inputEl.addEventListener('input', () => { inputEl.value = maskDT(inputEl.value); });
+            inputEl.addEventListener('focus', () => openDatetimeField(inputEl.id));
+            inputEl.addEventListener('blur', () => setTimeout(() => validateDatetimeField(inputEl.id), 0));
+        }
+
+        // 通用「單選 chip 按鈕群」——點了一個只留這個 .on，其餘拿掉，呼叫
+        // onPick(value) 讓呼叫端自己決定存去哪裡。日本出貨「上旬/中旬/
+        // 下旬」三選一用這支，不是每個頁面各自寫一份切換邏輯（跟既有
+        // setSeriesPreorderType()/setSeriesBatchRowType() 這種「近期/
+        // 長期」二選一按鈕是同一個概念，但那兩支是第③段才會改接這個
+        // 共用邏輯，這一段先不動它們）。
+        function pickChip3(button, onPick) {
+            const group = button.closest('.chip3');
+            if (!group) return;
+            group.querySelectorAll('button').forEach(btn => btn.classList.toggle('on', btn === button));
+            if (onPick) onPick(button.dataset.value || '');
+        }
+
         // 日本出貨年/月/旬下拉選項——年份動態算（今年到今年+3年），不要
         // 寫死在 HTML 裡（不然每年都要手動改）。單筆跟批量新增都共用
         // 這三支產生選項 HTML 的函式。
