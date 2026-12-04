@@ -5897,9 +5897,9 @@
                     </div>
                     <input type="hidden" id="series-preorder-type" value="short_term">
                 </div>
-                <div class="form-group" style="max-width:160px;">
-                    <label>折扣％（只有後台看得到，留空＝無折扣）</label>
-                    <input type="number" id="series-discount-percent" min="0" max="100" step="1" placeholder="例如 10">
+                <div class="field" style="max-width:160px;">
+                    <label class="lbl">折數（只有後台看得到，85＝×0.85，留空＝無折扣）</label>
+                    <input type="number" class="ctl w-s" id="series-discount-rate" min="0" max="100" step="1" placeholder="例如 85">
                 </div>
             </div>
             <div class="modal-footer">
@@ -5944,8 +5944,8 @@
                         <input type="hidden" id="series-batch-apply-type" value="short_term">
                     </div>
                     <div class="sb-field-group" style="max-width:100px;">
-                        <label>折扣％</label>
-                        <input type="number" id="series-batch-apply-discount" min="0" max="100" step="1">
+                        <label>折數</label>
+                        <input type="number" class="ctl" id="series-batch-apply-discount" min="0" max="100" step="1" placeholder="85">
                     </div>
                     <button class="btn btn-secondary btn-sm" type="button" onclick="applySeriesBatchFieldsToAllRows()">套用到全部列</button>
                 </div>
@@ -10577,7 +10577,7 @@
             document.getElementById('series-japan-month').innerHTML = seriesMonthOptionsHtml(series?.japanShipMonth);
             document.getElementById('series-japan-period').innerHTML = seriesPeriodOptionsHtml(series?.japanShipPeriod || '');
             setSeriesPreorderType(series?.preorderType);
-            document.getElementById('series-discount-percent').value = series?.discountPercent != null ? series.discountPercent : '';
+            document.getElementById('series-discount-rate').value = series?.discountRate != null ? series.discountRate : '';
             document.getElementById('seriesModal').classList.add('active');
         }
 
@@ -10597,7 +10597,7 @@
             if (button) button.disabled = true;
             try {
                 const ipTagIds = getCheckedSeriesIpTagIds();
-                const discountRaw = document.getElementById('series-discount-percent')?.value.trim() || '';
+                const discountRaw = document.getElementById('series-discount-rate')?.value.trim() || '';
                 const response = await fetch('/api/backend/preorder-series', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -10608,7 +10608,7 @@
                         japanShipMonth: Number(document.getElementById('series-japan-month')?.value || '') || null,
                         japanShipPeriod: document.getElementById('series-japan-period')?.value || null,
                         preorderType: document.getElementById('series-preorder-type')?.value || 'short_term',
-                        discountPercent: discountRaw ? Number(discountRaw) : null
+                        discountRate: discountRaw ? Number(discountRaw) : null
                     })
                 });
                 const result = await response.json().catch(() => null);
@@ -10694,8 +10694,8 @@
                         <input type="hidden" class="sb-preorder-type" value="short_term">
                     </div>
                     <div class="sb-field-group" style="max-width:90px;">
-                        <label>折扣％</label>
-                        <input type="number" class="sb-discount" min="0" max="100" step="1">
+                        <label>折數</label>
+                        <input type="number" class="sb-discount ctl" min="0" max="100" step="1" placeholder="85">
                     </div>
                 </div>
             `;
@@ -10938,7 +10938,7 @@
                                 japanShipMonth: Number(row.querySelector('.sb-japan-month')?.value || '') || null,
                                 japanShipPeriod: row.querySelector('.sb-japan-period')?.value || null,
                                 preorderType: row.querySelector('.sb-preorder-type')?.value || 'short_term',
-                                discountPercent: discountRaw ? Number(discountRaw) : null
+                                discountRate: discountRaw ? Number(discountRaw) : null
                             })
                         });
                         const result = await response.json().catch(() => null);
