@@ -3150,7 +3150,7 @@
                             <span class="admin-filter-hint">結束日期</span>
                         </div>
                         <button class="btn btn-primary btn-search-icon" onclick="renderVendorsOrders()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" onclick="clearVendorOrderFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" onclick="clearVendorOrderFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
                     <div class="toolbar" style="align-self: flex-end; margin-bottom: 2px; height: 38px;">
                         <button class="btn btn-primary" style="height: 100%;" onclick="openBatchAddModal()"><i class="fa-solid fa-plus"></i> 批量新增訂單</button>
@@ -3191,7 +3191,7 @@
                             </select>
                         </div>
                         <button class="btn btn-primary btn-search-icon" onclick="renderWebsiteOrders()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" onclick="clearWebsiteOrderFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" onclick="clearWebsiteOrderFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
                     <div class="toolbar" style="align-self: flex-end; margin-bottom: 2px; height: 38px;">
                         <button class="btn btn-primary" style="height: 100%;" onclick="openBatchAddModal()"><i class="fa-solid fa-plus"></i> 批量新增訂單</button>
@@ -3246,7 +3246,7 @@
                             </select>
                         </div>
                         <button class="btn btn-primary btn-search-icon" type="button" onclick="applyBackendMemberFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearBackendMemberFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearBackendMemberFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
                 </div>
                 <div class="table-wrapper" style="margin-top:0.85rem; overflow-x:auto;">
@@ -3316,7 +3316,7 @@
                             <input id="community-notebook-filter-expected-month" type="month" aria-label="預計出貨月份" onchange="applyCommunityNotebookFilters()">
                             <span class="admin-filter-hint">預計出貨月份</span>
                         </div>
-                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityNotebookFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityNotebookFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
                     <div class="table-wrapper" style="overflow-x:auto;">
                         <table class="backend-member-table community-notebook-table mobile-card-table">
@@ -3366,7 +3366,7 @@
                             </select>
                         </div>
                         <button class="btn btn-primary btn-search-icon" type="button" onclick="applyCommunityOrderFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityOrderFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityOrderFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                         <span id="community-order-selected-count" style="font-size:0.78rem;font-weight:500;color:var(--text-muted);margin-left:auto;">已選 0 筆</span>
                         <div class="backend-member-filter-field">
                             <label for="community-batch-field">批次修改欄位</label>
@@ -3446,7 +3446,7 @@
                             <input id="community-shipment-search" type="search" placeholder="社群暱稱、記事本名稱" aria-label="搜尋" onkeydown="handleCommunityShipmentSearchKey(event)">
                         </div>
                         <button class="btn btn-primary btn-search-icon" type="button" onclick="applyCommunityShipmentFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityShipmentFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityShipmentFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
                     <div class="table-wrapper" style="overflow-x:auto;margin-top:0.6rem;">
                         <table class="backend-member-table mobile-card-table">
@@ -3563,7 +3563,7 @@
                             <input id="community-livestream-search" type="search" placeholder="LINE 名稱、暱稱、IG、商品名" aria-label="搜尋" onkeydown="handleCommunityLivestreamSearchKey(event)">
                             <button class="btn btn-primary btn-search-icon community-livestream-search-btn" type="button" onclick="applyCommunityLivestreamFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
                         </div>
-                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityLivestreamFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityLivestreamFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
                     <div class="community-livestream-quick-filters">
                         <button type="button" class="community-livestream-filter-btn" data-filter="purchaseStatus:not_bought" onclick="toggleCommunityLivestreamQuickFilter('purchaseStatus', 'not_bought')">未購買</button>
@@ -3633,7 +3633,7 @@
                     <div class="community-remittances-search-row">
                         <input id="community-remittances-search" type="search" placeholder="暱稱、IG、LINE 名稱" aria-label="搜尋" onkeydown="handleCommunityRemittancesSearchKey(event)">
                         <button class="community-remittances-search-btn go" type="button" onclick="applyCommunityRemittancesFilters()" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="community-remittances-search-btn" type="button" onclick="clearCommunityRemittancesFilters()" aria-label="清除"><i class="fa-solid fa-xmark"></i></button>
+                        <button class="community-remittances-search-btn" type="button" onclick="clearCommunityRemittancesFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
                 </div>
                 <div id="community-remittances-overview" class="community-remittances-overview"></div>
@@ -3682,7 +3682,7 @@
                         <div class="community-wishes-fsearch">
                             <input id="community-wishes-search" type="search" placeholder="暱稱、內容關鍵字" aria-label="搜尋" onkeydown="handleCommunityWishesSearchKey(event)">
                             <button class="community-wishes-sbtn go" type="button" onclick="applyCommunityWishesFilters()" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                            <button class="community-wishes-sbtn" type="button" onclick="clearCommunityWishesFilters()" aria-label="清除"><i class="fa-solid fa-xmark"></i></button>
+                            <button class="community-wishes-sbtn" type="button" onclick="clearCommunityWishesFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                         </div>
                     </div>
                 </div>
@@ -3726,8 +3726,8 @@
                         <option value="cancelled">已取消</option>
                     </select>
                     <input id="preorder-window-search" type="search" placeholder="暱稱、訂單編號、商品名稱" aria-label="搜尋" onkeydown="if(event.key==='Enter')applyPreorderWindowFilters()">
-                    <button class="btn btn-secondary" type="button" onclick="applyPreorderWindowFilters()"><i class="fa-solid fa-magnifying-glass"></i></button>
-                    <button class="btn btn-secondary" type="button" onclick="clearPreorderWindowFilters()"><i class="fa-solid fa-xmark"></i></button>
+                    <button class="btn btn-secondary" type="button" title="搜尋" aria-label="搜尋" onclick="applyPreorderWindowFilters()"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                    <button class="btn btn-secondary" type="button" title="清除" aria-label="清除" onclick="clearPreorderWindowFilters()"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                 </div>
                 <div style="display:flex;align-items:center;gap:0.6rem;margin:0.5rem 0;flex-wrap:wrap;">
                     <label style="display:flex;align-items:center;gap:0.3rem;font-size:0.8rem;font-weight:800;">
@@ -3796,7 +3796,7 @@
                                 <input id="community-line-identities-search" type="search" placeholder="暱稱、IG、LINE 名稱" aria-label="搜尋" onkeydown="handleCommunityLineIdentitiesSearchKey(event)">
                             </div>
                             <button class="btn btn-primary btn-search-icon" type="button" onclick="applyCommunityLineIdentitiesFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                            <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityLineIdentitiesFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
+                            <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityLineIdentitiesFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                         </div>
                     </div>
                     <div id="community-line-identities-stats" class="community-remittances-count-line"></div>
@@ -3845,7 +3845,7 @@
                     <div class="storefront-order-search-row">
                         <input id="storefront-order-search" class="storefront-order-search-input" type="search" placeholder="搜尋訂單編號、姓名、手機、Email" aria-label="搜尋" onkeydown="handleStorefrontOrderSearchKey(event)">
                         <button class="btn btn-primary btn-search-icon" type="button" onclick="applyStorefrontOrderFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearStorefrontOrderFilters()" title="清除條件" aria-label="清除條件"><i class="fa-solid fa-eraser"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearStorefrontOrderFilters()" title="清除條件" aria-label="清除條件"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
                     <div class="storefront-order-filter-row">
                         <div class="storefront-order-filter-field">
@@ -3959,7 +3959,7 @@
                             </select>
                         </div>
                         <button class="btn btn-primary btn-search-icon" onclick="renderCustomerOrders()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" onclick="clearCustomerOrderFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" onclick="clearCustomerOrderFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
                 </div>
                 <div style="border-bottom: 2px solid var(--border-color); margin-bottom: 1rem; margin-top: 1rem;"></div>
@@ -4012,7 +4012,7 @@
                             </select>
                         </div>
                         <button class="btn btn-primary btn-search-icon" onclick="applyProductSearch('stock')" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" onclick="clearProductSearch('stock')" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" onclick="clearProductSearch('stock')" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                         <div class="product-default-image-control">
                             <button class="btn btn-secondary" type="button" onclick="openProductDefaultImageModal()"><i class="fa-regular fa-image"></i> 預設圖</button>
                             <div class="product-default-image-preview" id="stock-product-default-preview"><i class="fa-regular fa-image"></i></div>
@@ -4078,7 +4078,7 @@
                             </select>
                         </div>
                         <button class="btn btn-primary btn-search-icon" onclick="applyProductSearch('preorder')" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" onclick="clearProductSearch('preorder')" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" onclick="clearProductSearch('preorder')" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                         <div class="product-default-image-control">
                             <button class="btn btn-secondary" type="button" onclick="openProductDefaultImageModal()"><i class="fa-regular fa-image"></i> 預設圖</button>
                             <div class="product-default-image-preview" id="preorder-product-default-preview"><i class="fa-regular fa-image"></i></div>
@@ -4181,7 +4181,7 @@
                             <input type="text" id="stall-schedule-time-search" placeholder="搜尋時間或日期" aria-label="時間">
                         </div>
                         <button class="btn btn-primary btn-search-icon" onclick="renderSchedules('stall')" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" onclick="clearScheduleSearch('stall')" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" onclick="clearScheduleSearch('stall')" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                         <div class="form-group" style="min-width: 280px; flex: 1; margin-left: auto;">
                             <label>擺攤預設圖片 URL</label>
                             <div style="display: flex; gap: 0.5rem; align-items: center;">
@@ -4224,7 +4224,7 @@
                             <input type="text" id="connection-schedule-time-search" placeholder="搜尋時間或日期" aria-label="時間">
                         </div>
                         <button class="btn btn-primary btn-search-icon" onclick="renderSchedules('connection')" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" onclick="clearScheduleSearch('connection')" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" onclick="clearScheduleSearch('connection')" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                         <div class="form-group" style="min-width: 280px; flex: 1; margin-left: auto;">
                             <label>連線預設圖片 URL</label>
                             <div style="display: flex; gap: 0.5rem; align-items: center;">
@@ -4641,7 +4641,7 @@
                         <input type="text" id="blacklist-search-email" placeholder="Email">
                     </div>
                     <button class="btn btn-primary btn-search-icon" type="button" onclick="applyBlacklistSearch()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                    <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearBlacklistSearch()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
+                    <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearBlacklistSearch()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                 </div>
                 <div class="table-wrapper" style="margin-top: 0.5rem;">
                     <table class="blacklist-table">
@@ -4815,7 +4815,7 @@
                             </select>
                         </div>
                         <button class="btn btn-primary btn-search-icon" onclick="applyLedgerFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" onclick="clearLedgerFilters()" title="清除" aria-label="清除"><i class="fa-solid fa-eraser"></i></button>
+                        <button class="btn btn-secondary btn-clear-icon" onclick="clearLedgerFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
                 </div>
                 <div class="table-wrapper">
@@ -4962,7 +4962,7 @@
         <div class="modal-content large">
             <div class="modal-header">
                 <h3>匯入預覽</h3>
-                <button class="close-btn" onclick="closeCommunityImportModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" onclick="closeCommunityImportModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <p id="communityImportPreviewSummary" style="font-size:0.8rem;font-weight:500;color:var(--text-muted);margin-bottom:0.75rem;"></p>
@@ -4994,7 +4994,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3 id="ledgerModalTitle"><i class="fa-solid fa-plus"></i> 新增總帳</h3>
-                <button class="close-btn" onclick="closeLedgerModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" onclick="closeLedgerModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <input type="hidden" id="ledger-id">
@@ -5048,7 +5048,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-plus"></i> 新增集運單</h3>
-                <button class="close-btn" onclick="closeFreightModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" onclick="closeFreightModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
@@ -5096,7 +5096,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3 id="vendorModalTitle">新增廠商</h3>
-                <button class="close-btn" onclick="closeVendorModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" onclick="closeVendorModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <input type="hidden" id="vendorId">
@@ -5138,7 +5138,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3 id="websiteModalTitle">新增購物網站</h3>
-                <button class="close-btn" onclick="closeWebsiteModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" onclick="closeWebsiteModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <input type="hidden" id="websiteId">
@@ -5180,7 +5180,7 @@
         <div class="modal-content large">
             <div class="modal-header">
                 <h3>批量新增訂單商品</h3>
-                <button class="close-btn" onclick="closeBatchAddModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" onclick="closeBatchAddModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <div class="form-row form-row-2col">
@@ -5236,7 +5236,7 @@
         <div class="modal-content large">
             <div class="modal-header">
                 <h3 id="productBatchTitle">批量新增商品</h3>
-                <button class="close-btn" onclick="closeProductBatchModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" onclick="closeProductBatchModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <input type="hidden" id="product-batch-type">
@@ -5270,7 +5270,7 @@
         <div class="modal-content large">
             <div class="mh">
                 <h3>批量新增預購商品</h3>
-                <button class="close-btn" onclick="closePreorderBatchModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" onclick="closePreorderBatchModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="mb">
                 <div id="pb-blocks"></div>
@@ -5291,7 +5291,7 @@
         <div class="modal-content large">
             <div class="modal-header">
                 <h3>批量編輯商品</h3>
-                <button class="close-btn" onclick="closeBatchEditModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" onclick="closeBatchEditModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <div class="dynamic-header">
@@ -5318,7 +5318,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3>編輯主訂單</h3>
-                <button class="close-btn" onclick="closeEditOrderMainModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" onclick="closeEditOrderMainModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <input type="hidden" id="edit-main-order-id">
@@ -5353,7 +5353,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3 id="scheduleModalTitle">新增時程</h3>
-                <button class="close-btn" onclick="closeScheduleModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" onclick="closeScheduleModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <input type="hidden" id="schedule-type">
@@ -5423,7 +5423,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3 id="productTagModalTitle">新增 IP</h3>
-                <button class="close-btn" onclick="closeProductTagModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" onclick="closeProductTagModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <form id="product-tag-form" onsubmit="saveProductTag(event)">
                 <div class="modal-body">
@@ -5445,7 +5445,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3>商品預設圖</h3>
-                <button class="close-btn" onclick="closeProductDefaultImageModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" onclick="closeProductDefaultImageModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
@@ -5478,7 +5478,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3>&#32232;&#36655; LOGO</h3>
-                <button class="close-btn" onclick="closeBrandLogoEditor()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" onclick="closeBrandLogoEditor()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <div class="logo-editor-stage" id="brand-logo-editor-stage">
@@ -5507,7 +5507,7 @@
         <div class="modal-content" style="max-width:560px;">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-plus"></i> 手動新增社群訂單</h3>
-                <button class="close-btn" type="button" onclick="closeCommunityOrderAddModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closeCommunityOrderAddModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <div class="form-row" style="flex-wrap:wrap;">
@@ -5534,7 +5534,7 @@
         <div class="modal-content" style="max-width:460px;">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-pen"></i> 編輯社群訂單</h3>
-                <button class="close-btn" type="button" onclick="closeCommunityOrderEditModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closeCommunityOrderEditModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <input id="community-order-edit-order-id" type="hidden">
@@ -5555,7 +5555,7 @@
         <div class="modal-content" style="max-width:700px;max-height:88vh;">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-link"></i> 一鍵編輯賣貨便連結</h3>
-                <button class="close-btn" type="button" onclick="closeCommunityShipmentBatchLinkModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closeCommunityShipmentBatchLinkModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body" style="overflow-y:auto;">
                 <div id="community-shipment-batch-link-list" style="display:grid;gap:0.4rem;"></div>
@@ -5571,7 +5571,7 @@
         <div class="modal-content" style="max-width:420px;">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-calendar-days"></i> 記事本時間設定 - <span id="community-notebook-meta-modal-name"></span></h3>
-                <button class="close-btn" type="button" onclick="closeCommunityNotebookMetaModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closeCommunityNotebookMetaModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body" style="display:grid;gap:0.75rem;">
                 <div class="form-group">
@@ -5609,7 +5609,7 @@
         <div class="modal-content" style="max-width:640px;">
             <div class="modal-header">
                 <h3><i class="fa-brands fa-line"></i> LINE 通知文案設定</h3>
-                <button class="close-btn" type="button" onclick="closeCommunityLineTemplateSettingsModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closeCommunityLineTemplateSettingsModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <div id="community-line-template-list" class="community-line-template-list">
@@ -5626,7 +5626,7 @@
         <div class="modal-content" style="max-width:560px;">
             <div class="modal-header">
                 <h3><i class="fa-brands fa-line"></i> 編輯訊息 - <span id="community-line-template-modal-title">通知付款</span></h3>
-                <button class="close-btn" type="button" onclick="closeCommunityLineTemplateModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closeCommunityLineTemplateModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <input id="community-line-template-kind" type="hidden">
@@ -5653,7 +5653,7 @@
         <div class="modal-content" style="max-width:520px;">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-building-columns"></i> 收款帳號設定</h3>
-                <button class="close-btn" type="button" onclick="closeCommunityLivestreamBankInfoModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closeCommunityLivestreamBankInfoModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <p style="margin:0 0 0.75rem;color:#94a3b8;font-size:0.76rem;font-weight:800;">客人「我要匯款」時會收到三顆「複製帳號」按鈕，點了直接把帳號複製到剪貼簿；哪個銀行留空，對應的按鈕就不會出現。</p>
@@ -5681,7 +5681,7 @@
         <div class="modal-content" style="max-width:480px;">
             <div class="modal-header">
                 <h3 id="community-livestream-session-modal-title"><i class="fa-solid fa-calendar-days"></i> 新增場次</h3>
-                <button class="close-btn" type="button" onclick="closeCommunityLivestreamSessionModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closeCommunityLivestreamSessionModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <input type="hidden" id="community-livestream-session-id">
@@ -5710,7 +5710,7 @@
         <div class="modal-content" style="max-width:560px;">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-plus"></i> 新增匯款紀錄</h3>
-                <button class="close-btn" type="button" onclick="closeCommunityRemittanceManualAddModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closeCommunityRemittanceManualAddModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <p style="margin:0 0 0.75rem;color:#94a3b8;font-size:0.76rem;font-weight:800;">給客人一直沒辦法透過 LINE 自助送出匯款格式的情況，直接在這裡手動補一筆。</p>
@@ -5751,7 +5751,7 @@
         <div class="modal-content" style="max-width:420px;">
             <div class="modal-header">
                 <h3 id="community-line-identity-edit-title"><i class="fa-solid fa-id-badge"></i> 編輯綁定</h3>
-                <button class="close-btn" type="button" onclick="closeCommunityLineIdentityEditModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closeCommunityLineIdentityEditModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <p id="community-line-identity-edit-line-name" style="margin:0 0 0.75rem;color:var(--text-muted);font-size:0.8rem;font-weight:500;"></p>
@@ -5779,7 +5779,7 @@
         <div class="modal-content" style="max-width:420px;">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-link-slash"></i> 解除綁定</h3>
-                <button class="close-btn" type="button" onclick="closeCommunityLineIdentityUnbindModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closeCommunityLineIdentityUnbindModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <p style="margin:0 0 0.75rem;color:var(--text-muted);font-size:0.8rem;line-height:1.6;">解除後這位客人在後台會回到只顯示 LINE 名稱，他之後可以重新綁定。</p>
@@ -5796,7 +5796,7 @@
         <div class="modal-content" style="max-width:560px;">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-key"></i> 關鍵字設定</h3>
-                <button class="close-btn" type="button" onclick="closeCommunityLivestreamKeywordModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closeCommunityLivestreamKeywordModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <p style="margin:0 0 0.75rem;color:#94a3b8;font-size:0.76rem;font-weight:800;">每組關鍵字用逗號或換行分隔多個詞，留空會自動改用預設值。停用某一組只會讓客人端不再觸發，詞庫內容還是可以照常編輯。</p>
@@ -5875,7 +5875,7 @@
         <div class="modal-content" style="max-width:640px;">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-comment-dots"></i> 訊息文案設定</h3>
-                <button class="close-btn" type="button" onclick="closeCommunityLivestreamReplyTemplateSettingsModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closeCommunityLivestreamReplyTemplateSettingsModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <p style="margin:0 0 0.75rem;color:#94a3b8;font-size:0.76rem;font-weight:800;">以下是客人在 LINE 對話中會實際看到的主要流程文案，可自訂內容與換行；系統內部的錯誤/例外提示文字維持固定，不開放編輯。</p>
@@ -5895,7 +5895,7 @@
         <div class="modal-content" style="max-width:480px;">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-layer-group"></i> <span id="series-modal-title">新增系列</span></h3>
-                <button class="close-btn" type="button" onclick="closeSeriesModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closeSeriesModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <input type="hidden" id="series-id">
@@ -5968,7 +5968,7 @@
         <div class="modal-content large">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-layer-group"></i> 批量新增系列</h3>
-                <button class="close-btn" type="button" onclick="closeSeriesBatchModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closeSeriesBatchModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <input type="file" id="series-batch-dropzone-file" accept="image/jpeg,image/png,image/webp" multiple style="display:none;" onchange="handleSeriesBatchMultiFiles(this.files); this.value='';">
@@ -6028,7 +6028,7 @@
         <div class="modal-content" style="max-width:560px;">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-gear"></i> 預購連結文案設定</h3>
-                <button class="close-btn" type="button" onclick="closePreorderLinkSettingsModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closePreorderLinkSettingsModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <p style="margin:0 0 0.75rem;color:var(--text-muted);font-size:0.76rem;font-weight:500;">這兩個文案會被「產生預購連結」工具跟 LINE 機器人同時讀取，改了之後新產生的連結跟機器人的判斷邏輯會立刻套用新文案——但已經發出去、客人手上還沒點的舊連結不會自動更新上面印著的文字。</p>
@@ -6052,7 +6052,7 @@
         <div class="modal-content" style="max-width:560px;">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-link"></i> 產生預購連結</h3>
-                <button class="close-btn" type="button" onclick="closePreorderLinkGeneratorModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closePreorderLinkGeneratorModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <p style="margin:0 0 0.75rem;color:var(--text-muted);font-size:0.76rem;font-weight:500;">選一個預購系列，產生完整的 LINE 連結——客人點了連結會直接開啟跟官方帳號的對話，預先帶好這個系列的識別文字（系列名稱），只要補上暱稱送出就會自動完成綁定並看到這個系列的預購清單。系列請先到「預購系列管理」頁面建立。</p>
@@ -6079,7 +6079,7 @@
         <div class="modal-content" style="max-width:560px;">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-comment-dots"></i> 編輯訊息 - <span id="community-livestream-reply-template-modal-title">訊息</span></h3>
-                <button class="close-btn" type="button" onclick="closeCommunityLivestreamReplyTemplateModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closeCommunityLivestreamReplyTemplateModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <input id="community-livestream-reply-template-key" type="hidden">
@@ -6101,7 +6101,7 @@
         <div class="modal-content" style="max-width:640px;">
             <div class="modal-header">
                 <h3><i class="fa-regular fa-image"></i> 商品照片</h3>
-                <button class="close-btn" type="button" onclick="closeCommunityLivestreamPhotoPreview()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closeCommunityLivestreamPhotoPreview()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body" style="align-items:center;">
                 <img id="community-livestream-photo-preview-img" src="" alt="商品照片預覽" style="max-width:100%;max-height:75vh;border-radius:0.75rem;object-fit:contain;">
@@ -6118,7 +6118,7 @@
         <div class="modal-content" style="max-width:640px;">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-camera"></i> 扭蛋照片</h3>
-                <button class="close-btn" type="button" onclick="closeCommunityLivestreamGachaResultPreview()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closeCommunityLivestreamGachaResultPreview()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body" style="align-items:center;">
                 <img id="community-livestream-gacha-result-preview-img" src="" alt="扭蛋照片預覽" style="max-width:100%;max-height:68vh;border-radius:0.75rem;object-fit:contain;">
@@ -6134,7 +6134,7 @@
         <div class="modal-content" style="max-width:620px;max-height:88vh;">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-arrow-down-wide-short"></i> 調整模塊順序</h3>
-                <button class="close-btn" type="button" onclick="cancelModuleOrder()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="cancelModuleOrder()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body" style="overflow-y:auto;">
                 <p style="margin-bottom:0.8rem;color:#64748b;font-size:0.82rem;">拖曳大模塊，或拖曳同一大模塊內的小模塊。</p>
@@ -6172,7 +6172,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-triangle-exclamation"></i> 取消訂單</h3>
-                <button class="close-btn" type="button" onclick="closeStorefrontCancelModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" type="button" onclick="closeStorefrontCancelModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <input type="hidden" id="storefront-cancel-order-id">
@@ -6265,7 +6265,7 @@
         <div class="modal-content" style="max-width:420px;">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-user-slash"></i> 加入黑名單</h3>
-                <button class="close-btn" onclick="closeBlacklistMemberModal()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="close-btn" onclick="closeBlacklistMemberModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
@@ -18046,7 +18046,7 @@
                     <div class="modal-content" style="max-width:560px;">
                         <div class="modal-header">
                             <h3><i class="fa-solid fa-money-check-dollar"></i> 預購匯款核對</h3>
-                            <button class="close-btn" type="button" onclick="document.getElementById('preorder-window-remittance-modal-root').innerHTML=''"><i class="fa-solid fa-xmark"></i></button>
+                            <button class="close-btn" type="button" onclick="document.getElementById('preorder-window-remittance-modal-root').innerHTML=''"><svg class="isvg"><use href="#i-x"></use></svg></button>
                         </div>
                         <div class="modal-body" id="preorder-window-remittance-list">
                             <div class="empty-state">載入中...</div>
