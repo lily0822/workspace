@@ -2506,9 +2506,415 @@
             .community-remittances-filter-selects { flex: 3 1 0; }
             .community-remittances-search-row { flex: 2 1 0; }
         }
+
+        /* ===================================================================
+           後台統一元件改版（2026-12-05 第一段：基礎建設）
+           ===================================================================
+           這一段只新增變數/共用 class/SVG 圖示庫，刻意不去改任何既有頁面
+           的 HTML/JS——先確保這批新東西本身正確、不會把現有畫面弄壞，
+           下一段才開始逐頁替換成這裡定義的樣式。
+
+           色票：--primary 等新變數直接 var() 參照既有的 --primary-color
+           等（使用者明確要求「沿用現有變數，不新增主色」），不是另外
+           定義一個數值相近但來源不同的顏色，避免之後兩組變數各自被
+           改動而悄悄分裂。--text-th/--muted/--text 是這次新增的「文字
+           顏色」語意變數集合，目的是把全站目前混用的黑/深灰/藍收斂成
+           這三個，但這一段只先定義，實際逐頁套用（含文字色）在後面
+           的分段才做。深色模式比照既有 --cr-* 的做法，用
+           @media (prefers-color-scheme: dark) 覆寫（這個後台本來就沒有
+           手動切換深色模式的開關，純粹跟隨系統/瀏覽器設定，跟既有
+           --cr-* 系列的既有慣例一致）。 */
+        :root {
+            --primary: var(--primary-color);
+            /* --primary-hover 不用重新定義——上面既有的 :root 已經有
+               --primary-hover: #cf5d88，這組新變數直接沿用那個既有名稱，
+               不是另外取一個同名但循環參照自己的假值。 */
+            --primary-soft: #fde6ef;
+            --trash-bg: #fde3e3;
+            --trash-fg: #d9444f;
+            --text: #2b2330;
+            --muted: #7b6f82;
+            --text-th: #6b6073;
+            --link: #cf5d88;
+            --ok-fg: #2f7d4f; --ok-bg: #e4f4ea;
+            --warn-fg: #c2631a; --warn-bg: #fcefe1;
+            --bad-fg: #c0392b; --bad-bg: #fbe7e4;
+            --info-fg: #2b7a9b; --info-bg: #e5f3f8;
+            --rv-fg: #6b4fb3; --rv-bg: #eee9f9;
+            --h: 34px;
+            --r: 10px;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --primary-soft: #3a1b2b;
+                --trash-bg: #4a2429; --trash-fg: #f0848c;
+                --text: #f1e9f3;
+                --muted: #b3a7bb;
+                --text-th: #c4b8cc;
+                --link: #ff9cc3;
+                --ok-fg: #7fe0a8; --ok-bg: #163828;
+                --warn-fg: #ffb774; --warn-bg: #3c2712;
+                --bad-fg: #ff8c7a; --bad-bg: #3a1c17;
+                --info-fg: #7fd4ff; --info-bg: #16323d;
+                --rv-fg: #c6b4ff; --rv-bg: #2a2140;
+            }
+        }
+
+        /* ---- 控制項：輸入框／下拉／按鈕共用高度 34px、圓角 10px ---- */
+        .ctl {
+            height: var(--h);
+            border-radius: var(--r);
+            border: 1px solid var(--border-color);
+            background: var(--surface-color);
+            color: var(--text);
+            font-size: 13px;
+            font-family: inherit;
+            padding: 0 0.7rem;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .ctl:hover { border-color: #d8c6ce; }
+        .ctl:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(229, 123, 160, 0.22); }
+        .ctl.err { border-color: var(--bad-fg); }
+        .ctl:disabled { background: var(--gray-bg); color: var(--muted); cursor: not-allowed; }
+        select.ctl {
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cf5d88' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+            background-repeat: no-repeat;
+            background-position: right 0.55rem center;
+            background-size: 16px 16px;
+            padding-right: 1.8rem;
+        }
+        .w-s { width: 90px; }
+        .w-m { width: 150px; }
+        .w-l { width: 220px; }
+        .w-grow { flex: 1; min-width: 0; }
+
+        /* ---- 按鈕 ---- */
+        .btn { height: var(--h); border-radius: var(--r); padding: 0 0.95rem; font-size: 13px; font-weight: 700; font-family: inherit; border: 1px solid transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; white-space: nowrap; transition: filter 0.15s, opacity 0.15s; }
+        .btn-sm { height: 28px; border-radius: 8px; padding: 0 0.7rem; font-size: 12px; }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-secondary { background: var(--gray-bg); color: var(--text); }
+        .btn-secondary:hover { filter: brightness(0.97); }
+        .btn-soft { background: var(--primary-soft); color: var(--primary-hover); }
+        .btn-soft:hover { filter: brightness(0.97); }
+        .btn-success { background: var(--success-color); color: #fff; }
+        .btn-success:hover { background: var(--success-hover); }
+        .btn-line { background: var(--line-color); color: #fff; }
+        .btn-line:hover { background: var(--line-hover); }
+        .btn-danger { background: var(--trash-bg); color: var(--trash-fg); }
+        .btn-danger:hover { filter: brightness(0.97); }
+
+        /* ---- 圖示按鈕 32×32，圖示本身 16px ---- */
+        .ibtn { width: 32px; height: 32px; border-radius: 8px; border: none; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .ibtn svg { width: 16px; height: 16px; }
+        .ibtn.edit { background: var(--primary-soft); color: var(--primary-hover); }
+        .ibtn.edit:hover { filter: brightness(0.97); }
+        .ibtn.trash { background: var(--trash-bg); color: var(--trash-fg); }
+        .ibtn.trash:hover { filter: brightness(0.97); }
+        .ibtn.expand { background: transparent; color: var(--primary); }
+        .ibtn.expand svg { transition: transform 0.2s; }
+        .ibtn.expand.open svg { transform: rotate(180deg); }
+        .ibtn.search-go { width: 34px; height: 34px; border-radius: var(--r); background: var(--primary); color: #fff; }
+        .ibtn.search-go:hover { background: var(--primary-hover); }
+        .ibtn.clear { width: 34px; height: 34px; border-radius: var(--r); background: var(--gray-bg); color: var(--muted); }
+        .ibtn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        /* ---- 狀態標籤 pill ---- */
+        .pill { display: inline-flex; align-items: center; height: 24px; padding: 0 0.6rem; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; border: none; background: var(--gray-bg); color: var(--muted); cursor: default; }
+        .pill.clickable { cursor: pointer; }
+        .pill.ok { background: var(--ok-bg); color: var(--ok-fg); }
+        .pill.warn { background: var(--warn-bg); color: var(--warn-fg); }
+        .pill.bad { background: var(--bad-bg); color: var(--bad-fg); }
+        .pill.info { background: var(--info-bg); color: var(--info-fg); }
+        .pill.rv { background: var(--rv-bg); color: var(--rv-fg); }
+        .pill.gray { background: var(--gray-bg); color: var(--muted); }
+
+        /* ---- 核取框 16px，粉色勾勾 ---- */
+        .ck { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border: 1.5px solid var(--border-color); border-radius: 4px; background: var(--surface-color); display: inline-block; position: relative; cursor: pointer; flex-shrink: 0; vertical-align: middle; }
+        .ck:checked { background: var(--primary); border-color: var(--primary); }
+        .ck:checked::after { content: ''; position: absolute; left: 4px; top: 1px; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+
+        /* ---- 開關 ---- */
+        .sw { width: 38px; height: 22px; border-radius: 999px; background: #d7dbe3; position: relative; display: inline-block; cursor: pointer; flex-shrink: 0; border: none; transition: background 0.15s; }
+        .sw.on { background: var(--success-color); }
+        .sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.15s; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+        .sw.on::after { transform: translateX(16px); }
+        .sw:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* ---- 篩選膠囊 ---- */
+        .chip-f { height: 34px; display: inline-flex; align-items: center; padding: 0 0.85rem; border-radius: 999px; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .chip-f.on { background: var(--primary-soft); color: var(--primary-hover); border-color: var(--primary-soft); }
+
+        /* ---- 分頁器 ---- */
+        .pager { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text); font-size: 13px; cursor: pointer; }
+        .pager.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .pager:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        /* ---- 表格（電腦版共用樣式；手機版既有卡片化規則不受影響） ---- */
+        table.std { table-layout: fixed; width: 100%; border-collapse: collapse; }
+        table.std th, table.std td { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0.6rem 0.5rem; }
+        table.std th { background: var(--gray-bg); color: var(--text-th); font-size: 12.5px; font-weight: 700; }
+        table.std td { background: var(--surface-color); color: var(--text); font-size: 13px; font-variant-numeric: tabular-nums; }
+        table.std tbody tr:hover td { background: var(--table-hover); }
+        table.std col.grow { width: auto; }
+        .std-wrap { border: 1px solid var(--border-color); border-radius: 14px; overflow-x: auto; overflow-y: hidden; }
+
+        /* ---- 彈窗內部版面（.mh/.mb/.mf，疊在既有 .modal-header/-body/-footer
+           之上，不取代——逐頁替換時兩套可以並存一段時間） ---- */
+        .mh { display: flex; align-items: center; justify-content: space-between; }
+        .mb { display: grid; gap: 10px; }
+        .mf { display: flex; justify-content: flex-end; gap: 0.6rem; }
+        .mf .btn-secondary { margin-right: auto; }
+
+        /* ---- 分頁籤 ---- */
+        .tabs { display: flex; gap: 1.2rem; border-bottom: 1px solid var(--border-color); }
+        .tab { height: 38px; display: inline-flex; align-items: center; gap: 0.3rem; color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; border-bottom: 2px solid transparent; }
+        .tab.on { color: var(--primary); border-bottom-color: var(--primary); }
+        .tab .cnt { font-size: 11px; background: var(--gray-bg); color: var(--muted); border-radius: 999px; padding: 0.05rem 0.4rem; }
+        .tab.on .cnt { background: var(--primary-soft); color: var(--primary-hover); }
+
+        /* ---- 切換按鈕（近期/長期用） ---- */
+        .seg { display: inline-flex; border: 1px solid var(--border-color); border-radius: 999px; padding: 2px; background: var(--surface-color); }
+        .seg button { border: none; background: transparent; height: 28px; padding: 0 0.85rem; border-radius: 999px; font-size: 12.5px; color: var(--muted); font-family: inherit; cursor: pointer; }
+        .seg button.on { background: var(--primary-soft); color: var(--primary-hover); font-weight: 700; }
+
+        /* ---- 表單欄位（label 在上，輸入在下，下面是提示/錯誤） ---- */
+        .field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+        .field .lbl { font-size: 12.5px; font-weight: 700; color: var(--text-th); }
+        .field .hint { font-size: 12px; color: var(--muted); }
+        .field .hint.err { color: var(--bad-fg); }
+
+        /* ---- 數字加減（限購用） ---- */
+        .stepper { height: var(--h); display: inline-flex; align-items: center; border: 1px solid var(--border-color); border-radius: var(--r); overflow: hidden; }
+        .stepper button { width: 30px; height: 100%; border: none; background: var(--gray-bg); color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer; }
+        .stepper button:disabled { opacity: 0.45; cursor: not-allowed; }
+        .stepper input { width: 46px; height: 100%; border: none; text-align: center; font-size: 13px; color: var(--text); font-variant-numeric: tabular-nums; }
+
+        /* ---- 標籤膠囊（可移除） ---- */
+        .tag { display: inline-flex; align-items: center; gap: 0.3rem; height: 26px; padding: 0 0.5rem 0 0.7rem; border-radius: 999px; background: var(--primary-soft); color: var(--primary-hover); font-size: 12px; font-weight: 700; }
+        .tag .x { width: 16px; height: 16px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+        .tag .x svg { width: 10px; height: 10px; }
+
+        /* ---- 拖曳上傳區 ---- */
+        .drop { border: 1.5px dashed #f3a8d0; border-radius: 12px; background: #fdf2f8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; color: #d6549a; font-size: 13px; font-weight: 700; text-align: center; cursor: pointer; padding: 1rem; }
+        .drop.drag-over { border-style: solid; background: #fbd9ec; }
+        .drop .hint2 { font-size: 11px; font-weight: 500; color: #c27aa8; }
+
+        /* ---- 縮圖 ---- */
+        .thumb { width: 72px; height: 72px; border-radius: var(--r); object-fit: cover; display: block; background: var(--gray-bg); position: relative; }
+        .thumb-wrap { position: relative; display: inline-block; }
+        .thumb-wrap.main .thumb { box-shadow: 0 0 0 2px var(--primary); }
+        .thumb-wrap .main-badge { position: absolute; left: 2px; bottom: 2px; background: var(--primary); color: #fff; font-size: 9px; font-weight: 700; border-radius: 4px; padding: 0 0.25rem; line-height: 1.4; }
+        .thumb-wrap .x { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: var(--bad-fg); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid var(--surface-color); }
+        .thumb-wrap .x svg { width: 11px; height: 11px; }
+
+        /* ---- 提示條 ---- */
+        .alert { display: flex; align-items: flex-start; gap: 0.5rem; border-radius: 10px; padding: 0.6rem 0.8rem; font-size: 12.5px; font-weight: 600; line-height: 1.5; }
+        .alert svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 0.1rem; }
+        .alert.ok { background: var(--ok-bg); color: var(--ok-fg); }
+        .alert.info { background: var(--info-bg); color: var(--info-fg); }
+        .alert.warn { background: var(--warn-bg); color: var(--warn-fg); }
+        .alert.bad { background: var(--bad-bg); color: var(--bad-fg); }
+
+        /* ---- 空狀態 ---- */
+        .empty2 { border: 1.5px dashed var(--border-color); border-radius: 12px; padding: 2rem 1rem; text-align: center; color: var(--muted); font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }
+
+        /* ---- 載入中小圈 ---- */
+        .spin2 { width: 18px; height: 18px; border: 2.5px solid var(--primary-soft); border-top-color: var(--primary); border-radius: 50%; display: inline-block; animation: spin2 0.7s linear infinite; }
+        @keyframes spin2 { to { transform: rotate(360deg); } }
+
+        /* ---- 更多選單 ---- */
+        .menu2 { position: absolute; z-index: 50; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); padding: 0.3rem; min-width: 140px; }
+        .menu2 button { width: 100%; text-align: left; background: none; border: none; padding: 0.5rem 0.6rem; font-size: 13px; color: var(--text); border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-family: inherit; }
+        .menu2 button:hover { background: var(--gray-bg); }
+        .menu2 button.danger { color: var(--bad-fg); }
+        .menu2 hr { border: none; border-top: 1px solid var(--border-color); margin: 0.3rem 0; }
+
+        /* ---- 統計方塊 ---- */
+        .stat { border-radius: 12px; border: 1px solid var(--border-color); background: var(--surface-color); padding: 0.75rem 0.9rem; }
+        .stat .lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+        .stat .num { font-size: 20px; color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 0.15rem; }
+
+        /* ---- 卡片 ---- */
+        .card2 { border-radius: 14px; border: 1px solid var(--border-color); background: var(--surface-color); }
+
+        /* ---- 日期時間元件（電腦版彈窗；手機版底部抽屜樣式在下面
+           max-width:768px 區塊） ---- */
+        .dt-wrap { position: relative; display: inline-block; }
+        .dt-pop { position: absolute; z-index: 60; top: calc(100% + 6px); left: 0; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.16); padding: 0.75rem; display: none; }
+        .dt-pop.open { display: block; }
+        .dt-pop .row { display: flex; gap: 0.75rem; }
+        .dt-pop .quick { display: flex; flex-direction: column; gap: 0.3rem; min-width: 84px; border-right: 1px solid var(--border-color); padding-right: 0.6rem; }
+        .dt-pop .quick button { border: none; background: var(--gray-bg); color: var(--text); font-size: 12px; font-weight: 700; border-radius: 8px; padding: 0.4rem 0.3rem; cursor: pointer; font-family: inherit; }
+        .dt-pop .quick button:hover { background: var(--primary-soft); color: var(--primary-hover); }
+        .dt-pop .cal { width: 224px; }
+        .dt-pop .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+        .dt-pop .cal-head button { border: none; background: none; cursor: pointer; color: var(--primary); width: 24px; height: 24px; }
+        .dt-pop .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+        .dt-pop .cal-grid .dow { font-size: 10.5px; color: var(--muted); text-align: center; padding: 0.2rem 0; }
+        .dt-pop .cal-grid .day { font-size: 12.5px; text-align: center; padding: 0.4rem 0; border-radius: 8px; cursor: pointer; color: var(--text); }
+        .dt-pop .cal-grid .day:hover { background: var(--gray-bg); }
+        .dt-pop .cal-grid .day.out { color: var(--muted); opacity: 0.5; }
+        .dt-pop .cal-grid .day.today { font-weight: 800; color: var(--primary); }
+        .dt-pop .cal-grid .day.sel { background: var(--primary); color: #fff; font-weight: 700; }
+        .dt-pop .cols { display: flex; gap: 0.4rem; }
+        .dt-pop .col { width: 64px; height: 200px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 8px; }
+        .dt-pop .col .choice { text-align: center; font-size: 12.5px; padding: 0.4rem 0; cursor: pointer; color: var(--text); }
+        .dt-pop .col .choice:hover { background: var(--gray-bg); }
+        .dt-pop .col .choice.sel { background: var(--primary); color: #fff; font-weight: 700; }
+        .dt-pop .foot { display: flex; justify-content: space-between; margin-top: 0.6rem; border-top: 1px solid var(--border-color); padding-top: 0.6rem; }
+        .dt-pop .foot button { border: none; background: none; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .dt-pop .foot .clear-btn { color: var(--muted); }
+        .dt-pop .foot .done-btn { color: var(--primary); }
+
+        /* ---- 日本出貨元件（年/月 select + 上中下旬 chip，不用月曆） ---- */
+        .jaship { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+        .jaship .chip3 { display: inline-flex; gap: 0.3rem; }
+        .jaship .chip3 button { border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text); font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 0.3rem 0.65rem; cursor: pointer; font-family: inherit; }
+        .jaship .chip3 button.on { background: var(--primary-soft); color: var(--primary-hover); border-color: var(--primary-soft); }
+
+        /* ---- 手機版（≤768px）日期時間元件改用底部抽屜，不是 .dt-pop
+           定位方式；其餘手機版版面規則這一段完全不動。 ---- */
+        @media (max-width: 768px) {
+            .dt-drawer-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 70; display: none; }
+            .dt-drawer-mask.open { display: block; }
+            .dt-drawer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; background: var(--surface-color); border-radius: 16px 16px 0 0; max-height: 80vh; overflow-y: auto; padding: 0.9rem 0.9rem calc(0.9rem + env(safe-area-inset-bottom)); display: none; }
+            .dt-drawer.open { display: block; }
+            .dt-drawer .quick { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.3rem; }
+            .dt-drawer .quick button { flex-shrink: 0; border: none; background: var(--gray-bg); color: var(--text); font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 0.4rem 0.8rem; font-family: inherit; }
+            .dt-drawer .cal-grid .day { padding: 0.6rem 0; height: 40px; }
+            .dt-drawer .cols { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+            .dt-drawer .col { flex: 1; height: 160px; }
+            .dt-drawer .done-fixed { position: sticky; bottom: 0; margin-top: 0.7rem; width: 100%; height: 44px; border: none; border-radius: 999px; background: var(--primary); color: #fff; font-size: 14px; font-weight: 800; font-family: inherit; }
+            input.dt-input { font-size: 16px; }
+        }
+
+        /* ---- SVG 圖示 sprite 共用外觀：預設線條風格，單個 symbol 想要
+           實心圖形（例如 i-drag/i-more 的點）會在 symbol 內自己蓋掉。 ---- */
+        .isvg { display: inline-block; width: 16px; height: 16px; vertical-align: middle; }
     </style>
 </head>
 <body>
+    <!-- 後台統一元件改版：共用 SVG 圖示庫（35 個 symbol，一次定義、全站
+         用 <svg class="isvg"><use href="#i-xxx"/></svg> 引用，不要每頁各
+         自複製圖示路徑）。線條風格：viewBox 0 0 24 24、stroke="currentColor"
+         stroke-width="2"、圓頭圓角；i-drag/i-more 是實心點，symbol 內自己
+         設 fill="currentColor" stroke="none" 蓋掉外層的線條風格設定。這個
+         <svg> 本身 display:none，只提供 <defs>，不會佔版面。 -->
+    <svg style="display:none;" aria-hidden="true">
+        <defs>
+            <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+            </symbol>
+            <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
+            </symbol>
+            <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9l6 6 6-6"/>
+            </symbol>
+            <symbol id="i-chev-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 6l6 6-6 6"/>
+            </symbol>
+            <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>
+            </symbol>
+            <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>
+            </symbol>
+            <symbol id="i-eraser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 3l5 5-9.5 9.5a2 2 0 0 1-2.8 0L4 12.8a2 2 0 0 1 0-2.8z"/><path d="M8 21h12"/>
+            </symbol>
+            <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6L6 18"/><path d="M6 6l12 12"/>
+            </symbol>
+            <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </symbol>
+            <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14"/><path d="M5 12h14"/>
+            </symbol>
+            <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>
+            </symbol>
+            <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/>
+            </symbol>
+            <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 19V5"/><path d="M5 12l7-7 7 7"/><path d="M5 21h14"/>
+            </symbol>
+            <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/><path d="M5 21h14"/>
+            </symbol>
+            <symbol id="i-excel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/>
+            </symbol>
+            <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/>
+            </symbol>
+            <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.9 17.9A10.6 10.6 0 0 1 12 19c-7 0-11-7-11-7a18.4 18.4 0 0 1 4.22-5.1"/><path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/>
+            </symbol>
+            <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 17H7a5 5 0 0 1 0-10h2"/><path d="M15 7h2a5 5 0 0 1 0 10h-2"/><path d="M8 12h8"/>
+            </symbol>
+            <symbol id="i-unlink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 17H7a5 5 0 0 1 0-10h2"/><path d="M15 7h2a5 5 0 0 1 0 10h-2"/><path d="M4 4l16 16"/>
+            </symbol>
+            <symbol id="i-ban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/>
+            </symbol>
+            <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6L9 17l-5-5"/>
+            </symbol>
+            <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
+            </symbol>
+            <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.5l1.5-2h6l1.5 2H20a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="3.5"/>
+            </symbol>
+            <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1" y="7" width="14" height="10" rx="1"/><path d="M15 10h3l3 3v4h-6z"/><circle cx="6" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>
+            </symbol>
+            <symbol id="i-invoice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 3h8l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9 9h6"/><path d="M9 13h6"/><path d="M9 17h4"/>
+            </symbol>
+            <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+            </symbol>
+            <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.4 8.4 0 0 1-1.1 4.2L21 20l-4.3-1.1a8.5 8.5 0 1 1 4.3-7.4z"/>
+            </symbol>
+            <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>
+            </symbol>
+            <symbol id="i-zoom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><path d="M11 8v6"/><path d="M8 11h6"/><path d="M21 21l-4.3-4.3"/>
+            </symbol>
+            <symbol id="i-more" viewBox="0 0 24 24">
+                <circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>
+            </symbol>
+            <symbol id="i-drag" viewBox="0 0 24 24">
+                <circle cx="9" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.3" fill="currentColor" stroke="none"/>
+                <circle cx="9" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.3" fill="currentColor" stroke="none"/>
+                <circle cx="9" cy="18" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.3" fill="currentColor" stroke="none"/>
+            </symbol>
+            <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v5h1"/>
+            </symbol>
+            <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2l10 18H2z"/><path d="M12 9v5"/><path d="M12 17h.01"/>
+            </symbol>
+            <symbol id="i-sort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 9l4-4 4 4"/><path d="M8 15l4 4 4-4"/>
+            </symbol>
+            <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>
+            </symbol>
+        </defs>
+    </svg>
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
