@@ -7112,8 +7112,8 @@
                     <td>${v.name}</td><td>${v.contact}</td><td>${v.location}</td>
                     <td>${v.currency}</td><td>${v.notes}</td>
                     <td style="display: flex; gap: 0.5rem; justify-content: center;">
-                        <button class="btn btn-sm btn-action-edit" onclick="openVendorModal(${v.id})"><i class="fa-solid fa-pen"></i></button>
-                        <button class="btn btn-sm btn-action-delete" onclick="deleteVendor(${v.id})"><i class="fa-solid fa-trash"></i></button>
+                        <button class="ibtn edit" onclick="openVendorModal(${v.id})" title="編輯" aria-label="編輯"><svg class="isvg"><use href="#i-edit"></use></svg></button>
+                        <button class="ibtn trash" onclick="deleteVendor(${v.id})" title="刪除" aria-label="刪除"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                     </td>
                 </tr>`;
             });
@@ -7168,8 +7168,8 @@
                     <td>${w.link ? `<a href="${w.link}" target="_blank" style="color:var(--primary-color);"><i class="fa-solid fa-link"></i></a>` : '-'}</td>
                     <td>${w.notes}</td>
                     <td style="display: flex; gap: 0.5rem; justify-content: center;">
-                        <button class="btn btn-sm btn-action-edit" onclick="openWebsiteModal(${w.id})"><i class="fa-solid fa-pen"></i></button>
-                        <button class="btn btn-sm btn-action-delete" onclick="deleteWebsite(${w.id})"><i class="fa-solid fa-trash"></i></button>
+                        <button class="ibtn edit" onclick="openWebsiteModal(${w.id})" title="編輯" aria-label="編輯"><svg class="isvg"><use href="#i-edit"></use></svg></button>
+                        <button class="ibtn trash" onclick="deleteWebsite(${w.id})" title="刪除" aria-label="刪除"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                     </td>
                 </tr>`;
             });
@@ -7344,8 +7344,8 @@
                         <td><span class="ledger-type-badge ${typeClass}">${typeLabel}</span></td>
                         <td>${escapeHtml(entry.note || '')}</td>
                         <td style="text-align: center;">
-                            <button class="btn btn-sm btn-action-edit" onclick="openLedgerModal(${entry.id})"><i class="fa-solid fa-pen"></i></button>
-                            <button class="btn btn-sm btn-action-delete" onclick="deleteLedgerEntry(${entry.id})"><i class="fa-solid fa-trash"></i></button>
+                            <button class="ibtn edit" onclick="openLedgerModal(${entry.id})" title="編輯" aria-label="編輯"><svg class="isvg"><use href="#i-edit"></use></svg></button>
+                            <button class="ibtn trash" onclick="deleteLedgerEntry(${entry.id})" title="刪除" aria-label="刪除"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                         </td>
                     </tr>
                 `;
@@ -9068,7 +9068,7 @@
                     <td><input class="product-edit-field variant-edit-price" type="number" min="0" value="${Number(variant.price || 0)}"></td>
                     <td><input class="product-edit-field variant-edit-original" type="number" min="0" value="${variant.originalPrice ? Number(variant.originalPrice) : ''}" placeholder="不填則不顯示特價"></td>
                     <td><input class="product-edit-field variant-edit-link" type="url" value="${escapeHtml(variant.link || '')}" placeholder="商品連結（選填）" style="min-width:120px;"></td>
-                    <td><button type="button" class="product-variant-remove-btn" onclick="this.closest('tr').remove()"><i class="fa-solid fa-trash"></i></button></td>
+                    <td><button type="button" class="ibtn trash" title="刪除這個規格" aria-label="刪除" onclick="this.closest('tr').remove()"><svg class="isvg"><use href="#i-trash"></use></svg></button></td>
                 </tr>
             `;
         }
@@ -9333,7 +9333,7 @@
             const ipPills = tagPillsByType(product.tagIds, 'ip');
             const categoryPills = tagPillsByType(product.tagIds, 'category');
             const qtyPlain = Number(productDisplayQuantity(product, type).quantity || 0).toLocaleString();
-            const actionsHtml = `<div class="product-row-actions"><button class="btn btn-sm btn-action-edit" onclick="editProductRow('${type}', ${productId})"><i class="fa-solid fa-pen"></i></button><button class="btn btn-sm btn-action-delete" onclick="deleteProduct('${type}', ${productId})"><i class="fa-solid fa-trash"></i></button></div>`;
+            const actionsHtml = `<div class="product-row-actions"><button class="ibtn edit" onclick="editProductRow('${type}', ${productId})" title="編輯" aria-label="編輯"><svg class="isvg"><use href="#i-edit"></use></svg></button><button class="ibtn trash" onclick="deleteProduct('${type}', ${productId})" title="刪除" aria-label="刪除"><svg class="isvg"><use href="#i-trash"></use></svg></button></div>`;
             return `<tr class="mobile-card-row">
                 <td data-mc="chevron" style="text-align:center;cursor:pointer;" onclick="toggleProductVariantRow('${type}', ${productId}, this)"><i class="fa-solid fa-chevron-right"></i></td>
                 <td data-mc="lead1" style="text-align:center;"><input type="checkbox" class="${type}-product-check" value="${escapeHtml(product.id)}"></td>
@@ -10020,8 +10020,8 @@
                     </div>
                 </div>
                 <div class="product-tag-actions">
-                    <button class="btn btn-sm btn-action-edit" type="button" title="編輯" aria-label="編輯 ${escapeHtml(tag.name)}" onclick="openProductTagForm(${quoteJs(tag.type)}, ${quoteJs(tag.id)})"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn btn-sm btn-action-delete" type="button" title="刪除" aria-label="刪除 ${escapeHtml(tag.name)}" onclick="deleteProductTag(${quoteJs(tag.id)})"><i class="fa-solid fa-trash"></i></button>
+                    <button class="ibtn edit" type="button" title="編輯" aria-label="編輯 ${escapeHtml(tag.name)}" onclick="openProductTagForm(${quoteJs(tag.type)}, ${quoteJs(tag.id)})"><svg class="isvg"><use href="#i-edit"></use></svg></button>
+                    <button class="ibtn trash" type="button" title="刪除" aria-label="刪除 ${escapeHtml(tag.name)}" onclick="deleteProductTag(${quoteJs(tag.id)})"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                 </div>
             </div>`;
         }
@@ -13056,8 +13056,8 @@
                     ${timeCells}
                     ${feeCells}
                     <td data-mc="detail" data-mc-label=""><div class="product-row-actions">
-                        <button class="btn btn-sm btn-action-edit" onclick="openScheduleModal('${type}', ${item.id})"><i class="fa-solid fa-pen"></i></button>
-                        <button class="btn btn-sm btn-action-delete" onclick="deleteSchedule('${type}', ${item.id})"><i class="fa-solid fa-trash"></i></button>
+                        <button class="ibtn edit" onclick="openScheduleModal('${type}', ${item.id})" title="編輯" aria-label="編輯"><svg class="isvg"><use href="#i-edit"></use></svg></button>
+                        <button class="ibtn trash" onclick="deleteSchedule('${type}', ${item.id})" title="刪除" aria-label="刪除"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                     </div></td>
                     <td data-mc="line1" class="mc-new">${escapeHtml(item.period || '')}　<span style="color:var(--text-muted);font-weight:500;">${escapeHtml(item.location || '')}</span></td>
                     <td data-mc="chevron" class="mc-new"><button type="button" class="mc-chev-btn" onclick="toggleMobileCardRow(this)" aria-label="展開"></button></td>
@@ -14300,7 +14300,7 @@
                         <div class="community-livestream-card-title">${escapeHtml(order.productName || '')}${gachaPillHtml}${gachaDoneHtml}</div>
                         <div class="community-livestream-card-actions">
                             <button class="community-livestream-icon-btn" type="button" onclick="toggleCommunityLivestreamCard('${id}')" aria-label="編輯"><i class="fa-solid fa-pen"></i></button>
-                            <button class="community-livestream-icon-btn danger" type="button" onclick="deleteCommunityLivestreamOrder(${quoteJs(order.id)}, ${quoteJs(order.productName || '')})" aria-label="刪除"><i class="fa-solid fa-trash"></i></button>
+                            <button class="ibtn trash" type="button" onclick="deleteCommunityLivestreamOrder(${quoteJs(order.id)}, ${quoteJs(order.productName || '')})" title="刪除" aria-label="刪除"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                         </div>
                     </div>
                     <div class="community-livestream-card-top">
@@ -15511,7 +15511,7 @@
                         </div>
                         <div class="community-remittances-row-actions">
                             <button class="community-remittances-icon-btn${reviewed ? ' active' : ''}" type="button" onclick="toggleCommunityRemittanceReviewed('${remittance.id}', ${!reviewed})" aria-label="${toggleLabel}" title="${toggleLabel}"><i class="fa-solid ${toggleIcon}"></i></button>
-                            <button class="community-remittances-icon-btn danger" type="button" onclick="deleteCommunityLivestreamRemittance('${remittance.id}', ${quoteJs(deleteLabel)})" aria-label="刪除"><i class="fa-solid fa-trash"></i></button>
+                            <button class="ibtn trash" type="button" onclick="deleteCommunityLivestreamRemittance('${remittance.id}', ${quoteJs(deleteLabel)})" title="刪除" aria-label="刪除"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                         </div>
                     </div>
                     <div class="community-remittances-row-orders open">
@@ -16067,7 +16067,7 @@
             return `<button type="button" class="community-wishes-ck${active ? ' active' : ''}" aria-pressed="${active}" title="${active ? '已完成（再按一次改回未完成）' : '標成已完成'}" aria-label="標成已完成" onclick="toggleCommunityWishDone(${quoteJs(wish.id)})"><i class="fa-solid fa-check"></i></button>`;
         }
         function communityWishDelBtnHtml(wish) {
-            return `<button type="button" class="community-wishes-del" aria-label="刪除" title="刪除" onclick="deleteCommunityWish(${quoteJs(wish.id)})"><i class="fa-solid fa-trash"></i></button>`;
+            return `<button type="button" class="ibtn trash" aria-label="刪除" title="刪除" onclick="deleteCommunityWish(${quoteJs(wish.id)})"><svg class="isvg"><use href="#i-trash"></use></svg></button>`;
         }
 
         // 一般縮圖（桌面72px／手機一般56px）：有圖片可以點了放大預覽
@@ -18396,7 +18396,7 @@
                             <td rowspan="${rowspan}"><input type="text" class="community-order-notes-input" value="${escapeHtml(order.notes || '')}" placeholder="備註" onchange="updateCommunityOrder('${escapeHtml(order.orderId)}', 'notes', this.value)"></td>
                         `;
                     }
-                    html += `<td data-mc="detail" data-mc-label=""><span class="community-order-row-actions"><button class="btn btn-sm btn-action-edit" type="button" title="編輯" aria-label="編輯" onclick="openCommunityOrderEditModal('${escapeHtml(order.orderId)}', '${escapeHtml(item.itemId)}')"><i class="fa-solid fa-pen"></i></button><button class="btn btn-sm btn-action-delete" type="button" title="刪除" aria-label="刪除" onclick="deleteCommunityOrderItem(${quoteJs(item.itemId)}, ${quoteJs(item.productName)})"><i class="fa-solid fa-trash-can"></i></button></span></td>`;
+                    html += `<td data-mc="detail" data-mc-label=""><span class="community-order-row-actions"><button class="ibtn edit" type="button" title="編輯" aria-label="編輯" onclick="openCommunityOrderEditModal('${escapeHtml(order.orderId)}', '${escapeHtml(item.itemId)}')"><svg class="isvg"><use href="#i-edit"></use></svg></button><button class="ibtn trash" type="button" title="刪除" aria-label="刪除" onclick="deleteCommunityOrderItem(${quoteJs(item.itemId)}, ${quoteJs(item.productName)})"><svg class="isvg"><use href="#i-trash"></use></svg></button></span></td>`;
                     html += `<td data-mc="line1" class="mc-new">${escapeHtml(order.nickname)}　${escapeHtml(item.productName)}×${Number(item.quantity || 0).toLocaleString('zh-TW')} ${storefrontMoney(item.itemSubtotal)}</td>`;
                     html += `<td data-mc="line2" class="mc-new">${escapeHtml(order.notebookName)}</td>`;
                     html += `<td data-mc="status" class="mc-new">匯${communityStatusLabel(COMMUNITY_PAYMENT_STATUS_OPTIONS, order.paymentStatus)}・到${communityStatusLabel(COMMUNITY_ARRIVAL_STATUS_OPTIONS, order.arrivalStatus)}・單${communityStatusLabel(COMMUNITY_ORDER_STAGE_OPTIONS, order.orderStage)}</td>`;
@@ -19112,7 +19112,7 @@
                             <div class="community-line-template-row-label">${escapeHtml(communityLineTemplateKindLabel(kind))}</div>
                             <div class="community-line-template-row-preview">${escapeHtml(preview)}</div>
                         </div>
-                        <button class="btn btn-sm btn-action-edit" type="button" title="編輯訊息" aria-label="編輯訊息" style="white-space:nowrap;flex-shrink:0;" onclick="openCommunityLineTemplateModal('${kind}')"><i class="fa-solid fa-pen"></i></button>
+                        <button class="ibtn edit" type="button" title="編輯訊息" aria-label="編輯訊息" style="white-space:nowrap;flex-shrink:0;" onclick="openCommunityLineTemplateModal('${kind}')"><svg class="isvg"><use href="#i-edit"></use></svg></button>
                     </div>
                 `;
             }).join('');
@@ -19265,7 +19265,7 @@
                                 <div class="community-line-template-row-label">${escapeHtml(communityLivestreamReplyTemplateLabel(key))}</div>
                                 <div class="community-line-template-row-preview">${escapeHtml(preview)}</div>
                             </div>
-                            <button class="btn btn-sm btn-action-edit" type="button" title="編輯訊息" aria-label="編輯訊息" style="white-space:nowrap;flex-shrink:0;" onclick="openCommunityLivestreamReplyTemplateModal('${key}')"><i class="fa-solid fa-pen"></i></button>
+                            <button class="ibtn edit" type="button" title="編輯訊息" aria-label="編輯訊息" style="white-space:nowrap;flex-shrink:0;" onclick="openCommunityLivestreamReplyTemplateModal('${key}')"><svg class="isvg"><use href="#i-edit"></use></svg></button>
                         </div>
                     `;
                 }).join('')}
@@ -20639,8 +20639,8 @@
                         <td data-mc="line2">${totalItems} 件</td>
                         <td>${totalPrice.toLocaleString()}</td>
                         <td style="display: flex; gap: 0.5rem; justify-content: center;">
-                            <button class="btn btn-sm btn-action-edit" onclick="openEditOrderMainModal(${o.id})"><i class="fa-solid fa-pen"></i></button>
-                            <button class="btn btn-sm btn-action-delete" onclick="deleteOrder(${o.id})"><i class="fa-solid fa-trash"></i></button>
+                            <button class="ibtn edit" onclick="openEditOrderMainModal(${o.id})" title="編輯" aria-label="編輯"><svg class="isvg"><use href="#i-edit"></use></svg></button>
+                            <button class="ibtn trash" onclick="deleteOrder(${o.id})" title="刪除" aria-label="刪除"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                         </td>
                         <td data-mc="line1" class="mc-new">${o.date}　<span style="color:var(--text-muted);font-weight:500;">${vendor.currency}</span></td>
                     `;
@@ -20758,8 +20758,8 @@
                         </button>
                     </td>
                     <td style="display: flex; gap: 0.5rem; justify-content: center;">
-                        <button class="btn btn-sm btn-action-edit" onclick="openEditOrderMainModal(${o.id})"><i class="fa-solid fa-pen"></i></button>
-                        <button class="btn btn-sm btn-action-delete" onclick="deleteOrder(${o.id})"><i class="fa-solid fa-trash"></i></button>
+                        <button class="ibtn edit" onclick="openEditOrderMainModal(${o.id})" title="編輯" aria-label="編輯"><svg class="isvg"><use href="#i-edit"></use></svg></button>
+                        <button class="ibtn trash" onclick="deleteOrder(${o.id})" title="刪除" aria-label="刪除"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                     </td>
                     <td data-mc="line1" class="mc-new">${o.date}　<span style="color:var(--text-muted);font-weight:500;">${sourceNameHtml}</span></td>
                     <td data-mc="line2" class="mc-new">${source.currency}・${totalItems} 件</td>
@@ -20874,8 +20874,8 @@
                         </button>
                     </td>
                     <td style="display: flex; gap: 0.5rem; justify-content: center;">
-                        <button class="btn btn-sm btn-action-edit" onclick="openEditOrderMainModal(${o.id})"><i class="fa-solid fa-pen"></i></button>
-                        <button class="btn btn-sm btn-action-delete" onclick="deleteOrder(${o.id})"><i class="fa-solid fa-trash"></i></button>
+                        <button class="ibtn edit" onclick="openEditOrderMainModal(${o.id})" title="編輯" aria-label="編輯"><svg class="isvg"><use href="#i-edit"></use></svg></button>
+                        <button class="ibtn trash" onclick="deleteOrder(${o.id})" title="刪除" aria-label="刪除"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                     </td>
                     <td data-mc="line1" class="mc-new">${o.date}　<span style="color:var(--text-muted);font-weight:500;">前台客戶訂單</span></td>
                     <td data-mc="line2" class="mc-new">TWD・${totalItems} 件・NT$ ${totalPrice.toLocaleString()}</td>
