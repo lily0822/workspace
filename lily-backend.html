@@ -2717,6 +2717,31 @@
         .thumb-wrap .x { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: var(--bad-fg); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid var(--surface-color); }
         .thumb-wrap .x svg { width: 11px; height: 11px; }
 
+        /* ---- 批量新增預購商品：多系列區塊（後台統一元件改版 第③段之四）---- */
+        .pb-block { border: 1px solid var(--border-color); border-radius: 14px; background: var(--surface-color); padding: 0.9rem; margin-bottom: 0.9rem; }
+        .pb-block-grid { display: grid; grid-template-columns: 1fr 1.3fr 1fr auto; gap: 0.9rem; align-items: start; }
+        .pb-col-left, .pb-col-right { display: flex; flex-direction: column; gap: 0.5rem; }
+        .pb-col-actions { display: flex; flex-direction: column; gap: 0.4rem; }
+        .pb-series-info { font-size: 12.5px; color: var(--muted); line-height: 1.6; background: var(--gray-bg); border-radius: 8px; padding: 0.5rem 0.6rem; }
+        .pb-drop { min-height: 96px; }
+        .pb-cost-preview { font-size: 12.5px; font-weight: 700; color: var(--primary); }
+        .pb-rows-wrap { margin-top: 0.8rem; border-top: 1px dashed var(--border-color); padding-top: 0.6rem; }
+        table.pb-rows-table { width: 100%; border-collapse: collapse; }
+        table.pb-rows-table th { text-align: left; font-size: 12px; color: var(--text-th); font-weight: 700; padding: 0.3rem 0.4rem; }
+        table.pb-rows-table td { padding: 0.35rem 0.4rem; vertical-align: middle; }
+        table.pb-rows-table .pb-row-name { width: 100%; min-width: 120px; }
+        table.pb-rows-table .pb-row-desc { width: 100%; min-width: 140px; }
+        .pb-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; display: block; background: var(--gray-bg); cursor: pointer; }
+        .pb-thumb-empty { width: 44px; height: 44px; border-radius: 8px; background: var(--gray-bg); display: grid; place-items: center; color: var(--muted); cursor: pointer; }
+        .pb-thumb-status { width: 44px; height: 44px; border-radius: 8px; display: grid; place-items: center; background: var(--gray-bg); color: var(--muted); font-size: 11px; cursor: pointer; text-align: center; }
+        .pb-thumb-status.error { color: var(--bad-fg); background: var(--bad-bg); }
+        .pb-foot-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.5rem; }
+        .pb-stat { font-size: 12.5px; color: var(--muted); }
+        @media (max-width: 920px) {
+            .pb-block-grid { grid-template-columns: 1fr; }
+            .pb-col-actions { flex-direction: row; }
+        }
+
         /* ---- 提示條 ---- */
         .alert { display: flex; align-items: flex-start; gap: 0.5rem; border-radius: 10px; padding: 0.6rem 0.8rem; font-size: 12.5px; font-weight: 600; line-height: 1.5; }
         .alert svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 0.1rem; }
@@ -4031,7 +4056,7 @@
                     <button class="btn btn-secondary" type="button" onclick="openPreorderLinkGeneratorModal()"><i class="fa-solid fa-link"></i><span class="btn-label"> 產生連結</span></button>
                 </div>
                 <div class="product-batch-toolbar">
-                    <button class="btn btn-secondary" onclick="openProductBatchModal('preorder')"><i class="fa-solid fa-layer-group"></i> 批量新增</button>
+                    <button class="btn btn-secondary" onclick="openPreorderBatchModal()"><i class="fa-solid fa-layer-group"></i> 批量新增</button>
                     <button class="btn btn-secondary" onclick="batchSetProductActive('preorder', true)"><i class="fa-solid fa-eye"></i> 批量上架</button>
                     <button class="btn btn-secondary" onclick="batchSetProductActive('preorder', false)"><i class="fa-solid fa-eye-slash"></i> 批量下架</button>
                     <button class="btn btn-secondary" onclick="batchEditProducts('preorder')"><i class="fa-solid fa-pen-to-square"></i> 批量編輯</button>
@@ -5234,6 +5259,29 @@
             <div class="modal-footer">
                 <button class="btn btn-secondary" onclick="closeProductBatchModal()">取消</button>
                 <button id="product-batch-save-btn" class="btn btn-primary" onclick="saveProductBatchRows(this)">保存商品</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 批量新增預購商品：多系列區塊（後台統一元件改版 第③段之四），
+         只有「預購商品管理」的批量新增按鈕會開這個，跟上面現貨/預購共用
+         的 productBatchModal 完全分開，不影響現貨的批量新增流程。 -->
+    <div class="modal-overlay" id="preorderBatchModal">
+        <div class="modal-content large">
+            <div class="mh">
+                <h3>批量新增預購商品</h3>
+                <button class="close-btn" onclick="closePreorderBatchModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="mb">
+                <div id="pb-blocks"></div>
+                <div class="pb-foot-bar">
+                    <button class="btn btn-secondary btn-sm" type="button" onclick="addPreorderBatchBlock()"><svg class="isvg"><use href="#i-plus"></use></svg> 新增系列</button>
+                    <span class="pb-stat" id="pb-stat"></span>
+                </div>
+            </div>
+            <div class="mf">
+                <button class="btn btn-secondary" type="button" onclick="closePreorderBatchModal()">取消</button>
+                <button class="btn btn-primary" type="button" id="pb-save-btn" onclick="savePreorderBatchRows(this)">全部新增</button>
             </div>
         </div>
     </div>
@@ -11141,6 +11189,407 @@
                 }
             } finally {
                 if (button) button.disabled = false;
+            }
+        }
+
+        // ===== 批量新增預購商品：多系列區塊（後台統一元件改版 第③段之四）
+        //       跟上面「批量新增系列」同一套設計思路：圖片上傳狀態集中在
+        //       一個物件（preorderBatchImageState，key 是商品列的 rowId——
+        //       拖圖落在某個系列區塊裡建立「商品列」，是商品列各自上傳，
+        //       不是區塊本身有圖），其他欄位的值不存一份額外的 JS 資料，
+        //       送出時直接從 DOM 讀，不是另外發明一套跟既有批量工具不一樣
+        //       的資料流。跟現貨/預購共用的 productBatchModal 完全分開，
+        //       不影響現貨的批量新增流程。 =====
+        let preorderBatchImageState = {};
+        let preorderBatchBlockSeq = 0;
+
+        function openPreorderBatchModal() {
+            document.getElementById('pb-blocks').innerHTML = '';
+            preorderBatchImageState = {};
+            preorderBatchBlockSeq = 0;
+            addPreorderBatchBlock();
+            document.getElementById('preorderBatchModal').classList.add('active');
+        }
+
+        async function closePreorderBatchModal() {
+            document.getElementById('preorderBatchModal').classList.remove('active');
+            const pendingPublicIds = Object.values(preorderBatchImageState).map(state => state.pendingPublicId).filter(Boolean);
+            preorderBatchImageState = {};
+            if (pendingPublicIds.length) await cleanupScheduleImages(pendingPublicIds);
+        }
+
+        function preorderBatchSeriesInfoHtml(seriesId) {
+            const series = preorderSeriesList.find(item => String(item.id) === String(seriesId));
+            if (!series) return '請先選擇系列';
+            const discount = series.discountRate != null ? series.discountRate : '未設定';
+            return `收單時間：${escapeHtml(formatSeriesDeadlineForList(series.deadline))}<br>日本出貨：${escapeHtml(series.japanShipDisplay || '未定')}<br>折數：${escapeHtml(String(discount))}`;
+        }
+
+        function preorderBatchDiscountRateForBlock(blockId) {
+            const select = document.querySelector(`.pb-block[data-block-id="${blockId}"] .pb-series-select`);
+            const series = preorderSeriesList.find(item => String(item.id) === String(select?.value || ''));
+            return series?.discountRate;
+        }
+
+        function addPreorderBatchBlock() {
+            preorderBatchBlockSeq += 1;
+            const blockId = `pbk${Date.now()}${preorderBatchBlockSeq}`;
+            const block = document.createElement('div');
+            block.className = 'pb-block';
+            block.dataset.blockId = blockId;
+            block.innerHTML = `
+                <div class="pb-block-grid">
+                    <div class="pb-col-left">
+                        <div class="field">
+                            <label class="lbl">系列</label>
+                            <select class="ctl pb-series-select" onchange="updatePreorderBatchSeriesInfo('${blockId}')">
+                                <option value="">請選擇系列</option>
+                                ${preorderSeriesList.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="pb-series-info" id="pb-series-info-${blockId}">請先選擇系列</div>
+                        <div class="field">
+                            <label class="lbl">匯率</label>
+                            <input type="number" class="ctl w-s pb-exchange-rate" min="0" step="0.0001" oninput="updatePreorderBatchCostPreview('${blockId}')">
+                        </div>
+                    </div>
+                    <div class="pb-col-mid">
+                        <input type="file" id="pb-file-${blockId}" multiple accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handlePreorderBatchFiles('${blockId}', this.files); this.value='';">
+                        <div class="drop pb-drop" id="pb-drop-${blockId}" onclick="document.getElementById('pb-file-${blockId}')?.click()" ondragover="handlePreorderBatchDragOver(event, this)" ondragleave="handlePreorderBatchDragLeave(event, this)" ondrop="handlePreorderBatchDrop(event, '${blockId}', this)">
+                            <span>拖放圖片到這裡，或點擊選擇</span>
+                            <span class="hint2">1 張圖＝1 個商品，檔名當預設名稱，最多 30 張</span>
+                        </div>
+                    </div>
+                    <div class="pb-col-right">
+                        <div class="field"><label class="lbl">初始價格（日圓）</label><input type="number" class="ctl w-s" id="pb-apply-jpy-${blockId}"></div>
+                        <div class="field"><label class="lbl">定價（台幣）</label><input type="number" class="ctl w-s" id="pb-apply-price-${blockId}"></div>
+                        <button class="btn btn-secondary btn-sm" type="button" onclick="applyPreorderBatchBlockFields('${blockId}')">套用到全部商品</button>
+                        <div class="pb-cost-preview" id="pb-cost-preview-${blockId}">成本價預覽：—</div>
+                    </div>
+                    <div class="pb-col-actions">
+                        <button class="ibtn trash" type="button" title="刪除這個系列區塊" aria-label="刪除" onclick="removePreorderBatchBlock('${blockId}')"><svg class="isvg"><use href="#i-trash"></use></svg></button>
+                        <button class="ibtn expand open" type="button" title="收合/展開" aria-label="展開" onclick="togglePreorderBatchBlockExpand('${blockId}')"><svg class="isvg"><use href="#i-chev"></use></svg></button>
+                    </div>
+                </div>
+                <div class="pb-rows-wrap" id="pb-rows-wrap-${blockId}">
+                    <table class="pb-rows-table">
+                        <thead><tr><th style="width:52px;">圖片</th><th>名稱</th><th style="width:100px;">初始價格</th><th style="width:100px;">成本價</th><th style="width:100px;">定價</th><th style="width:80px;">限購</th><th>描述</th><th style="width:40px;"></th></tr></thead>
+                        <tbody id="pb-rows-${blockId}"></tbody>
+                    </table>
+                </div>
+            `;
+            document.getElementById('pb-blocks').appendChild(block);
+            updatePreorderBatchBlockTrashState();
+            updatePreorderBatchStat();
+            return blockId;
+        }
+
+        function updatePreorderBatchBlockTrashState() {
+            const blocks = Array.from(document.querySelectorAll('.pb-block'));
+            blocks.forEach(block => {
+                const trashBtn = block.querySelector('.pb-col-actions .ibtn.trash');
+                if (trashBtn) trashBtn.disabled = blocks.length <= 1;
+            });
+        }
+
+        async function removePreorderBatchBlock(blockId) {
+            const blocks = document.querySelectorAll('.pb-block');
+            if (blocks.length <= 1) return showToast('至少要留一個系列區塊', 'error');
+            const block = document.querySelector(`.pb-block[data-block-id="${blockId}"]`);
+            if (!block) return;
+            const rowIds = Array.from(block.querySelectorAll('.pb-row')).map(row => row.dataset.rowId);
+            const pendingPublicIds = rowIds.map(rowId => preorderBatchImageState[rowId]?.pendingPublicId).filter(Boolean);
+            rowIds.forEach(rowId => delete preorderBatchImageState[rowId]);
+            block.remove();
+            updatePreorderBatchBlockTrashState();
+            updatePreorderBatchStat();
+            if (pendingPublicIds.length) await cleanupScheduleImages(pendingPublicIds);
+        }
+
+        function togglePreorderBatchBlockExpand(blockId) {
+            const btn = document.querySelector(`.pb-block[data-block-id="${blockId}"] .pb-col-actions .ibtn.expand`);
+            const wrap = document.getElementById(`pb-rows-wrap-${blockId}`);
+            if (!btn || !wrap) return;
+            const open = btn.classList.toggle('open');
+            wrap.style.display = open ? 'block' : 'none';
+        }
+
+        function updatePreorderBatchSeriesInfo(blockId) {
+            const select = document.querySelector(`.pb-block[data-block-id="${blockId}"] .pb-series-select`);
+            const infoEl = document.getElementById(`pb-series-info-${blockId}`);
+            if (infoEl) infoEl.innerHTML = preorderBatchSeriesInfoHtml(select?.value || '');
+            updatePreorderBatchCostPreview(blockId);
+        }
+
+        function updatePreorderBatchCostPreview(blockId) {
+            const previewEl = document.getElementById(`pb-cost-preview-${blockId}`);
+            if (!previewEl) return;
+            const rate = document.querySelector(`.pb-block[data-block-id="${blockId}"] .pb-exchange-rate`)?.value;
+            const jpy = document.getElementById(`pb-apply-jpy-${blockId}`)?.value;
+            const discount = preorderBatchDiscountRateForBlock(blockId);
+            const cost = computePreorderCost(jpy, rate, discount);
+            previewEl.textContent = `成本價預覽：${cost != null ? 'NT$ ' + Math.round(cost).toLocaleString() : '—'}`;
+        }
+
+        function applyPreorderBatchBlockFields(blockId) {
+            const jpy = document.getElementById(`pb-apply-jpy-${blockId}`)?.value || '';
+            const price = document.getElementById(`pb-apply-price-${blockId}`)?.value || '';
+            const rate = document.querySelector(`.pb-block[data-block-id="${blockId}"] .pb-exchange-rate`)?.value || '';
+            const discount = preorderBatchDiscountRateForBlock(blockId);
+            const cost = computePreorderCost(jpy, rate, discount);
+            const rows = document.querySelectorAll(`#pb-rows-${blockId} .pb-row`);
+            if (!rows.length) return showToast('這個系列區塊還沒有商品（先拖圖片進去）', 'error');
+            rows.forEach(row => {
+                if (jpy) row.querySelector('.pb-row-jpy').value = jpy;
+                if (price) row.querySelector('.pb-row-price').value = price;
+                if (cost != null) row.querySelector('.pb-row-cost').value = Math.round(cost);
+            });
+            showToast('已套用到這個系列的全部商品', 'success');
+        }
+
+        function renderPreorderBatchRowHtml(rowId, nameGuess) {
+            return `
+                <tr class="pb-row" data-row-id="${rowId}">
+                    <td>
+                        <div class="pb-thumb-empty" id="pb-thumb-${rowId}" onclick="document.getElementById('pb-row-file-${rowId}')?.click()"><i class="fa-regular fa-image"></i></div>
+                        <input type="file" id="pb-row-file-${rowId}" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handlePreorderBatchRowFile('${rowId}', this.files); this.value='';">
+                    </td>
+                    <td><input type="text" class="ctl pb-row-name" value="${escapeHtml(nameGuess || '')}" placeholder="商品名稱"></td>
+                    <td><input type="number" class="ctl pb-row-jpy" min="0" oninput="updatePreorderBatchRowCost('${rowId}')"></td>
+                    <td><input type="number" class="ctl pb-row-cost" min="0" placeholder="自動算"></td>
+                    <td><input type="number" class="ctl pb-row-price" min="0"></td>
+                    <td><input type="number" class="ctl pb-row-limit" min="1" step="1" placeholder="不限"></td>
+                    <td><input type="text" class="ctl pb-row-desc" placeholder="描述（選填）"></td>
+                    <td><button type="button" class="ibtn trash" title="刪除這個商品" aria-label="刪除" onclick="removePreorderBatchRow('${rowId}')"><svg class="isvg"><use href="#i-trash"></use></svg></button></td>
+                </tr>
+            `;
+        }
+
+        function preorderBatchRowBlockId(rowId) {
+            return document.querySelector(`.pb-row[data-row-id="${rowId}"]`)?.closest('.pb-block')?.dataset.blockId || '';
+        }
+
+        function updatePreorderBatchRowCost(rowId) {
+            const row = document.querySelector(`.pb-row[data-row-id="${rowId}"]`);
+            const blockId = preorderBatchRowBlockId(rowId);
+            if (!row || !blockId) return;
+            const jpy = row.querySelector('.pb-row-jpy')?.value;
+            const rate = document.querySelector(`.pb-block[data-block-id="${blockId}"] .pb-exchange-rate`)?.value;
+            const discount = preorderBatchDiscountRateForBlock(blockId);
+            const cost = computePreorderCost(jpy, rate, discount);
+            const costInput = row.querySelector('.pb-row-cost');
+            if (costInput && cost != null) costInput.value = Math.round(cost);
+        }
+
+        function addPreorderBatchRow(blockId, nameGuess) {
+            const rowId = `pbr${Date.now()}${Math.floor(Math.random() * 10000)}`;
+            const tbody = document.getElementById(`pb-rows-${blockId}`);
+            if (!tbody) return rowId;
+            tbody.insertAdjacentHTML('beforeend', renderPreorderBatchRowHtml(rowId, nameGuess));
+            updatePreorderBatchStat();
+            return rowId;
+        }
+
+        async function removePreorderBatchRow(rowId) {
+            const row = document.querySelector(`.pb-row[data-row-id="${rowId}"]`);
+            if (!row) return;
+            const pendingPublicId = preorderBatchImageState[rowId]?.pendingPublicId;
+            delete preorderBatchImageState[rowId];
+            row.remove();
+            updatePreorderBatchStat();
+            if (pendingPublicId) await cleanupScheduleImages([pendingPublicId]);
+        }
+
+        function renderPreorderBatchThumb(rowId) {
+            const thumb = document.getElementById(`pb-thumb-${rowId}`);
+            if (!thumb) return;
+            const state = preorderBatchImageState[rowId];
+            if (state?.uploading) {
+                thumb.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+            } else if (state?.error) {
+                thumb.innerHTML = `<span onclick="event.stopPropagation(); retryPreorderBatchRowUpload('${rowId}')" title="${escapeHtml(state.error)}，點擊重試" style="color:var(--bad-fg);"><i class="fa-solid fa-triangle-exclamation"></i></span>`;
+            } else if (state?.currentUrl) {
+                thumb.innerHTML = `<img src="${state.currentUrl}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">`;
+            } else {
+                thumb.innerHTML = '<i class="fa-regular fa-image"></i>';
+            }
+        }
+
+        async function handlePreorderBatchRowFile(rowId, fileList) {
+            const file = Array.from(fileList || []).find(item => /^image\/(jpeg|png|webp)$/i.test(item.type));
+            if (!file) return showToast('請選擇 JPG、PNG 或 WebP 圖片', 'error');
+            await uploadPreorderBatchRowImage(rowId, file);
+        }
+
+        // 每個商品列各自上傳，不共用全站的 showLoading()/hideLoading() 全頁
+        // 遮罩——理由跟批量新增系列那邊一樣：很多列各自獨立上傳，蓋一整頁
+        // 的載入動畫會讓使用者以為整批都卡住。
+        async function uploadPreorderBatchRowImage(rowId, file) {
+            const previousPendingPublicId = preorderBatchImageState[rowId]?.pendingPublicId;
+            preorderBatchImageState[rowId] = { ...(preorderBatchImageState[rowId] || {}), uploading: true, error: null, file };
+            renderPreorderBatchThumb(rowId);
+            const formData = new FormData();
+            formData.append('productId', `preorder-batch-${rowId}`);
+            formData.append('files', file);
+            try {
+                const response = await fetch(PRODUCT_UPLOAD_API_URL, { method: 'POST', body: formData });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(result.error || '圖片上傳失敗');
+                const uploaded = (result.images || [])[0];
+                const url = normalizeProductImageUrl(uploaded?.secure_url || uploaded?.url || '');
+                const publicId = String(uploaded?.public_id || uploaded?.publicId || '').trim();
+                if (!url || !publicId) throw new Error('Cloudinary 未回傳完整圖片資料');
+                preorderBatchImageState[rowId] = { currentUrl: url, pendingPublicId: publicId, uploading: false, error: null, file: null };
+                renderPreorderBatchThumb(rowId);
+                if (previousPendingPublicId && previousPendingPublicId !== publicId) {
+                    await cleanupScheduleImages([previousPendingPublicId], '新圖片已上傳，但前一張暫存圖片清理失敗');
+                }
+            } catch (error) {
+                console.error('Preorder batch row image upload failed:', error);
+                preorderBatchImageState[rowId] = { ...(preorderBatchImageState[rowId] || {}), uploading: false, error: error?.message || '上傳失敗' };
+                renderPreorderBatchThumb(rowId);
+            }
+        }
+
+        function retryPreorderBatchRowUpload(rowId) {
+            const file = preorderBatchImageState[rowId]?.file;
+            if (!file) return showToast('找不到原始檔案，請重新選擇圖片', 'error');
+            uploadPreorderBatchRowImage(rowId, file);
+        }
+
+        function handlePreorderBatchDragOver(event, el) { event.preventDefault(); el.classList.add('drag-over'); }
+        function handlePreorderBatchDragLeave(event, el) { el.classList.remove('drag-over'); }
+        function handlePreorderBatchDrop(event, blockId, el) {
+            event.preventDefault();
+            el.classList.remove('drag-over');
+            const files = event.dataTransfer && event.dataTransfer.files;
+            if (files && files.length) handlePreorderBatchFiles(blockId, files);
+        }
+
+        // 一次拖進／選取多張圖片：這個系列區塊裡 1 張圖＝1 個新商品列（跟
+        // 批量新增系列那邊「拖多圖自動拆列」是同一個邏輯，差別是這裡每次
+        // 都是新增列，不像系列那邊會先接去用現有的空白列——因為這個區塊
+        // 一開始就是 0 列，不會有「用不到的空列」這種情況）。單個區塊
+        // 最多 30 個商品。
+        function handlePreorderBatchFiles(blockId, fileList) {
+            const files = Array.from(fileList || []);
+            const validFiles = files.filter(file => /^image\/(jpeg|png|webp)$/i.test(file.type));
+            const invalidCount = files.length - validFiles.length;
+            if (!validFiles.length) {
+                if (invalidCount > 0) showToast('請選擇 JPG、PNG 或 WebP 圖片', 'error');
+                return;
+            }
+            const existingRowCount = document.querySelectorAll(`#pb-rows-${blockId} .pb-row`).length;
+            const availableSlots = Math.max(0, 30 - existingRowCount);
+            const filesToUse = validFiles.slice(0, availableSlots);
+            const overflowCount = validFiles.length - filesToUse.length;
+            filesToUse.forEach(file => {
+                const nameGuess = file.name.replace(/\.[^.]+$/, '');
+                const rowId = addPreorderBatchRow(blockId, nameGuess);
+                uploadPreorderBatchRowImage(rowId, file);
+            });
+            const notices = [];
+            if (invalidCount > 0) notices.push(`${invalidCount} 個檔案不是圖片，已略過`);
+            if (overflowCount > 0) notices.push(`這個系列一次最多 30 個商品，多的 ${overflowCount} 張沒有加入`);
+            if (notices.length) showToast(notices.join('；'), 'error');
+        }
+
+        function updatePreorderBatchStat() {
+            const el = document.getElementById('pb-stat');
+            if (!el) return;
+            const blockCount = document.querySelectorAll('.pb-block').length;
+            const rowCount = document.querySelectorAll('.pb-row').length;
+            el.textContent = `共 ${blockCount} 個系列、${rowCount} 個商品`;
+        }
+
+        // 全部新增：沿用既有「批量新增商品」(saveProductBatchRows) 同一套
+        // 存檔路線——樂觀更新本機列表、呼叫既有的批次 API
+        // /api/backend/products/preorder/batch（syncProductsToBackend），
+        // 不是重新發明一套存檔流程。每個商品列用
+        // normalizeProductVariants() 轉成規格陣列，跟「批量新增商品」
+        // 既有預購分支做法一致。
+        async function savePreorderBatchRows(button) {
+            const saveKey = 'preorder-batch-products';
+            if (productSaveInProgress[saveKey]) return;
+            productSaveInProgress[saveKey] = true;
+            setSavingButton(button, true);
+            const previousPreorderProducts = [...preorderProducts];
+            try {
+                const blocks = Array.from(document.querySelectorAll('.pb-block'));
+                const newProducts = [];
+                for (const block of blocks) {
+                    const blockId = block.dataset.blockId;
+                    const seriesId = block.querySelector('.pb-series-select')?.value || '';
+                    const rows = Array.from(block.querySelectorAll('.pb-row'));
+                    for (const row of rows) {
+                        const rowId = row.dataset.rowId;
+                        const name = row.querySelector('.pb-row-name')?.value.trim() || '';
+                        if (!name) continue;
+                        if (!seriesId) return showToast(`「${name}」所屬的系列區塊還沒選系列`, 'error');
+                        if (preorderBatchImageState[rowId]?.uploading) return showToast(`「${name}」的圖片還在上傳中，請稍後再試`, 'error');
+
+                        const jpyRaw = row.querySelector('.pb-row-jpy')?.value || '';
+                        const costRaw = row.querySelector('.pb-row-cost')?.value || '';
+                        const priceRaw = row.querySelector('.pb-row-price')?.value || '';
+                        const limitRaw = row.querySelector('.pb-row-limit')?.value || '';
+                        const rateRaw = block.querySelector('.pb-exchange-rate')?.value || '';
+                        const imageUrl = preorderBatchImageState[rowId]?.currentUrl || '';
+                        const productId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+                        const product = {
+                            id: productId,
+                            name,
+                            description: row.querySelector('.pb-row-desc')?.value.trim() || '',
+                            costPrice: Number(costRaw || 0),
+                            listPrice: Number(priceRaw || 0),
+                            quota: 0,
+                            active: true,
+                            tagIds: [],
+                            seriesId,
+                            originalPriceJpy: jpyRaw ? Number(jpyRaw) : null,
+                            exchangeRateAtSave: rateRaw ? Number(rateRaw) : null,
+                            preorderLimitQuantity: limitRaw.trim() ? Math.max(1, Math.floor(Number(limitRaw))) : null,
+                            // 這條新流程沒有「總名額」輸入欄位，只有「限購」
+                            // ——送 unlimitedQuota=true 讓後端直接存
+                            // preorder_quota=null（不限名額），不要讓
+                            // normalizeProductVariants() 算出來的預設
+                            // quantity=0 被當成「0 件可登記」存進去。
+                            unlimitedQuota: true,
+                        };
+                        const productWithImages = applyProductImages(product, imageUrl ? [{ url: imageUrl, isPrimary: true }] : []);
+                        productWithImages.variants = normalizeProductVariants(productWithImages, 'preorder');
+                        newProducts.push(productWithImages);
+                        // 這個商品列的圖片已經要存進新商品了，不再是「可以
+                        // 清掉的暫存圖片」——跟批量新增系列那邊成功送出後
+                        // delete seriesBatchImageState[rowId] 是同一個理由，
+                        // 避免之後關視窗時被 closePreorderBatchModal() 當成
+                        // 沒用到的暫存圖片清掉。
+                        delete preorderBatchImageState[rowId];
+                    }
+                }
+                if (!newProducts.length) return showToast('請至少新增一個商品（拖圖片進系列區塊）', 'error');
+
+                preorderProducts = [...newProducts, ...preorderProducts];
+                renderProductRows('preorder');
+                closePreorderBatchModal();
+                persistProductManagement();
+                const results = await syncProductsToBackend('preorder', newProducts);
+                if (!results) throw new Error('後端商品資料沒有回傳成功');
+                const failed = results.filter(r => !r.ok);
+                if (failed.length) {
+                    const failedIds = failed.map(r => r.legacyId);
+                    const failedNames = newProducts.filter(p => failedIds.some(id => sameId(id, p.id))).map(p => p.name).join('、');
+                    throw new Error(`部分商品儲存失敗：${failedNames || '未知商品'}，整批已復原，請修正後重新送出`);
+                }
+                showToast(`已成功新增 ${newProducts.length} 個預購商品`, 'success');
+            } catch (error) {
+                console.error(error);
+                preorderProducts = previousPreorderProducts;
+                persistProductManagement();
+                renderProductRows('preorder');
+                showToast(error?.message || '商品儲存失敗，請稍後再試', 'error');
+            } finally {
+                productSaveInProgress[saveKey] = false;
+                setSavingButton(button, false);
             }
         }
 
