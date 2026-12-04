@@ -1508,6 +1508,28 @@
             .series-batch-row { grid-template-columns: 56px 1fr 36px; }
             .series-batch-row .series-ip-chip-row, .series-batch-row .series-batch-sort { grid-column: 1 / -1; }
         }
+        /* 預購系列管理新增欄位（收單時間/日本出貨/預購類型/折扣）這輪
+           加的樣式——預購類型用跟許願清單「一般/簡約」切換同一套扁平
+           膠囊按鈕視覺；批次新增每一列的額外欄位放在原本 5 欄 grid 下方
+           獨立一行，一律 flex-wrap，不佔用既有的欄位配置。 */
+        .series-type-toggle { display: inline-flex; border: 1px solid var(--border-color); border-radius: 0.625rem; overflow: hidden; background: var(--surface-color); }
+        .series-type-toggle button { border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: 0.78rem; padding: 0.35rem 0.75rem; cursor: pointer; }
+        .series-type-toggle button.active { background: var(--primary-color); color: #fff; font-weight: 700; }
+        .series-image-dropzone.drag-over { outline: 2px dashed var(--primary-color); outline-offset: 2px; }
+        .series-batch-row { flex-wrap: wrap; }
+        .series-batch-extra-fields { grid-column: 1 / -1; display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: flex-end; border-top: 1px dashed var(--border-color); padding-top: 0.6rem; margin-top: 0.3rem; }
+        .series-batch-extra-fields .sb-field-group { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+        .series-batch-extra-fields .sb-field-group label { font-size: 0.68rem; color: var(--text-muted); font-weight: 700; }
+        .series-batch-extra-fields select, .series-batch-extra-fields input { font-size: 0.78rem; padding: 0.3rem 0.4rem; border: 1px solid var(--border-color); border-radius: 0.4rem; background: var(--surface-color); color: inherit; }
+        .series-batch-type-toggle { display: inline-flex; border: 1px solid var(--border-color); border-radius: 0.5rem; overflow: hidden; }
+        .series-batch-type-toggle button { border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: 0.72rem; padding: 0.3rem 0.5rem; cursor: pointer; }
+        .series-batch-type-toggle button.active { background: var(--primary-color); color: #fff; font-weight: 700; }
+        .series-batch-apply-all { border: 1px dashed var(--border-color); border-radius: 0.7rem; padding: 0.7rem; margin-bottom: 0.75rem; display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: flex-end; background: var(--surface-color); }
+        .series-batch-dropzone { border: 2px dashed #f3a8d0; border-radius: 0.8rem; padding: 1.1rem; text-align: center; color: #d6549a; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.75rem; cursor: pointer; background: #fdf2f8; }
+        .series-batch-dropzone.drag-over { background: #fbd9ec; outline: 2px solid #d6549a; outline-offset: 2px; }
+        .series-batch-thumb { position: relative; }
+        .series-batch-thumb .sb-thumb-status { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(255,255,255,0.85); font-size: 0.65rem; color: var(--text-muted); }
+        .series-batch-thumb .sb-thumb-status.error { color: var(--danger-hover); cursor: pointer; }
 
         /* 後台輸入框/按鈕/膠囊按鈕形狀統一——標準樣板是「新增系列」視窗
            目前實際用的 .form-group input（border 1px #cbd5e1、radius
@@ -3660,10 +3682,17 @@
                         <button class="btn btn-primary" type="button" onclick="openSeriesModal()"><i class="fa-solid fa-plus"></i><span class="btn-label"> 新增</span></button>
                     </div>
                 </div>
+                <div class="filter-bar">
+                    <select id="preorder-series-type-filter" aria-label="預購類型" onchange="renderPreorderSeriesList()">
+                        <option value="">全部類型</option>
+                        <option value="short_term">近期預購</option>
+                        <option value="long_term">長期預購</option>
+                    </select>
+                </div>
                 <div class="table-wrapper">
                     <table class="mobile-card-table">
                         <thead>
-                            <tr><th style="width:90px;">主圖</th><th>名稱</th><th>底下商品數</th><th style="width:100px;">排序</th><th style="width:140px;">操作</th></tr>
+                            <tr><th style="width:90px;">主圖</th><th>名稱</th><th style="width:90px;">類型</th><th>底下商品數</th><th style="width:100px;">排序</th><th style="width:140px;">操作</th></tr>
                         </thead>
                         <tbody id="preorder-series-tbody"></tbody>
                     </table>
@@ -5414,11 +5443,12 @@
                 <div class="series-form-row">
                     <div class="series-image-col">
                         <input type="file" id="series-image-file" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleSeriesImageFile(this.files); this.value='';">
-                        <div id="series-image-preview" class="series-image-box"></div>
+                        <div id="series-image-preview" class="series-image-box series-image-dropzone" ondragover="handleSeriesImageDragOver(event, this)" ondragleave="handleSeriesImageDragLeave(event, this)" ondrop="handleSeriesImageDrop(event, this)"></div>
                         <div class="series-image-actions">
                             <button class="btn btn-secondary btn-sm" type="button" onclick="document.getElementById('series-image-file')?.click()"><i class="fa-solid fa-cloud-arrow-up"></i> 上傳圖片</button>
                             <button class="btn btn-sm btn-danger" type="button" id="series-image-remove" onclick="removeSeriesImage()" style="display:none;"><i class="fa-solid fa-trash"></i> 移除圖片</button>
                         </div>
+                        <p style="margin:0.3rem 0 0;font-size:0.68rem;color:#94a3b8;">可直接把圖片拖到上面方框</p>
                     </div>
                     <div class="series-fields-col">
                         <div class="form-group">
@@ -5434,6 +5464,36 @@
                             <input type="number" id="series-sort-order" value="0">
                         </div>
                     </div>
+                </div>
+                <hr class="product-edit-divider">
+                <div class="form-group">
+                    <label>收單時間（到小時，台北時間）</label>
+                    <input type="datetime-local" id="series-deadline" style="max-width:240px;">
+                </div>
+                <div class="form-group">
+                    <label>日本出貨時間（可留空）</label>
+                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                        <select id="series-japan-year" style="max-width:110px;"><option value="">年</option></select>
+                        <select id="series-japan-month" style="max-width:90px;"><option value="">月</option></select>
+                        <select id="series-japan-period" style="max-width:100px;">
+                            <option value="">旬</option>
+                            <option value="early">上旬</option>
+                            <option value="mid">中旬</option>
+                            <option value="late">下旬</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>預購類型</label>
+                    <div class="series-type-toggle" role="group" aria-label="預購類型">
+                        <button type="button" id="series-type-short-btn" class="active" onclick="setSeriesPreorderType('short_term')">近期預購</button>
+                        <button type="button" id="series-type-long-btn" onclick="setSeriesPreorderType('long_term')">長期預購</button>
+                    </div>
+                    <input type="hidden" id="series-preorder-type" value="short_term">
+                </div>
+                <div class="form-group" style="max-width:160px;">
+                    <label>折扣％（只有後台看得到，留空＝無折扣）</label>
+                    <input type="number" id="series-discount-percent" min="0" max="100" step="1" placeholder="例如 10">
                 </div>
             </div>
             <div class="modal-footer">
@@ -5452,6 +5512,37 @@
                 <button class="close-btn" type="button" onclick="closeSeriesBatchModal()"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="modal-body">
+                <input type="file" id="series-batch-dropzone-file" accept="image/jpeg,image/png,image/webp" multiple style="display:none;" onchange="handleSeriesBatchMultiFiles(this.files); this.value='';">
+                <div class="series-batch-dropzone" id="series-batch-dropzone" onclick="document.getElementById('series-batch-dropzone-file')?.click()" ondragover="handleSeriesBatchDropzoneDragOver(event)" ondragleave="handleSeriesBatchDropzoneDragLeave(event)" ondrop="handleSeriesBatchDropzoneDrop(event)">
+                    <i class="fa-solid fa-images"></i> 把圖片拖到這裡，一張圖片會建立一個系列（也可以點這裡選檔，一次最多 30 張）
+                </div>
+                <div class="series-batch-apply-all">
+                    <div class="sb-field-group">
+                        <label>收單時間</label>
+                        <input type="datetime-local" id="series-batch-apply-deadline">
+                    </div>
+                    <div class="sb-field-group">
+                        <label>日本出貨</label>
+                        <div style="display:flex;gap:0.3rem;">
+                            <select id="series-batch-apply-japan-year"><option value="">年</option></select>
+                            <select id="series-batch-apply-japan-month"><option value="">月</option></select>
+                            <select id="series-batch-apply-japan-period"><option value="">旬</option></select>
+                        </div>
+                    </div>
+                    <div class="sb-field-group">
+                        <label>預購類型</label>
+                        <div class="series-batch-type-toggle" role="group" aria-label="套用到全部的預購類型">
+                            <button type="button" id="series-batch-apply-type-short-btn" class="active" onclick="setSeriesBatchApplyType('short_term')">近期</button>
+                            <button type="button" id="series-batch-apply-type-long-btn" onclick="setSeriesBatchApplyType('long_term')">長期</button>
+                        </div>
+                        <input type="hidden" id="series-batch-apply-type" value="short_term">
+                    </div>
+                    <div class="sb-field-group" style="max-width:100px;">
+                        <label>折扣％</label>
+                        <input type="number" id="series-batch-apply-discount" min="0" max="100" step="1">
+                    </div>
+                    <button class="btn btn-secondary btn-sm" type="button" onclick="applySeriesBatchFieldsToAllRows()">套用到全部列</button>
+                </div>
                 <div class="dynamic-header" style="grid-template-columns:64px 1.4fr 1.6fr 90px 36px;">
                     <span>主圖</span>
                     <span>系列名稱</span>
@@ -8651,19 +8742,35 @@
             return `${type === 'preorder' ? '' : htmlForType('ip', 'IP')}${htmlForType('category', '商品類別')}`;
         }
 
+        // 商品編輯表單的「結單時間」這次改成唯讀，一律跟隨所屬系列——
+        // 這兩支負責把系列的 deadline（datetime-local 相容字串，跟商品
+        // 倒數顯示同一個 .replace('T',' ') 慣例）轉成給使用者看的文字，
+        // 系列下拉選單 onchange 時即時更新，不用重新整理頁面。
+        function productSeriesDeadlineDisplayText(seriesId) {
+            const series = preorderSeriesList.find(row => String(row.id) === String(seriesId || ''));
+            if (!series) return '請先選擇系列';
+            if (!series.deadline) return '（這個系列還沒設定收單時間）';
+            return series.deadline.replace('T', ' ');
+        }
+        function updateProductSeriesDeadlineDisplay(type, id) {
+            const seriesId = document.getElementById(`${type}-edit-series-${id}`)?.value || '';
+            const el = document.getElementById(`${type}-edit-deadline-display-${id}`);
+            if (el) el.textContent = productSeriesDeadlineDisplayText(seriesId);
+        }
+
         function productEditRow(product, type) {
             const statusCell = productStatusSelectHtml(type, product, 'edit');
             const productId = quoteJs(product.id);
             const colSpan = type === 'preorder' ? 12 : 11;
             const deadlineFieldHtml = type === 'preorder' ? `
                 <div class="tag-group-inline" style="margin-bottom:0.9rem;flex-wrap:wrap;">
-                    <span class="tag-group-inline-label">結單倒數：</span>
-                    <input class="product-edit-field" type="datetime-local" id="${type}-edit-deadline-${product.id}" value="${escapeHtml(product.deadline || '')}" style="max-width:220px;">
                     <span class="tag-group-inline-label">所屬系列：</span>
-                    <select class="product-edit-field" id="${type}-edit-series-${product.id}" style="max-width:220px;">
+                    <select class="product-edit-field" id="${type}-edit-series-${product.id}" style="max-width:220px;" onchange="updateProductSeriesDeadlineDisplay('${type}', ${productId})">
                         <option value="">請選擇系列</option>
                         ${preorderSeriesList.map(series => `<option value="${escapeHtml(series.id)}" ${String(product.seriesId || '') === String(series.id) ? 'selected' : ''}>${escapeHtml(series.name)}</option>`).join('')}
                     </select>
+                    <span class="tag-group-inline-label">結單時間：</span>
+                    <span id="${type}-edit-deadline-display-${product.id}" style="font-size:0.82rem;color:var(--text-muted);">${escapeHtml(productSeriesDeadlineDisplayText(product.seriesId))}</span>
                     <span class="tag-group-inline-label">預計到貨日期：</span>
                     <input class="product-edit-field" type="date" id="${type}-edit-arrival-${product.id}" value="${escapeHtml(product.estimatedArrivalDate || '')}" style="max-width:160px;">
                     <span class="tag-group-inline-label">限購數量（LINE 預購視窗，留空＝不限）：</span>
@@ -8834,7 +8941,10 @@
                 if (type === 'stock') updated.quantity = totalQty;
                 else {
                     updated.quota = totalQty;
-                    updated.deadline = document.getElementById(`${type}-edit-deadline-${id}`)?.value || '';
+                    // 截止時間不再由商品編輯表單自己送——一律跟隨所屬系列
+                    // （伺服器端 saveBackendProduct 會自己查系列目前的
+                    // deadline 寫入，不信任這裡傳的任何值），所以這裡故意
+                    // 不設 updated.deadline。
                     updated.seriesId = document.getElementById(`${type}-edit-series-${id}`)?.value || '';
                     updated.estimatedArrivalDate = document.getElementById(`${type}-edit-arrival-${id}`)?.value || '';
                     const limitRaw = document.getElementById(`${type}-edit-preorder-limit-${id}`)?.value || '';
@@ -9506,17 +9616,24 @@
         // ===== 預購系列管理：列表/新增/編輯/刪除（取代舊的 preorder-link-
         //       batches.ts KV 對照表，是一張真正的表 product_series）=====
 
+        const PREORDER_SERIES_TYPE_LABELS = { short_term: '近期預購', long_term: '長期預購' };
+
         function renderPreorderSeriesList() {
             const tbody = document.getElementById('preorder-series-tbody');
             if (!tbody) return;
-            if (!preorderSeriesList.length) {
-                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">尚無預購系列，請先新增</td></tr>';
+            const typeFilter = document.getElementById('preorder-series-type-filter')?.value || '';
+            const list = typeFilter ? preorderSeriesList.filter(series => (series.preorderType || 'short_term') === typeFilter) : preorderSeriesList;
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="empty-state">${preorderSeriesList.length ? '沒有符合篩選條件的系列' : '尚無預購系列，請先新增'}</td></tr>`;
                 return;
             }
-            tbody.innerHTML = preorderSeriesList.map(series => `
+            tbody.innerHTML = list.map(series => {
+                const typeLabel = PREORDER_SERIES_TYPE_LABELS[series.preorderType] || PREORDER_SERIES_TYPE_LABELS.short_term;
+                return `
                 <tr class="mobile-card-row">
                     <td data-mc="lead2">${productImageCell(series.coverImageUrl, series.name)}</td>
                     <td data-mc="line1"><strong>${escapeHtml(series.name)}</strong></td>
+                    <td data-mc="detail" data-mc-label="類型：">${escapeHtml(typeLabel)}</td>
                     <td data-mc="detail" data-mc-label="底下商品數：">${Number(series.productCount || 0)}</td>
                     <td data-mc="detail" data-mc-label="排序：">${Number(series.sortOrder || 0)}</td>
                     <td data-mc="detail" data-mc-label="">
@@ -9525,10 +9642,11 @@
                             <button class="btn btn-sm btn-action-delete" onclick="deleteSeries('${series.id}')"><i class="fa-solid fa-trash"></i></button>
                         </div>
                     </td>
-                    <td data-mc="line2" class="mc-new">底下商品 ${Number(series.productCount || 0)} 項</td>
+                    <td data-mc="line2" class="mc-new">${escapeHtml(typeLabel)}・底下商品 ${Number(series.productCount || 0)} 項</td>
                     <td data-mc="chevron" class="mc-new"><button type="button" class="mc-chev-btn" onclick="toggleMobileCardRow(this)" aria-label="展開"></button></td>
                 </tr>
-            `).join('');
+            `;
+            }).join('');
         }
 
         function resetSeriesImageEditState(imageUrl = '') {
@@ -9594,6 +9712,22 @@
             }
         }
 
+        // 系列主圖拖曳上傳——跟點擊上傳走同一支 handleSeriesImageFile，
+        // 單純多一種觸發方式。
+        function handleSeriesImageDragOver(event, el) {
+            event.preventDefault();
+            el.classList.add('drag-over');
+        }
+        function handleSeriesImageDragLeave(event, el) {
+            el.classList.remove('drag-over');
+        }
+        function handleSeriesImageDrop(event, el) {
+            event.preventDefault();
+            el.classList.remove('drag-over');
+            const files = event.dataTransfer && event.dataTransfer.files;
+            if (files && files.length) handleSeriesImageFile(files);
+        }
+
         async function removeSeriesImage() {
             const pendingPublicId = seriesImageEditState.pendingPublicId;
             seriesImageEditState.currentUrl = '';
@@ -9625,6 +9759,37 @@
             return Array.from(document.querySelectorAll(selector)).map(input => String(input.value));
         }
 
+        // 日本出貨年/月/旬下拉選項——年份動態算（今年到今年+3年），不要
+        // 寫死在 HTML 裡（不然每年都要手動改）。單筆跟批量新增都共用
+        // 這三支產生選項 HTML 的函式。
+        function seriesYearOptionsHtml(selected) {
+            const currentYear = new Date().getFullYear();
+            let html = '<option value="">年</option>';
+            for (let y = currentYear; y <= currentYear + 3; y++) {
+                html += `<option value="${y}" ${String(selected || '') === String(y) ? 'selected' : ''}>${y}</option>`;
+            }
+            return html;
+        }
+        function seriesMonthOptionsHtml(selected) {
+            let html = '<option value="">月</option>';
+            for (let m = 1; m <= 12; m++) {
+                html += `<option value="${m}" ${String(selected || '') === String(m) ? 'selected' : ''}>${m}</option>`;
+            }
+            return html;
+        }
+        function seriesPeriodOptionsHtml(selected) {
+            const periods = [['early', '上旬'], ['mid', '中旬'], ['late', '下旬']];
+            return '<option value="">旬</option>' + periods.map(([value, label]) => `<option value="${value}" ${selected === value ? 'selected' : ''}>${label}</option>`).join('');
+        }
+
+        function setSeriesPreorderType(type) {
+            const normalized = type === 'long_term' ? 'long_term' : 'short_term';
+            const hidden = document.getElementById('series-preorder-type');
+            if (hidden) hidden.value = normalized;
+            document.getElementById('series-type-short-btn')?.classList.toggle('active', normalized === 'short_term');
+            document.getElementById('series-type-long-btn')?.classList.toggle('active', normalized === 'long_term');
+        }
+
         function openSeriesModal(id = null) {
             const series = id ? preorderSeriesList.find(row => String(row.id) === String(id)) : null;
             document.getElementById('series-modal-title').innerText = id ? '編輯系列' : '新增系列';
@@ -9634,6 +9799,12 @@
             const ipTagsContainer = document.getElementById('series-ip-tags');
             if (ipTagsContainer) ipTagsContainer.innerHTML = seriesIpTagCheckboxesHtml(series?.ipTagIds || []);
             resetSeriesImageEditState(series?.coverImageUrl || '');
+            document.getElementById('series-deadline').value = series?.deadline || '';
+            document.getElementById('series-japan-year').innerHTML = seriesYearOptionsHtml(series?.japanShipYear);
+            document.getElementById('series-japan-month').innerHTML = seriesMonthOptionsHtml(series?.japanShipMonth);
+            document.getElementById('series-japan-period').innerHTML = seriesPeriodOptionsHtml(series?.japanShipPeriod || '');
+            setSeriesPreorderType(series?.preorderType);
+            document.getElementById('series-discount-percent').value = series?.discountPercent != null ? series.discountPercent : '';
             document.getElementById('seriesModal').classList.add('active');
         }
 
@@ -9653,10 +9824,19 @@
             if (button) button.disabled = true;
             try {
                 const ipTagIds = getCheckedSeriesIpTagIds();
+                const discountRaw = document.getElementById('series-discount-percent')?.value.trim() || '';
                 const response = await fetch('/api/backend/preorder-series', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ id: id || undefined, name, coverImageUrl: seriesImageEditState.currentUrl, sortOrder, ipTagIds })
+                    body: JSON.stringify({
+                        id: id || undefined, name, coverImageUrl: seriesImageEditState.currentUrl, sortOrder, ipTagIds,
+                        deadline: document.getElementById('series-deadline')?.value || '',
+                        japanShipYear: Number(document.getElementById('series-japan-year')?.value || '') || null,
+                        japanShipMonth: Number(document.getElementById('series-japan-month')?.value || '') || null,
+                        japanShipPeriod: document.getElementById('series-japan-period')?.value || null,
+                        preorderType: document.getElementById('series-preorder-type')?.value || 'short_term',
+                        discountPercent: discountRaw ? Number(discountRaw) : null
+                    })
                 });
                 const result = await response.json().catch(() => null);
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '系列儲存失敗。');
@@ -9687,6 +9867,12 @@
         function openSeriesBatchModal() {
             document.getElementById('series-batch-container').innerHTML = '';
             seriesBatchImageState = {};
+            document.getElementById('series-batch-apply-deadline').value = '';
+            document.getElementById('series-batch-apply-japan-year').innerHTML = seriesYearOptionsHtml('');
+            document.getElementById('series-batch-apply-japan-month').innerHTML = seriesMonthOptionsHtml('');
+            document.getElementById('series-batch-apply-japan-period').innerHTML = seriesPeriodOptionsHtml('');
+            setSeriesBatchApplyType('short_term');
+            document.getElementById('series-batch-apply-discount').value = '';
             addSeriesBatchRow();
             document.getElementById('seriesBatchModal').classList.add('active');
         }
@@ -9698,20 +9884,90 @@
             if (pendingPublicIds.length) await cleanupScheduleImages(pendingPublicIds);
         }
 
-        function addSeriesBatchRow() {
+        // prefill 可帶 { name }——拖曳多張圖片自動建立系列列時用，一般
+        // 「增加行數」按鈕不帶參數。回傳 rowId，拖曳那邊要用它接著觸發
+        // 這一列的上傳。
+        function addSeriesBatchRow(prefill) {
             const rowId = `s${Date.now()}${Math.floor(Math.random() * 10000)}`;
             const row = document.createElement('div');
             row.className = 'series-batch-row';
             row.dataset.rowId = rowId;
             row.innerHTML = `
                 <input type="file" id="sb-image-file-${rowId}" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleSeriesBatchRowImageFile('${rowId}', this.files); this.value='';">
-                <div class="series-batch-thumb" id="sb-thumb-${rowId}" onclick="document.getElementById('sb-image-file-${rowId}')?.click()" title="點擊上傳主圖"><i class="fa-regular fa-image"></i></div>
-                <input type="text" class="sb-name" placeholder="系列名稱">
+                <div class="series-batch-thumb" id="sb-thumb-${rowId}" onclick="document.getElementById('sb-image-file-${rowId}')?.click()" ondragover="handleSeriesImageDragOver(event, this)" ondragleave="handleSeriesImageDragLeave(event, this)" ondrop="handleSeriesBatchRowThumbDrop(event, '${rowId}', this)" title="點擊或拖曳上傳主圖"><i class="fa-regular fa-image"></i></div>
+                <input type="text" class="sb-name" placeholder="系列名稱" value="${escapeHtml(prefill?.name || '')}">
                 <div class="series-ip-chip-row">${seriesIpTagCheckboxesHtml([], rowId)}</div>
                 <input type="number" class="sb-sort series-batch-sort" placeholder="排序" value="0">
                 <button class="btn btn-sm btn-danger" type="button" onclick="removeSeriesBatchRow(this)"><i class="fa-solid fa-trash"></i></button>
+                <div class="series-batch-extra-fields">
+                    <div class="sb-field-group">
+                        <label>收單時間</label>
+                        <input type="datetime-local" class="sb-deadline">
+                    </div>
+                    <div class="sb-field-group">
+                        <label>日本出貨</label>
+                        <div style="display:flex;gap:0.3rem;">
+                            <select class="sb-japan-year">${seriesYearOptionsHtml('')}</select>
+                            <select class="sb-japan-month">${seriesMonthOptionsHtml('')}</select>
+                            <select class="sb-japan-period">${seriesPeriodOptionsHtml('')}</select>
+                        </div>
+                    </div>
+                    <div class="sb-field-group">
+                        <label>預購類型</label>
+                        <div class="series-batch-type-toggle" role="group">
+                            <button type="button" class="sb-type-short-btn active" onclick="setSeriesBatchRowType(this, 'short_term')">近期</button>
+                            <button type="button" class="sb-type-long-btn" onclick="setSeriesBatchRowType(this, 'long_term')">長期</button>
+                        </div>
+                        <input type="hidden" class="sb-preorder-type" value="short_term">
+                    </div>
+                    <div class="sb-field-group" style="max-width:90px;">
+                        <label>折扣％</label>
+                        <input type="number" class="sb-discount" min="0" max="100" step="1">
+                    </div>
+                </div>
             `;
             document.getElementById('series-batch-container').appendChild(row);
+            return rowId;
+        }
+
+        function setSeriesBatchRowType(button, type) {
+            const row = button.closest('.series-batch-row');
+            if (!row) return;
+            const normalized = type === 'long_term' ? 'long_term' : 'short_term';
+            const hidden = row.querySelector('.sb-preorder-type');
+            if (hidden) hidden.value = normalized;
+            row.querySelector('.sb-type-short-btn')?.classList.toggle('active', normalized === 'short_term');
+            row.querySelector('.sb-type-long-btn')?.classList.toggle('active', normalized === 'long_term');
+        }
+
+        function setSeriesBatchApplyType(type) {
+            const normalized = type === 'long_term' ? 'long_term' : 'short_term';
+            const hidden = document.getElementById('series-batch-apply-type');
+            if (hidden) hidden.value = normalized;
+            document.getElementById('series-batch-apply-type-short-btn')?.classList.toggle('active', normalized === 'short_term');
+            document.getElementById('series-batch-apply-type-long-btn')?.classList.toggle('active', normalized === 'long_term');
+        }
+
+        // 上方「套用到全部列」工具列——先填一組再一鍵套用到目前所有列，
+        // 之後還是可以逐列再改，不是鎖死。
+        function applySeriesBatchFieldsToAllRows() {
+            const deadline = document.getElementById('series-batch-apply-deadline')?.value || '';
+            const japanYear = document.getElementById('series-batch-apply-japan-year')?.value || '';
+            const japanMonth = document.getElementById('series-batch-apply-japan-month')?.value || '';
+            const japanPeriod = document.getElementById('series-batch-apply-japan-period')?.value || '';
+            const preorderType = document.getElementById('series-batch-apply-type')?.value || 'short_term';
+            const discount = document.getElementById('series-batch-apply-discount')?.value || '';
+            const rows = Array.from(document.querySelectorAll('.series-batch-row'));
+            if (!rows.length) return showToast('目前沒有列可以套用', 'error');
+            rows.forEach(row => {
+                if (row.querySelector('.sb-deadline')) row.querySelector('.sb-deadline').value = deadline;
+                if (row.querySelector('.sb-japan-year')) row.querySelector('.sb-japan-year').value = japanYear;
+                if (row.querySelector('.sb-japan-month')) row.querySelector('.sb-japan-month').value = japanMonth;
+                if (row.querySelector('.sb-japan-period')) row.querySelector('.sb-japan-period').value = japanPeriod;
+                setSeriesBatchRowType(row.querySelector(preorderType === 'long_term' ? '.sb-type-long-btn' : '.sb-type-short-btn'), preorderType);
+                if (row.querySelector('.sb-discount')) row.querySelector('.sb-discount').value = discount;
+            });
+            showToast('已套用到全部列', 'success');
         }
 
         async function removeSeriesBatchRow(button) {
@@ -9724,15 +9980,48 @@
             if (pendingPublicId) await cleanupScheduleImages([pendingPublicId]);
         }
 
+        // 每一列的主圖上傳狀態（上傳中／成功／失敗可重試）集中在這支畫出
+        // 來，初次點擊上傳、拖曳上傳、多圖拖曳自動建立列、重試，四條路徑
+        // 都共用，不要各自刷一份 innerHTML。
+        function renderSeriesBatchThumb(rowId) {
+            const thumb = document.getElementById(`sb-thumb-${rowId}`);
+            if (!thumb) return;
+            const state = seriesBatchImageState[rowId];
+            if (state?.uploading) {
+                thumb.innerHTML = '<div class="sb-thumb-status"><i class="fa-solid fa-spinner fa-spin"></i></div>';
+            } else if (state?.error) {
+                thumb.innerHTML = `<div class="sb-thumb-status error" onclick="event.stopPropagation(); retrySeriesBatchRowUpload('${rowId}')" title="${escapeHtml(state.error)}，點擊重試"><i class="fa-solid fa-triangle-exclamation"></i> 重試</div>`;
+            } else if (state?.currentUrl) {
+                thumb.innerHTML = `<img src="${state.currentUrl}" alt="">`;
+            } else {
+                thumb.innerHTML = '<i class="fa-regular fa-image"></i>';
+            }
+        }
+
         async function handleSeriesBatchRowImageFile(rowId, fileList) {
             const file = Array.from(fileList || []).find(item => /^image\/(jpeg|png|webp)$/i.test(item.type));
             if (!file) return showToast('請選擇 JPG、PNG 或 WebP 圖片', 'error');
+            await uploadSeriesBatchRowImage(rowId, file);
+        }
+
+        function handleSeriesBatchRowThumbDrop(event, rowId, el) {
+            event.preventDefault();
+            el.classList.remove('drag-over');
+            const files = event.dataTransfer && event.dataTransfer.files;
+            if (files && files.length) handleSeriesBatchRowImageFile(rowId, files);
+        }
+
+        // 每一列各自上傳，不共用全站的 showLoading()/hideLoading() 全頁
+        // 遮罩——多張圖片是各列獨立進行的，蓋一整頁的載入動畫會讓使用者
+        // 以為整批都卡住，用這支函式自己的小圈圈代替。
+        async function uploadSeriesBatchRowImage(rowId, file) {
+            const previousPendingPublicId = seriesBatchImageState[rowId]?.pendingPublicId;
+            seriesBatchImageState[rowId] = { ...(seriesBatchImageState[rowId] || {}), uploading: true, error: null, file };
+            renderSeriesBatchThumb(rowId);
             const formData = new FormData();
             formData.append('productId', `series-batch-${rowId}`);
             formData.append('files', file);
-            const previousPendingPublicId = seriesBatchImageState[rowId]?.pendingPublicId;
             try {
-                showLoading();
                 const response = await fetch(PRODUCT_UPLOAD_API_URL, { method: 'POST', body: formData });
                 const result = await response.json().catch(() => ({}));
                 if (!response.ok) throw new Error(result.error || '主圖上傳失敗');
@@ -9740,18 +10029,84 @@
                 const url = normalizeProductImageUrl(uploaded?.secure_url || uploaded?.url || '');
                 const publicId = String(uploaded?.public_id || uploaded?.publicId || '').trim();
                 if (!url || !publicId) throw new Error('Cloudinary 未回傳完整圖片資料');
-                seriesBatchImageState[rowId] = { currentUrl: url, pendingPublicId: publicId };
-                const thumb = document.getElementById(`sb-thumb-${rowId}`);
-                if (thumb) thumb.innerHTML = `<img src="${url}" alt="">`;
+                seriesBatchImageState[rowId] = { currentUrl: url, pendingPublicId: publicId, uploading: false, error: null, file: null };
+                renderSeriesBatchThumb(rowId);
                 if (previousPendingPublicId && previousPendingPublicId !== publicId) {
                     await cleanupScheduleImages([previousPendingPublicId], '新圖片已上傳，但前一張暫存圖片清理失敗');
                 }
             } catch (error) {
                 console.error('Series batch row image upload failed:', error);
-                showToast('圖片上傳失敗，請稍後再試', 'error');
-            } finally {
-                hideLoading();
+                seriesBatchImageState[rowId] = { ...(seriesBatchImageState[rowId] || {}), uploading: false, error: error?.message || '上傳失敗' };
+                renderSeriesBatchThumb(rowId);
             }
+        }
+
+        function retrySeriesBatchRowUpload(rowId) {
+            const file = seriesBatchImageState[rowId]?.file;
+            if (!file) return showToast('找不到原始檔案，請重新選擇圖片', 'error');
+            uploadSeriesBatchRowImage(rowId, file);
+        }
+
+        function handleSeriesBatchDropzoneDragOver(event) {
+            event.preventDefault();
+            document.getElementById('series-batch-dropzone')?.classList.add('drag-over');
+        }
+        function handleSeriesBatchDropzoneDragLeave(event) {
+            document.getElementById('series-batch-dropzone')?.classList.remove('drag-over');
+        }
+        function handleSeriesBatchDropzoneDrop(event) {
+            event.preventDefault();
+            document.getElementById('series-batch-dropzone')?.classList.remove('drag-over');
+            const files = event.dataTransfer && event.dataTransfer.files;
+            if (files && files.length) handleSeriesBatchMultiFiles(files);
+        }
+
+        // 一次拖進／選取多張圖片：自動拆成多個系列列（一張圖＝一列，
+        // 系列名稱預設用檔名去掉副檔名）。已經有空白列（沒填名稱也沒
+        // 圖片）先接去用，不要留著沒用到的空列；填過的列不會被覆蓋，
+        // 用不完的空列才接新列。總列數（含既有）上限 30，超過的部分
+        // 直接不處理並提示。
+        function handleSeriesBatchMultiFiles(fileList) {
+            const files = Array.from(fileList || []);
+            const validFiles = files.filter(file => /^image\/(jpeg|png|webp)$/i.test(file.type));
+            const invalidCount = files.length - validFiles.length;
+            if (!validFiles.length) {
+                if (invalidCount > 0) showToast('請選擇 JPG、PNG 或 WebP 圖片', 'error');
+                return;
+            }
+
+            const existingRows = Array.from(document.querySelectorAll('.series-batch-row'));
+            const emptyRows = existingRows.filter(row => {
+                const name = row.querySelector('.sb-name')?.value.trim() || '';
+                const rowId = row.dataset.rowId;
+                const hasImage = Boolean(seriesBatchImageState[rowId]?.currentUrl || seriesBatchImageState[rowId]?.uploading);
+                return !name && !hasImage;
+            });
+
+            const availableSlots = Math.max(0, 30 - existingRows.length);
+            const extraNeeded = Math.max(0, validFiles.length - emptyRows.length);
+            const roomForExtra = Math.min(extraNeeded, availableSlots);
+            const filesToUse = validFiles.slice(0, emptyRows.length + roomForExtra);
+            const overflowCount = validFiles.length - filesToUse.length;
+
+            filesToUse.forEach((file, index) => {
+                const nameGuess = file.name.replace(/\.[^.]+$/, '');
+                let rowId;
+                if (index < emptyRows.length) {
+                    const row = emptyRows[index];
+                    rowId = row.dataset.rowId;
+                    const nameInput = row.querySelector('.sb-name');
+                    if (nameInput) nameInput.value = nameGuess;
+                } else {
+                    rowId = addSeriesBatchRow({ name: nameGuess });
+                }
+                uploadSeriesBatchRowImage(rowId, file);
+            });
+
+            const notices = [];
+            if (invalidCount > 0) notices.push(`${invalidCount} 個檔案不是圖片，已略過`);
+            if (overflowCount > 0) notices.push(`一次最多 30 張，多的 ${overflowCount} 張沒有加入`);
+            if (notices.length) showToast(notices.join('；'), 'error');
         }
 
         async function saveSeriesBatchRows(button) {
@@ -9783,15 +10138,35 @@
                         continue;
                     }
 
+                    // 圖片還在上傳中——先不送出這一列，等上傳完再按一次
+                    // 「全部儲存」就會送出，不要用沒上傳完的狀態硬存。
+                    if (seriesBatchImageState[rowId]?.uploading) {
+                        failedCount += 1;
+                        const errorEl = document.createElement('div');
+                        errorEl.className = 'series-batch-row-error';
+                        errorEl.textContent = '圖片還在上傳中，請稍後再按一次「全部儲存」';
+                        row.appendChild(errorEl);
+                        continue;
+                    }
+
                     const sortOrder = Number(row.querySelector('.sb-sort')?.value || 0);
                     const ipTagIds = getCheckedSeriesIpTagIds(rowId);
                     const coverImageUrl = seriesBatchImageState[rowId]?.currentUrl || '';
+                    const discountRaw = row.querySelector('.sb-discount')?.value.trim() || '';
 
                     try {
                         const response = await fetch('/api/backend/preorder-series', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ name, coverImageUrl, sortOrder, ipTagIds })
+                            body: JSON.stringify({
+                                name, coverImageUrl, sortOrder, ipTagIds,
+                                deadline: row.querySelector('.sb-deadline')?.value || '',
+                                japanShipYear: Number(row.querySelector('.sb-japan-year')?.value || '') || null,
+                                japanShipMonth: Number(row.querySelector('.sb-japan-month')?.value || '') || null,
+                                japanShipPeriod: row.querySelector('.sb-japan-period')?.value || null,
+                                preorderType: row.querySelector('.sb-preorder-type')?.value || 'short_term',
+                                discountPercent: discountRaw ? Number(discountRaw) : null
+                            })
                         });
                         const result = await response.json().catch(() => null);
                         if (!response.ok || !result?.ok) throw new Error(result?.error || '系列儲存失敗。');
