@@ -4716,6 +4716,9 @@
                    拿掉寫死粉色框線／陰影／灰藍色碼，金額/收入/支出改用
                    跟其他頁一致的 success／abnormal 狀態色票。 */
                 .ledger-search-panel { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 1rem; box-shadow: none; padding: 1rem; }
+                @media (min-width: 721px) {
+                    .ledger-search-panel { border: none; background: transparent; border-radius: 0; padding: 1rem 0; }
+                }
                 .ledger-summary { display: flex; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
                 .ledger-summary-item { min-width: 120px; border: 1px solid var(--border-color); border-radius: 0.875rem; padding: 0.6rem 0.85rem; background: var(--surface-color); }
                 .ledger-summary-item span { display: block; color: var(--text-muted); font-size: 0.72rem; font-weight: 700; }
@@ -4756,15 +4759,15 @@
                     </div>
                     <div class="ledger-filter-card">
                         <div>
-                            <input type="date" id="ledger-date-start" aria-label="開始日期">
+                            <input type="text" class="ctl" id="ledger-date-start" aria-label="開始日期">
                             <span class="admin-filter-hint">開始日期</span>
                         </div>
                         <div>
-                            <input type="date" id="ledger-date-end" aria-label="結束日期">
+                            <input type="text" class="ctl" id="ledger-date-end" aria-label="結束日期">
                             <span class="admin-filter-hint">結束日期</span>
                         </div>
                         <div>
-                            <select id="ledger-category-filter" aria-label="內容分類">
+                            <select class="ctl" id="ledger-category-filter" aria-label="內容分類">
                                 <option value="">全部分類</option>
                                 <option value="集運">集運</option>
                                 <option value="訂貨">訂貨</option>
@@ -4776,10 +4779,10 @@
                             </select>
                         </div>
                         <div>
-                            <input type="search" id="ledger-content-search" placeholder="輸入關鍵字模糊搜索" aria-label="內容搜索">
+                            <input type="search" class="ctl" id="ledger-content-search" placeholder="輸入關鍵字模糊搜索" aria-label="內容搜索">
                         </div>
                         <div>
-                            <select id="ledger-type-filter" aria-label="支出/收入">
+                            <select class="ctl" id="ledger-type-filter" aria-label="支出/收入">
                                 <option value="">全部收支類型</option>
                                 <option value="expense">支出</option>
                                 <option value="income">收入</option>
@@ -4793,7 +4796,10 @@
                     <div class="ledger-table-actions">
                         <button class="btn btn-danger" onclick="deleteSelectedLedgerEntries()"><i class="fa-solid fa-trash-can"></i> 批量刪除</button>
                     </div>
-                    <table>
+                    <table class="std">
+                        <colgroup>
+                            <col style="width:44px;"><col style="width:110px;"><col style="width:90px;"><col><col style="width:110px;"><col style="width:90px;"><col><col style="width:110px;">
+                        </colgroup>
                         <thead>
                             <tr>
                                 <th class="ledger-select-cell"><input type="checkbox" id="ledger-select-all" onchange="toggleAllLedgerRows(this)" aria-label="全選總帳資料"></th>
@@ -4974,7 +4980,7 @@
                 <input type="hidden" id="ledger-id">
                 <div class="form-group">
                     <label>日期</label>
-                    <input type="date" id="ledger-date">
+                    <input type="text" class="ctl" id="ledger-date">
                 </div>
                 <div class="form-group">
                     <label>內容分類</label>
@@ -7222,6 +7228,8 @@
         function initGeneralLedger() {
             generalLedger = safeParseStorage(GENERAL_LEDGER_KEY, []);
             if (!Array.isArray(generalLedger)) generalLedger = [];
+            initDatetimeField(document.getElementById('ledger-date-start'), { mode: 'date' });
+            initDatetimeField(document.getElementById('ledger-date-end'), { mode: 'date' });
             renderGeneralLedger();
         }
 
@@ -7231,8 +7239,8 @@
 
         function getLedgerDraftFilters() {
             return {
-                start: document.getElementById('ledger-date-start')?.value || '',
-                end: document.getElementById('ledger-date-end')?.value || '',
+                start: slashToDashDate(document.getElementById('ledger-date-start')?.value || ''),
+                end: slashToDashDate(document.getElementById('ledger-date-end')?.value || ''),
                 category: document.getElementById('ledger-category-filter')?.value || '',
                 query: (document.getElementById('ledger-content-search')?.value || '').trim().toLowerCase(),
                 type: document.getElementById('ledger-type-filter')?.value || ''
@@ -7316,7 +7324,7 @@
                 return `
                     <tr>
                         <td class="ledger-select-cell"><input type="checkbox" class="ledger-row-check" value="${entry.id}" onchange="updateLedgerSelectAllState()" aria-label="選取總帳資料"></td>
-                        <td>${entry.date || '-'}</td>
+                        <td>${entry.date ? dashToSlashDate(entry.date) || entry.date : '-'}</td>
                         <td>${escapeHtml(entry.category || '-')}</td>
                         <td>${escapeHtml(entry.content || '')}</td>
                         <td class="${amountClass}">${formatLedgerAmount(entry)}</td>
@@ -7409,7 +7417,8 @@
             const entry = id ? generalLedger.find(item => Number(item.id) === Number(id)) : null;
             document.getElementById('ledgerModalTitle').innerHTML = entry ? '<i class="fa-solid fa-pen"></i> 編輯總帳' : '<i class="fa-solid fa-plus"></i> 新增總帳';
             document.getElementById('ledger-id').value = entry?.id || '';
-            document.getElementById('ledger-date').value = entry?.date || new Date().toISOString().slice(0, 10);
+            initDatetimeField(document.getElementById('ledger-date'), { mode: 'date' });
+            document.getElementById('ledger-date').value = dashToSlashDate(entry?.date || new Date().toISOString().slice(0, 10));
             document.getElementById('ledger-content').value = entry?.content || '';
             document.getElementById('ledger-amount').value = entry?.amount || '';
             document.getElementById('ledger-note').value = entry?.note || '';
@@ -7424,7 +7433,7 @@
 
         function saveLedgerEntry() {
             const id = document.getElementById('ledger-id').value;
-            const date = document.getElementById('ledger-date').value;
+            const date = slashToDashDate(document.getElementById('ledger-date').value);
             const category = getCheckedLedgerValue('ledger-category');
             const content = document.getElementById('ledger-content').value.trim();
             const amount = Number(document.getElementById('ledger-amount').value || 0);
