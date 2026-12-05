@@ -765,22 +765,20 @@
         .community-wishes-filter-card { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.85rem; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 1rem; }
         .community-wishes-fbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
         .community-wishes-fsel { display: flex; gap: 0.5rem; min-width: 0; }
-        .community-wishes-fbar select { min-height: 34px; border: 1px solid var(--border-color); border-radius: 0.625rem; padding: 0.3rem 0.5rem; background: var(--surface-color); color: var(--text-dark); font-size: 0.82rem; font-weight: 500; outline: none; min-width: 0; }
         .community-wishes-status-select { width: 5.6rem; }
         .community-wishes-sort-select { width: 7rem; }
         .community-wishes-session-select { max-width: 15rem; }
         .community-wishes-fsearch { display: flex; gap: 0.5rem; flex: 1 1 160px; min-width: 0; }
-        .community-wishes-fsearch input { flex: 1 1 auto; min-width: 0; min-height: 34px; border: 1px solid var(--border-color); border-radius: 0.625rem; padding: 0.3rem 0.5rem; background: var(--surface-color); color: var(--text-dark); font-size: 0.82rem; font-weight: 500; outline: none; }
-        .community-wishes-sbtn { flex: none; width: 34px; height: 34px; border: 1px solid var(--border-color); border-radius: 0.625rem; background: var(--gray-bg); color: var(--text-muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-        .community-wishes-sbtn.go { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+        .community-wishes-fsearch input { flex: 1 1 auto; min-width: 0; }
+        @media (min-width: 721px) {
+            .community-wishes-filter-card { border: none; background: transparent; padding: 1rem 0; }
+        }
         @media (max-width: 720px) {
             .community-wishes-fbar { gap: 0.4rem; }
             .community-wishes-fsel { flex: 1 1 100%; gap: 0.4rem; }
-            .community-wishes-fbar select, .community-wishes-fsearch input { font-size: 0.72rem; min-height: 30px; padding: 0.15rem 0.4rem; border-radius: 0.5rem; }
             .community-wishes-status-select { width: 4.6rem; }
             .community-wishes-sort-select { width: 5.6rem; }
             .community-wishes-session-select { flex: 1 1 0; width: auto; max-width: none; }
-            .community-wishes-sbtn { width: 30px; height: 30px; border-radius: 0.5rem; }
             .community-wishes-fsearch { flex: 1 1 100%; }
             .community-wishes-filter-card { padding: 0.65rem; }
         }
@@ -3638,23 +3636,23 @@
                 <div class="community-wishes-filter-card">
                     <div class="community-wishes-fbar">
                         <div class="community-wishes-fsel">
-                            <select id="community-wishes-status-filter" class="community-wishes-status-select" aria-label="狀態" onchange="applyCommunityWishesFilters()">
+                            <select class="ctl community-wishes-status-select" id="community-wishes-status-filter" aria-label="狀態" onchange="applyCommunityWishesFilters()">
                                 <option value="">全部</option>
                                 <option value="new">未完成</option>
                                 <option value="done">已完成</option>
                             </select>
-                            <select id="community-wishes-sort" class="community-wishes-sort-select" aria-label="排序" onchange="applyCommunityWishesFilters()">
+                            <select class="ctl community-wishes-sort-select" id="community-wishes-sort" aria-label="排序" onchange="applyCommunityWishesFilters()">
                                 <option value="new">時間最新</option>
                                 <option value="likes">人數最多</option>
                             </select>
-                            <select id="community-wishes-session-filter" class="community-wishes-session-select" aria-label="場次" onchange="applyCommunityWishesFilters()">
+                            <select class="ctl community-wishes-session-select" id="community-wishes-session-filter" aria-label="場次" onchange="applyCommunityWishesFilters()">
                                 <option value="">全部場次</option>
                             </select>
                         </div>
                         <div class="community-wishes-fsearch">
                             <input class="ctl" id="community-wishes-search" type="search" placeholder="暱稱、內容關鍵字" aria-label="搜尋" onkeydown="handleCommunityWishesSearchKey(event)">
-                            <button class="community-wishes-sbtn go" type="button" onclick="applyCommunityWishesFilters()" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                            <button class="community-wishes-sbtn" type="button" onclick="clearCommunityWishesFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                            <button class="ibtn search-go" type="button" onclick="applyCommunityWishesFilters()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                            <button class="ibtn clear" type="button" onclick="clearCommunityWishesFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                         </div>
                     </div>
                 </div>
