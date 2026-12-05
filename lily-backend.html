@@ -997,16 +997,6 @@
         .storefront-order-item-table .summary-value { text-align: right; color: var(--text-dark); font-variant-numeric: tabular-nums; }
         .storefront-order-item-table .discount-row .summary-value { color: var(--primary-color); }
         .storefront-order-item-table .total-row td { color: var(--primary-color); font-size: 0.9rem; font-weight: 700; }
-        /* .status-pill 這組「淺底深字小膠囊」是訂單管理頁的訂單/付款/配送狀態顯示用，
-           跟下面 .product-listing-toggle-pill（原本同名 .status-pill，商品上下架按鈕）
-           因為 class 同名在這份檔案後面覆蓋掉這裡的圓角/字重/邊框，是這輪發現的既有
-           命名衝突；改成不同名字後這裡才會真的生效，商品上下架按鈕外觀不變（見下方）。 */
-        .status-pill { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; border-radius: 999px; padding: 0.24rem 0.56rem; font-size: 0.76rem; font-weight: 500; border: 1px solid transparent; white-space: nowrap; }
-        .status-pill.pending { background: var(--status-review-bg); color: var(--status-review-fg); border-color: var(--status-review-fg); }
-        .status-pill.processing, .status-pill.preparing { background: var(--status-topup-bg); color: var(--status-topup-fg); border-color: var(--status-topup-fg); }
-        .status-pill.paid, .status-pill.shipped, .status-pill.completed, .status-pill.refunded { background: var(--status-success-bg); color: var(--status-success-fg); border-color: var(--status-success-fg); }
-        .status-pill.cancelled, .status-pill.failed { background: var(--status-abnormal-bg); color: var(--status-abnormal-fg); border-color: var(--status-abnormal-fg); }
-        .status-pill.awaiting_refund { background: var(--status-refund-bg); color: var(--status-refund-fg); border-color: var(--status-refund-fg); }
         .order-type-pill { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 0.28rem 0.66rem; font-size: 0.76rem; font-weight: 500; border: 1px solid transparent; white-space: nowrap; }
         .order-type-pill.stock { background: var(--status-success-bg); color: var(--status-success-fg); border-color: var(--status-success-fg); }
         .order-type-pill.preorder { background: var(--sidebar-active); color: var(--primary-color); border-color: var(--primary-color); }
@@ -13207,8 +13197,15 @@
             return maps[kind]?.[normalized] || normalized || '—';
         }
 
-        function storefrontStatusClass(value) {
-            return String(value || 'pending').trim().replace(/[^a-z_]/gi, '-') || 'pending';
+        // 狀態膠囊顏色對應規則（統一規範）：完成=ok、等待付款/處理中=warn、
+        // 進行中/已出貨=info、異常/已取消/待退款/缺貨=bad、待核對=rv、未開始/無效=gray
+        const STOREFRONT_STATUS_PILL = {
+            order: { pending: 'warn', processing: 'warn', paid: 'ok', shipped: 'info', completed: 'ok', cancelled: 'bad' },
+            payment: { pending: 'warn', paid: 'ok', failed: 'bad', refunded: 'ok', awaiting_refund: 'bad' },
+            shipping: { pending: 'warn', preparing: 'warn', shipped: 'info', completed: 'ok', cancelled: 'bad' }
+        };
+        function storefrontStatusClass(kind, value) {
+            return STOREFRONT_STATUS_PILL[kind]?.[String(value || '').trim()] || 'gray';
         }
 
         // 待退款是衍生狀態（不是 orders.payment_status 真實存在的值）：
@@ -13286,7 +13283,7 @@
                 ? options
                 : [{ value: current, label: storefrontStatusLabel(kind, current) }, ...options].filter(option => option.value);
             const updating = updatingStorefrontOrderIds.has(String(order.id || ''));
-            return `<select class="storefront-order-status-select" ${disabled || updating ? 'disabled' : ''} onchange="updateStorefrontOrderStatus('${escapeHtml(order.id)}', '${kind}', this.value)">
+            return `<select class="ctl storefront-order-status-select" ${disabled || updating ? 'disabled' : ''} onchange="updateStorefrontOrderStatus('${escapeHtml(order.id)}', '${kind}', this.value)">
                 <option value="" disabled>變更狀態</option>
                 ${normalizedOptions.map(option => `<option value="${escapeHtml(option.value)}" ${option.value === current ? 'selected' : ''}>${escapeHtml(option.label)}</option>`).join('')}
             </select>`;
@@ -13316,13 +13313,13 @@
                 const updating = updatingStorefrontOrderIds.has(String(order.id || ''));
                 return `<div class="storefront-order-status-control">
                     <span class="storefront-order-status-label">付款狀態</span>
-                    <span class="status-pill awaiting_refund">待退款</span>
+                    <span class="pill bad">待退款</span>
                     <button class="btn btn-sm btn-primary" type="button" ${updating ? 'disabled' : ''} onclick="markStorefrontOrderRefunded('${escapeHtml(order.id)}')">${updating ? '更新中...' : '標記已退款'}</button>
                 </div>`;
             }
             return `<div class="storefront-order-status-control">
                 <span class="storefront-order-status-label">${kind === 'payment' ? '付款狀態' : '配送狀態'}</span>
-                <span class="status-pill ${storefrontStatusClass(displayValue)}">${storefrontStatusLabel(kind, displayValue)}</span>
+                <span class="pill ${storefrontStatusClass(kind, displayValue)}">${storefrontStatusLabel(kind, displayValue)}</span>
                 ${storefrontStatusSelect(kind, order, value)}
             </div>`;
         }
@@ -20173,9 +20170,9 @@
                     <td>${escapeHtml(order.recipientName || '—')}</td>
                     <td>${storefrontMethodLabel('shipping', order.deliveryMethod)}</td>
                     <td>${storefrontMethodLabel('payment', order.paymentMethod)}</td>
-                    <td><span class="status-pill ${storefrontStatusClass(order.status)}">${storefrontStatusLabel('order', order.status)}</span></td>
-                    <td><span class="status-pill ${storefrontStatusClass(storefrontPaymentDisplayStatus(order))}">${storefrontStatusLabel('payment', storefrontPaymentDisplayStatus(order))}</span>${order.paymentAnomaly ? '<span class="status-pill failed" style="margin-left:6px;" title="付款異常，展開訂單查看說明">⚠ 異常</span>' : ''}</td>
-                    <td><span class="status-pill ${storefrontStatusClass(order.shippingStatus)}">${storefrontStatusLabel('shipping', order.shippingStatus)}</span></td>
+                    <td><span class="pill ${storefrontStatusClass('order', order.status)}">${storefrontStatusLabel('order', order.status)}</span></td>
+                    <td><span class="pill ${storefrontStatusClass('payment', storefrontPaymentDisplayStatus(order))}">${storefrontStatusLabel('payment', storefrontPaymentDisplayStatus(order))}</span>${order.paymentAnomaly ? '<span class="pill bad" style="margin-left:6px;" title="付款異常，展開訂單查看說明">⚠ 異常</span>' : ''}</td>
+                    <td><span class="pill ${storefrontStatusClass('shipping', order.shippingStatus)}">${storefrontStatusLabel('shipping', order.shippingStatus)}</span></td>
                     <td><strong>${storefrontMoney(order.total)}</strong></td>
                     <td class="order-action-cell" style="text-align:center;"><div class="storefront-order-status-actions">
                         <button class="btn btn-sm btn-primary" onclick="toggleStorefrontOrderDetail('${escapeHtml(orderId)}')"><svg class="isvg" style="transition:transform 0.2s;${isExpanded ? 'transform:rotate(180deg);' : ''}"><use href="#i-chev"></use></svg> ${isExpanded ? '收合' : '明細'}</button>
@@ -20317,7 +20314,7 @@
                                             <h4>付款資料</h4>
                                             <dl class="storefront-order-kv">
                                                 <dt>付款方式</dt><dd>${storefrontMethodLabel('payment', order.paymentMethod)}</dd>
-                                                <dt>付款狀態</dt><dd><span class="status-pill ${storefrontStatusClass(storefrontPaymentDisplayStatus(order))}">${storefrontStatusLabel('payment', storefrontPaymentDisplayStatus(order))}</span></dd>
+                                                <dt>付款狀態</dt><dd><span class="pill ${storefrontStatusClass('payment', storefrontPaymentDisplayStatus(order))}">${storefrontStatusLabel('payment', storefrontPaymentDisplayStatus(order))}</span></dd>
                                                 ${paymentExtraRows}
                                             </dl>
                                         </div>
@@ -20326,7 +20323,7 @@
                                             <div class="storefront-order-status-panel">
                                                 <div class="storefront-order-status-row">
                                                     <span class="storefront-order-status-label">訂單狀態</span>
-                                                    <span class="status-pill ${storefrontStatusClass(order.status)}">${storefrontStatusLabel('order', order.status)}</span>
+                                                    <span class="pill ${storefrontStatusClass('order', order.status)}">${storefrontStatusLabel('order', order.status)}</span>
                                                     ${storefrontOrderStatusControl(order)}
                                                 </div>
                                                 <div class="storefront-order-status-row">${storefrontStatusControl('payment', order, order.paymentStatus)}</div>
