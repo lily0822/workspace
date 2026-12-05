@@ -242,6 +242,26 @@
         .backend-toast.error { background: var(--status-abnormal-fg); }
         .backend-toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
         .storefront-order-filterbar { display: grid; gap: 0.55rem; padding: 0.75rem 0.85rem; border: 1px solid var(--border-color); border-radius: 1rem; background: var(--surface-color); box-shadow: none; }
+        /* 後台統一元件改版 補做：訂單管理搜尋列拿掉白卡片，只在桌機版
+           （手機版這張篩選列有自己一整套跟 grid-template-areas耦合很深
+           的 media query 規則，這輪刻意不去動那組規則、不改HTML class
+           名稱，只在桌機寬度額外覆蓋掉卡片外觀＋讓輸入框視覺對齊.ctl，
+           避免牽動手機版既有版面）。 */
+        @media (min-width: 721px) {
+            .storefront-order-filterbar { border: none; background: transparent; padding: 0; border-radius: 0; box-shadow: none; }
+            .storefront-order-filter-field input,
+            .storefront-order-filter-field select,
+            .storefront-order-search-input {
+                border-radius: var(--r);
+                font-size: 13px;
+            }
+            .storefront-order-filter-field input:focus,
+            .storefront-order-filter-field select:focus,
+            .storefront-order-search-input:focus {
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(229, 123, 160, 0.22);
+            }
+        }
         /* 客戶訂單明細頁專用：原本跟廠商叫貨明細／購物網站叫貨明細共用
            .filter-bar 這個 class、外觀完全靠 inline style 寫死色碼，只有
            這頁換成專屬 class／拿掉 inline style，另外兩頁的 .filter-bar
@@ -1232,10 +1252,6 @@
            小縮圖挑選，主圖改成自動取第一張（沒有任何一張標記 isPrimary
            時，normalizePrimaryProductImages 本來就會退回第一張，詳情頁
            大圖預設顯示的邏輯不用跟著改）。 */
-        .product-image-thumb { position: relative; width: 72px; height: 72px; flex-shrink: 0; border: 1px solid #e2e8f0; border-radius: 0.55rem; overflow: hidden; background: white; }
-        .product-image-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .product-image-thumb-delete { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 0.4rem; border: 0; background: rgba(15, 23, 42, 0.55); color: #fff; font-size: 0.6rem; display: grid; place-items: center; cursor: pointer; }
-        .product-image-thumb-delete:hover { background: var(--danger-hover); }
         .product-image-dropzone { display: flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 42px; border-radius: 0.5rem; background: white; color: #64748b; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
         .product-image-dropzone input { display: none; }
         /* 名稱/描述同一行＋右側上架狀態切換，字樣當 placeholder 打在輸入框
@@ -1572,8 +1588,6 @@
             .product-tag-edit-row { grid-template-columns: 1fr 44px 1fr 1fr 34px; }
             .product-variant-table { display: block; overflow-x: auto; }
         }
-        .product-edit-field { width: 100%; min-width: 92px; padding: 0.55rem 0.65rem; border: 1px solid var(--border-color); border-radius: 0.625rem; background: var(--surface-color); color: var(--text-dark); font: inherit; font-size: 0.86rem; transition: border-color 0.2s, box-shadow 0.2s; }
-        .product-edit-field:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(217, 70, 126, 0.1); }
         /* 原本跟訂單管理頁的 .status-pill 同名，兩邊互相蓋掉樣式（這份檔案裡
            class 名稱衝突，不是 !important 衝突，但道理一樣：優先改掉衝突
            來源，不要再疊樣式）。這裡改名成專屬名稱，數值完全不變，商品
@@ -1734,11 +1748,14 @@
 
             /* Filters and settings become stacked cards instead of squeezed desktop rows. */
             .filter-bar,
+            .filter-row,
             .customer-order-filterbar,
             .backend-member-filter-row,
             .storefront-order-search-row { width: 100% !important; display: grid !important; grid-template-columns: repeat(2, minmax(0,1fr)) !important; align-items: end !important; gap: 0.65rem !important; padding: 0.8rem !important; border-radius: 1rem !important; }
-            .filter-bar > *, .customer-order-filterbar > *, .backend-member-filter-row > *, .storefront-order-search-row > * { width: 100% !important; min-width: 0 !important; max-width: none !important; margin: 0 !important; }
+            .filter-bar > *, .filter-row > *, .customer-order-filterbar > *, .backend-member-filter-row > *, .storefront-order-search-row > * { width: 100% !important; min-width: 0 !important; max-width: none !important; margin: 0 !important; }
             .filter-bar .form-group:first-child,
+            .filter-row > input[type="text"]:first-child,
+            .filter-row .form-group:first-child,
             .customer-order-filterbar .form-group:first-child,
             .backend-member-filter-row .backend-member-filter-field:first-child,
             .storefront-order-search-input { grid-column: 1 / -1; }
@@ -3826,28 +3843,26 @@
                 </div>
                 <div class="storefront-order-filterbar">
                     <div class="storefront-order-search-row">
-                        <input id="storefront-order-search" class="storefront-order-search-input" type="search" placeholder="搜尋訂單編號、姓名、手機、Email" aria-label="搜尋" onkeydown="handleStorefrontOrderSearchKey(event)">
-                        <button class="btn btn-primary btn-search-icon" type="button" onclick="applyStorefrontOrderFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearStorefrontOrderFilters()" title="清除條件" aria-label="清除條件"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                        <input id="storefront-order-search" class="ctl storefront-order-search-input" type="search" placeholder="搜尋訂單編號、姓名、手機、Email" aria-label="搜尋" onkeydown="handleStorefrontOrderSearchKey(event)">
+                        <button class="ibtn search-go" type="button" onclick="applyStorefrontOrderFilters()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                        <button class="ibtn clear" type="button" onclick="clearStorefrontOrderFilters()" title="清除條件" aria-label="清除條件"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
                     <div class="storefront-order-filter-row">
                         <div class="storefront-order-filter-field">
-                            <input id="storefront-order-date-from" type="date" aria-label="開始日期">
-                            <span class="admin-filter-hint">開始日期</span>
+                            <input class="ctl" id="storefront-order-date-from" type="text" aria-label="開始日期" placeholder="開始日期">
                         </div>
                         <div class="storefront-order-filter-field">
-                            <input id="storefront-order-date-to" type="date" aria-label="結束日期">
-                            <span class="admin-filter-hint">結束日期</span>
+                            <input class="ctl" id="storefront-order-date-to" type="text" aria-label="結束日期" placeholder="結束日期">
                         </div>
                         <div class="storefront-order-filter-field">
-                            <select id="storefront-order-type-filter" aria-label="訂單類型">
+                            <select class="ctl" id="storefront-order-type-filter" aria-label="訂單類型">
                                 <option value="all">全部訂單類型</option>
                                 <option value="stock">現貨</option>
                                 <option value="preorder">預購</option>
                             </select>
                         </div>
                         <div class="storefront-order-filter-field">
-                            <select id="storefront-order-status-filter" aria-label="訂單狀態">
+                            <select class="ctl" id="storefront-order-status-filter" aria-label="訂單狀態">
                                 <option value="all">全部訂單狀態</option>
                                 <option value="pending">待處理</option>
                                 <option value="processing">處理中</option>
@@ -3856,7 +3871,7 @@
                             </select>
                         </div>
                         <div class="storefront-order-filter-field">
-                            <select id="storefront-order-payment-filter" aria-label="付款狀態">
+                            <select class="ctl" id="storefront-order-payment-filter" aria-label="付款狀態">
                                 <option value="all">全部付款狀態</option>
                                 <option value="pending">待付款</option>
                                 <option value="paid">已付款</option>
@@ -3866,7 +3881,7 @@
                             </select>
                         </div>
                         <div class="storefront-order-filter-field">
-                            <select id="storefront-order-shipping-filter" aria-label="配送狀態">
+                            <select class="ctl" id="storefront-order-shipping-filter" aria-label="配送狀態">
                                 <option value="all">全部配送狀態</option>
                                 <option value="pending">待處理</option>
                                 <option value="preparing">備貨中</option>
@@ -3922,32 +3937,33 @@
             <div id="section-customer-orders" class="section-container">
                 <div class="page-header" style="flex-wrap: wrap; gap: 1rem; border-bottom: none; padding-bottom: 0;">
                     <h2 class="page-title" style="flex: 1 1 100%;">客戶訂單明細</h2>
-                    <div class="customer-order-filterbar">
-                        <div class="form-group" style="flex: initial; width: 160px;">
-                            <input type="text" id="filter-c-item-name" placeholder="商品、姓名、手機..." aria-label="商品 / 客戶關鍵字">
+                    <div class="filter-row">
+                        <div class="form-group">
+                            <input type="text" class="ctl w-m" id="filter-c-item-name" placeholder="商品、姓名、手機..." aria-label="商品 / 客戶關鍵字">
                         </div>
-                        <div class="form-group" style="flex: initial; width: 140px;">
-                            <input type="date" id="filter-c-date-start" aria-label="開始日期">
-                            <span class="admin-filter-hint">開始日期</span>
+                        <div class="form-group">
+                            <input type="text" class="w-m" id="filter-c-date-start" aria-label="開始日期" placeholder="開始日期">
                         </div>
-                        <div class="form-group" style="flex: initial; width: 140px;">
-                            <input type="date" id="filter-c-date-end" aria-label="結束日期">
-                            <span class="admin-filter-hint">結束日期</span>
+                        <div class="form-group">
+                            <input type="text" class="w-m" id="filter-c-date-end" aria-label="結束日期" placeholder="結束日期">
                         </div>
-                        <div class="form-group" style="flex: initial; width: 120px;">
-                            <select id="filter-c-shipped-status" aria-label="出貨狀態">
+                        <div class="form-group">
+                            <select class="ctl w-m" id="filter-c-shipped-status" aria-label="出貨狀態">
                                 <option value="">全部出貨狀態</option>
                                 <option value="未出貨">未出貨</option>
                                 <option value="已出貨">已出貨</option>
                             </select>
                         </div>
-                        <button class="btn btn-primary btn-search-icon" onclick="renderCustomerOrders()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" onclick="clearCustomerOrderFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                        <button class="ibtn search-go" onclick="renderCustomerOrders()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                        <button class="ibtn clear" onclick="clearCustomerOrderFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
                 </div>
                 <div style="border-bottom: 2px solid var(--border-color); margin-bottom: 1rem; margin-top: 1rem;"></div>
                 <div class="table-wrapper">
-                    <table class="mobile-card-table" style="table-layout: fixed;">
+                    <table class="mobile-card-table std">
+                        <colgroup>
+                            <col style="width:50px;"><col style="width:150px;"><col><col style="width:80px;"><col style="width:100px;"><col style="width:100px;"><col style="width:180px;"><col style="width:100px;">
+                        </colgroup>
                         <thead>
                             <tr>
                                 <th style="width: 50px; text-align: center;"><svg class="isvg"><use href="#i-chev"></use></svg></th>
@@ -3979,43 +3995,38 @@
                     <button class="btn btn-secondary" onclick="batchEditProducts('stock')"><i class="fa-solid fa-pen-to-square"></i> 批量編輯</button>
                     <button class="btn btn-danger" onclick="batchDeleteProducts('stock')"><i class="fa-solid fa-trash"></i> 批量刪除</button>
                 </div>
-                <div class="table-wrapper product-filter-card" style="padding: 1.25rem;">
-                    <div class="form-row" style="flex-wrap: wrap; align-items: flex-end;">
-                        <div class="form-group" style="max-width: 260px;">
-                            <input type="text" id="stock-product-search" placeholder="搜尋商品名稱" aria-label="商品名稱">
-                        </div>
-                        <div class="form-group" style="max-width: 240px;">
-                            <div class="tag-select-menu" id="stock-product-tag-filter"></div>
-                        </div>
-                        <div class="form-group" style="max-width: 180px;">
-                            <select id="stock-product-status-filter" aria-label="狀態">
-                                <option value="">全部狀態</option>
-                                <option value="active">上架</option>
-                                <option value="inactive">下架</option>
-                            </select>
-                        </div>
-                        <button class="btn btn-primary btn-search-icon" onclick="applyProductSearch('stock')" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" onclick="clearProductSearch('stock')" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
-                        <div class="product-default-image-control">
-                            <button class="btn btn-secondary" type="button" onclick="openProductDefaultImageModal()"><i class="fa-regular fa-image"></i> 預設圖</button>
-                            <div class="product-default-image-preview" id="stock-product-default-preview"><i class="fa-regular fa-image"></i></div>
-                        </div>
+                <div class="filter-row">
+                    <input type="text" class="ctl w-grow" id="stock-product-search" placeholder="搜尋商品名稱" aria-label="商品名稱" onkeydown="if(event.key==='Enter')applyProductSearch('stock')">
+                    <div class="tag-select-menu" id="stock-product-tag-filter"></div>
+                    <select class="ctl w-m" id="stock-product-status-filter" aria-label="狀態">
+                        <option value="">全部狀態</option>
+                        <option value="active">上架</option>
+                        <option value="inactive">下架</option>
+                    </select>
+                    <button class="ibtn search-go" onclick="applyProductSearch('stock')" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                    <button class="ibtn clear" onclick="clearProductSearch('stock')" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                    <div class="product-default-image-control">
+                        <button class="btn btn-secondary" type="button" onclick="openProductDefaultImageModal()"><svg class="isvg"><use href="#i-image"></use></svg> 預設圖</button>
+                        <div class="product-default-image-preview" id="stock-product-default-preview"><i class="fa-regular fa-image"></i></div>
                     </div>
                 </div>
                 <div class="table-wrapper">
-                    <table class="product-table mobile-card-table">
+                    <table class="product-table mobile-card-table std">
+                        <colgroup>
+                            <col style="width:46px;"><col style="width:44px;"><col style="width:72px;"><col><col style="width:110px;"><col style="width:110px;"><col style="width:90px;"><col style="width:90px;"><col style="width:100px;"><col style="width:90px;"><col style="width:120px;">
+                        </colgroup>
                         <thead>
                             <tr>
                                 <th style="width: 46px; text-align: center;"><svg class="isvg"><use href="#i-chev"></use></svg></th>
-                                <th style="width: 44px; text-align:center;"><input type="checkbox" onchange="toggleAllProductRows('stock', this)"></th>
-                                <th style="width: 88px;">圖片</th>
+                                <th style="width: 44px; text-align:center;"><input class="ck" type="checkbox" onchange="toggleAllProductRows('stock', this)"></th>
+                                <th style="width: 72px;">圖片</th>
                                 <th>商品名稱</th>
-                                <th>IP</th>
-                                <th>商品類別</th>
-                                <th>庫存</th>
-                                <th>成本價</th>
-                                <th>定價</th>
-                                <th>狀態</th>
+                                <th style="width: 110px;">IP</th>
+                                <th style="width: 110px;">商品類別</th>
+                                <th style="width: 90px;">庫存</th>
+                                <th style="width: 90px;">成本價</th>
+                                <th style="width: 100px;">定價</th>
+                                <th style="width: 90px;">狀態</th>
                                 <th style="width: 120px; text-align: center;">操作</th>
                             </tr>
                         </thead>
@@ -4125,7 +4136,7 @@
                     <div class="product-tag-save-row">
                         <div class="product-tag-save-actions" style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
                             <span id="product-tag-save-state" class="product-tag-save-state">已儲存</span>
-                            <button class="btn btn-primary" type="button" title="儲存標籤設定" aria-label="儲存標籤設定" onclick="saveProductTagsSettings()"><i class="fa-solid fa-floppy-disk"></i></button>
+                            <button class="btn btn-primary" type="button" title="儲存標籤設定" aria-label="儲存標籤設定" onclick="saveProductTagsSettings()"><svg class="isvg"><use href="#i-save"></use></svg></button>
                         </div>
                     </div>
                     <div class="product-tag-board" style="margin-top:1rem;">
@@ -8751,16 +8762,16 @@
             if (!store || !list) return;
             const saved = store.images.map((image, index) => productImageThumbHtml(type, id, image.url, index, false)).join('');
             const pending = store.pendingFiles.map((item, index) => productImageThumbHtml(type, id, item.previewUrl, index, true)).join('');
-            list.innerHTML = saved + pending || '<span style="font-size:0.75rem;color:#94a3b8;">尚未選擇圖片</span>';
+            list.innerHTML = saved + pending || '<span style="font-size:0.75rem;color:var(--muted);">尚未選擇圖片</span>';
             renderProductEditVariantThumbs(type, id);
         }
 
         function productImageThumbHtml(type, id, url, index, isPending) {
             const target = isPending ? 'pending' : 'saved';
             return `
-                <div class="product-image-thumb">
-                    <img src="${escapeHtml(url)}" alt="商品圖片" style="cursor:zoom-in;" onclick="openImagePreview(${quoteJs(url)}, '商品圖片')">
-                    <button type="button" class="product-image-thumb-delete" title="刪除" onclick="removeProductImage('${type}', ${quoteJs(id)}, '${target}', ${index})"><i class="fa-solid fa-trash"></i></button>
+                <div class="thumb-wrap">
+                    <img class="thumb" src="${escapeHtml(url)}" alt="商品圖片" style="cursor:zoom-in;" onclick="openImagePreview(${quoteJs(url)}, '商品圖片')">
+                    <span class="x" title="刪除" role="button" tabindex="0" onclick="removeProductImage('${type}', ${quoteJs(id)}, '${target}', ${index})"><svg class="isvg"><use href="#i-x"></use></svg></span>
                 </div>
             `;
         }
@@ -9109,7 +9120,7 @@
             // toggleVariantThumbPicker()。沒有圖片（還是 + 號）就不需要
             // 放大鏡，沒有東西可以預覽。
             const previewButtonHtml = assignedUrl
-                ? `<button type="button" class="variant-thumb-preview-btn" title="放大預覽" onclick="event.stopPropagation(); openImagePreview(${quoteJs(assignedUrl)}, '規格代表圖');"><i class="fa-solid fa-magnifying-glass"></i></button>`
+                ? `<button type="button" class="variant-thumb-preview-btn" title="放大預覽" onclick="event.stopPropagation(); openImagePreview(${quoteJs(assignedUrl)}, '規格代表圖');"><svg class="isvg"><use href="#i-zoom"></use></svg></button>`
                 : '';
             return `
                 <div class="variant-thumb-picker" id="variant-thumb-picker-${type}-${id}-${escapeHtml(rowId)}" data-variant-row-id="${escapeHtml(rowId)}">
@@ -9185,20 +9196,21 @@
             const selected = selectedIds.map(String);
             const htmlForType = (tagType, label) => {
                 const tags = normalizeProductTags(productTags).filter(tag => tag.type === tagType && (tag.enabled !== false || selected.includes(String(tag.id))));
-                return `<div class="tag-group-inline"><span class="tag-group-inline-label">${label}：</span>${tags.map(tag => `<label class="product-tag-check-chip" style="${tagStyleVars(tag.color)}"><input type="checkbox" data-product-type="${type}" data-product-id="${escapeHtml(id)}" value="${tag.id}" ${selected.includes(String(tag.id)) ? 'checked' : ''}> ${escapeHtml(tag.name)}${tag.enabled === false ? '（已停用）' : ''}</label>`).join('') || '<span style="font-size:0.75rem;color:var(--text-muted);">尚無可選項目</span>'}</div>`;
+                return `<div class="tag-group-inline"><span class="tag-group-inline-label">${label}：</span>${tags.map(tag => `<label class="product-tag-check-chip" style="${tagStyleVars(tag.color)}"><input type="checkbox" class="ck" data-product-type="${type}" data-product-id="${escapeHtml(id)}" value="${tag.id}" ${selected.includes(String(tag.id)) ? 'checked' : ''}> ${escapeHtml(tag.name)}${tag.enabled === false ? '（已停用）' : ''}</label>`).join('') || '<span style="font-size:0.75rem;color:var(--muted);">尚無可選項目</span>'}</div>`;
             };
             return `${type === 'preorder' ? '' : htmlForType('ip', 'IP')}${htmlForType('category', '商品類別')}`;
         }
 
         // 商品編輯表單的「結單時間」這次改成唯讀，一律跟隨所屬系列——
-        // 這兩支負責把系列的 deadline（datetime-local 相容字串，跟商品
-        // 倒數顯示同一個 .replace('T',' ') 慣例）轉成給使用者看的文字，
+        // series.deadline 這輪改成共用日期時間元件要的 "YYYY/MM/DD HH:mm"
+        // 格式（本來就帶空格分隔日期/時間，不是舊的 datetime-local
+        // "YYYY-MM-DDTHH:mm"），這裡不需要再做任何字串轉換，直接顯示。
         // 系列下拉選單 onchange 時即時更新，不用重新整理頁面。
         function productSeriesDeadlineDisplayText(seriesId) {
             const series = preorderSeriesList.find(row => String(row.id) === String(seriesId || ''));
             if (!series) return '請先選擇系列';
             if (!series.deadline) return '（這個系列還沒設定收單時間）';
-            return series.deadline.replace('T', ' ');
+            return series.deadline;
         }
         function updateProductSeriesDeadlineDisplay(type, id) {
             const seriesId = document.getElementById(`${type}-edit-series-${id}`)?.value || '';
@@ -9331,7 +9343,7 @@
             const actionsHtml = `<div class="product-row-actions"><button class="ibtn edit" onclick="editProductRow('${type}', ${productId})" title="編輯" aria-label="編輯"><svg class="isvg"><use href="#i-edit"></use></svg></button><button class="ibtn trash" onclick="deleteProduct('${type}', ${productId})" title="刪除" aria-label="刪除"><svg class="isvg"><use href="#i-trash"></use></svg></button></div>`;
             return `<tr class="mobile-card-row">
                 <td data-mc="chevron" style="text-align:center;cursor:pointer;" onclick="toggleProductVariantRow('${type}', ${productId}, this)"><svg class="isvg chev-toggle"><use href="#i-chev"></use></svg></td>
-                <td data-mc="lead1" style="text-align:center;"><input type="checkbox" class="${type}-product-check" value="${escapeHtml(product.id)}"></td>
+                <td data-mc="lead1" style="text-align:center;"><input type="checkbox" class="ck ${type}-product-check" value="${escapeHtml(product.id)}"></td>
                 <td data-mc="lead2">${productImageCell(productMainImage(product), product.name)}</td>
                 <td data-mc="line1"><strong>${escapeHtml(product.name)}</strong><div class="product-line1-desc" style="color:var(--text-muted);font-size:0.78rem;margin-top:0.25rem;">${escapeHtml(product.description || '')}</div></td>
                 <td data-mc="detail" data-mc-label="說明：">${escapeHtml(product.description || '（無）')}</td>
@@ -9925,11 +9937,11 @@
             const safeColor = normalizeHexColor(color);
             const previewName = name.trim() || '標籤預覽';
             return `<div class="product-tag-edit-row" data-index="${index}">
-                <input class="product-edit-field" type="text" data-field="name" value="${escapeHtml(name)}" placeholder="${productTagActiveType === 'ip' ? 'IP 名稱' : '商品類別名稱'}" oninput="updateProductTagPreview(${index})">
+                <input class="ctl" type="text" data-field="name" value="${escapeHtml(name)}" placeholder="${productTagActiveType === 'ip' ? 'IP 名稱' : '商品類別名稱'}" oninput="updateProductTagPreview(${index})">
                 <input type="color" data-field="color" value="${safeColor}" oninput="syncProductTagColor(${index}, this.value)">
-                <input class="product-edit-field" type="text" data-field="hex" value="${safeColor}" maxlength="7" oninput="syncProductTagHex(${index}, this.value)">
+                <input class="ctl" type="text" data-field="hex" value="${safeColor}" maxlength="7" oninput="syncProductTagHex(${index}, this.value)">
                 <span class="product-tag-preview-pill" data-field="preview" style="${tagStyleVars(safeColor)}">${escapeHtml(previewName)}</span>
-                <button class="btn btn-sm btn-secondary" type="button" onclick="removeProductTagEditRow(${index})" ${total <= 1 ? 'disabled' : ''} aria-label="刪除此列">×</button>
+                <button class="ibtn trash" type="button" onclick="removeProductTagEditRow(${index})" ${total <= 1 ? 'disabled' : ''} title="刪除此列" aria-label="刪除此列"><svg class="isvg"><use href="#i-trash"></use></svg></button>
             </div>`;
         }
 
@@ -10482,6 +10494,14 @@
         function dashToSlashDate(value) {
             const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').trim());
             return m ? `${m[1]}/${m[2]}/${m[3]}` : '';
+        }
+        // 反方向：共用日期時間元件畫面上的 "YYYY/MM/DD" → 跟既有資料
+        // （例如客戶訂單明細的 order.date，本來就是原生 type="date" 存的
+        // "YYYY-MM-DD"）比對用的格式——字串比大小（>=/<=）要兩邊格式一致
+        // 才有意義，不能直接拿畫面上的斜線字串去跟 dash 格式比。
+        function slashToDashDate(value) {
+            const m = /^(\d{4})\/(\d{2})\/(\d{2})$/.exec(String(value || '').trim());
+            return m ? `${m[1]}-${m[2]}-${m[3]}` : '';
         }
 
         const dtFieldInstances = {};
@@ -13342,8 +13362,11 @@
         function readStorefrontOrderFilterInputs() {
             return {
                 q: document.getElementById('storefront-order-search')?.value.trim() || '',
-                dateFrom: document.getElementById('storefront-order-date-from')?.value || '',
-                dateTo: document.getElementById('storefront-order-date-to')?.value || '',
+                // 畫面上是共用日期時間元件的 "YYYY/MM/DD"，送給後端API的
+                // date_from/date_to 要維持原本 "YYYY-MM-DD" 格式不變，這裡
+                // 轉一次，不是直接把畫面字串原樣送出。
+                dateFrom: slashToDashDate(document.getElementById('storefront-order-date-from')?.value || ''),
+                dateTo: slashToDashDate(document.getElementById('storefront-order-date-to')?.value || ''),
                 orderType: document.getElementById('storefront-order-type-filter')?.value || 'all',
                 status: document.getElementById('storefront-order-status-filter')?.value || 'all',
                 paymentStatus: document.getElementById('storefront-order-payment-filter')?.value || 'all',
@@ -13354,13 +13377,15 @@
         function writeStorefrontOrderFilterInputs(filters = storefrontOrderFilters) {
             const fieldMap = {
                 'storefront-order-search': filters.q || '',
-                'storefront-order-date-from': filters.dateFrom || '',
-                'storefront-order-date-to': filters.dateTo || '',
+                'storefront-order-date-from': dashToSlashDate(filters.dateFrom || ''),
+                'storefront-order-date-to': dashToSlashDate(filters.dateTo || ''),
                 'storefront-order-type-filter': filters.orderType || 'all',
                 'storefront-order-status-filter': filters.status || 'all',
                 'storefront-order-payment-filter': filters.paymentStatus || 'all',
                 'storefront-order-shipping-filter': filters.shippingStatus || 'all'
             };
+            initDatetimeField(document.getElementById('storefront-order-date-from'), { mode: 'date' });
+            initDatetimeField(document.getElementById('storefront-order-date-to'), { mode: 'date' });
             Object.entries(fieldMap).forEach(([id, value]) => {
                 const el = document.getElementById(id);
                 if (el) el.value = value;
@@ -20897,12 +20922,30 @@
         }
 
 
+        // 既有的「清除」按鈕 onclick 寫的是這支函式，但這支函式本來就
+        // 沒有定義過（既有bug，點了會整個報錯，跟這輪改版無關，是順手
+        // 補上讓「清除同時清掉日期與時間」這條規格真的能測）。
+        function clearCustomerOrderFilters() {
+            const nameInput = document.getElementById('filter-c-item-name');
+            const startInput = document.getElementById('filter-c-date-start');
+            const endInput = document.getElementById('filter-c-date-end');
+            const statusSelect = document.getElementById('filter-c-shipped-status');
+            if (nameInput) nameInput.value = '';
+            if (startInput) startInput.value = '';
+            if (endInput) endInput.value = '';
+            if (statusSelect) statusSelect.value = '';
+            renderCustomerOrders();
+        }
+
         function renderCustomerOrders() {
             const tbody = document.getElementById('customer-order-tbody');
             tbody.innerHTML = '';
 
-            const filterStart = document.getElementById('filter-c-date-start')?.value;
-            const filterEnd = document.getElementById('filter-c-date-end')?.value;
+            initDatetimeField(document.getElementById('filter-c-date-start'), { mode: 'date' });
+            initDatetimeField(document.getElementById('filter-c-date-end'), { mode: 'date' });
+
+            const filterStart = slashToDashDate(document.getElementById('filter-c-date-start')?.value);
+            const filterEnd = slashToDashDate(document.getElementById('filter-c-date-end')?.value);
             const filterKeyword = document.getElementById('filter-c-item-name')?.value.trim().toLowerCase();
             const filterShippedStatus = document.getElementById('filter-c-shipped-status')?.value;
 
