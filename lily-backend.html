@@ -1367,12 +1367,6 @@
         .appearance-nav-sortable-drag { opacity: 0.88; box-shadow: 0 18px 36px rgba(15, 23, 42, 0.22); cursor: grabbing; }
         .appearance-datetime-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; }
         .appearance-datetime-row .form-group { flex: 0 1 220px; max-width: 220px; }
-        .appearance-date-display { cursor: pointer; background: var(--surface-color); }
-        .appearance-date-picker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-        .appearance-date-picker-popover { display: none; position: fixed; z-index: 6000; width: min(360px, calc(100vw - 24px)); border: 1px solid var(--border-color); border-radius: 0.9rem; background: var(--surface-color); box-shadow: 0 18px 36px rgba(15,23,42,0.18); padding: 0.9rem; }
-        .appearance-date-picker-popover.active { display: block; }
-        .appearance-date-picker-popover h4 { margin: 0 0 0.75rem; font-size: 0.95rem; font-weight: 700; color: var(--primary-color); }
-        .appearance-date-picker-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.85rem; }
         /* 公告內容手機版摘要列（排序徽章＋標題＋展開箭頭）：桌機版預設
            不顯示，只在 ≤720px 那個區塊改成 display:flex（見下面），桌機
            維持原本「全部展開、沒有摘要列」的樣子。 */
@@ -6133,26 +6127,6 @@
         </div>
     </div>
 
-    <!-- Appearance Date Time Picker Popover -->
-    <div class="appearance-date-picker-popover" id="appearanceDatePickerPopover">
-        <h4 id="appearance-date-picker-title">選擇日期時間</h4>
-        <div class="appearance-date-picker-grid">
-            <div class="form-group">
-                <label>日期</label>
-                <input type="date" id="appearance-date-picker-date">
-            </div>
-            <div class="form-group">
-                <label>時間</label>
-                <input type="time" id="appearance-date-picker-time" step="60">
-            </div>
-        </div>
-        <p style="font-size:0.82rem;color:#64748b;line-height:1.6;margin-top:0.75rem;">按「確定」後才會更新欄位；按「取消」會保留原本時間。</p>
-        <div class="appearance-date-picker-actions">
-            <button class="btn btn-secondary" type="button" onclick="cancelAppearanceDatePicker()">取消</button>
-            <button class="btn btn-primary" type="button" onclick="confirmAppearanceDatePicker()">確定</button>
-        </div>
-    </div>
-
     <!-- Storefront Order Cancel Modal -->
     <div class="modal-overlay" id="storefrontOrderCancelModal">
         <div class="modal-content">
@@ -6550,7 +6524,6 @@
         let expandedSiteBannerIds = new Set();
         let expandedSiteAnnouncementIds = new Set();
         let homeAppearanceTab = 'announcements';
-        let appearanceDatePickerState = null;
         let siteNavigation = [
             { key: 'home', label: '首頁', href: '/', enabled: true, locked: true, sortOrder: 0 },
             { key: 'preorder', label: '預購商品', href: '/category/preorder', enabled: true, sortOrder: 1 },
@@ -12329,64 +12302,6 @@
             return `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
         }
 
-        function appearanceDateParts(value = '') {
-            const raw = String(value || '').trim();
-            const match = raw.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
-            if (match) return { date: match[1], time: match[2] };
-            return { date: '', time: '00:00' };
-        }
-
-        function positionAppearanceDatePicker(anchor) {
-            const popover = document.getElementById('appearanceDatePickerPopover');
-            if (!popover || !anchor) return;
-            const rect = anchor.getBoundingClientRect();
-            const margin = 8;
-            const width = Math.min(360, window.innerWidth - 24);
-            const estimatedHeight = 240;
-            let left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
-            let top = rect.bottom + margin;
-            if (top + estimatedHeight > window.innerHeight - 12) {
-                top = Math.max(12, rect.top - estimatedHeight - margin);
-            }
-            popover.style.width = `${width}px`;
-            popover.style.left = `${left}px`;
-            popover.style.top = `${top}px`;
-        }
-
-        function openAppearanceDatePicker(kind, index, field, anchor) {
-            const source = kind === 'announcement' ? siteAnnouncements[index] : siteBanners[index];
-            if (!source) return;
-            const currentValue = String(source[field] || '').trim();
-            const parts = appearanceDateParts(currentValue);
-            appearanceDatePickerState = { kind, index, field, originalValue: currentValue };
-            const title = document.getElementById('appearance-date-picker-title');
-            const dateInput = document.getElementById('appearance-date-picker-date');
-            const timeInput = document.getElementById('appearance-date-picker-time');
-            if (title) title.textContent = `${field === 'startAt' ? '開始時間' : '結束時間'}`;
-            if (dateInput) dateInput.value = parts.date;
-            if (timeInput) timeInput.value = parts.time || '00:00';
-            positionAppearanceDatePicker(anchor);
-            document.getElementById('appearanceDatePickerPopover')?.classList.add('active');
-        }
-
-        function cancelAppearanceDatePicker() {
-            appearanceDatePickerState = null;
-            document.getElementById('appearanceDatePickerPopover')?.classList.remove('active');
-        }
-
-        function confirmAppearanceDatePicker() {
-            if (!appearanceDatePickerState) return cancelAppearanceDatePicker();
-            const dateValue = String(document.getElementById('appearance-date-picker-date')?.value || '').trim();
-            const timeValue = String(document.getElementById('appearance-date-picker-time')?.value || '00:00').trim() || '00:00';
-            const nextValue = dateValue ? `${dateValue}T${timeValue}` : '';
-            const { kind, index, field } = appearanceDatePickerState;
-            if (kind === 'announcement') updateSiteAnnouncement(index, field, nextValue);
-            else updateSiteBanner(index, field, nextValue);
-            cancelAppearanceDatePicker();
-            if (kind === 'announcement') renderSiteAnnouncementList();
-            else renderSiteBannerList();
-        }
-
         function renderHomepageAppearanceSettings() {
             renderSiteAnnouncementList();
             renderSiteBannerList();
@@ -12437,13 +12352,17 @@
                         <div class="form-group wide"><label>公告連結</label><input type="url" value="${escapeHtml(announcement.href || '')}" placeholder="https://" onchange="updateSiteAnnouncement(${index}, 'href', this.value)"></div>
                         <div class="form-group"><label>是否顯示</label><select onchange="updateSiteAnnouncement(${index}, 'enabled', this.value === 'true')"><option value="true" ${announcement.enabled ? 'selected' : ''}>顯示</option><option value="false" ${!announcement.enabled ? 'selected' : ''}>停用</option></select></div>
                         <div class="appearance-datetime-row wide">
-                            <div class="form-group"><label>開始時間</label><input class="appearance-date-display" type="text" readonly value="${escapeHtml(appearanceDateDisplay(announcement.startAt || ''))}" placeholder="未設定" onclick="openAppearanceDatePicker('announcement', ${index}, 'startAt', this)"></div>
-                            <div class="form-group"><label>結束時間</label><input class="appearance-date-display" type="text" readonly value="${escapeHtml(appearanceDateDisplay(announcement.endAt || ''))}" placeholder="未設定" onclick="openAppearanceDatePicker('announcement', ${index}, 'endAt', this)"></div>
+                            <div class="form-group"><label>開始時間</label><input class="ctl" type="text" id="site-announcement-startat-${index}" value="${escapeHtml(appearanceDateDisplay(announcement.startAt || ''))}" placeholder="未設定"></div>
+                            <div class="form-group"><label>結束時間</label><input class="ctl" type="text" id="site-announcement-endat-${index}" value="${escapeHtml(appearanceDateDisplay(announcement.endAt || ''))}" placeholder="未設定"></div>
                         </div>
                     </div>
                 </div>
             `;
             }).join('');
+            siteAnnouncements.forEach((announcement, index) => {
+                initDatetimeField(document.getElementById(`site-announcement-startat-${index}`), { onChange: (value) => updateSiteAnnouncement(index, 'startAt', slashToDashDatetime(value)) });
+                initDatetimeField(document.getElementById(`site-announcement-endat-${index}`), { onChange: (value) => updateSiteAnnouncement(index, 'endAt', slashToDashDatetime(value)) });
+            });
         }
 
         function toggleSiteAnnouncementExpanded(index) {
@@ -12474,8 +12393,8 @@
                     <div class="banner-media-layout">
                         <div class="banner-media-fields">
                         <div class="appearance-datetime-row">
-                            <div class="form-group"><label>開始時間</label><input class="appearance-date-display" type="text" readonly value="${escapeHtml(appearanceDateDisplay(banner.startAt || ''))}" placeholder="未設定" onclick="openAppearanceDatePicker('banner', ${index}, 'startAt', this)"></div>
-                            <div class="form-group"><label>結束時間</label><input class="appearance-date-display" type="text" readonly value="${escapeHtml(appearanceDateDisplay(banner.endAt || ''))}" placeholder="未設定" onclick="openAppearanceDatePicker('banner', ${index}, 'endAt', this)"></div>
+                            <div class="form-group"><label>開始時間</label><input class="ctl" type="text" id="site-banner-startat-${index}" value="${escapeHtml(appearanceDateDisplay(banner.startAt || ''))}" placeholder="未設定"></div>
+                            <div class="form-group"><label>結束時間</label><input class="ctl" type="text" id="site-banner-endat-${index}" value="${escapeHtml(appearanceDateDisplay(banner.endAt || ''))}" placeholder="未設定"></div>
                         </div>
                         <div class="form-group"><label>Banner 圖片（電腦與手機共用）</label><input type="file" id="site-banner-image-${index}" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleSiteBannerImageFile(${index}, this.files); this.value='';"><button class="btn btn-secondary" type="button" onclick="document.getElementById('site-banner-image-${index}')?.click()">上傳 Banner 圖片</button><details class="appearance-advanced-url"><summary>圖片網址</summary><input type="url" value="${escapeHtml(banner.desktopImageUrl || '')}" onchange="updateSiteBannerImageUrl(${index}, this.value)"></details></div>
                         </div>
@@ -12498,6 +12417,11 @@
                     ` : ''}
                 </div>
             `).join('');
+            siteBanners.forEach((banner, index) => {
+                if (!expandedSiteBannerIds.has(banner.id)) return;
+                initDatetimeField(document.getElementById(`site-banner-startat-${index}`), { onChange: (value) => updateSiteBanner(index, 'startAt', slashToDashDatetime(value)) });
+                initDatetimeField(document.getElementById(`site-banner-endat-${index}`), { onChange: (value) => updateSiteBanner(index, 'endAt', slashToDashDatetime(value)) });
+            });
         }
 
         // 手機版縮圖改圓角正方形＋可點擊放大預覽（前台 Banner 本來就是
