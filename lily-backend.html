@@ -11605,7 +11605,18 @@
             formData.append('productId', `preorder-batch-${rowId}`);
             formData.append('files', file);
             try {
-                const response = await fetch(PRODUCT_UPLOAD_API_URL, { method: 'POST', body: formData });
+                // B4：這支 fetch 原本沒有逾時機制，如果上傳請求真的卡住
+                // （網路/伺服器端沒回應），畫面會一直停在轉圈圈、沒有任何
+                // 錯誤或重試提示。補一個 30 秒逾時，逾時就當失敗處理，
+                // 讓使用者至少看得到錯誤圖示跟可以點擊重試。
+                const abortController = new AbortController();
+                const timeoutId = window.setTimeout(() => abortController.abort(), 30000);
+                let response;
+                try {
+                    response = await fetch(PRODUCT_UPLOAD_API_URL, { method: 'POST', body: formData, signal: abortController.signal });
+                } finally {
+                    window.clearTimeout(timeoutId);
+                }
                 const result = await response.json().catch(() => ({}));
                 if (!response.ok) throw new Error(result.error || '圖片上傳失敗');
                 const uploaded = (result.images || [])[0];
@@ -11619,7 +11630,8 @@
                 }
             } catch (error) {
                 console.error('Preorder batch row image upload failed:', error);
-                preorderBatchImageState[rowId] = { ...(preorderBatchImageState[rowId] || {}), uploading: false, error: error?.message || '上傳失敗' };
+                const message = error?.name === 'AbortError' ? '上傳逾時，請重試' : error?.message || '上傳失敗';
+                preorderBatchImageState[rowId] = { ...(preorderBatchImageState[rowId] || {}), uploading: false, error: message };
                 renderPreorderBatchThumb(rowId);
             }
         }
@@ -11700,6 +11712,10 @@
                         if (!name) continue;
                         if (!seriesId) return showToast(`「${name}」所屬的系列區塊還沒選系列`, 'error');
                         if (preorderBatchImageState[rowId]?.uploading) return showToast(`「${name}」的圖片還在上傳中，請稍後再試`, 'error');
+                        // B4：圖片上傳失敗時原本沒有擋下送出，會直接存成沒有圖片的商品
+                        // （imageUrl 讀到空字串，使用者不會發現圖片沒上傳成功）。失敗跟
+                        // 上傳中一樣要擋，請使用者點縮圖上的錯誤圖示重試或換一張圖。
+                        if (preorderBatchImageState[rowId]?.error) return showToast(`「${name}」的圖片上傳失敗，請點縮圖重試或換一張圖片`, 'error');
 
                         const jpyRaw = row.querySelector('.pb-row-jpy')?.value || '';
                         const costRaw = row.querySelector('.pb-row-cost')?.value || '';
