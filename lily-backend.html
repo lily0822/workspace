@@ -618,13 +618,10 @@
            寫死色碼；搜尋鈕尺寸從 38px 改成模板指定的 40px。 */
         .community-remittances-filter-card { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.85rem; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 1rem; }
         .community-remittances-filter-selects { display: grid; grid-template-columns: 3fr 2fr; gap: 0.5rem; min-width: 0; }
-        .community-remittances-filter-select { min-width: 0; min-height: 34px; border: 1px solid var(--border-color); border-radius: 0.625rem; padding: 0.42rem 1.9rem 0.42rem 0.62rem; background: var(--surface-color); color: var(--text-dark); font-size: 0.82rem; font-weight: 500; outline: none; cursor: pointer; appearance: none; -webkit-appearance: none; background-repeat: no-repeat; background-position: right 0.55rem center; background-size: 18px; background-image: url('data:image/svg+xml;utf8,<svg fill=%22%23475569%22 height=%2220%22 viewBox=%220 0 24 24%22 width=%2220%22 xmlns=%22http://www.w3.org/2000/svg%22><path d=%22M7 10l5 5 5-5z%22/></svg>'); }
+        .community-remittances-filter-select { min-width: 0; cursor: pointer; }
         .community-remittances-filter-select:focus { outline: 2px solid var(--primary-color); outline-offset: 1px; }
         .community-remittances-search-row { display: flex; gap: 0.5rem; min-width: 0; }
-        .community-remittances-search-row input { flex: 1 1 auto; min-width: 0; min-height: 34px; border: 1px solid var(--border-color); border-radius: 0.625rem; padding: 0.42rem 0.62rem; background: var(--surface-color); color: var(--text-dark); font-size: 0.82rem; font-weight: 500; outline: none; }
-        .community-remittances-search-row input:focus { outline: 2px solid var(--primary-color); outline-offset: 1px; }
-        .community-remittances-search-btn { all: unset; box-sizing: border-box; flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--border-color); border-radius: 0.625rem; background: var(--gray-bg); color: var(--text-muted); font-size: 0.85rem; cursor: pointer; }
-        .community-remittances-search-btn.go { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+        .community-remittances-search-row input { flex: 1 1 auto; min-width: 0; }
         .community-remittances-count-line { margin: 0.35rem 0; font-size: 0.78rem; font-weight: 500; color: var(--text-muted); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
         .community-remittances-active-filter-note { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--primary-color); }
         .community-remittances-clear-filter-btn { border: none; background: none; color: var(--primary-color); font-weight: 700; text-decoration: underline; cursor: pointer; font-size: inherit; padding: 0; }
@@ -2453,7 +2450,7 @@
            斷點剛好互補、沒有重疊範圍（640px 以下用手機版，641px 以上
            用這裡）。 */
         @media (min-width: 641px) {
-            .community-remittances-filter-card { flex-direction: row; align-items: center; gap: 0.85rem; }
+            .community-remittances-filter-card { flex-direction: row; align-items: center; gap: 0.85rem; border: none; background: transparent; padding: 1rem 0; }
             .community-remittances-filter-selects { flex: 3 1 0; }
             .community-remittances-search-row { flex: 2 1 0; }
         }
@@ -3594,10 +3591,10 @@
                 </div>
                 <div class="community-remittances-filter-card">
                     <div class="community-remittances-filter-selects">
-                        <select id="community-remittances-session-filter" class="community-remittances-filter-select" aria-label="場次" onchange="applyCommunityRemittancesFilters()">
+                        <select id="community-remittances-session-filter" class="ctl community-remittances-filter-select" aria-label="場次" onchange="applyCommunityRemittancesFilters()">
                             <option value="">全部場次</option>
                         </select>
-                        <select id="community-remittances-bank-filter" class="community-remittances-filter-select" aria-label="銀行" onchange="applyCommunityRemittancesFilters()">
+                        <select id="community-remittances-bank-filter" class="ctl community-remittances-filter-select" aria-label="銀行" onchange="applyCommunityRemittancesFilters()">
                             <option value="">全部</option>
                             <option value="zhongxin">中信</option>
                             <option value="fubon">富邦</option>
@@ -3607,8 +3604,8 @@
                     </div>
                     <div class="community-remittances-search-row">
                         <input class="ctl" id="community-remittances-search" type="search" placeholder="暱稱、IG、LINE 名稱" aria-label="搜尋" onkeydown="handleCommunityRemittancesSearchKey(event)">
-                        <button class="community-remittances-search-btn go" type="button" onclick="applyCommunityRemittancesFilters()" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="community-remittances-search-btn" type="button" onclick="clearCommunityRemittancesFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                        <button class="ibtn search-go" type="button" onclick="applyCommunityRemittancesFilters()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                        <button class="ibtn clear" type="button" onclick="clearCommunityRemittancesFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
                 </div>
                 <div id="community-remittances-overview" class="community-remittances-overview"></div>
