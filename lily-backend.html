@@ -189,12 +189,6 @@
            直接塌縮成 0 寬，圖示再用自己的規則把字級加回來——這樣只要幫
            既有按鈕加上這個 class 就會自動變成純圖示，不用逐一改每顆按鈕
            內部的 HTML（文字留著也沒關係，螢幕閱讀器還是讀得到）。 */
-        .btn-search-icon, .btn-clear-icon { width: 34px; height: 34px; min-width: 34px; padding: 0; border-radius: 0.625rem; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; font-size: 0; gap: 0; }
-        .btn-search-icon i, .btn-clear-icon i { font-size: 0.92rem; }
-        .btn-search-icon { background-color: var(--primary-color); color: #fff; }
-        .btn-search-icon:hover { background-color: var(--primary-hover); }
-        .btn-clear-icon { background-color: var(--gray-bg); color: var(--text-dark); }
-        .btn-clear-icon:hover { background-color: var(--border-color); }
         /* R1：編輯按鈕的藍色拿掉，改中性 chip 灰底（跟整體粉色系協調），
            danger 改用新的淡紅變數。 */
         .btn-action-delete { background-color: var(--danger-color); color: white; border: none; }
@@ -2205,10 +2199,8 @@
             #section-connection-schedules .schedule-filter-card .form-group:nth-child(2)::before { content: "時間/日期"; display: block; font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.2rem; }
             #section-stall-schedules .schedule-filter-card .form-group:nth-child(3),
             #section-connection-schedules .schedule-filter-card .form-group:nth-child(3) { flex: 1 1 100% !important; margin-left: 0 !important; min-width: 0 !important; }
-            #section-stall-schedules .schedule-filter-card .form-row > .btn-search-icon,
-            #section-connection-schedules .schedule-filter-card .form-row > .btn-search-icon,
-            #section-stall-schedules .schedule-filter-card .form-row > .btn-clear-icon,
-            #section-connection-schedules .schedule-filter-card .form-row > .btn-clear-icon { width: 34px !important; flex: 0 0 auto !important; }
+            #section-stall-schedules .schedule-filter-card .form-row > .ibtn,
+            #section-connection-schedules .schedule-filter-card .form-row > .ibtn { width: 34px !important; flex: 0 0 auto !important; }
 
             /* R9：面交管理表單——日期｜地點同一行，開始｜結束｜新增時段
                按鈕同一行，開放勾選框另外獨立一行。這個列原本是全站共用的
@@ -2230,8 +2222,7 @@
             #section-backend-members .backend-member-filter-field:nth-child(1) { order: 1; flex: 1 1 100% !important; }
             #section-backend-members .backend-member-filter-field:nth-child(2) { order: 2; flex: 1 1 45% !important; }
             #section-backend-members .backend-member-filter-field:nth-child(3) { order: 3; flex: 1 1 45% !important; }
-            #section-backend-members .backend-member-filter-row > .btn-search-icon,
-            #section-backend-members .backend-member-filter-row > .btn-clear-icon { order: 4; width: 34px !important; justify-self: start; }
+            #section-backend-members .backend-member-filter-row > .ibtn { order: 4; width: 34px !important; justify-self: start; }
             #section-backend-members .backend-member-pagination-footer { flex-wrap: nowrap; overflow-x: auto; gap: 0.5rem; }
             #section-backend-members .backend-member-pagination-footer > div:last-child { flex-wrap: nowrap; }
             #section-backend-members #backend-member-result-count { flex: 0 0 auto; white-space: nowrap; }
@@ -2247,8 +2238,8 @@
             #section-vendors-orders .filter-bar .form-group:nth-child(2) { order: 4; grid-column: 1 / -1 !important; }
             #section-vendors-orders .filter-bar > button:nth-of-type(1) { order: 5; }
             #section-vendors-orders .filter-bar > button:nth-of-type(2) { order: 6; }
-            #section-vendors-orders .filter-bar > button.btn-search-icon,
-            #section-vendors-orders .filter-bar > button.btn-clear-icon { width: 34px !important; justify-self: start; grid-column: auto !important; }
+            #section-vendors-orders .filter-bar > button.ibtn,
+            #section-vendors-orders .filter-row > button.ibtn { width: 34px !important; justify-self: start; grid-column: auto !important; }
 
             /* R9：購物網站叫貨明細搜尋列——購物網站｜出貨狀態同一行、
                開始｜結束同一行，商品名稱／搜尋清除鈕各自獨立一行。 */
@@ -2259,8 +2250,8 @@
             #section-website-orders .filter-bar .form-group:nth-child(2) { order: 5; grid-column: 1 / -1 !important; }
             #section-website-orders .filter-bar > button:nth-of-type(1) { order: 6; }
             #section-website-orders .filter-bar > button:nth-of-type(2) { order: 7; }
-            #section-website-orders .filter-bar > button.btn-search-icon,
-            #section-website-orders .filter-bar > button.btn-clear-icon { width: 34px !important; justify-self: start; grid-column: auto !important; }
+            #section-website-orders .filter-bar > button.ibtn,
+            #section-website-orders .filter-row > button.ibtn { width: 34px !important; justify-self: start; grid-column: auto !important; }
 
             /* R9：客戶訂單明細搜尋列——開始｜結束｜出貨狀態三格同一行，
                出貨狀態補上小標籤（開始/結束本來就有 admin-filter-hint，
@@ -2273,8 +2264,7 @@
             #section-customer-orders .customer-order-filterbar .form-group:nth-child(1) { grid-column: 1 / -1 !important; order: 4; }
             #section-customer-orders .customer-order-filterbar > button:nth-of-type(1) { order: 5; }
             #section-customer-orders .customer-order-filterbar > button:nth-of-type(2) { order: 6; }
-            #section-customer-orders .customer-order-filterbar > button.btn-search-icon,
-            #section-customer-orders .customer-order-filterbar > button.btn-clear-icon { width: 34px !important; justify-self: start; }
+            #section-customer-orders .filter-row > button.ibtn { width: 34px !important; justify-self: start; }
 
             /* R10：預購系列管理／擺攤時程／連線時程這三頁只有「新增」
                單顆按鈕（不是一排 toolbar），蓋掉上面 .page-header 手機版
@@ -3149,8 +3139,8 @@
                             <input type="date" id="filter-v-date-end" aria-label="結束日期">
                             <span class="admin-filter-hint">結束日期</span>
                         </div>
-                        <button class="btn btn-primary btn-search-icon" onclick="renderVendorsOrders()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" onclick="clearVendorOrderFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                        <button class="ibtn search-go" onclick="renderVendorsOrders()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                        <button class="ibtn clear" onclick="clearVendorOrderFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
                     <div class="toolbar" style="align-self: flex-end; margin-bottom: 2px; height: 38px;">
                         <button class="btn btn-primary" style="height: 100%;" onclick="openBatchAddModal()"><i class="fa-solid fa-plus"></i> 批量新增訂單</button>
@@ -3190,8 +3180,8 @@
                                 <option value="已出貨">已出貨</option>
                             </select>
                         </div>
-                        <button class="btn btn-primary btn-search-icon" onclick="renderWebsiteOrders()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" onclick="clearWebsiteOrderFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                        <button class="ibtn search-go" onclick="renderWebsiteOrders()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                        <button class="ibtn clear" onclick="clearWebsiteOrderFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
                     <div class="toolbar" style="align-self: flex-end; margin-bottom: 2px; height: 38px;">
                         <button class="btn btn-primary" style="height: 100%;" onclick="openBatchAddModal()"><i class="fa-solid fa-plus"></i> 批量新增訂單</button>
@@ -3245,8 +3235,8 @@
                                 <option value="disabled">停用</option>
                             </select>
                         </div>
-                        <button class="btn btn-primary btn-search-icon" type="button" onclick="applyBackendMemberFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearBackendMemberFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                        <button class="ibtn search-go" type="button" onclick="applyBackendMemberFilters()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                        <button class="ibtn clear" type="button" onclick="clearBackendMemberFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
                 </div>
                 <div class="table-wrapper" style="margin-top:0.85rem; overflow-x:auto;">
@@ -3316,7 +3306,7 @@
                             <input id="community-notebook-filter-expected-month" type="month" aria-label="預計出貨月份" onchange="applyCommunityNotebookFilters()">
                             <span class="admin-filter-hint">預計出貨月份</span>
                         </div>
-                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityNotebookFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                        <button class="ibtn clear" type="button" onclick="clearCommunityNotebookFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
                     <div class="table-wrapper" style="overflow-x:auto;">
                         <table class="backend-member-table community-notebook-table mobile-card-table">
@@ -3365,8 +3355,8 @@
                                 <option value="in_person">面交</option>
                             </select>
                         </div>
-                        <button class="btn btn-primary btn-search-icon" type="button" onclick="applyCommunityOrderFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityOrderFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                        <button class="ibtn search-go" type="button" onclick="applyCommunityOrderFilters()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                        <button class="ibtn clear" type="button" onclick="clearCommunityOrderFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                         <span id="community-order-selected-count" style="font-size:0.78rem;font-weight:500;color:var(--text-muted);margin-left:auto;">已選 0 筆</span>
                         <div class="backend-member-filter-field">
                             <label for="community-batch-field">批次修改欄位</label>
@@ -3445,8 +3435,8 @@
                         <div class="backend-member-filter-field" style="min-width:220px;">
                             <input id="community-shipment-search" type="search" placeholder="社群暱稱、記事本名稱" aria-label="搜尋" onkeydown="handleCommunityShipmentSearchKey(event)">
                         </div>
-                        <button class="btn btn-primary btn-search-icon" type="button" onclick="applyCommunityShipmentFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityShipmentFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                        <button class="ibtn search-go" type="button" onclick="applyCommunityShipmentFilters()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                        <button class="ibtn clear" type="button" onclick="clearCommunityShipmentFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
                     <div class="table-wrapper" style="overflow-x:auto;margin-top:0.6rem;">
                         <table class="backend-member-table mobile-card-table">
@@ -3561,9 +3551,9 @@
                         </div>
                         <div class="backend-member-filter-field community-livestream-search-row" style="min-width:220px;">
                             <input id="community-livestream-search" type="search" placeholder="LINE 名稱、暱稱、IG、商品名" aria-label="搜尋" onkeydown="handleCommunityLivestreamSearchKey(event)">
-                            <button class="btn btn-primary btn-search-icon community-livestream-search-btn" type="button" onclick="applyCommunityLivestreamFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
+                            <button class="ibtn search-go community-livestream-search-btn" type="button" onclick="applyCommunityLivestreamFilters()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
                         </div>
-                        <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityLivestreamFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                        <button class="ibtn clear" type="button" onclick="clearCommunityLivestreamFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
                     <div class="community-livestream-quick-filters">
                         <button type="button" class="community-livestream-filter-btn" data-filter="purchaseStatus:not_bought" onclick="toggleCommunityLivestreamQuickFilter('purchaseStatus', 'not_bought')">未購買</button>
@@ -3795,8 +3785,8 @@
                             <div class="backend-member-filter-field" style="min-width:220px;">
                                 <input id="community-line-identities-search" type="search" placeholder="暱稱、IG、LINE 名稱" aria-label="搜尋" onkeydown="handleCommunityLineIdentitiesSearchKey(event)">
                             </div>
-                            <button class="btn btn-primary btn-search-icon" type="button" onclick="applyCommunityLineIdentitiesFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                            <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearCommunityLineIdentitiesFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                            <button class="ibtn search-go" type="button" onclick="applyCommunityLineIdentitiesFilters()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                            <button class="ibtn clear" type="button" onclick="clearCommunityLineIdentitiesFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                         </div>
                     </div>
                     <div id="community-line-identities-stats" class="community-remittances-count-line"></div>
@@ -4172,8 +4162,8 @@
                         <div class="form-group" style="max-width: 260px;">
                             <input type="text" id="stall-schedule-time-search" placeholder="搜尋時間或日期" aria-label="時間">
                         </div>
-                        <button class="btn btn-primary btn-search-icon" onclick="renderSchedules('stall')" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" onclick="clearScheduleSearch('stall')" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                        <button class="ibtn search-go" onclick="renderSchedules('stall')" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                        <button class="ibtn clear" onclick="clearScheduleSearch('stall')" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                         <div class="form-group" style="min-width: 280px; flex: 1; margin-left: auto;">
                             <label>擺攤預設圖片 URL</label>
                             <div style="display: flex; gap: 0.5rem; align-items: center;">
@@ -4215,8 +4205,8 @@
                         <div class="form-group" style="max-width: 260px;">
                             <input type="text" id="connection-schedule-time-search" placeholder="搜尋時間或日期" aria-label="時間">
                         </div>
-                        <button class="btn btn-primary btn-search-icon" onclick="renderSchedules('connection')" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" onclick="clearScheduleSearch('connection')" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                        <button class="ibtn search-go" onclick="renderSchedules('connection')" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                        <button class="ibtn clear" onclick="clearScheduleSearch('connection')" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                         <div class="form-group" style="min-width: 280px; flex: 1; margin-left: auto;">
                             <label>連線預設圖片 URL</label>
                             <div style="display: flex; gap: 0.5rem; align-items: center;">
@@ -4632,8 +4622,8 @@
                         <label>Email</label>
                         <input type="text" id="blacklist-search-email" placeholder="Email">
                     </div>
-                    <button class="btn btn-primary btn-search-icon" type="button" onclick="applyBlacklistSearch()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                    <button class="btn btn-secondary btn-clear-icon" type="button" onclick="clearBlacklistSearch()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                    <button class="ibtn search-go" type="button" onclick="applyBlacklistSearch()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                    <button class="ibtn clear" type="button" onclick="clearBlacklistSearch()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                 </div>
                 <div class="table-wrapper" style="margin-top: 0.5rem;">
                     <table class="blacklist-table">
@@ -4806,8 +4796,8 @@
                                 <option value="income">收入</option>
                             </select>
                         </div>
-                        <button class="btn btn-primary btn-search-icon" onclick="applyLedgerFilters()" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" onclick="clearLedgerFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                        <button class="ibtn search-go" onclick="applyLedgerFilters()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                        <button class="ibtn clear" onclick="clearLedgerFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
                 </div>
                 <div class="table-wrapper">
