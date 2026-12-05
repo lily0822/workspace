@@ -4611,7 +4611,10 @@
                     <button class="ibtn clear" type="button" onclick="clearBlacklistSearch()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                 </div>
                 <div class="table-wrapper" style="margin-top: 0.5rem;">
-                    <table class="blacklist-table">
+                    <table class="std blacklist-table">
+                        <colgroup>
+                            <col style="width:110px;"><col style="width:120px;"><col style="width:160px;"><col style="width:90px;"><col style="width:90px;"><col style="width:140px;"><col><col style="width:100px;"><col style="width:140px;"><col style="width:100px;">
+                        </colgroup>
                         <thead>
                             <tr>
                                 <th>姓名</th>
@@ -17534,8 +17537,8 @@
             tbody.innerHTML = filtered.map(function(group) {
                 const blocked = group.manualBlocked || group.atmExpiredCount >= atmThreshold || group.pickupFailedCount >= pickupThreshold;
                 const statusHtml = blocked
-                    ? '<span style="color:var(--danger-hover);font-weight:700;">已列入' + (group.manualBlocked ? '（手動）' : '') + '</span>'
-                    : '<span style="color:var(--text-muted);">觀察中</span>';
+                    ? '<span class="pill bad">已列入' + (group.manualBlocked ? '（手動）' : '') + '</span>'
+                    : '<span class="pill gray">觀察中</span>';
                 const updated = group.updatedAt ? storefrontDateTime(group.updatedAt) : '-';
                 const blockedAtText = blacklistBlockedAtDisplay(group, atmThreshold, pickupThreshold);
                 const reasonText = blacklistReasonDisplay(group, atmThreshold, pickupThreshold);
