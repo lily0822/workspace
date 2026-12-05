@@ -2215,39 +2215,39 @@
                上面全站 .filter-bar 預設的 2 欄＋第一格強制滿版規則，只在
                這頁套 3 欄＋用 order 調整視覺順序），商品名稱、搜尋/清除鈕
                各自獨立一行。 */
-            #section-vendors-orders .filter-bar { grid-template-columns: repeat(3, minmax(0,1fr)) !important; }
-            #section-vendors-orders .filter-bar .form-group:nth-child(1) { grid-column: auto !important; order: 1; }
-            #section-vendors-orders .filter-bar .form-group:nth-child(3) { order: 2; }
-            #section-vendors-orders .filter-bar .form-group:nth-child(4) { order: 3; }
-            #section-vendors-orders .filter-bar .form-group:nth-child(2) { order: 4; grid-column: 1 / -1 !important; }
-            #section-vendors-orders .filter-bar > button:nth-of-type(1) { order: 5; }
-            #section-vendors-orders .filter-bar > button:nth-of-type(2) { order: 6; }
+            #section-vendors-orders .filter-bar, #section-vendors-orders .filter-row { grid-template-columns: repeat(3, minmax(0,1fr)) !important; }
+            #section-vendors-orders .filter-bar .form-group:nth-child(1), #section-vendors-orders .filter-row .form-group:nth-child(1) { grid-column: auto !important; order: 1; }
+            #section-vendors-orders .filter-bar .form-group:nth-child(3), #section-vendors-orders .filter-row .form-group:nth-child(3) { order: 2; }
+            #section-vendors-orders .filter-bar .form-group:nth-child(4), #section-vendors-orders .filter-row .form-group:nth-child(4) { order: 3; }
+            #section-vendors-orders .filter-bar .form-group:nth-child(2), #section-vendors-orders .filter-row .form-group:nth-child(2) { order: 4; grid-column: 1 / -1 !important; }
+            #section-vendors-orders .filter-bar > button:nth-of-type(1), #section-vendors-orders .filter-row > button:nth-of-type(1) { order: 5; }
+            #section-vendors-orders .filter-bar > button:nth-of-type(2), #section-vendors-orders .filter-row > button:nth-of-type(2) { order: 6; }
             #section-vendors-orders .filter-bar > button.ibtn,
             #section-vendors-orders .filter-row > button.ibtn { width: 34px !important; justify-self: start; grid-column: auto !important; }
 
             /* R9：購物網站叫貨明細搜尋列——購物網站｜出貨狀態同一行、
                開始｜結束同一行，商品名稱／搜尋清除鈕各自獨立一行。 */
-            #section-website-orders .filter-bar .form-group:nth-child(1) { grid-column: auto !important; order: 1; }
-            #section-website-orders .filter-bar .form-group:nth-child(5) { order: 2; }
-            #section-website-orders .filter-bar .form-group:nth-child(3) { order: 3; }
-            #section-website-orders .filter-bar .form-group:nth-child(4) { order: 4; }
-            #section-website-orders .filter-bar .form-group:nth-child(2) { order: 5; grid-column: 1 / -1 !important; }
-            #section-website-orders .filter-bar > button:nth-of-type(1) { order: 6; }
-            #section-website-orders .filter-bar > button:nth-of-type(2) { order: 7; }
+            #section-website-orders .filter-bar .form-group:nth-child(1), #section-website-orders .filter-row .form-group:nth-child(1) { grid-column: auto !important; order: 1; }
+            #section-website-orders .filter-bar .form-group:nth-child(5), #section-website-orders .filter-row .form-group:nth-child(5) { order: 2; }
+            #section-website-orders .filter-bar .form-group:nth-child(3), #section-website-orders .filter-row .form-group:nth-child(3) { order: 3; }
+            #section-website-orders .filter-bar .form-group:nth-child(4), #section-website-orders .filter-row .form-group:nth-child(4) { order: 4; }
+            #section-website-orders .filter-bar .form-group:nth-child(2), #section-website-orders .filter-row .form-group:nth-child(2) { order: 5; grid-column: 1 / -1 !important; }
+            #section-website-orders .filter-bar > button:nth-of-type(1), #section-website-orders .filter-row > button:nth-of-type(1) { order: 6; }
+            #section-website-orders .filter-bar > button:nth-of-type(2), #section-website-orders .filter-row > button:nth-of-type(2) { order: 7; }
             #section-website-orders .filter-bar > button.ibtn,
             #section-website-orders .filter-row > button.ibtn { width: 34px !important; justify-self: start; grid-column: auto !important; }
 
             /* R9：客戶訂單明細搜尋列——開始｜結束｜出貨狀態三格同一行，
                出貨狀態補上小標籤（開始/結束本來就有 admin-filter-hint，
                出貨狀態原本只有 aria-label 沒有可見文字）。 */
-            #section-customer-orders .customer-order-filterbar { grid-template-columns: repeat(3, minmax(0,1fr)) !important; }
-            #section-customer-orders .customer-order-filterbar .form-group:nth-child(2) { order: 1; }
-            #section-customer-orders .customer-order-filterbar .form-group:nth-child(3) { order: 2; }
-            #section-customer-orders .customer-order-filterbar .form-group:nth-child(4) { order: 3; position: relative; padding-top: 1.1rem; }
-            #section-customer-orders .customer-order-filterbar .form-group:nth-child(4)::before { content: "出貨狀態"; position: absolute; top: 0; left: 0; font-size: 0.7rem; color: var(--text-muted); }
-            #section-customer-orders .customer-order-filterbar .form-group:nth-child(1) { grid-column: 1 / -1 !important; order: 4; }
-            #section-customer-orders .customer-order-filterbar > button:nth-of-type(1) { order: 5; }
-            #section-customer-orders .customer-order-filterbar > button:nth-of-type(2) { order: 6; }
+            #section-customer-orders .customer-order-filterbar, #section-customer-orders .filter-row { grid-template-columns: repeat(3, minmax(0,1fr)) !important; }
+            #section-customer-orders .customer-order-filterbar .form-group:nth-child(2), #section-customer-orders .filter-row .form-group:nth-child(2) { order: 1; }
+            #section-customer-orders .customer-order-filterbar .form-group:nth-child(3), #section-customer-orders .filter-row .form-group:nth-child(3) { order: 2; }
+            #section-customer-orders .customer-order-filterbar .form-group:nth-child(4), #section-customer-orders .filter-row .form-group:nth-child(4) { order: 3; position: relative; padding-top: 1.1rem; }
+            #section-customer-orders .customer-order-filterbar .form-group:nth-child(4)::before, #section-customer-orders .filter-row .form-group:nth-child(4)::before { content: "出貨狀態"; position: absolute; top: 0; left: 0; font-size: 0.7rem; color: var(--text-muted); }
+            #section-customer-orders .customer-order-filterbar .form-group:nth-child(1), #section-customer-orders .filter-row .form-group:nth-child(1) { grid-column: 1 / -1 !important; order: 4; }
+            #section-customer-orders .customer-order-filterbar > button:nth-of-type(1), #section-customer-orders .filter-row > button:nth-of-type(1) { order: 5; }
+            #section-customer-orders .customer-order-filterbar > button:nth-of-type(2), #section-customer-orders .filter-row > button:nth-of-type(2) { order: 6; }
             #section-customer-orders .filter-row > button.ibtn { width: 34px !important; justify-self: start; }
 
             /* R10：預購系列管理／擺攤時程／連線時程這三頁只有「新增」
@@ -3071,7 +3071,10 @@
                     <button class="btn btn-primary" onclick="openVendorModal()"><i class="fa-solid fa-plus"></i> 新增廠商</button>
                 </div>
                 <div class="table-wrapper">
-                    <table>
+                    <table class="std">
+                        <colgroup>
+                            <col style="width:150px;"><col style="width:140px;"><col style="width:120px;"><col style="width:80px;"><col><col style="width:100px;">
+                        </colgroup>
                         <thead>
                             <tr>
                                 <th>廠商名稱</th>
@@ -3092,7 +3095,10 @@
                     <button class="btn btn-primary" onclick="openWebsiteModal()"><i class="fa-solid fa-plus"></i> 新增購物網站</button>
                 </div>
                 <div class="table-wrapper">
-                    <table>
+                    <table class="std">
+                        <colgroup>
+                            <col style="width:150px;"><col style="width:120px;"><col style="width:80px;"><col style="width:160px;"><col><col style="width:100px;">
+                        </colgroup>
                         <thead>
                             <tr>
                                 <th>廠商名稱</th>
@@ -3112,22 +3118,20 @@
             <div id="section-vendors-orders" class="section-container">
                 <div class="page-header" style="flex-wrap: wrap; gap: 1rem; border-bottom: none; padding-bottom: 0;">
                     <h2 class="page-title" style="flex: 1 1 100%;">廠商叫貨明細</h2>
-                    <div class="filter-bar">
-                        <div class="form-group" style="flex: initial; min-width: 150px;">
-                            <select id="filter-v-vendor" aria-label="廠商">
+                    <div class="filter-row">
+                        <div class="form-group">
+                            <select class="ctl w-m" id="filter-v-vendor" aria-label="廠商">
                                 <option value="">全部廠商</option>
                             </select>
                         </div>
-                        <div class="form-group" style="flex: initial; width: 140px;">
-                            <input type="text" id="filter-v-item-name" placeholder="商品名稱" aria-label="商品名稱">
+                        <div class="form-group">
+                            <input type="text" class="ctl w-m" id="filter-v-item-name" placeholder="商品名稱" aria-label="商品名稱">
                         </div>
-                        <div class="form-group" style="flex: initial; width: 140px;">
-                            <input type="date" id="filter-v-date-start" aria-label="開始日期">
-                            <span class="admin-filter-hint">開始日期</span>
+                        <div class="form-group">
+                            <input type="text" class="w-m" id="filter-v-date-start" aria-label="開始日期" placeholder="開始日期">
                         </div>
-                        <div class="form-group" style="flex: initial; width: 140px;">
-                            <input type="date" id="filter-v-date-end" aria-label="結束日期">
-                            <span class="admin-filter-hint">結束日期</span>
+                        <div class="form-group">
+                            <input type="text" class="w-m" id="filter-v-date-end" aria-label="結束日期" placeholder="結束日期">
                         </div>
                         <button class="ibtn search-go" onclick="renderVendorsOrders()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
                         <button class="ibtn clear" onclick="clearVendorOrderFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
@@ -3146,25 +3150,23 @@
             <div id="section-website-orders" class="section-container">
                 <div class="page-header" style="flex-wrap: wrap; gap: 1rem; border-bottom: none; padding-bottom: 0;">
                     <h2 class="page-title" style="flex: 1 1 100%;">購物網站叫貨明細</h2>
-                    <div class="filter-bar">
-                        <div class="form-group" style="flex: initial; min-width: 150px;">
-                            <select id="filter-w-vendor" aria-label="購物網站">
+                    <div class="filter-row">
+                        <div class="form-group">
+                            <select class="ctl w-m" id="filter-w-vendor" aria-label="購物網站">
                                 <option value="">全部購物網站</option>
                             </select>
                         </div>
-                        <div class="form-group" style="flex: initial; width: 140px;">
-                            <input type="text" id="filter-w-item-name" placeholder="商品名稱" aria-label="商品名稱">
+                        <div class="form-group">
+                            <input type="text" class="ctl w-m" id="filter-w-item-name" placeholder="商品名稱" aria-label="商品名稱">
                         </div>
-                        <div class="form-group" style="flex: initial; width: 140px;">
-                            <input type="date" id="filter-w-date-start" aria-label="開始日期">
-                            <span class="admin-filter-hint">開始日期</span>
+                        <div class="form-group">
+                            <input type="text" class="w-m" id="filter-w-date-start" aria-label="開始日期" placeholder="開始日期">
                         </div>
-                        <div class="form-group" style="flex: initial; width: 140px;">
-                            <input type="date" id="filter-w-date-end" aria-label="結束日期">
-                            <span class="admin-filter-hint">結束日期</span>
+                        <div class="form-group">
+                            <input type="text" class="w-m" id="filter-w-date-end" aria-label="結束日期" placeholder="結束日期">
                         </div>
-                        <div class="form-group" style="flex: initial; width: 120px;">
-                            <select id="filter-w-shipped-status" aria-label="出貨狀態">
+                        <div class="form-group">
+                            <select class="ctl w-m" id="filter-w-shipped-status" aria-label="出貨狀態">
                                 <option value="">全部出貨狀態</option>
                                 <option value="未出貨">未出貨</option>
                                 <option value="已出貨">已出貨</option>
@@ -3179,7 +3181,10 @@
                 </div>
                 <div style="border-bottom: 2px solid var(--border-color); margin-bottom: 1rem; margin-top: 1rem;"></div>
                 <div class="table-wrapper">
-                    <table class="website-order-table mobile-card-table" style="table-layout: fixed;">
+                    <table class="website-order-table mobile-card-table std">
+                        <colgroup>
+                            <col style="width:50px;"><col style="width:150px;"><col><col style="width:80px;"><col style="width:100px;"><col style="width:100px;"><col style="width:180px;"><col style="width:100px;">
+                        </colgroup>
                         <thead>
                             <tr>
                                 <th style="width: 50px; text-align: center;"><svg class="isvg"><use href="#i-chev"></use></svg></th>
@@ -20666,10 +20671,13 @@
         function renderVendorsOrders() {
             const container = document.getElementById('vendor-orders-container');
             container.innerHTML = '';
-            
+
+            initDatetimeField(document.getElementById('filter-v-date-start'), { mode: 'date' });
+            initDatetimeField(document.getElementById('filter-v-date-end'), { mode: 'date' });
+
             const filterVendor = document.getElementById('filter-v-vendor')?.value;
-            const filterStart = document.getElementById('filter-v-date-start')?.value;
-            const filterEnd = document.getElementById('filter-v-date-end')?.value;
+            const filterStart = slashToDashDate(document.getElementById('filter-v-date-start')?.value);
+            const filterEnd = slashToDashDate(document.getElementById('filter-v-date-end')?.value);
             const filterItemName = document.getElementById('filter-v-item-name')?.value.trim().toLowerCase();
 
             let vendorOrders = orders.filter(o => vendors.some(v => v.id == o.vendorId));
@@ -20817,10 +20825,13 @@
         function renderWebsiteOrders() {
             const tbody = document.getElementById('website-order-tbody');
             tbody.innerHTML = '';
-            
+
+            initDatetimeField(document.getElementById('filter-w-date-start'), { mode: 'date' });
+            initDatetimeField(document.getElementById('filter-w-date-end'), { mode: 'date' });
+
             const filterVendor = document.getElementById('filter-w-vendor')?.value;
-            const filterStart = document.getElementById('filter-w-date-start')?.value;
-            const filterEnd = document.getElementById('filter-w-date-end')?.value;
+            const filterStart = slashToDashDate(document.getElementById('filter-w-date-start')?.value);
+            const filterEnd = slashToDashDate(document.getElementById('filter-w-date-end')?.value);
             const filterItemName = document.getElementById('filter-w-item-name')?.value.trim().toLowerCase();
             const filterShippedStatus = document.getElementById('filter-w-shipped-status')?.value;
 
