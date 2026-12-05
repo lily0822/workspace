@@ -4848,18 +4848,14 @@
                    縮回純圖示32px正方形（.btn-label用跟topbar/搜尋列同一套
                    既有慣例隱藏文字，見下面 @media）。 */
                 .btn-action-square svg { width: 14px; height: 14px; }
-                .freight-company-select { width: 100%; min-height: 34px; padding: 0.42rem 0.75rem; border: 1px solid var(--border-color); border-radius: 0.625rem; background-color: var(--surface-color); font-size: 1rem; color: var(--text-dark); appearance: none; cursor: pointer; background-image: url('data:image/svg+xml;utf8,<svg fill=%22%237b6f82%22 height=%2224%22 viewBox=%220 0 24 24%22 width=%2224%22 xmlns=%22http://www.w3.org/2000/svg%22><path d=%22M7 10l5 5 5-5z%22/></svg>'); background-repeat: no-repeat; background-position: right 1rem center; }
-                .freight-company-select:focus { outline: 2px solid var(--primary-color); outline-offset: 1px; border-color: var(--primary-color); }
                 .freight-amount-cell { text-align: right; font-variant-numeric: tabular-nums; }
-                .freight-payment-status { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 0.28rem 0.65rem; font-size: 0.78rem; font-weight: 700; }
-                .freight-payment-status.paid { background: var(--status-success-bg); color: var(--status-success-fg); }
                 </style>
                 <div class="page-header" style="flex-wrap: wrap; gap: 1rem; border-bottom: none; padding-bottom: 0;">
                     <h2 class="page-title" style="flex: 1 1 100%;">集運帳表</h2>
 
                     <!-- Top Full Width Dropdown -->
                     <div style="width: 100%; margin-bottom: 0.5rem;">
-                        <select id="freight-company-filter" aria-label="集運公司" class="freight-company-select">
+                        <select id="freight-company-filter" aria-label="集運公司" class="ctl w-l">
                             <option value="全部">全部集運公司</option>
                             <option value="Howgowin">Howgowin</option>
                             <option value="大陸集運">大陸集運</option>
@@ -4878,7 +4874,10 @@
                 <div style="border-bottom: 2px solid var(--border-color); margin-bottom: 1rem;"></div>
 
                 <div class="table-wrapper">
-                    <table>
+                    <table class="std">
+                        <colgroup>
+                            <col style="width:150px;"><col style="width:90px;"><col style="width:110px;"><col style="width:90px;"><col style="width:90px;"><col style="width:140px;"><col style="width:140px;"><col style="width:70px;"><col style="width:70px;"><col style="width:70px;">
+                        </colgroup>
                         <thead>
                             <tr>
                                 <th>集運單號</th>
@@ -4899,7 +4898,7 @@
                                 <td>鄧麗華</td>
                                 <td class="freight-amount-cell">1384</td>
                                 <td>系統帳單</td>
-                                <td><span class="freight-payment-status paid">已付款</span></td>
+                                <td><span class="pill ok">已付款</span></td>
                                 <td>2026-05-18 14:16:20</td>
                                 <td>2026-05-09 13:37:11</td>
                                 <td style="text-align: center;"><button class="btn btn-secondary btn-sm btn-action-square" title="編輯"><svg class="isvg"><use href="#i-edit"></use></svg><span class="btn-label"> 編輯</span></button></td>
@@ -4911,7 +4910,7 @@
                                 <td>鄧麗華</td>
                                 <td class="freight-amount-cell">3216</td>
                                 <td>系統帳單</td>
-                                <td><span class="freight-payment-status paid">已付款</span></td>
+                                <td><span class="pill ok">已付款</span></td>
                                 <td>2026-05-08 15:00:39</td>
                                 <td>2026-04-28 11:15:52</td>
                                 <td style="text-align: center;"><button class="btn btn-secondary btn-sm btn-action-square" title="編輯"><svg class="isvg"><use href="#i-edit"></use></svg><span class="btn-label"> 編輯</span></button></td>
@@ -4923,7 +4922,7 @@
                                 <td>鄧麗華</td>
                                 <td class="freight-amount-cell">2848</td>
                                 <td>系統帳單</td>
-                                <td><span class="freight-payment-status paid">已付款</span></td>
+                                <td><span class="pill ok">已付款</span></td>
                                 <td>2026-05-08 14:59:58</td>
                                 <td>2026-04-28 11:15:43</td>
                                 <td style="text-align: center;"><button class="btn btn-secondary btn-sm btn-action-square" title="編輯"><svg class="isvg"><use href="#i-edit"></use></svg><span class="btn-label"> 編輯</span></button></td>
