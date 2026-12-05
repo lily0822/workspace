@@ -2674,12 +2674,13 @@
         table.std col.grow { width: auto; }
         .std-wrap { border: 1px solid var(--border-color); border-radius: 14px; overflow-x: auto; overflow-y: hidden; }
 
-        /* ---- 彈窗內部版面（.mh/.mb/.mf，疊在既有 .modal-header/-body/-footer
-           之上，不取代——逐頁替換時兩套可以並存一段時間） ---- */
-        .mh { display: flex; align-items: center; justify-content: space-between; }
-        .mb { display: grid; gap: 10px; }
-        .mf { display: flex; justify-content: flex-end; gap: 0.6rem; }
-        .mf .btn-secondary { margin-right: auto; }
+        /* B3：.mh/.mb/.mf 這組原本打算逐頁替換 .modal-header/-body/-footer
+           的過渡 class，只有這一個彈窗（批量新增預購商品）用過，而且只有
+           排列方式（flex/grid 方向），沒有內距、沒有 flex:1/overflow-y:
+           auto，視窗標題貼邊、內容超出視窗還不能捲動。確認全檔案沒有
+           其他地方在用，直接刪除，改回套用既有 .modal-header/-body/
+           -footer（已經有正確的內距/捲動/手機版底部固定行為，不用重新
+           刻一套）。 */
 
         /* ---- 分頁籤 ---- */
         .tabs { display: flex; gap: 1.2rem; border-bottom: 1px solid var(--border-color); }
@@ -2731,7 +2732,17 @@
         .pb-series-info { font-size: 12.5px; color: var(--muted); line-height: 1.6; background: var(--gray-bg); border-radius: 8px; padding: 0.5rem 0.6rem; }
         .pb-drop { min-height: 96px; }
         .pb-cost-preview { font-size: 12.5px; font-weight: 700; color: var(--primary); }
-        .pb-rows-wrap { margin-top: 0.8rem; border-top: 1px dashed var(--border-color); padding-top: 0.6rem; }
+        /* B3：區塊內的商品列表格（table.pb-rows-table）欄位有 min-width，
+           商品很多/欄位撐開時原本會把整個視窗往右撐寬，改成只在這個區塊
+           自己裡面橫向捲動，不影響視窗本身的寬度。 */
+        .pb-rows-wrap { margin-top: 0.8rem; border-top: 1px dashed var(--border-color); padding-top: 0.6rem; overflow-x: auto; }
+        /* B3：#pb-blocks 是 .modal-body（flex-direction:column）的子項，
+           flex item 預設不會縮小到比內容還窄（min-width:auto），裡面的
+           表格一撐開就會把 .modal-body 往寬推，連帶讓視窗整個變寬、右邊
+           超出。補 min-width:0 讓它可以正常縮小，超出的部分交給上面
+           .pb-rows-wrap 自己捲動。 */
+        #pb-blocks { min-width: 0; }
+        #preorderBatchModal .modal-body { overflow-x: hidden; }
         table.pb-rows-table { width: 100%; border-collapse: collapse; }
         table.pb-rows-table th { text-align: left; font-size: 12px; color: var(--text-th); font-weight: 700; padding: 0.3rem 0.4rem; }
         table.pb-rows-table td { padding: 0.35rem 0.4rem; vertical-align: middle; }
@@ -5308,18 +5319,18 @@
          的 productBatchModal 完全分開，不影響現貨的批量新增流程。 -->
     <div class="modal-overlay" id="preorderBatchModal">
         <div class="modal-content large">
-            <div class="mh">
+            <div class="modal-header">
                 <h3>批量新增預購商品</h3>
                 <button class="close-btn" onclick="closePreorderBatchModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
-            <div class="mb">
+            <div class="modal-body" id="pb-modal-body">
                 <div id="pb-blocks"></div>
                 <div class="pb-foot-bar">
                     <button class="btn btn-secondary btn-sm" type="button" onclick="addPreorderBatchBlock()"><svg class="isvg"><use href="#i-plus"></use></svg> 新增系列</button>
                     <span class="pb-stat" id="pb-stat"></span>
                 </div>
             </div>
-            <div class="mf">
+            <div class="modal-footer">
                 <button class="btn btn-secondary" type="button" onclick="closePreorderBatchModal()">取消</button>
                 <button class="btn btn-primary" type="button" id="pb-save-btn" onclick="savePreorderBatchRows(this)">全部新增</button>
             </div>
@@ -11439,6 +11450,8 @@
                 </div>
             `;
             document.getElementById('pb-blocks').appendChild(block);
+            // B3：新增系列區塊後自動捲到看得到的地方，不用自己往下找。
+            block.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             updatePreorderBatchBlockTrashState();
             updatePreorderBatchStat();
             return blockId;
