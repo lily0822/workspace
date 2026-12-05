@@ -1187,7 +1187,13 @@
         .schedule-time-lines small { color: var(--text-muted); font-size: 0.78rem; }
         
         .dynamic-row { display: grid; grid-template-columns: 2fr 2fr 1fr 1fr 1fr 40px; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; }
-        .dynamic-row input, .dynamic-row select { min-width: 0; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 0.5rem; font-size: 0.8rem; }
+        /* 原本這裡還有 padding/border/border-radius/font-size，跟這次
+           這幾種多列表單輸入框全部補上的 .ctl 衝突（.dynamic-row input
+           的 class+element選擇器比 .ctl 單一class更高優先權，會蓋掉
+           .ctl 的34px高度/10px圓角）——確認目前所有 .dynamic-row 底下的
+           input/select 都已經有 .ctl，這裡只留版面用的 min-width，外觀
+           交給 .ctl。 */
+        .dynamic-row input, .dynamic-row select { min-width: 0; }
         /* .dynamic-header 同時被叫貨/購物網站/客戶訂單明細的「批量新增」
            彈窗跟商品批量新增共用，這裡只把表頭文字色從寫死的
            #64748b 換成 var(--text-muted)，純色值代換，不影響其他頁。 */
@@ -1531,15 +1537,6 @@
            row）共用，不能直接改 .dynamic-row 本身（會連帶影響這次
            範圍外的畫面），所以在這裡用更明確的 .product-batch-row
            選擇器蓋過去，只影響商品批次這個情境。 */
-        .product-batch-row input[type="text"],
-        .product-batch-row input[type="number"],
-        .product-batch-row select,
-        .product-batch-row input:focus,
-        .product-batch-row select:focus {
-            outline: none;
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.1);
-        }
 
         /* 商品/系列列表每一列的編輯/刪除小圖示按鈕（.product-row-actions
            .btn）原本的 border-radius 是 0.45rem，跟 .btn 標準（0.375rem）
@@ -5164,23 +5161,23 @@
             </div>
             <div class="modal-body">
                 <div class="form-row form-row-2col">
-                    <div class="form-group">
-                        <label>訂貨日期</label>
-                        <input type="date" id="batch-date">
+                    <div class="field">
+                        <label class="lbl">訂貨日期</label>
+                        <input type="text" id="batch-date">
                     </div>
-                    <div class="form-group">
-                        <label>叫貨處</label>
-                        <select id="batch-vendor" onchange="toggleBatchWebsiteMeta()"></select>
+                    <div class="field">
+                        <label class="lbl">叫貨處</label>
+                        <select class="ctl" id="batch-vendor" onchange="toggleBatchWebsiteMeta()"></select>
                     </div>
                 </div>
                 <div class="form-row form-row-2col" id="batch-website-meta" style="display: none; margin-top: 1rem;">
-                    <div class="form-group">
-                        <label>訂單編號</label>
-                        <input type="text" id="batch-order-no" placeholder="請輸入訂單編號">
+                    <div class="field">
+                        <label class="lbl">訂單編號</label>
+                        <input type="text" class="ctl" id="batch-order-no" placeholder="請輸入訂單編號">
                     </div>
-                    <div class="form-group">
-                        <label>出貨單號</label>
-                        <input type="text" id="batch-tracking-no" placeholder="請輸入出貨單號">
+                    <div class="field">
+                        <label class="lbl">出貨單號</label>
+                        <input type="text" class="ctl" id="batch-tracking-no" placeholder="請輸入出貨單號">
                     </div>
                 </div>
                 <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
@@ -5301,22 +5298,22 @@
             </div>
             <div class="modal-body">
                 <input type="hidden" id="edit-main-order-id">
-                <div class="form-group">
-                    <label>訂貨日期</label>
-                    <input type="date" id="edit-main-date">
+                <div class="field">
+                    <label class="lbl">訂貨日期</label>
+                    <input type="text" id="edit-main-date">
                 </div>
-                <div class="form-group">
-                    <label>叫貨處</label>
-                    <select id="edit-main-vendor" onchange="toggleEditWebsiteMeta()"></select>
+                <div class="field">
+                    <label class="lbl">叫貨處</label>
+                    <select class="ctl" id="edit-main-vendor" onchange="toggleEditWebsiteMeta()"></select>
                 </div>
                 <div class="form-row form-row-2col" id="edit-website-meta" style="display: none; margin-top: 1rem;">
-                    <div class="form-group">
-                        <label>訂單編號</label>
-                        <input type="text" id="edit-main-order-no" placeholder="請輸入訂單編號">
+                    <div class="field">
+                        <label class="lbl">訂單編號</label>
+                        <input type="text" class="ctl" id="edit-main-order-no" placeholder="請輸入訂單編號">
                     </div>
-                    <div class="form-group">
-                        <label>出貨單號</label>
-                        <input type="text" id="edit-main-tracking-no" placeholder="請輸入出貨單號">
+                    <div class="field">
+                        <label class="lbl">出貨單號</label>
+                        <input type="text" class="ctl" id="edit-main-tracking-no" placeholder="請輸入出貨單號">
                     </div>
                 </div>
             </div>
@@ -9741,16 +9738,16 @@
             row.className = 'dynamic-row product-batch-row';
             row.dataset.rowId = rowId;
             row.innerHTML = `
-                <label class="product-batch-field product-batch-field-wide">商品名稱<input type="text" class="pb-name" placeholder="商品名稱"></label>
-                <label class="product-batch-field">成本價<input type="number" class="pb-cost" min="0" placeholder="成本價"></label>
-                <label class="product-batch-field">定價<input type="number" class="pb-list" min="0" placeholder="定價"></label>
-                <label class="product-batch-field">${type === 'stock' ? '庫存' : '名額'}<input type="number" class="pb-qty" min="0" placeholder="${type === 'stock' ? '庫存' : '名額'}"></label>
+                <label class="product-batch-field product-batch-field-wide">商品名稱<input type="text" class="ctl pb-name" placeholder="商品名稱"></label>
+                <label class="product-batch-field">成本價<input type="number" class="ctl pb-cost" min="0" placeholder="成本價"></label>
+                <label class="product-batch-field">定價<input type="number" class="ctl pb-list" min="0" placeholder="定價"></label>
+                <label class="product-batch-field">${type === 'stock' ? '庫存' : '名額'}<input type="number" class="ctl pb-qty" min="0" placeholder="${type === 'stock' ? '庫存' : '名額'}"></label>
                 <button class="ibtn trash" type="button" onclick="this.closest('.product-batch-row').remove()" style="align-self:end;" title="刪除這一列" aria-label="刪除"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                 <div class="product-batch-tags">
                     ${type === 'preorder' ? '' : productBatchTagCheckboxes(rowId, 'ip')}
                     ${productBatchTagCheckboxes(rowId, 'category')}
                 </div>
-                <label class="product-batch-field product-batch-description">描述<input type="text" class="pb-description" placeholder="商品描述"></label>
+                <label class="product-batch-field product-batch-description">描述<input type="text" class="ctl pb-description" placeholder="商品描述"></label>
                 <div class="product-batch-image-row">${productImagesEditorHtml(type, { id: rowId, images: [] })}</div>
             `;
             document.getElementById('product-batch-container').appendChild(row);
@@ -21138,10 +21135,11 @@
             const container = document.getElementById('batch-items-container');
             container.innerHTML = '';
             
+            initDatetimeField(document.getElementById('batch-date'), { mode: 'date' });
             if (orderId) {
                 // Adding to existing order
                 const o = orders.find(x => x.id === orderId);
-                document.getElementById('batch-date').value = o.date;
+                document.getElementById('batch-date').value = dashToSlashDate(o.date);
                 document.getElementById('batch-vendor').value = o.vendorId;
                 document.getElementById('batch-date').disabled = true;
                 document.getElementById('batch-vendor').disabled = true;
@@ -21152,7 +21150,7 @@
                 document.getElementById('batch-tracking-no').disabled = true;
             } else {
                 // New Order
-                document.getElementById('batch-date').value = new Date().toISOString().split('T')[0];
+                document.getElementById('batch-date').value = dashToSlashDate(new Date().toISOString().split('T')[0]);
                 document.getElementById('batch-vendor').value = '';
                 document.getElementById('batch-date').disabled = false;
                 document.getElementById('batch-vendor').disabled = false;
@@ -21175,11 +21173,11 @@
             const div = document.createElement('div');
             div.className = 'dynamic-row batch-new-row';
             div.innerHTML = `
-                <input type="text" class="r-name" placeholder="商品名稱">
-                <input type="text" class="r-link" placeholder="網址">
-                <input type="number" class="r-qty" placeholder="數量" value="1">
-                <input type="number" class="r-price" placeholder="單價">
-                <input type="text" class="r-tracking col-tracking" placeholder="單號">
+                <input type="text" class="ctl r-name" placeholder="商品名稱">
+                <input type="text" class="ctl r-link" placeholder="網址">
+                <input type="number" class="ctl r-qty" placeholder="數量" value="1">
+                <input type="number" class="ctl r-price" placeholder="單價">
+                <input type="text" class="ctl r-tracking col-tracking" placeholder="單號">
                 <button class="ibtn trash" type="button" title="刪除這一列" aria-label="刪除" onclick="this.parentElement.remove()"><svg class="isvg"><use href="#i-trash"></use></svg></button>
             `;
             document.getElementById('batch-items-container').appendChild(div);
@@ -21232,11 +21230,11 @@
                     const div = document.createElement('div');
                     div.className = 'dynamic-row batch-new-row';
                     div.innerHTML = `
-                        <input type="text" class="r-name" placeholder="商品名稱" value="${name}">
-                        <input type="text" class="r-link" placeholder="網址" value="${link}">
-                        <input type="number" class="r-qty" placeholder="數量" value="${qty}">
-                        <input type="number" class="r-price" placeholder="單價" value="${price}">
-                        <input type="text" class="r-tracking col-tracking" placeholder="單號" value="${tracking}">
+                        <input type="text" class="ctl r-name" placeholder="商品名稱" value="${name}">
+                        <input type="text" class="ctl r-link" placeholder="網址" value="${link}">
+                        <input type="number" class="ctl r-qty" placeholder="數量" value="${qty}">
+                        <input type="number" class="ctl r-price" placeholder="單價" value="${price}">
+                        <input type="text" class="ctl r-tracking col-tracking" placeholder="單號" value="${tracking}">
                         <button class="ibtn trash" type="button" title="刪除這一列" aria-label="刪除" onclick="this.parentElement.remove()"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                     `;
                     container.appendChild(div);
@@ -21248,7 +21246,7 @@
         }
 
         async function saveBatchOrder() {
-            const date = document.getElementById('batch-date').value;
+            const date = slashToDashDate(document.getElementById('batch-date').value);
             const vendorId = document.getElementById('batch-vendor').value;
             if(!date || !vendorId) return showToast('請選擇日期與廠商', 'error')
 
@@ -21340,11 +21338,11 @@
                 div.className = 'dynamic-row batch-edit-row';
                 div.dataset.id = item.itemId;
                 div.innerHTML = `
-                    <input type="text" class="r-name" value="${item.name}">
-                    <input type="text" class="r-link" value="${item.link}">
-                    <input type="number" class="r-qty" value="${item.qty}">
-                    <input type="number" class="r-price" value="${item.price}">
-                    <input type="text" class="r-tracking" value="${item.tracking}">
+                    <input type="text" class="ctl r-name" value="${item.name}">
+                    <input type="text" class="ctl r-link" value="${item.link}">
+                    <input type="number" class="ctl r-qty" value="${item.qty}">
+                    <input type="number" class="ctl r-price" value="${item.price}">
+                    <input type="text" class="ctl r-tracking" value="${item.tracking}">
                 `;
                 container.appendChild(div);
             });
@@ -21386,7 +21384,8 @@
         function openEditOrderMainModal(orderId) {
             const o = orders.find(x => x.id === orderId);
             document.getElementById('edit-main-order-id').value = o.id;
-            document.getElementById('edit-main-date').value = o.date;
+            initDatetimeField(document.getElementById('edit-main-date'), { mode: 'date' });
+            document.getElementById('edit-main-date').value = dashToSlashDate(o.date);
             
             const vSelect = document.getElementById('edit-main-vendor');
             
@@ -21417,7 +21416,7 @@
 
         async function saveEditOrderMain() {
             const orderId = parseInt(document.getElementById('edit-main-order-id').value);
-            const date = document.getElementById('edit-main-date').value;
+            const date = slashToDashDate(document.getElementById('edit-main-date').value);
             const vendorId = document.getElementById('edit-main-vendor').value;
             
             if(!date || !vendorId) return showToast('請選擇日期與廠商', 'error')
