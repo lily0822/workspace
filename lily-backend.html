@@ -285,6 +285,13 @@
         .backend-member-filter-field label { color: var(--text-muted); font-size: 0.72rem; font-weight: 900; }
         .backend-member-filter-field input, .backend-member-filter-field select { min-height: 34px; border: 1px solid var(--border-color); border-radius: 0.625rem; padding: 0.42rem 0.62rem; background: var(--surface-color); color: var(--text-dark); font-size: 0.82rem; font-weight: 800; outline: none; }
         .backend-member-filter-field input:focus, .backend-member-filter-field select:focus { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+        /* 補做批次三：會員管理搜尋列拿掉白卡片，只在桌機版（手機版這張
+           篩選列有專屬 media query 規則，不動，class名稱也不改）。 */
+        @media (min-width: 721px) {
+            .backend-member-filterbar { border: none; background: transparent; padding: 0; border-radius: 0; box-shadow: none; }
+            .backend-member-filter-field input, .backend-member-filter-field select { border-radius: var(--r); font-weight: 500; font-size: 13px; }
+            .backend-member-filter-field input:focus, .backend-member-filter-field select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(229, 123, 160, 0.22); }
+        }
         /* Unified search/filter control style across all backend search/filter bars.
            .backend-member-filter-field / .storefront-order-filter-field above are the
            existing baseline (already identical) — these selectors bring the other,
@@ -892,9 +899,6 @@
            訂單」頁（第6輪已完成）的分頁列共用，這裡只做純色值/字重代換
            （#64748b→var(--text-muted)、900→700），不影響任何結構，兩頁
            看起來只會更一致，不會變難看。 */
-        .backend-member-pill { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 0.22rem 0.55rem; font-size: 0.74rem; font-weight: 700; border: 1px solid var(--border-color); background: var(--gray-bg); color: var(--text-muted); }
-        .backend-member-pill.on { border-color: var(--status-success-fg); background: var(--status-success-bg); color: var(--status-success-fg); }
-        .backend-member-pill.off { border-color: var(--status-abnormal-fg); background: var(--status-abnormal-bg); color: var(--status-abnormal-fg); }
         .backend-member-detail-card { margin: 0.75rem 0 1rem; padding: 0.9rem; border: 1px solid var(--border-color); border-radius: 1rem; background: var(--surface-color); display: grid; gap: 0.75rem; }
         .backend-member-detail-header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; padding-bottom: 0.55rem; border-bottom: 1px dashed var(--border-color); }
         .backend-member-detail-title { color: var(--primary-color); font-size: 0.95rem; font-weight: 700; }
@@ -3211,17 +3215,17 @@
                 <div class="backend-member-filterbar">
                     <div class="backend-member-filter-row">
                         <div class="backend-member-filter-field" style="min-width:260px;">
-                            <input id="backend-member-search" type="search" placeholder="Email、顯示名稱、電話" aria-label="搜尋" onkeydown="handleBackendMemberSearchKey(event)">
+                            <input class="ctl" id="backend-member-search" type="search" placeholder="Email、顯示名稱、電話" aria-label="搜尋" onkeydown="handleBackendMemberSearchKey(event)">
                         </div>
                         <div class="backend-member-filter-field">
-                            <select id="backend-member-line-filter" aria-label="LINE 狀態">
+                            <select class="ctl" id="backend-member-line-filter" aria-label="LINE 狀態">
                                 <option value="all">全部 LINE 狀態</option>
                                 <option value="linked">已綁定</option>
                                 <option value="unlinked">未綁定</option>
                             </select>
                         </div>
                         <div class="backend-member-filter-field">
-                            <select id="backend-member-status-filter" aria-label="會員狀態">
+                            <select class="ctl" id="backend-member-status-filter" aria-label="會員狀態">
                                 <option value="all">全部會員狀態</option>
                                 <option value="active">啟用</option>
                                 <option value="disabled">停用</option>
@@ -3232,7 +3236,10 @@
                     </div>
                 </div>
                 <div class="table-wrapper" style="margin-top:0.85rem; overflow-x:auto;">
-                    <table class="backend-member-table">
+                    <table class="backend-member-table std">
+                        <colgroup>
+                            <col style="width:120px;"><col style="width:200px;"><col style="width:120px;"><col style="width:120px;"><col style="width:90px;"><col style="width:90px;"><col style="width:80px;"><col style="width:140px;"><col style="width:120px;">
+                        </colgroup>
                         <thead>
                             <tr>
                                 <th>註冊時間</th>
@@ -13626,11 +13633,11 @@
 
         function backendMemberStatusBadge(status) {
             const normalized = String(status || 'active').trim();
-            return `<span class="backend-member-pill ${normalized === 'disabled' ? 'off' : 'on'}">${normalized === 'disabled' ? '停用' : '啟用'}</span>`;
+            return `<span class="pill ${normalized === 'disabled' ? 'gray' : 'ok'}">${normalized === 'disabled' ? '停用' : '啟用'}</span>`;
         }
 
         function backendMemberLineBadge(linked) {
-            return `<span class="backend-member-pill ${linked ? 'on' : 'off'}">${linked ? '已綁定' : '未綁定'}</span>`;
+            return `<span class="pill ${linked ? 'ok' : 'gray'}">${linked ? '已綁定' : '未綁定'}</span>`;
         }
 
         function readBackendMemberFilterInputs() {
@@ -13772,7 +13779,7 @@
                     <td>${maskFallback(member.displayName)}</td>
                     <td>${maskFallback(member.phoneMasked)}</td>
                     <td>${backendMemberLineBadge(member.lineLinked)}</td>
-                    <td>${backendMemberStatusBadge(member.status)}${member.isBlacklisted ? ' <span class="backend-member-pill off">黑名單</span>' : ''}</td>
+                    <td>${backendMemberStatusBadge(member.status)}${member.isBlacklisted ? ' <span class="pill bad">黑名單</span>' : ''}</td>
                     <td>${Number(member.orderCount || 0).toLocaleString('zh-TW')}</td>
                     <td>${member.lastOrderAt ? storefrontDateTime(member.lastOrderAt) : '—'}</td>
                     <td style="text-align:center;"><div class="product-row-actions">
