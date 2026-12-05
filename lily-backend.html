@@ -10452,6 +10452,23 @@
             const pad = n => String(n).padStart(2, '0');
             return `${d.y}/${pad(d.m)}/${pad(d.d)}`;
         }
+        function formatT(d) {
+            const pad = n => String(n).padStart(2, '0');
+            return `${pad(d.h)}:${pad(d.mi)}`;
+        }
+        // 日期時間元件的三種模式共用的 parse/format 派發——集中在這裡，
+        // 避免 openDatetimeField/commitDtField/validateDatetimeField 各自
+        // 重複一份 if/else。
+        function parseForDtMode(mode, value) {
+            if (mode === 'date') return parseD(value);
+            if (mode === 'time') return parseT(value);
+            return parseDT(value);
+        }
+        function formatForDtMode(mode, picked) {
+            if (mode === 'date') return formatD(picked);
+            if (mode === 'time') return formatT(picked);
+            return formatDT(picked);
+        }
         // Supabase date 欄位（例如 estimated_arrival_date）回來的原生
         // "YYYY-MM-DD" → 共用日期時間元件畫面上要的 "YYYY/MM/DD"，純字串
         // 格式轉換，不是時區換算（date 欄位沒有時間/時區概念）。
@@ -10603,18 +10620,39 @@
 
         function dtContentHtml(id) {
             const state = dtFieldInstances[id];
-            const isDateOnly = state && state.mode === 'date';
+            const mode = state ? state.mode : 'datetime';
+            if (mode === 'time') {
+                return `
+                    <div class="row">
+                        <div class="quick"><button type="button" onclick="applyDtNow()">現在</button></div>
+                        ${dtTimeColsHtml(id)}
+                    </div>
+                    <div class="foot">
+                        <button type="button" class="clear-btn" onclick="clearDtField()">清除</button>
+                        <button type="button" class="done-btn" onclick="commitDtField()">完成</button>
+                    </div>
+                `;
+            }
             return `
                 <div class="row">
                     <div class="quick">${dtQuickButtonsHtml()}</div>
                     <div class="cal">${dtCalendarHtml(id)}</div>
-                    ${isDateOnly ? '' : dtTimeColsHtml(id)}
+                    ${mode === 'date' ? '' : dtTimeColsHtml(id)}
                 </div>
                 <div class="foot">
                     <button type="button" class="clear-btn" onclick="clearDtField()">清除</button>
                     <button type="button" class="done-btn" onclick="commitDtField()">完成</button>
                 </div>
             `;
+        }
+
+        function applyDtNow() {
+            const state = dtFieldInstances[currentDtFieldId];
+            if (!state) return;
+            const now = new Date();
+            state.picked = { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate(), h: now.getHours(), mi: now.getMinutes() };
+            refreshDtContent();
+            requestAnimationFrame(scrollDtTimeColsIntoView);
         }
 
         function refreshDtContent() {
@@ -10643,8 +10681,12 @@
             const inputEl = document.getElementById(id);
             if (!state || !inputEl) return;
             currentDtFieldId = id;
-            const parsed = state.mode === 'date' ? parseD(inputEl.value) : parseDT(inputEl.value);
-            if (parsed) { state.picked = { ...parsed, h: parsed.h ?? 23, mi: parsed.mi ?? 59 }; state.viewY = parsed.y; state.viewM = parsed.m; }
+            const parsed = parseForDtMode(state.mode, inputEl.value);
+            if (parsed) {
+                state.picked = { y: state.viewY, m: state.viewM, d: state.picked?.d, h: 23, mi: 59, ...parsed };
+                if (parsed.y) state.viewY = parsed.y;
+                if (parsed.m) state.viewM = parsed.m;
+            }
             const isMobile = window.innerWidth <= 768;
             if (isMobile) {
                 document.getElementById('dt-drawer-mask-global').classList.add('open');
@@ -10682,7 +10724,7 @@
             const state = dtFieldInstances[currentDtFieldId];
             const inputEl = document.getElementById(currentDtFieldId);
             if (state.picked && inputEl) {
-                inputEl.value = state.mode === 'date' ? formatD(state.picked) : formatDT(state.picked);
+                inputEl.value = formatForDtMode(state.mode, state.picked);
                 inputEl.classList.remove('err');
             }
             const onChange = state.onChange;
@@ -10699,7 +10741,7 @@
             const inputEl = document.getElementById(id);
             const state = dtFieldInstances[id];
             if (!inputEl || !state) return true;
-            const isDateOnly = state.mode === 'date';
+            const mode = state.mode;
             const hintEl = inputEl.closest('.field')?.querySelector('.hint') || inputEl.parentElement.querySelector('.dt-hint');
             const value = inputEl.value.trim();
             if (!value) {
@@ -10707,26 +10749,28 @@
                 if (hintEl) { hintEl.textContent = ''; hintEl.classList.remove('err'); }
                 return true;
             }
-            const parsed = isDateOnly ? parseD(value) : parseDT(value);
+            const parsed = parseForDtMode(mode, value);
             if (!parsed) {
                 inputEl.classList.add('err');
                 // 只填了日期沒填時間（例如使用者打完「2026/12/20」就
                 // blur），給具體一點的提示，不是一律套用通用格式錯誤訊息。
-                const dateOnlyTyped = !isDateOnly && value.split(/\s+/).length === 1 && parseD(value);
+                const dateOnlyTyped = mode === 'datetime' && value.split(/\s+/).length === 1 && parseD(value);
                 if (hintEl) {
-                    hintEl.textContent = isDateOnly
+                    hintEl.textContent = mode === 'date'
                         ? '格式要是 2026/12/20，日期要存在。'
-                        : dateOnlyTyped
-                            ? '請補上時間。'
-                            : '格式要是 2026/12/20 23:59，日期要存在、時 0–23、分 0–59。';
+                        : mode === 'time'
+                            ? '格式要是 23:59，時 0–23、分 0–59。'
+                            : dateOnlyTyped
+                                ? '請補上時間。'
+                                : '格式要是 2026/12/20 23:59，日期要存在、時 0–23、分 0–59。';
                     hintEl.classList.add('err');
                 }
                 return false;
             }
             inputEl.classList.remove('err');
             if (hintEl) { hintEl.textContent = ''; hintEl.classList.remove('err'); }
-            inputEl.value = isDateOnly ? formatD(parsed) : formatDT(parsed);
-            state.picked = { ...parsed, h: parsed.h ?? 23, mi: parsed.mi ?? 59 };
+            inputEl.value = formatForDtMode(mode, parsed);
+            state.picked = { y: state.viewY, m: state.viewM, h: 23, mi: 59, ...parsed };
             return true;
         }
 
@@ -10736,12 +10780,14 @@
         // 元素是安全的（用 dataset.dtInit 擋住重複綁定事件）。
         function initDatetimeField(inputEl, opts) {
             opts = opts || {};
-            const mode = opts.mode === 'date' ? 'date' : 'datetime';
+            const mode = opts.mode === 'date' ? 'date' : opts.mode === 'time' ? 'time' : 'datetime';
             if (!inputEl || inputEl.dataset.dtInit) return;
             inputEl.dataset.dtInit = '1';
             if (!inputEl.id) inputEl.id = `dt${Date.now()}${Math.floor(Math.random() * 10000)}`;
             inputEl.classList.add('ctl', 'dt-input');
-            if (!inputEl.getAttribute('placeholder')) inputEl.setAttribute('placeholder', mode === 'date' ? 'YYYY/MM/DD' : 'YYYY/MM/DD HH:mm');
+            if (!inputEl.getAttribute('placeholder')) {
+                inputEl.setAttribute('placeholder', mode === 'date' ? 'YYYY/MM/DD' : mode === 'time' ? 'HH:mm' : 'YYYY/MM/DD HH:mm');
+            }
             if (!inputEl.closest('.dt-wrap')) {
                 const wrap = document.createElement('span');
                 wrap.className = 'dt-wrap';
@@ -10749,15 +10795,17 @@
                 inputEl.parentNode.insertBefore(wrap, inputEl);
                 wrap.appendChild(inputEl);
             }
-            const parsed = mode === 'date' ? parseD(inputEl.value) : parseDT(inputEl.value);
+            const parsed = parseForDtMode(mode, inputEl.value);
             dtFieldInstances[inputEl.id] = {
                 mode,
                 viewY: new Date().getFullYear(),
                 viewM: new Date().getMonth() + 1,
-                picked: parsed ? { ...parsed, h: parsed.h ?? 23, mi: parsed.mi ?? 59 } : null,
+                picked: parsed ? { y: new Date().getFullYear(), m: new Date().getMonth() + 1, h: 23, mi: 59, ...parsed } : null,
                 onChange: opts.onChange
             };
-            inputEl.addEventListener('input', () => { inputEl.value = mode === 'date' ? maskD(inputEl.value) : maskDT(inputEl.value); });
+            inputEl.addEventListener('input', () => {
+                inputEl.value = mode === 'date' ? maskD(inputEl.value) : mode === 'time' ? maskT(inputEl.value) : maskDT(inputEl.value);
+            });
             inputEl.addEventListener('focus', () => openDatetimeField(inputEl.id));
             inputEl.addEventListener('blur', () => setTimeout(() => validateDatetimeField(inputEl.id), 0));
         }
