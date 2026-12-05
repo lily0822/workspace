@@ -2781,6 +2781,15 @@
         /* ---- 日期時間元件（電腦版彈窗；手機版底部抽屜樣式在下面
            max-width:768px 區塊） ---- */
         .dt-wrap { position: relative; display: inline-block; }
+        /* B2 連帶發現：.dt-wrap 預設是 inline-block、沒有設寬度，裝進
+           .form-group（彈窗欄位）或任何本頁專用「對 input 設 width:100%」
+           的容器時，外殼撐不開，裡面 input 的 width:100% 沒有東西可以
+           撐滿，導致日期時間欄位看起來比旁邊的欄位窄、對不齊。全檔案
+           目前所有彈窗的日期時間欄位（總帳表新增/編輯、擺攤/連線時程、
+           預購系列收單時間、記事本時間設定、面交時段、連線場次等）都是
+           這個模式，這裡用 .form-group 這個共用容器一次性修正，不用每個
+           彈窗各自補一條。 */
+        .form-group .dt-wrap { display: block; width: 100%; }
         .dt-pop { position: absolute; z-index: 60; top: calc(100% + 6px); left: 0; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.16); padding: 0.75rem; display: none; }
         .dt-pop.open { display: block; }
         .dt-pop .row { display: flex; gap: 0.75rem; }
@@ -4771,8 +4780,17 @@
                 .ledger-summary-item.income strong { color: var(--status-success-fg); }
                 .ledger-filter-card { display: grid; grid-template-columns: 150px 150px 150px minmax(220px, 1fr) 150px auto auto; gap: 0.75rem; align-items: end; }
                 .ledger-filter-card > div { position: relative; }
-                .ledger-filter-card input, .ledger-filter-card select { width: 100%; min-height: 34px; border: 1px solid var(--border-color); border-radius: 0.625rem; padding: 0.42rem 0.62rem; color: var(--text-dark); font-size: 0.82rem; font-weight: 800; background: var(--surface-color); outline: none; }
-                .ledger-filter-card input:focus, .ledger-filter-card select:focus { border-color: var(--primary-color); outline: 2px solid var(--primary-color); outline-offset: 1px; box-shadow: none; }
+                /* B2：原本這裡的 input/select 專屬樣式（border/padding/
+                   font-size/font-weight/background，比 .ctl 更高 specificity）
+                   跟後來補上的 .ctl 衝突，一路蓋掉 .ctl 的 34px/10px圓角
+                   樣式；拿掉這些、只留 width:100%，改用 .ctl 統一外觀。 */
+                .ledger-filter-card input, .ledger-filter-card select { width: 100%; }
+                /* 開始/結束日期欄位已經包進共用日期時間元件的 .dt-wrap
+                   （display:inline-block，沒有設寬度），input 本身的
+                   width:100% 沒有外殼可以撐，導致跟旁邊下拉對不齊——比照
+                   網站功能開關既有的 .site-feature-flag-col-maintenance
+                   .dt-wrap 做法，讓外殼也滿版。 */
+                .ledger-filter-card .dt-wrap { display: block; width: 100%; }
                 .ledger-check-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
                 .ledger-check-option { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 36px; padding: 0.45rem 0.75rem; border: 1px solid var(--border-color); border-radius: 0.625rem; color: var(--text-dark); font-size: 0.85rem; font-weight: 700; cursor: pointer; background: var(--surface-color); }
                 .ledger-check-option input { width: 15px; height: 15px; min-width: 15px; margin: 0; accent-color: var(--primary-color); }
