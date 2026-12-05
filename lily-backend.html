@@ -5556,11 +5556,11 @@
             <div class="modal-body" style="display:grid;gap:0.75rem;">
                 <div class="form-group">
                     <label for="community-notebook-meta-ordered-date">訂購日期</label>
-                    <input type="date" id="community-notebook-meta-ordered-date">
+                    <input type="text" class="ctl" id="community-notebook-meta-ordered-date">
                 </div>
                 <div class="form-group">
                     <label for="community-notebook-meta-precision">預計出貨時間描述</label>
-                    <select id="community-notebook-meta-precision" onchange="toggleCommunityNotebookMetaFields()">
+                    <select class="ctl" id="community-notebook-meta-precision" onchange="toggleCommunityNotebookMetaFields()">
                         <option value="unknown">未定</option>
                         <option value="early">上旬</option>
                         <option value="mid">中旬</option>
@@ -5571,11 +5571,11 @@
                 </div>
                 <div class="form-group" id="community-notebook-meta-month-field">
                     <label for="community-notebook-meta-month">預計出貨月份</label>
-                    <input type="month" id="community-notebook-meta-month">
+                    <input type="month" class="ctl" id="community-notebook-meta-month">
                 </div>
                 <div class="form-group" id="community-notebook-meta-date-field" style="display:none;">
                     <label for="community-notebook-meta-date">實際出貨日期</label>
-                    <input type="date" id="community-notebook-meta-date">
+                    <input type="text" class="ctl" id="community-notebook-meta-date">
                 </div>
             </div>
             <div class="modal-footer">
@@ -5671,11 +5671,11 @@
                 </div>
                 <div class="form-group">
                     <label>開始時間</label>
-                    <input id="community-livestream-session-starts-at" type="datetime-local">
+                    <input id="community-livestream-session-starts-at" type="text" class="ctl">
                 </div>
                 <div class="form-group">
                     <label>結束時間</label>
-                    <input id="community-livestream-session-ends-at" type="datetime-local">
+                    <input id="community-livestream-session-ends-at" type="text" class="ctl">
                 </div>
                 <p id="community-livestream-session-error" style="margin:0;color:var(--status-abnormal-fg);font-size:0.78rem;font-weight:500;min-height:1.1rem;"></p>
             </div>
@@ -10493,6 +10493,16 @@
             const m = /^(\d{4})\/(\d{2})\/(\d{2})$/.exec(String(value || '').trim());
             return m ? `${m[1]}-${m[2]}-${m[3]}` : '';
         }
+        // 同一組轉換，但給原生 datetime-local 格式的 "YYYY-MM-DDTHH:mm"
+        // 用（連線場次時間/網站功能開關維護時段），日期跟時間一起轉。
+        function dashToSlashDatetime(value) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(value || '').trim());
+            return m ? `${m[1]}/${m[2]}/${m[3]} ${m[4]}:${m[5]}` : '';
+        }
+        function slashToDashDatetime(value) {
+            const m = /^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2})$/.exec(String(value || '').trim());
+            return m ? `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}` : '';
+        }
 
         const dtFieldInstances = {};
         let currentDtFieldId = null;
@@ -14191,8 +14201,10 @@
                 ? '<i class="fa-solid fa-calendar-days"></i> 編輯場次'
                 : '<i class="fa-solid fa-calendar-days"></i> 新增場次';
             document.getElementById('community-livestream-session-name').value = session ? session.name : '';
-            document.getElementById('community-livestream-session-starts-at').value = session ? communityLivestreamToTaipeiInputValue(session.starts_at) : '';
-            document.getElementById('community-livestream-session-ends-at').value = session ? communityLivestreamToTaipeiInputValue(session.ends_at) : '';
+            initDatetimeField(document.getElementById('community-livestream-session-starts-at'), {});
+            initDatetimeField(document.getElementById('community-livestream-session-ends-at'), {});
+            document.getElementById('community-livestream-session-starts-at').value = session ? dashToSlashDatetime(communityLivestreamToTaipeiInputValue(session.starts_at)) : '';
+            document.getElementById('community-livestream-session-ends-at').value = session ? dashToSlashDatetime(communityLivestreamToTaipeiInputValue(session.ends_at)) : '';
             document.getElementById('community-livestream-session-error').textContent = '';
             document.getElementById('communityLivestreamSessionModal')?.classList.add('active');
         }
@@ -14214,8 +14226,8 @@
             }
             const payload = {
                 name,
-                startsAt: communityLivestreamFromTaipeiInputValue(startsAtRaw),
-                endsAt: communityLivestreamFromTaipeiInputValue(endsAtRaw),
+                startsAt: communityLivestreamFromTaipeiInputValue(slashToDashDatetime(startsAtRaw)),
+                endsAt: communityLivestreamFromTaipeiInputValue(slashToDashDatetime(endsAtRaw)),
             };
             if (button) button.disabled = true;
             try {
@@ -18706,11 +18718,11 @@
                 return `
                     <tr class="community-notebook-toggle-row mobile-card-row ${isOpen ? 'mc-open' : ''}">
                         <td data-mc="line1" class="community-order-align-left community-notebook-name-cell">${escapeHtml(notebook.name)}</td>
-                        <td>${meta?.orderedDate ? escapeHtml(meta.orderedDate) : '<span class="text-muted">未設定</span>'}</td>
+                        <td>${meta?.orderedDate ? escapeHtml(dashToSlashDate(meta.orderedDate) || meta.orderedDate) : '<span class="text-muted">未設定</span>'}</td>
                         <td>${escapeHtml(formatCommunityNotebookExpectedShipment(meta))}</td>
-                        <td><button class="btn btn-sm btn-secondary" type="button" onclick="openCommunityNotebookMetaModal(${quoteJs(notebook.name)})"><i class="fa-solid fa-pen"></i></button></td>
+                        <td><button class="ibtn edit" type="button" onclick="openCommunityNotebookMetaModal(${quoteJs(notebook.name)})" title="編輯時間設定" aria-label="編輯時間設定"><svg class="isvg"><use href="#i-edit"></use></svg></button></td>
                         <td data-mc="chevron"><button class="community-notebook-toggle-btn ${isOpen ? 'open' : ''}" type="button" id="community-notebook-toggle-${rowId}" onclick="toggleCommunityNotebookDetail(${quoteJs(notebook.name)})" aria-label="展開明細"><svg class="isvg"><use href="#i-chev"></use></svg></button></td>
-                        <td data-mc="line2" class="mc-new">${meta?.orderedDate ? escapeHtml(meta.orderedDate) : '<span class="text-muted">未設定</span>'}・${escapeHtml(formatCommunityNotebookExpectedShipment(meta))}</td>
+                        <td data-mc="line2" class="mc-new">${meta?.orderedDate ? escapeHtml(dashToSlashDate(meta.orderedDate) || meta.orderedDate) : '<span class="text-muted">未設定</span>'}・${escapeHtml(formatCommunityNotebookExpectedShipment(meta))}</td>
                     </tr>
                     <tr class="community-notebook-detail-row ${isOpen ? 'open mc-open' : ''}" id="community-notebook-detail-${rowId}" data-row-id="${rowId}">
                         <td colspan="5">
@@ -18752,10 +18764,12 @@
             const meta = communityNotebookMeta.get(notebookName) || {};
             const nameEl = document.getElementById('community-notebook-meta-modal-name');
             if (nameEl) nameEl.textContent = notebookName;
-            document.getElementById('community-notebook-meta-ordered-date').value = meta.orderedDate || '';
+            initDatetimeField(document.getElementById('community-notebook-meta-ordered-date'), { mode: 'date' });
+            initDatetimeField(document.getElementById('community-notebook-meta-date'), { mode: 'date' });
+            document.getElementById('community-notebook-meta-ordered-date').value = dashToSlashDate(meta.orderedDate || '');
             document.getElementById('community-notebook-meta-precision').value = meta.expectedShipmentPrecision || 'unknown';
             document.getElementById('community-notebook-meta-month').value = meta.expectedShipmentMonth || '';
-            document.getElementById('community-notebook-meta-date').value = meta.expectedShipmentDate || '';
+            document.getElementById('community-notebook-meta-date').value = dashToSlashDate(meta.expectedShipmentDate || '');
             toggleCommunityNotebookMetaFields();
             document.getElementById('communityNotebookMetaModal')?.classList.add('active');
         }
@@ -18775,10 +18789,10 @@
         async function saveCommunityNotebookMeta(button) {
             const notebookName = communityNotebookMetaEditingName;
             if (!notebookName) return;
-            const orderedDate = document.getElementById('community-notebook-meta-ordered-date').value || null;
+            const orderedDate = slashToDashDate(document.getElementById('community-notebook-meta-ordered-date').value) || null;
             const precision = document.getElementById('community-notebook-meta-precision').value || 'unknown';
             const month = document.getElementById('community-notebook-meta-month').value || null;
-            const exactDate = document.getElementById('community-notebook-meta-date').value || null;
+            const exactDate = slashToDashDate(document.getElementById('community-notebook-meta-date').value) || null;
             if (button) button.disabled = true;
             try {
                 const response = await fetch('/api/backend/community/notebooks', {
