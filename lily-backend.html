@@ -1224,6 +1224,20 @@
         .product-table th:nth-child(7), .product-table td:nth-child(7),
         .product-table th:nth-child(8), .product-table td:nth-child(8),
         .product-table th:nth-child(9), .product-table td:nth-child(9) { text-align: right; font-variant-numeric: tabular-nums; }
+        /* B1：.mobile-only-cell（手機摘要用的 data-mc="line2" 欄位，見
+           @media(max-width:720px) 裡的說明）原本只在手機版媒體查詢裡被
+           隱藏，電腦版完全沒有對應規則，變成電腦版表格最右邊多出一欄
+           手機摘要文字、表頭跟內容格數對不起來。這裡補電腦版的隱藏
+           規則，手機版既有的 display:inline 覆寫不變。 */
+        .product-table .mobile-only-cell { display: none; }
+        /* B1 連帶發現：現貨商品管理主列還多一個單獨的「說明」
+           data-mc="detail" 欄位——原本設計意圖是手機展開區專用（見
+           @media 裡的既有註解：「不在桌機版那個 name+desc 合併儲存格裡
+           重複顯示」），但從來沒有補電腦版隱藏規則，變成桌機版多出一欄
+           跟商品名稱底下已經顯示的說明重複，也讓表頭跟內容格數多了一欄
+           對不齊。預購商品管理這輪改版後本來就沒有這個獨立欄位，不用
+           補對應規則。 */
+        #section-stock-products .product-table td[data-mc="detail"][data-mc-label="說明："] { display: none; }
         /* R「其他明列的功能調整」：預設圖編輯原本 flex:1 1 260px 會撐出
            一大塊空白（即使按鈕+縮圖根本用不到那麼寬），改成 flex:0 0 auto
            只佔實際需要的寬度；縮圖也縮小一點。電腦＋手機都套用。 */
