@@ -175,8 +175,6 @@
         .btn-secondary:hover { background-color: var(--border-color); }
         .btn-success { background-color: var(--success-color); color: white; }
         .btn-success:hover { background-color: var(--success-hover); }
-        .btn-danger { background-color: var(--danger-color); color: white; }
-        .btn-danger:hover { background-color: var(--danger-hover); }
         .btn-line { background-color: var(--line-color); color: white; }
         .btn-line:hover { background-color: var(--line-hover); }
         .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
@@ -199,8 +197,6 @@
         .btn-clear-icon:hover { background-color: var(--border-color); }
         /* R1：編輯按鈕的藍色拿掉，改中性 chip 灰底（跟整體粉色系協調），
            danger 改用新的淡紅變數。 */
-        .btn-action-edit { background-color: var(--gray-bg); color: var(--text-dark); border: none; }
-        .btn-action-edit:hover { background-color: var(--border-color); transform: translateY(-1px); }
         .btn-action-delete { background-color: var(--danger-color); color: white; border: none; }
         .btn-action-delete:hover { background-color: var(--danger-hover); transform: translateY(-1px); }
 
@@ -1245,9 +1241,9 @@
         /* 名稱/描述同一行＋右側上架狀態切換，字樣當 placeholder 打在輸入框
            裡，不另外顯示標題文字。 */
         .product-name-desc-row { display: flex; gap: 0.75rem; align-items: stretch; flex-wrap: wrap; margin-bottom: 0.9rem; }
-        .product-name-desc-row .product-edit-field { flex: 1 1 220px; min-width: 0; }
-        .product-name-desc-row textarea.product-edit-field { flex: 2 1 320px; resize: vertical; min-height: 44px; }
-        .product-name-desc-row .product-listing-toggle-pill { flex-shrink: 0; align-self: center; }
+        .product-name-desc-row .ctl { flex: 1 1 220px; min-width: 0; }
+        .product-name-desc-row textarea.ctl { flex: 2 1 320px; resize: vertical; min-height: 44px; }
+        .product-name-desc-row .sw { flex-shrink: 0; align-self: center; }
         /* IP／商品類別：標籤文字跟選項擠在同一行，兩組也在同一行。 */
         .product-inline-tag-row { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 0.6rem 1rem; margin-bottom: 0.9rem; }
         .product-inline-tag-row .tag-group-inline { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
@@ -1260,7 +1256,7 @@
         .product-variant-table th { text-align: left; font-size: 0.72rem; font-weight: 500; color: var(--text-muted); padding: 0 0.4rem 0.4rem; }
         .product-variant-table th.col-thumb, .product-variant-table th.col-action { width: 1%; }
         .product-variant-table td { padding: 0.3rem 0.4rem; vertical-align: middle; }
-        .product-variant-table td input.product-edit-field { min-width: 70px; }
+        .product-variant-table td input.ctl { min-width: 70px; width: 100%; }
         .variant-thumb-picker { position: relative; }
         .variant-thumb { width: 44px; height: 44px; border: 1px dashed #cbd5e1; border-radius: 0.5rem; overflow: hidden; background: #f8fafc; display: grid; place-items: center; color: #94a3b8; cursor: pointer; padding: 0; }
         .variant-thumb:hover { border-color: var(--primary-color); color: var(--primary-color); }
@@ -1518,18 +1514,9 @@
            加的樣式——預購類型用跟許願清單「一般/簡約」切換同一套扁平
            膠囊按鈕視覺；批次新增每一列的額外欄位放在原本 5 欄 grid 下方
            獨立一行，一律 flex-wrap，不佔用既有的欄位配置。 */
-        .series-type-toggle { display: inline-flex; border: 1px solid var(--border-color); border-radius: 0.625rem; overflow: hidden; background: var(--surface-color); }
-        .series-type-toggle button { border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: 0.78rem; padding: 0.35rem 0.75rem; cursor: pointer; }
-        .series-type-toggle button.active { background: var(--primary-color); color: #fff; font-weight: 700; }
         .series-image-dropzone.drag-over { outline: 2px dashed var(--primary-color); outline-offset: 2px; }
         .series-batch-row { flex-wrap: wrap; }
         .series-batch-extra-fields { grid-column: 1 / -1; display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: flex-end; border-top: 1px dashed var(--border-color); padding-top: 0.6rem; margin-top: 0.3rem; }
-        .series-batch-extra-fields .sb-field-group { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
-        .series-batch-extra-fields .sb-field-group label { font-size: 0.68rem; color: var(--text-muted); font-weight: 700; }
-        .series-batch-extra-fields select, .series-batch-extra-fields input { font-size: 0.78rem; padding: 0.3rem 0.4rem; border: 1px solid var(--border-color); border-radius: 0.4rem; background: var(--surface-color); color: inherit; }
-        .series-batch-type-toggle { display: inline-flex; border: 1px solid var(--border-color); border-radius: 0.5rem; overflow: hidden; }
-        .series-batch-type-toggle button { border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: 0.72rem; padding: 0.3rem 0.5rem; cursor: pointer; }
-        .series-batch-type-toggle button.active { background: var(--primary-color); color: #fff; font-weight: 700; }
         .series-batch-apply-all { border: 1px dashed var(--border-color); border-radius: 0.7rem; padding: 0.7rem; margin-bottom: 0.75rem; display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: flex-end; background: var(--surface-color); }
         .series-batch-dropzone { border: 2px dashed #f3a8d0; border-radius: 0.8rem; padding: 1.1rem; text-align: center; color: #d6549a; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.75rem; cursor: pointer; background: #fdf2f8; }
         .series-batch-dropzone.drag-over { background: #fbd9ec; outline: 2px solid #d6549a; outline-offset: 2px; }
@@ -1553,20 +1540,8 @@
         .product-batch-row input[type="date"],
         .product-batch-row input[type="datetime-local"],
         .product-batch-row select,
-        .series-batch-row input[type="text"],
-        .series-batch-row input[type="number"] {
-            border: 1px solid var(--border-color);
-            border-radius: 0.375rem;
-            padding: 0.625rem;
-            font-family: inherit;
-            font-size: 0.875rem;
-            color: var(--text-dark);
-            transition: border-color 0.2s;
-            width: 100%;
-        }
         .product-batch-row input:focus,
-        .product-batch-row select:focus,
-        .series-batch-row input:focus {
+        .product-batch-row select:focus {
             outline: none;
             border-color: var(--primary-color);
             box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.1);
@@ -1608,10 +1583,6 @@
            綠/紅底白字的按鈕式外觀。這顆按鈕的 id/onclick/data-active
            完全沒有變，點了照樣會呼叫 setProductActive/
            toggleEditingProductActive 切換上下架。 */
-        .product-listing-toggle-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 72px; padding: 0.42rem 0.85rem; border-radius: 0.5rem; border: none; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
-        .product-listing-toggle-pill:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14); }
-        .product-listing-toggle-pill.active { background: var(--status-success-bg); color: var(--status-success-fg); }
-        .product-listing-toggle-pill.inactive { background: var(--status-abnormal-bg); color: var(--status-abnormal-fg); }
         .product-row-actions { display: flex; gap: 0.5rem; justify-content: center; align-items: center; }
         .product-row-actions .btn { border-radius: 0.45rem; min-width: 34px; height: 30px; display: inline-flex; align-items: center; justify-content: center; }
         /* 商品列表「商品規格明細」展開區——唯讀顯示用，故意不跟
@@ -2662,6 +2633,14 @@
         .pager { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text); font-size: 13px; cursor: pointer; }
         .pager.on { background: var(--primary); color: #fff; border-color: var(--primary); }
         .pager:disabled { opacity: 0.45; cursor: not-allowed; }
+        /* 搜尋/篩選列：不包白卡片，直接放在頁面底色上，一列排完放不下
+           才換行；取代舊的 .filter-bar（白底/邊框/圓角/內距），舊
+           .filter-bar 給還沒遷移的頁面繼續用，新頁面一律用這個。
+           固定順序：搜尋框(吃剩餘寬度)→下拉→主按鈕搜尋→次按鈕清除。 */
+        .filter-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+        .filter-row .ctl.w-grow { min-width: 160px; }
+        /* 必填欄位標籤後面的紅色星號。 */
+        .req { color: var(--bad-fg); margin-left: 0.15rem; }
 
         /* ---- 表格（電腦版共用樣式；手機版既有卡片化規則不受影響） ---- */
         table.std { table-layout: fixed; width: 100%; border-collapse: collapse; }
@@ -4066,38 +4045,33 @@
                     <button class="btn btn-secondary" onclick="batchEditProducts('preorder')"><i class="fa-solid fa-pen-to-square"></i> 批量編輯</button>
                     <button class="btn btn-danger" onclick="batchDeleteProducts('preorder')"><i class="fa-solid fa-trash"></i> 批量刪除</button>
                 </div>
-                <div class="table-wrapper product-filter-card" style="padding: 1.25rem;">
-                    <div class="form-row" style="flex-wrap: wrap; align-items: flex-end;">
-                        <div class="form-group" style="max-width: 260px;">
-                            <input type="text" id="preorder-product-search" placeholder="搜尋商品名稱" aria-label="商品名稱">
-                        </div>
-                        <div class="form-group" style="max-width: 240px;">
-                            <div class="tag-select-menu" id="preorder-product-tag-filter"></div>
-                        </div>
-                        <div class="form-group" style="max-width: 180px;">
-                            <select id="preorder-product-status-filter" aria-label="狀態">
-                                <option value="">全部狀態</option>
-                                <option value="active">上架</option>
-                                <option value="inactive">下架</option>
-                            </select>
-                        </div>
-                        <button class="btn btn-primary btn-search-icon" onclick="applyProductSearch('preorder')" title="搜尋" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn btn-secondary btn-clear-icon" onclick="clearProductSearch('preorder')" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
-                        <div class="product-default-image-control">
-                            <button class="btn btn-secondary" type="button" onclick="openProductDefaultImageModal()"><i class="fa-regular fa-image"></i> 預設圖</button>
-                            <div class="product-default-image-preview" id="preorder-product-default-preview"><i class="fa-regular fa-image"></i></div>
-                        </div>
+                <div class="filter-row">
+                    <input type="text" class="ctl w-grow" id="preorder-product-search" placeholder="搜尋商品名稱" aria-label="商品名稱" onkeydown="if(event.key==='Enter')applyProductSearch('preorder')">
+                    <div class="tag-select-menu" id="preorder-product-tag-filter"></div>
+                    <select class="ctl w-m" id="preorder-product-status-filter" aria-label="狀態">
+                        <option value="">全部狀態</option>
+                        <option value="active">上架</option>
+                        <option value="inactive">下架</option>
+                    </select>
+                    <button class="ibtn search-go" onclick="applyProductSearch('preorder')" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                    <button class="ibtn clear" onclick="clearProductSearch('preorder')" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                    <div class="product-default-image-control">
+                        <button class="btn btn-secondary" type="button" onclick="openProductDefaultImageModal()"><svg class="isvg"><use href="#i-image"></use></svg> 預設圖</button>
+                        <div class="product-default-image-preview" id="preorder-product-default-preview"><i class="fa-regular fa-image"></i></div>
                     </div>
                 </div>
                 <div class="table-wrapper">
                     <table class="product-table mobile-card-table std">
+                        <colgroup>
+                            <col style="width:46px;"><col style="width:44px;"><col style="width:72px;"><col><col style="width:120px;"><col style="width:100px;"><col style="width:100px;"><col style="width:80px;"><col style="width:100px;"><col style="width:100px;"><col style="width:120px;">
+                        </colgroup>
                         <thead>
                             <tr>
                                 <th style="width: 46px; text-align: center;"><svg class="isvg"><use href="#i-chev"></use></svg></th>
-                                <th style="width: 44px; text-align:center;"><input type="checkbox" onchange="toggleAllProductRows('preorder', this)"></th>
+                                <th style="width: 44px; text-align:center;"><input class="ck" type="checkbox" onchange="toggleAllProductRows('preorder', this)"></th>
                                 <th style="width: 72px;">商品圖</th>
                                 <th>名稱</th>
-                                <th>系列</th>
+                                <th style="width: 120px;">系列</th>
                                 <th style="width: 100px;">初始價格</th>
                                 <th style="width: 100px;">定價（台幣）</th>
                                 <th style="width: 80px;">限購</th>
@@ -4122,8 +4096,8 @@
                         <button class="btn btn-primary" type="button" onclick="openSeriesModal()"><i class="fa-solid fa-plus"></i><span class="btn-label"> 新增</span></button>
                     </div>
                 </div>
-                <div class="filter-bar">
-                    <select id="preorder-series-type-filter" aria-label="預購類型" onchange="renderPreorderSeriesList()">
+                <div class="filter-row">
+                    <select class="ctl w-m" id="preorder-series-type-filter" aria-label="預購類型" onchange="renderPreorderSeriesList()">
                         <option value="">全部類型</option>
                         <option value="short_term">近期預購</option>
                         <option value="long_term">長期預購</option>
@@ -4131,6 +4105,9 @@
                 </div>
                 <div class="table-wrapper">
                     <table class="mobile-card-table std">
+                        <colgroup>
+                            <col style="width:72px;"><col><col style="width:90px;"><col style="width:110px;"><col style="width:110px;"><col style="width:100px;"><col style="width:100px;"><col style="width:90px;"><col style="width:80px;"><col style="width:140px;">
+                        </colgroup>
                         <thead>
                             <tr><th style="width:72px;">主圖</th><th>名稱</th><th style="width:90px;">類型</th><th style="width:110px;">收單時間</th><th style="width:110px;">日本出貨</th><th style="width:100px;">下單狀態</th><th style="width:100px;">貨運狀態</th><th style="width:90px;">底下商品數</th><th style="width:80px;">排序</th><th style="width:140px;">操作</th></tr>
                         </thead>
@@ -5914,50 +5891,51 @@
                             <button class="btn btn-secondary btn-sm" type="button" onclick="document.getElementById('series-image-file')?.click()"><i class="fa-solid fa-cloud-arrow-up"></i> 上傳圖片</button>
                             <button class="btn btn-sm btn-danger" type="button" id="series-image-remove" onclick="removeSeriesImage()" style="display:none;"><i class="fa-solid fa-trash"></i> 移除圖片</button>
                         </div>
-                        <p style="margin:0.3rem 0 0;font-size:0.68rem;color:#94a3b8;">可直接把圖片拖到上面方框</p>
+                        <p style="margin:0.3rem 0 0;font-size:0.68rem;color:var(--muted);">可直接把圖片拖到上面方框</p>
                     </div>
                     <div class="series-fields-col">
-                        <div class="form-group">
-                            <label>系列名稱</label>
-                            <input type="text" id="series-name" placeholder="例如：2027年2月 大耳狗">
+                        <div class="field">
+                            <label class="lbl">系列名稱<span class="req">*</span></label>
+                            <input type="text" class="ctl" id="series-name" placeholder="例如：2027年2月 大耳狗">
                         </div>
-                        <div class="form-group">
-                            <label>對應 IP</label>
+                        <div class="field">
+                            <label class="lbl">對應 IP</label>
                             <div id="series-ip-tags" class="series-ip-chip-row"></div>
                         </div>
-                        <div class="form-group" style="max-width:160px;">
-                            <label>排序（數字越小越前面）</label>
-                            <input type="number" id="series-sort-order" value="0">
+                        <div class="field" style="max-width:150px;">
+                            <label class="lbl">排序（數字越小越前面）</label>
+                            <input type="number" class="ctl w-m" id="series-sort-order" value="0">
                         </div>
                     </div>
                 </div>
                 <hr class="product-edit-divider">
-                <div class="form-group">
-                    <label>收單時間（到小時，台北時間）</label>
-                    <input type="datetime-local" id="series-deadline" style="max-width:240px;">
+                <div class="field">
+                    <label class="lbl">收單時間（台北時間）<span class="req">*</span></label>
+                    <input type="text" class="ctl" id="series-deadline">
+                    <div class="hint"></div>
                 </div>
-                <div class="form-group">
-                    <label>日本出貨時間（可留空）</label>
-                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                        <select id="series-japan-year" style="max-width:110px;"><option value="">年</option></select>
-                        <select id="series-japan-month" style="max-width:90px;"><option value="">月</option></select>
-                        <select id="series-japan-period" style="max-width:100px;">
-                            <option value="">旬</option>
-                            <option value="early">上旬</option>
-                            <option value="mid">中旬</option>
-                            <option value="late">下旬</option>
-                        </select>
+                <div class="field">
+                    <label class="lbl">日本出貨時間（可留空）</label>
+                    <div class="jaship">
+                        <select class="ctl w-s" id="series-japan-year"><option value="">年</option></select>
+                        <select class="ctl w-s" id="series-japan-month"><option value="">月</option></select>
+                        <div class="chip3" id="series-japan-period-chip3">
+                            <button type="button" data-value="early" onclick="setSeriesJapanPeriod(this)">上旬</button>
+                            <button type="button" data-value="mid" onclick="setSeriesJapanPeriod(this)">中旬</button>
+                            <button type="button" data-value="late" onclick="setSeriesJapanPeriod(this)">下旬</button>
+                        </div>
+                        <input type="hidden" id="series-japan-period" value="">
                     </div>
                 </div>
-                <div class="form-group">
-                    <label>預購類型</label>
-                    <div class="series-type-toggle" role="group" aria-label="預購類型">
-                        <button type="button" id="series-type-short-btn" class="active" onclick="setSeriesPreorderType('short_term')">近期預購</button>
+                <div class="field">
+                    <label class="lbl">預購類型</label>
+                    <div class="seg" role="group" aria-label="預購類型">
+                        <button type="button" id="series-type-short-btn" class="on" onclick="setSeriesPreorderType('short_term')">近期預購</button>
                         <button type="button" id="series-type-long-btn" onclick="setSeriesPreorderType('long_term')">長期預購</button>
                     </div>
                     <input type="hidden" id="series-preorder-type" value="short_term">
                 </div>
-                <div class="field" style="max-width:160px;">
+                <div class="field" style="max-width:150px;">
                     <label class="lbl">折數（只有後台看得到，85＝×0.85，留空＝無折扣）</label>
                     <input type="number" class="ctl w-s" id="series-discount-rate" min="0" max="100" step="1" placeholder="例如 85">
                 </div>
@@ -5983,28 +5961,33 @@
                     <i class="fa-solid fa-images"></i> 把圖片拖到這裡，一張圖片會建立一個系列（也可以點這裡選檔，一次最多 30 張）
                 </div>
                 <div class="series-batch-apply-all">
-                    <div class="sb-field-group">
-                        <label>收單時間</label>
-                        <input type="datetime-local" id="series-batch-apply-deadline">
+                    <div class="field">
+                        <label class="lbl">收單時間</label>
+                        <input type="text" class="w-m" id="series-batch-apply-deadline">
                     </div>
-                    <div class="sb-field-group">
-                        <label>日本出貨</label>
-                        <div style="display:flex;gap:0.3rem;">
-                            <select id="series-batch-apply-japan-year"><option value="">年</option></select>
-                            <select id="series-batch-apply-japan-month"><option value="">月</option></select>
-                            <select id="series-batch-apply-japan-period"><option value="">旬</option></select>
+                    <div class="field">
+                        <label class="lbl">日本出貨</label>
+                        <div class="jaship">
+                            <select class="ctl w-s" id="series-batch-apply-japan-year"><option value="">年</option></select>
+                            <select class="ctl w-s" id="series-batch-apply-japan-month"><option value="">月</option></select>
+                            <div class="chip3" id="series-batch-apply-japan-period-chip3">
+                                <button type="button" data-value="early" onclick="syncChip3Value('series-batch-apply-japan-period-chip3','series-batch-apply-japan-period',this.dataset.value)">上旬</button>
+                                <button type="button" data-value="mid" onclick="syncChip3Value('series-batch-apply-japan-period-chip3','series-batch-apply-japan-period',this.dataset.value)">中旬</button>
+                                <button type="button" data-value="late" onclick="syncChip3Value('series-batch-apply-japan-period-chip3','series-batch-apply-japan-period',this.dataset.value)">下旬</button>
+                            </div>
+                            <input type="hidden" id="series-batch-apply-japan-period" value="">
                         </div>
                     </div>
-                    <div class="sb-field-group">
-                        <label>預購類型</label>
-                        <div class="series-batch-type-toggle" role="group" aria-label="套用到全部的預購類型">
-                            <button type="button" id="series-batch-apply-type-short-btn" class="active" onclick="setSeriesBatchApplyType('short_term')">近期</button>
+                    <div class="field">
+                        <label class="lbl">預購類型</label>
+                        <div class="seg" role="group" aria-label="套用到全部的預購類型">
+                            <button type="button" id="series-batch-apply-type-short-btn" class="on" onclick="setSeriesBatchApplyType('short_term')">近期</button>
                             <button type="button" id="series-batch-apply-type-long-btn" onclick="setSeriesBatchApplyType('long_term')">長期</button>
                         </div>
                         <input type="hidden" id="series-batch-apply-type" value="short_term">
                     </div>
-                    <div class="sb-field-group" style="max-width:100px;">
-                        <label>折數</label>
+                    <div class="field" style="max-width:100px;">
+                        <label class="lbl">折數</label>
                         <input type="number" class="ctl" id="series-batch-apply-discount" min="0" max="100" step="1" placeholder="85">
                     </div>
                     <button class="btn btn-secondary btn-sm" type="button" onclick="applySeriesBatchFieldsToAllRows()">套用到全部列</button>
@@ -8947,7 +8930,7 @@
             const id = `${type}-${mode}-active-${product.id}`;
             const productId = quoteJs(product.id);
             const toggle = mode === 'display' ? `setProductActive('${type}', ${productId}, ${!active})` : `toggleEditingProductActive('${type}', ${productId})`;
-            return `<button type="button" id="${id}" class="product-listing-toggle-pill ${active ? 'active' : 'inactive'}" data-active="${active}" onclick="event.preventDefault(); event.stopPropagation(); closeTagFilterMenus(); ${toggle}">${active ? '上架' : '下架'}</button>`;
+            return `<button type="button" id="${id}" class="sw ${active ? 'on' : ''}" data-active="${active}" title="${active ? '已上架，點擊下架' : '已下架，點擊上架'}" aria-label="${active ? '已上架' : '已下架'}" onclick="event.preventDefault(); event.stopPropagation(); closeTagFilterMenus(); ${toggle}"></button>`;
         }
 
         // 手機版「▼展開」跟桌機版「規格明細▶/▼」共用同一個按鈕、同一個
@@ -9068,12 +9051,12 @@
             return `
                 <tr class="product-edit-variant-row" data-variant-row-id="${escapeHtml(rowId)}">
                     <td>${variantThumbPickerHtml(type, productId, rowId)}</td>
-                    <td><input class="product-edit-field variant-edit-spec" type="text" value="${escapeHtml(variant.spec || '')}" placeholder="規格名稱"></td>
-                    <td><input class="product-edit-field variant-edit-quantity" type="number" min="0" value="${Number(variant.quantity || 0)}"></td>
-                    <td><input class="product-edit-field variant-edit-cost" type="number" min="0" value="${Number(variant.costPrice || 0)}"></td>
-                    <td><input class="product-edit-field variant-edit-price" type="number" min="0" value="${Number(variant.price || 0)}"></td>
-                    <td><input class="product-edit-field variant-edit-original" type="number" min="0" value="${variant.originalPrice ? Number(variant.originalPrice) : ''}" placeholder="不填則不顯示特價"></td>
-                    <td><input class="product-edit-field variant-edit-link" type="url" value="${escapeHtml(variant.link || '')}" placeholder="商品連結（選填）" style="min-width:120px;"></td>
+                    <td><input class="ctl variant-edit-spec" type="text" value="${escapeHtml(variant.spec || '')}" placeholder="規格名稱"></td>
+                    <td><input class="ctl variant-edit-quantity" type="number" min="0" value="${Number(variant.quantity || 0)}"></td>
+                    <td><input class="ctl variant-edit-cost" type="number" min="0" value="${Number(variant.costPrice || 0)}"></td>
+                    <td><input class="ctl variant-edit-price" type="number" min="0" value="${Number(variant.price || 0)}"></td>
+                    <td><input class="ctl variant-edit-original" type="number" min="0" value="${variant.originalPrice ? Number(variant.originalPrice) : ''}" placeholder="不填則不顯示特價"></td>
+                    <td><input class="ctl variant-edit-link" type="url" value="${escapeHtml(variant.link || '')}" placeholder="商品連結（選填）" style="min-width:120px;"></td>
                     <td><button type="button" class="ibtn trash" title="刪除這個規格" aria-label="刪除" onclick="this.closest('tr').remove()"><svg class="isvg"><use href="#i-trash"></use></svg></button></td>
                 </tr>
             `;
@@ -9272,22 +9255,28 @@
             const deadlineFieldHtml = type === 'preorder' ? `
                 <div class="tag-group-inline" style="margin-bottom:0.9rem;flex-wrap:wrap;">
                     <span class="tag-group-inline-label">所屬系列：</span>
-                    <select class="product-edit-field" id="${type}-edit-series-${product.id}" style="max-width:220px;" onchange="updateProductSeriesDeadlineDisplay('${type}', ${productId})">
+                    <select class="ctl w-l" id="${type}-edit-series-${product.id}" onchange="updateProductSeriesDeadlineDisplay('${type}', ${productId})">
                         <option value="">請選擇系列</option>
                         ${preorderSeriesList.map(s => `<option value="${escapeHtml(s.id)}" ${String(product.seriesId || '') === String(s.id) ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('')}
                     </select>
                     <span class="tag-group-inline-label">結單時間：</span>
                     <span id="${type}-edit-deadline-display-${product.id}" style="font-size:0.82rem;color:var(--text-muted);">${escapeHtml(productSeriesDeadlineDisplayText(product.seriesId))}</span>
                     <span class="tag-group-inline-label">預計到貨日期：</span>
-                    <input class="product-edit-field" type="date" id="${type}-edit-arrival-${product.id}" value="${escapeHtml(product.estimatedArrivalDate || '')}" style="max-width:160px;">
-                    <span class="tag-group-inline-label">限購數量（LINE 預購視窗，留空＝不限）：</span>
-                    <input class="product-edit-field" type="number" min="1" step="1" id="${type}-edit-preorder-limit-${product.id}" value="${product.preorderLimitQuantity != null ? escapeHtml(String(product.preorderLimitQuantity)) : ''}" style="max-width:100px;">
+                    <input type="text" class="w-m" id="${type}-edit-arrival-${product.id}" value="${escapeHtml(dashToSlashDate(product.estimatedArrivalDate))}">
+                </div>
+                <div class="tag-group-inline" style="margin-bottom:0.9rem;flex-wrap:wrap;align-items:center;">
+                    <label style="display:flex;align-items:center;gap:0.35rem;font-size:0.8rem;color:var(--text);">
+                        <input type="checkbox" class="ck" id="${type}-edit-unlimited-quota-${product.id}" ${product.unlimitedQuota ? 'checked' : ''}>
+                        不限名額（總量，不是每人限購；勾選後規格數量只當庫存顯示，不會把總名額改回實際數字）
+                    </label>
+                    <span class="tag-group-inline-label">限購數量（每人最多幾件，留空＝不限）：</span>
+                    <input type="number" class="ctl w-s" min="1" step="1" id="${type}-edit-preorder-limit-${product.id}" value="${product.preorderLimitQuantity != null ? escapeHtml(String(product.preorderLimitQuantity)) : ''}">
                 </div>
                 <div class="tag-group-inline" style="margin-bottom:0.9rem;flex-wrap:wrap;">
                     <span class="tag-group-inline-label">初始價格（日圓）：</span>
-                    <input class="product-edit-field ctl w-s" type="number" min="0" step="1" id="${type}-edit-original-jpy-${product.id}" value="${product.originalPriceJpy != null ? escapeHtml(String(product.originalPriceJpy)) : ''}" oninput="updatePreorderCostPreview('${product.id}')">
+                    <input class="ctl w-s" type="number" min="0" step="1" id="${type}-edit-original-jpy-${product.id}" value="${product.originalPriceJpy != null ? escapeHtml(String(product.originalPriceJpy)) : ''}" oninput="updatePreorderCostPreview('${product.id}')">
                     <span class="tag-group-inline-label">匯率：</span>
-                    <input class="product-edit-field ctl w-s" type="number" min="0" step="0.0001" id="${type}-edit-exchange-rate-${product.id}" value="${product.exchangeRateAtSave != null ? escapeHtml(String(product.exchangeRateAtSave)) : ''}" oninput="updatePreorderCostPreview('${product.id}')">
+                    <input class="ctl w-s" type="number" min="0" step="0.0001" id="${type}-edit-exchange-rate-${product.id}" value="${product.exchangeRateAtSave != null ? escapeHtml(String(product.exchangeRateAtSave)) : ''}" oninput="updatePreorderCostPreview('${product.id}')">
                     <span class="tag-group-inline-label">折數：</span>
                     <span style="font-size:0.82rem;color:var(--text-muted);">${series?.discountRate != null ? escapeHtml(String(series.discountRate)) : '（系列未設定）'}</span>
                     <span class="tag-group-inline-label">成本價預覽：</span>
@@ -9298,11 +9287,11 @@
             return `<tr class="product-edit-row"><td colspan="${colSpan}">
                 <div class="product-edit-card">
                     <div class="product-name-desc-row">
-                        <input class="product-edit-field" type="text" id="${type}-edit-name-${product.id}" value="${escapeHtml(product.name)}" placeholder="商品名稱">
-                        <textarea class="product-edit-field" id="${type}-edit-description-${product.id}" placeholder="商品描述" rows="1">${escapeHtml(product.description || '')}</textarea>
+                        <input class="ctl" type="text" id="${type}-edit-name-${product.id}" value="${escapeHtml(product.name)}" placeholder="商品名稱">
+                        <textarea class="ctl" id="${type}-edit-description-${product.id}" placeholder="商品描述" rows="1">${escapeHtml(product.description || '')}</textarea>
                         ${statusCell}
                     </div>
-                    <p style="margin:-0.5rem 0 0.9rem;font-size:0.68rem;color:#94a3b8;line-height:1.5;">商品描述建議寫法：一句話賣點＋基本資訊（來源／材質／尺寸等，如果有的話）。</p>
+                    <p style="margin:-0.5rem 0 0.9rem;font-size:0.68rem;color:var(--muted);line-height:1.5;">商品描述建議寫法：一句話賣點＋基本資訊（來源／材質／尺寸等，如果有的話）。</p>
                     <div class="product-inline-tag-row">
                         ${tagCheckboxesInlineHtml(type, product.id, product.tagIds)}
                     </div>
@@ -9312,8 +9301,8 @@
                     <hr class="product-edit-divider">
                     ${productEditVariantTableHtml(type, product)}
                     <div class="product-edit-actions">
-                        <button class="btn btn-secondary" type="button" onclick="cancelProductRowEdit('${type}')"><i class="fa-solid fa-xmark"></i> 取消</button>
-                        <button class="btn btn-primary" type="button" title="保存" aria-label="保存" onclick="saveProductRow('${type}', ${productId})"><i class="fa-solid fa-floppy-disk"></i></button>
+                        <button class="btn btn-secondary" type="button" onclick="cancelProductRowEdit('${type}')"><svg class="isvg"><use href="#i-x"></use></svg> 取消</button>
+                        <button class="btn btn-primary" type="button" title="保存" aria-label="保存" onclick="saveProductRow('${type}', ${productId})"><svg class="isvg"><use href="#i-save"></use></svg></button>
                     </div>
                 </div>
             </td></tr>`;
@@ -9379,7 +9368,7 @@
             const actionsHtml = `<div class="product-row-actions">${status}<button class="ibtn edit" title="編輯" aria-label="編輯" onclick="editProductRow('preorder', ${productId})"><svg class="isvg"><use href="#i-edit"></use></svg></button><button class="ibtn trash" title="刪除" aria-label="刪除" onclick="deleteProduct('preorder', ${productId})"><svg class="isvg"><use href="#i-trash"></use></svg></button></div>`;
             return `<tr class="mobile-card-row">
                 <td data-mc="chevron" style="text-align:center;cursor:pointer;" onclick="toggleProductVariantRow('preorder', ${productId}, this)"><svg class="isvg chev-toggle"><use href="#i-chev"></use></svg></td>
-                <td data-mc="lead1" style="text-align:center;"><input type="checkbox" class="preorder-product-check" value="${escapeHtml(product.id)}"></td>
+                <td data-mc="lead1" style="text-align:center;"><input type="checkbox" class="ck preorder-product-check" value="${escapeHtml(product.id)}"></td>
                 <td data-mc="lead2">${productImageCell(productMainImage(product), product.name)}</td>
                 <td data-mc="line1"><strong>${escapeHtml(product.name)}</strong><div class="product-line1-desc" style="color:var(--text-muted);font-size:0.78rem;margin-top:0.25rem;">${escapeHtml(product.description || '')}</div></td>
                 <td data-mc="detail" data-mc-label="系列：">${seriesName}</td>
@@ -9400,7 +9389,10 @@
             const rows = products.filter(product => matchesProductSearch(product, type));
             if (!rows.length) { tbody.innerHTML = `<tr><td colspan="11" class="empty-state">尚無符合的${type === 'stock' ? '現貨' : '預購'}商品</td></tr>`; return; }
             tbody.innerHTML = rows.map(product => `${sameId(editingProductRows[type], product.id) ? productEditRow(product, type) : productDisplayRow(product, type)}${productVariantSubRow(product, type)}`).join('');
-            if (editingProductRows[type]) setTimeout(() => renderProductImageEditor(type, editingProductRows[type]), 0);
+            if (editingProductRows[type]) setTimeout(() => {
+                renderProductImageEditor(type, editingProductRows[type]);
+                if (type === 'preorder') initDatetimeField(document.getElementById(`preorder-edit-arrival-${editingProductRows[type]}`), { mode: 'date' });
+            }, 0);
         }
 
         function renderStockProducts() { renderProductRows('stock'); }
@@ -9428,9 +9420,9 @@
             if (!btn) return;
             const next = btn.dataset.active !== 'true';
             btn.dataset.active = String(next);
-            btn.classList.toggle('active', next);
-            btn.classList.toggle('inactive', !next);
-            btn.innerText = next ? '上架' : '下架';
+            btn.classList.toggle('on', next);
+            btn.title = next ? '已上架，點擊下架' : '已下架，點擊上架';
+            btn.setAttribute('aria-label', next ? '已上架' : '已下架');
         }
 
         function getCheckedRowTagIds(type, id) {
@@ -9497,13 +9489,23 @@
                     // deadline 寫入，不信任這裡傳的任何值），所以這裡故意
                     // 不設 updated.deadline。
                     updated.seriesId = document.getElementById(`${type}-edit-series-${id}`)?.value || '';
-                    updated.estimatedArrivalDate = document.getElementById(`${type}-edit-arrival-${id}`)?.value || '';
+                    // 預計到貨日期輸入框這輪換成共用日期時間元件（日期版），
+                    // 畫面上/送出表單前都是 "YYYY/MM/DD" 這個新格式，但存進
+                    // Supabase 的 estimated_arrival_date 欄位本身是 date型，
+                    // API送出的值要維持原本 "YYYY-MM-DD" 格式不變，所以這裡
+                    // 轉一次格式，不是直接把畫面上的字串原樣送出。
+                    const arrivalRaw = document.getElementById(`${type}-edit-arrival-${id}`)?.value || '';
+                    const arrivalParsed = arrivalRaw.trim() ? parseD(arrivalRaw) : null;
+                    updated.estimatedArrivalDate = arrivalParsed
+                        ? `${arrivalParsed.y}-${String(arrivalParsed.m).padStart(2, '0')}-${String(arrivalParsed.d).padStart(2, '0')}`
+                        : '';
                     const limitRaw = document.getElementById(`${type}-edit-preorder-limit-${id}`)?.value || '';
                     updated.preorderLimitQuantity = limitRaw.trim() ? Math.max(1, Math.floor(Number(limitRaw))) : null;
                     const jpyRaw = document.getElementById(`${type}-edit-original-jpy-${id}`)?.value || '';
                     updated.originalPriceJpy = jpyRaw.trim() ? Number(jpyRaw) : null;
                     const rateRaw = document.getElementById(`${type}-edit-exchange-rate-${id}`)?.value || '';
                     updated.exchangeRateAtSave = rateRaw.trim() ? Number(rateRaw) : null;
+                    updated.unlimitedQuota = Boolean(document.getElementById(`${type}-edit-unlimited-quota-${id}`)?.checked);
                 }
                 if (!updated.name) return showToast('請填寫商品名稱', 'error')
                 if (type === 'preorder' && !updated.seriesId) return showToast('請選擇所屬系列', 'error')
@@ -10215,7 +10217,10 @@
         }
 
         function formatSeriesDeadlineForList(value) {
-            const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value || '');
+            // series.deadline 這次從後端改成共用日期時間元件要的
+            // "YYYY/MM/DD HH:mm" 格式（見 toTaipeiSlashDisplayValue()），
+            // 不是舊的 datetime-local "YYYY-MM-DDTHH:mm"。
+            const m = /^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2})/.exec(value || '');
             if (!m) return '未定';
             return `${Number(m[2])}/${Number(m[3])} ${m[4]}:${m[5]}`;
         }
@@ -10467,6 +10472,17 @@
             const pad = n => String(n).padStart(2, '0');
             return `${d.y}/${pad(d.m)}/${pad(d.d)} ${pad(d.h)}:${pad(d.mi)}`;
         }
+        function formatD(d) {
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.y}/${pad(d.m)}/${pad(d.d)}`;
+        }
+        // Supabase date 欄位（例如 estimated_arrival_date）回來的原生
+        // "YYYY-MM-DD" → 共用日期時間元件畫面上要的 "YYYY/MM/DD"，純字串
+        // 格式轉換，不是時區換算（date 欄位沒有時間/時區概念）。
+        function dashToSlashDate(value) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').trim());
+            return m ? `${m[1]}/${m[2]}/${m[3]}` : '';
+        }
 
         const dtFieldInstances = {};
         let currentDtFieldId = null;
@@ -10602,11 +10618,13 @@
         }
 
         function dtContentHtml(id) {
+            const state = dtFieldInstances[id];
+            const isDateOnly = state && state.mode === 'date';
             return `
                 <div class="row">
                     <div class="quick">${dtQuickButtonsHtml()}</div>
                     <div class="cal">${dtCalendarHtml(id)}</div>
-                    ${dtTimeColsHtml(id)}
+                    ${isDateOnly ? '' : dtTimeColsHtml(id)}
                 </div>
                 <div class="foot">
                     <button type="button" class="clear-btn" onclick="clearDtField()">清除</button>
@@ -10641,8 +10659,8 @@
             const inputEl = document.getElementById(id);
             if (!state || !inputEl) return;
             currentDtFieldId = id;
-            const parsed = parseDT(inputEl.value);
-            if (parsed) { state.picked = parsed; state.viewY = parsed.y; state.viewM = parsed.m; }
+            const parsed = state.mode === 'date' ? parseD(inputEl.value) : parseDT(inputEl.value);
+            if (parsed) { state.picked = { ...parsed, h: parsed.h ?? 23, mi: parsed.mi ?? 59 }; state.viewY = parsed.y; state.viewM = parsed.m; }
             const isMobile = window.innerWidth <= 768;
             if (isMobile) {
                 document.getElementById('dt-drawer-mask-global').classList.add('open');
@@ -10680,7 +10698,7 @@
             const state = dtFieldInstances[currentDtFieldId];
             const inputEl = document.getElementById(currentDtFieldId);
             if (state.picked && inputEl) {
-                inputEl.value = formatDT(state.picked);
+                inputEl.value = state.mode === 'date' ? formatD(state.picked) : formatDT(state.picked);
                 inputEl.classList.remove('err');
             }
             const onChange = state.onChange;
@@ -10695,7 +10713,9 @@
         // 才算合法）。
         function validateDatetimeField(id) {
             const inputEl = document.getElementById(id);
-            if (!inputEl) return true;
+            const state = dtFieldInstances[id];
+            if (!inputEl || !state) return true;
+            const isDateOnly = state.mode === 'date';
             const hintEl = inputEl.closest('.field')?.querySelector('.hint') || inputEl.parentElement.querySelector('.dt-hint');
             const value = inputEl.value.trim();
             if (!value) {
@@ -10703,16 +10723,26 @@
                 if (hintEl) { hintEl.textContent = ''; hintEl.classList.remove('err'); }
                 return true;
             }
-            const parsed = parseDT(value);
+            const parsed = isDateOnly ? parseD(value) : parseDT(value);
             if (!parsed) {
                 inputEl.classList.add('err');
-                if (hintEl) { hintEl.textContent = '格式要是 2026/12/20 23:59，日期要存在、時 0–23、分 0–59。'; hintEl.classList.add('err'); }
+                // 只填了日期沒填時間（例如使用者打完「2026/12/20」就
+                // blur），給具體一點的提示，不是一律套用通用格式錯誤訊息。
+                const dateOnlyTyped = !isDateOnly && value.split(/\s+/).length === 1 && parseD(value);
+                if (hintEl) {
+                    hintEl.textContent = isDateOnly
+                        ? '格式要是 2026/12/20，日期要存在。'
+                        : dateOnlyTyped
+                            ? '請補上時間。'
+                            : '格式要是 2026/12/20 23:59，日期要存在、時 0–23、分 0–59。';
+                    hintEl.classList.add('err');
+                }
                 return false;
             }
             inputEl.classList.remove('err');
             if (hintEl) { hintEl.textContent = ''; hintEl.classList.remove('err'); }
-            inputEl.value = formatDT(parsed);
-            dtFieldInstances[id].picked = parsed;
+            inputEl.value = isDateOnly ? formatD(parsed) : formatDT(parsed);
+            state.picked = { ...parsed, h: parsed.h ?? 23, mi: parsed.mi ?? 59 };
             return true;
         }
 
@@ -10722,11 +10752,12 @@
         // 元素是安全的（用 dataset.dtInit 擋住重複綁定事件）。
         function initDatetimeField(inputEl, opts) {
             opts = opts || {};
+            const mode = opts.mode === 'date' ? 'date' : 'datetime';
             if (!inputEl || inputEl.dataset.dtInit) return;
             inputEl.dataset.dtInit = '1';
             if (!inputEl.id) inputEl.id = `dt${Date.now()}${Math.floor(Math.random() * 10000)}`;
             inputEl.classList.add('ctl', 'dt-input');
-            if (!inputEl.getAttribute('placeholder')) inputEl.setAttribute('placeholder', 'YYYY/MM/DD HH:mm');
+            if (!inputEl.getAttribute('placeholder')) inputEl.setAttribute('placeholder', mode === 'date' ? 'YYYY/MM/DD' : 'YYYY/MM/DD HH:mm');
             if (!inputEl.closest('.dt-wrap')) {
                 const wrap = document.createElement('span');
                 wrap.className = 'dt-wrap';
@@ -10734,13 +10765,15 @@
                 inputEl.parentNode.insertBefore(wrap, inputEl);
                 wrap.appendChild(inputEl);
             }
+            const parsed = mode === 'date' ? parseD(inputEl.value) : parseDT(inputEl.value);
             dtFieldInstances[inputEl.id] = {
+                mode,
                 viewY: new Date().getFullYear(),
                 viewM: new Date().getMonth() + 1,
-                picked: parseDT(inputEl.value),
+                picked: parsed ? { ...parsed, h: parsed.h ?? 23, mi: parsed.mi ?? 59 } : null,
                 onChange: opts.onChange
             };
-            inputEl.addEventListener('input', () => { inputEl.value = maskDT(inputEl.value); });
+            inputEl.addEventListener('input', () => { inputEl.value = mode === 'date' ? maskD(inputEl.value) : maskDT(inputEl.value); });
             inputEl.addEventListener('focus', () => openDatetimeField(inputEl.id));
             inputEl.addEventListener('blur', () => setTimeout(() => validateDatetimeField(inputEl.id), 0));
         }
@@ -10756,6 +10789,20 @@
             if (!group) return;
             group.querySelectorAll('button').forEach(btn => btn.classList.toggle('on', btn === button));
             if (onPick) onPick(button.dataset.value || '');
+        }
+
+        // 不透過使用者點擊，直接把 .chip3 群組同步成某個值（例如開啟編輯
+        // 視窗、帶入既有資料時）——跟 pickChip3() 分開，那支是「使用者
+        // 點了按鈕」的互動路徑，這支是「程式帶值」的路徑，不會互相呼叫。
+        function syncChip3Value(containerId, hiddenInputId, value) {
+            const container = document.getElementById(containerId);
+            if (container) container.querySelectorAll('button').forEach(btn => btn.classList.toggle('on', btn.dataset.value === value));
+            const hidden = document.getElementById(hiddenInputId);
+            if (hidden) hidden.value = value || '';
+        }
+
+        function setSeriesJapanPeriod(button) {
+            pickChip3(button, value => { document.getElementById('series-japan-period').value = value; });
         }
 
         // 日本出貨年/月/旬下拉選項——年份動態算（今年到今年+3年），不要
@@ -10785,8 +10832,8 @@
             const normalized = type === 'long_term' ? 'long_term' : 'short_term';
             const hidden = document.getElementById('series-preorder-type');
             if (hidden) hidden.value = normalized;
-            document.getElementById('series-type-short-btn')?.classList.toggle('active', normalized === 'short_term');
-            document.getElementById('series-type-long-btn')?.classList.toggle('active', normalized === 'long_term');
+            document.getElementById('series-type-short-btn')?.classList.toggle('on', normalized === 'short_term');
+            document.getElementById('series-type-long-btn')?.classList.toggle('on', normalized === 'long_term');
         }
 
         function openSeriesModal(id = null) {
@@ -10798,10 +10845,11 @@
             const ipTagsContainer = document.getElementById('series-ip-tags');
             if (ipTagsContainer) ipTagsContainer.innerHTML = seriesIpTagCheckboxesHtml(series?.ipTagIds || []);
             resetSeriesImageEditState(series?.coverImageUrl || '');
+            initDatetimeField(document.getElementById('series-deadline'), {});
             document.getElementById('series-deadline').value = series?.deadline || '';
             document.getElementById('series-japan-year').innerHTML = seriesYearOptionsHtml(series?.japanShipYear);
             document.getElementById('series-japan-month').innerHTML = seriesMonthOptionsHtml(series?.japanShipMonth);
-            document.getElementById('series-japan-period').innerHTML = seriesPeriodOptionsHtml(series?.japanShipPeriod || '');
+            syncChip3Value('series-japan-period-chip3', 'series-japan-period', series?.japanShipPeriod || '');
             setSeriesPreorderType(series?.preorderType);
             document.getElementById('series-discount-rate').value = series?.discountRate != null ? series.discountRate : '';
             document.getElementById('seriesModal').classList.add('active');
@@ -10866,10 +10914,11 @@
         function openSeriesBatchModal() {
             document.getElementById('series-batch-container').innerHTML = '';
             seriesBatchImageState = {};
+            initDatetimeField(document.getElementById('series-batch-apply-deadline'), {});
             document.getElementById('series-batch-apply-deadline').value = '';
             document.getElementById('series-batch-apply-japan-year').innerHTML = seriesYearOptionsHtml('');
             document.getElementById('series-batch-apply-japan-month').innerHTML = seriesMonthOptionsHtml('');
-            document.getElementById('series-batch-apply-japan-period').innerHTML = seriesPeriodOptionsHtml('');
+            syncChip3Value('series-batch-apply-japan-period-chip3', 'series-batch-apply-japan-period', '');
             setSeriesBatchApplyType('short_term');
             document.getElementById('series-batch-apply-discount').value = '';
             addSeriesBatchRow();
@@ -10894,39 +10943,53 @@
             row.innerHTML = `
                 <input type="file" id="sb-image-file-${rowId}" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleSeriesBatchRowImageFile('${rowId}', this.files); this.value='';">
                 <div class="series-batch-thumb" id="sb-thumb-${rowId}" onclick="document.getElementById('sb-image-file-${rowId}')?.click()" ondragover="handleSeriesImageDragOver(event, this)" ondragleave="handleSeriesImageDragLeave(event, this)" ondrop="handleSeriesBatchRowThumbDrop(event, '${rowId}', this)" title="點擊或拖曳上傳主圖"><i class="fa-regular fa-image"></i></div>
-                <input type="text" class="sb-name" placeholder="系列名稱" value="${escapeHtml(prefill?.name || '')}">
+                <input type="text" class="ctl sb-name" placeholder="系列名稱" value="${escapeHtml(prefill?.name || '')}">
                 <div class="series-ip-chip-row">${seriesIpTagCheckboxesHtml([], rowId)}</div>
-                <input type="number" class="sb-sort series-batch-sort" placeholder="排序" value="0">
-                <button class="btn btn-sm btn-danger" type="button" onclick="removeSeriesBatchRow(this)"><i class="fa-solid fa-trash"></i></button>
+                <input type="number" class="ctl sb-sort series-batch-sort" placeholder="排序" value="0">
+                <button class="ibtn trash" type="button" title="刪除這一列" aria-label="刪除" onclick="removeSeriesBatchRow(this)"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                 <div class="series-batch-extra-fields">
-                    <div class="sb-field-group">
-                        <label>收單時間</label>
-                        <input type="datetime-local" class="sb-deadline">
+                    <div class="field">
+                        <label class="lbl">收單時間</label>
+                        <input type="text" class="sb-deadline" id="sb-deadline-${rowId}">
                     </div>
-                    <div class="sb-field-group">
-                        <label>日本出貨</label>
-                        <div style="display:flex;gap:0.3rem;">
-                            <select class="sb-japan-year">${seriesYearOptionsHtml('')}</select>
-                            <select class="sb-japan-month">${seriesMonthOptionsHtml('')}</select>
-                            <select class="sb-japan-period">${seriesPeriodOptionsHtml('')}</select>
+                    <div class="field">
+                        <label class="lbl">日本出貨</label>
+                        <div class="jaship">
+                            <select class="ctl w-s sb-japan-year">${seriesYearOptionsHtml('')}</select>
+                            <select class="ctl w-s sb-japan-month">${seriesMonthOptionsHtml('')}</select>
+                            <div class="chip3 sb-japan-period-chip3">
+                                <button type="button" data-value="early" onclick="syncSeriesBatchRowJapanPeriod(this)">上旬</button>
+                                <button type="button" data-value="mid" onclick="syncSeriesBatchRowJapanPeriod(this)">中旬</button>
+                                <button type="button" data-value="late" onclick="syncSeriesBatchRowJapanPeriod(this)">下旬</button>
+                            </div>
+                            <input type="hidden" class="sb-japan-period" value="">
                         </div>
                     </div>
-                    <div class="sb-field-group">
-                        <label>預購類型</label>
-                        <div class="series-batch-type-toggle" role="group">
-                            <button type="button" class="sb-type-short-btn active" onclick="setSeriesBatchRowType(this, 'short_term')">近期</button>
+                    <div class="field">
+                        <label class="lbl">預購類型</label>
+                        <div class="seg" role="group">
+                            <button type="button" class="sb-type-short-btn on" onclick="setSeriesBatchRowType(this, 'short_term')">近期</button>
                             <button type="button" class="sb-type-long-btn" onclick="setSeriesBatchRowType(this, 'long_term')">長期</button>
                         </div>
                         <input type="hidden" class="sb-preorder-type" value="short_term">
                     </div>
-                    <div class="sb-field-group" style="max-width:90px;">
-                        <label>折數</label>
+                    <div class="field" style="max-width:90px;">
+                        <label class="lbl">折數</label>
                         <input type="number" class="sb-discount ctl" min="0" max="100" step="1" placeholder="85">
                     </div>
                 </div>
             `;
             document.getElementById('series-batch-container').appendChild(row);
+            initDatetimeField(document.getElementById(`sb-deadline-${rowId}`), {});
             return rowId;
+        }
+
+        function syncSeriesBatchRowJapanPeriod(button) {
+            const group = button.closest('.sb-japan-period-chip3');
+            if (!group) return;
+            group.querySelectorAll('button').forEach(btn => btn.classList.toggle('on', btn === button));
+            const hidden = group.parentElement.querySelector('.sb-japan-period');
+            if (hidden) hidden.value = button.dataset.value || '';
         }
 
         function setSeriesBatchRowType(button, type) {
@@ -10935,16 +10998,16 @@
             const normalized = type === 'long_term' ? 'long_term' : 'short_term';
             const hidden = row.querySelector('.sb-preorder-type');
             if (hidden) hidden.value = normalized;
-            row.querySelector('.sb-type-short-btn')?.classList.toggle('active', normalized === 'short_term');
-            row.querySelector('.sb-type-long-btn')?.classList.toggle('active', normalized === 'long_term');
+            row.querySelector('.sb-type-short-btn')?.classList.toggle('on', normalized === 'short_term');
+            row.querySelector('.sb-type-long-btn')?.classList.toggle('on', normalized === 'long_term');
         }
 
         function setSeriesBatchApplyType(type) {
             const normalized = type === 'long_term' ? 'long_term' : 'short_term';
             const hidden = document.getElementById('series-batch-apply-type');
             if (hidden) hidden.value = normalized;
-            document.getElementById('series-batch-apply-type-short-btn')?.classList.toggle('active', normalized === 'short_term');
-            document.getElementById('series-batch-apply-type-long-btn')?.classList.toggle('active', normalized === 'long_term');
+            document.getElementById('series-batch-apply-type-short-btn')?.classList.toggle('on', normalized === 'short_term');
+            document.getElementById('series-batch-apply-type-long-btn')?.classList.toggle('on', normalized === 'long_term');
         }
 
         // 上方「套用到全部列」工具列——先填一組再一鍵套用到目前所有列，
@@ -10963,6 +11026,7 @@
                 if (row.querySelector('.sb-japan-year')) row.querySelector('.sb-japan-year').value = japanYear;
                 if (row.querySelector('.sb-japan-month')) row.querySelector('.sb-japan-month').value = japanMonth;
                 if (row.querySelector('.sb-japan-period')) row.querySelector('.sb-japan-period').value = japanPeriod;
+                row.querySelectorAll('.sb-japan-period-chip3 button').forEach(btn => btn.classList.toggle('on', btn.dataset.value === japanPeriod));
                 setSeriesBatchRowType(row.querySelector(preorderType === 'long_term' ? '.sb-type-long-btn' : '.sb-type-short-btn'), preorderType);
                 if (row.querySelector('.sb-discount')) row.querySelector('.sb-discount').value = discount;
             });
