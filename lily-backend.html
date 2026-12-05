@@ -330,6 +330,9 @@
         .customer-order-filterbar .form-group {
             position: relative;
         }
+        @media (min-width: 721px) {
+            .table-wrapper.schedule-filter-card { border: none; background: transparent; border-radius: 0; padding: 1rem 0 !important; }
+        }
         .admin-filter-hint {
             position: absolute;
             left: 0.62rem;
@@ -1176,7 +1179,7 @@
         .schedule-image-preview { width: min(100%, 240px); aspect-ratio: 1 / 1; border: 1px solid var(--border-color); border-radius: 0.75rem; background: var(--gray-bg); display: grid; place-items: center; overflow: hidden; color: var(--text-muted); }
         .schedule-image-preview img { width: 100%; height: 100%; object-fit: contain; display: block; }
         .stall-day-row { display: grid; grid-template-columns: 1.2fr 1fr 1fr 40px; gap: 0.5rem; align-items: center; }
-        .stall-day-row input { min-width: 0; padding: 0.625rem; border: 1px solid var(--border-color); border-radius: 0.375rem; font-family: inherit; font-size: 0.875rem; color: var(--text-dark); }
+        .stall-day-row input { min-width: 0; }
         .schedule-time-lines { display: flex; flex-direction: column; gap: 0.25rem; color: var(--text-dark); }
         .schedule-time-lines small { color: var(--text-muted); font-size: 0.78rem; }
         
@@ -1882,11 +1885,10 @@
             .dynamic-row .btn-icon { min-height: 36px; border-radius: 0.65rem; background: var(--sidebar-active); }
             .stall-day-row { grid-template-columns: 1fr 1fr; padding: 0.65rem; border: 1px solid var(--border-color); border-radius: 0.8rem; }
             .stall-day-row > :first-child { grid-column: 1 / -1; }
-            /* 原本這裡還有一條 .stall-day-row .btn-icon 的規則，但刪除按鈕
-               實際 class 是 .btn-danger 不是 .btn-icon，從來沒套用到，是
-               死規則；拿掉後補一條對到真正 class 的，讓刪除按鈕在手機
-               2 欄版面下跟日期欄一樣滿版，不要卡成半寬。 */
-            .stall-day-row > .btn-danger { grid-column: 1 / -1; }
+            /* 刪除按鈕後來從 .btn-danger 換成 .ibtn.trash（後台統一元件
+               改版），這條手機版滿版規則要跟著換新 class，不然又變回
+               死規則、卡成半寬。 */
+            .stall-day-row > .ibtn.trash { grid-column: 1 / -1; }
             /* 批量新增商品：成本價/定價/庫存（名額）這幾個短欄位手機版改
                兩欄並排，商品名稱/描述/IP與類別勾選/結單時間相關欄位/圖片
                上傳區這些長欄位才維持單欄滿版（.product-batch-field-wide 是
@@ -4146,17 +4148,17 @@
                 <div class="table-wrapper schedule-filter-card" style="padding: 1.25rem;">
                     <div class="form-row" style="flex-wrap: wrap; align-items: flex-end;">
                         <div class="form-group" style="max-width: 260px;">
-                            <input type="text" id="stall-schedule-location-search" placeholder="搜尋地點" aria-label="地點">
+                            <input type="text" class="ctl" id="stall-schedule-location-search" placeholder="搜尋地點" aria-label="地點">
                         </div>
                         <div class="form-group" style="max-width: 260px;">
-                            <input type="text" id="stall-schedule-time-search" placeholder="搜尋時間或日期" aria-label="時間">
+                            <input type="text" class="ctl" id="stall-schedule-time-search" placeholder="搜尋時間或日期" aria-label="時間">
                         </div>
                         <button class="ibtn search-go" onclick="renderSchedules('stall')" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
                         <button class="ibtn clear" onclick="clearScheduleSearch('stall')" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                         <div class="form-group" style="min-width: 280px; flex: 1; margin-left: auto;">
                             <label>擺攤預設圖片 URL</label>
                             <div style="display: flex; gap: 0.5rem; align-items: center;">
-                                <input type="url" id="stall-default-schedule-image" placeholder="沒有圖片時顯示這張圖" oninput="previewScheduleDefaultImage('stall')">
+                                <input type="url" class="ctl" id="stall-default-schedule-image" placeholder="沒有圖片時顯示這張圖" oninput="previewScheduleDefaultImage('stall')">
                                 <button class="btn btn-secondary" type="button" title="保存" aria-label="保存" onclick="saveScheduleDefaultImage('stall')"><i class="fa-solid fa-floppy-disk"></i></button>
                             </div>
                             <img id="stall-default-schedule-preview" alt="擺攤預設圖片預覽" style="display:none;width:72px;height:72px;object-fit:cover;border-radius:0.5rem;border:1px solid var(--border-color);margin-top:0.5rem;">
@@ -4189,17 +4191,17 @@
                 <div class="table-wrapper schedule-filter-card" style="padding: 1.25rem;">
                     <div class="form-row" style="flex-wrap: wrap; align-items: flex-end;">
                         <div class="form-group" style="max-width: 260px;">
-                            <input type="text" id="connection-schedule-location-search" placeholder="搜尋地點" aria-label="地點">
+                            <input type="text" class="ctl" id="connection-schedule-location-search" placeholder="搜尋地點" aria-label="地點">
                         </div>
                         <div class="form-group" style="max-width: 260px;">
-                            <input type="text" id="connection-schedule-time-search" placeholder="搜尋時間或日期" aria-label="時間">
+                            <input type="text" class="ctl" id="connection-schedule-time-search" placeholder="搜尋時間或日期" aria-label="時間">
                         </div>
                         <button class="ibtn search-go" onclick="renderSchedules('connection')" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
                         <button class="ibtn clear" onclick="clearScheduleSearch('connection')" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                         <div class="form-group" style="min-width: 280px; flex: 1; margin-left: auto;">
                             <label>連線預設圖片 URL</label>
                             <div style="display: flex; gap: 0.5rem; align-items: center;">
-                                <input type="url" id="connection-default-schedule-image" placeholder="沒有圖片時顯示這張圖" oninput="previewScheduleDefaultImage('connection')">
+                                <input type="url" class="ctl" id="connection-default-schedule-image" placeholder="沒有圖片時顯示這張圖" oninput="previewScheduleDefaultImage('connection')">
                                 <button class="btn btn-secondary" type="button" title="保存" aria-label="保存" onclick="saveScheduleDefaultImage('connection')"><i class="fa-solid fa-floppy-disk"></i></button>
                             </div>
                             <img id="connection-default-schedule-preview" alt="連線預設圖片預覽" style="display:none;width:72px;height:72px;object-fit:cover;border-radius:0.5rem;border:1px solid var(--border-color);margin-top:0.5rem;">
@@ -5351,11 +5353,11 @@
                     <div class="form-row form-row-2col">
                         <div class="form-group">
                             <label>開始日期</label>
-                            <input type="date" id="schedule-start-date">
+                            <input type="text" id="schedule-start-date">
                         </div>
                         <div class="form-group">
                             <label>結束日期</label>
-                            <input type="date" id="schedule-end-date">
+                            <input type="text" id="schedule-end-date">
                         </div>
                     </div>
                 </div>
@@ -20574,8 +20576,10 @@
             periodInput.value = item?.period || '';
             periodInput.placeholder = type === 'stall' ? '例：台北華山文創園區．櫻花桃粉手作市集' : '例：東京池袋・原宿夏季可愛雜貨現場連線';
             document.getElementById('schedule-location').value = item?.location || '';
-            document.getElementById('schedule-start-date').value = scheduleDateValue(item?.startDate || '');
-            document.getElementById('schedule-end-date').value = scheduleDateValue(item?.endDate || '');
+            initDatetimeField(document.getElementById('schedule-start-date'), { mode: 'date' });
+            initDatetimeField(document.getElementById('schedule-end-date'), { mode: 'date' });
+            document.getElementById('schedule-start-date').value = dashToSlashDate(scheduleDateValue(item?.startDate || ''));
+            document.getElementById('schedule-end-date').value = dashToSlashDate(scheduleDateValue(item?.endDate || ''));
             renderStallDayRows(normalizeStallDays(item || {}));
             resetScheduleImageEditState(item?.image || '');
             document.getElementById('schedule-stall-fee').value = Number(item?.stallFee || 0);
@@ -20610,12 +20614,13 @@
             const row = document.createElement('div');
             row.className = 'stall-day-row';
             row.innerHTML = `
-                <input type="date" class="stall-day-date" value="${escapeHtml(day.date || '')}" aria-label="日期">
-                <input type="text" class="stall-day-start" value="${escapeHtml(day.startTime || '')}" placeholder="13:00" inputmode="numeric" pattern="[0-2][0-9]:[0-5][0-9]" aria-label="開始時間">
-                <input type="text" class="stall-day-end" value="${escapeHtml(day.endTime || '')}" placeholder="18:00" inputmode="numeric" pattern="[0-2][0-9]:[0-5][0-9]" aria-label="結束時間">
+                <input type="text" class="ctl stall-day-date" value="${escapeHtml(dashToSlashDate(day.date || ''))}" aria-label="日期">
+                <input type="text" class="ctl stall-day-start" value="${escapeHtml(day.startTime || '')}" placeholder="13:00" inputmode="numeric" pattern="[0-2][0-9]:[0-5][0-9]" aria-label="開始時間">
+                <input type="text" class="ctl stall-day-end" value="${escapeHtml(day.endTime || '')}" placeholder="18:00" inputmode="numeric" pattern="[0-2][0-9]:[0-5][0-9]" aria-label="結束時間">
                 <button class="ibtn trash" type="button" onclick="removeStallDayRow(this)" title="刪除這一列" aria-label="刪除"><svg class="isvg"><use href="#i-trash"></use></svg></button>
             `;
             container.appendChild(row);
+            initDatetimeField(row.querySelector('.stall-day-date'), { mode: 'date' });
         }
 
         function removeStallDayRow(button) {
@@ -20626,7 +20631,7 @@
 
         function collectStallDays() {
             return Array.from(document.querySelectorAll('#stall-days-container .stall-day-row')).map(row => ({
-                date: row.querySelector('.stall-day-date')?.value || '',
+                date: slashToDashDate(row.querySelector('.stall-day-date')?.value || ''),
                 startTime: row.querySelector('.stall-day-start')?.value || '',
                 endTime: row.querySelector('.stall-day-end')?.value || ''
             })).filter(day => day.date || day.startTime || day.endTime);
@@ -20641,8 +20646,8 @@
                 period: document.getElementById('schedule-period').value.trim(),
                 location: document.getElementById('schedule-location').value.trim(),
                 time: '',
-                startDate: document.getElementById('schedule-start-date').value,
-                endDate: document.getElementById('schedule-end-date').value,
+                startDate: slashToDashDate(document.getElementById('schedule-start-date').value),
+                endDate: slashToDashDate(document.getElementById('schedule-end-date').value),
                 days: type === 'stall' ? collectStallDays() : [],
                 image: imageState.currentUrl,
                 stallFee: Number(document.getElementById('schedule-stall-fee').value || 0),
