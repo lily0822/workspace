@@ -3295,14 +3295,14 @@
                     </div>
                     <div class="backend-member-filter-row" style="margin-bottom:0.6rem;">
                         <div class="backend-member-filter-field" style="min-width:200px;">
-                            <input id="community-notebook-filter-q" type="search" placeholder="記事本名稱關鍵字" aria-label="記事本名稱" oninput="applyCommunityNotebookFilters()">
+                            <input class="ctl" id="community-notebook-filter-q" type="search" placeholder="記事本名稱關鍵字" aria-label="記事本名稱" oninput="applyCommunityNotebookFilters()">
                         </div>
                         <div class="backend-member-filter-field">
-                            <input id="community-notebook-filter-ordered-month" type="month" aria-label="下單月份" onchange="applyCommunityNotebookFilters()">
+                            <input class="ctl" id="community-notebook-filter-ordered-month" type="month" aria-label="下單月份" onchange="applyCommunityNotebookFilters()">
                             <span class="admin-filter-hint">下單月份</span>
                         </div>
                         <div class="backend-member-filter-field">
-                            <input id="community-notebook-filter-expected-month" type="month" aria-label="預計出貨月份" onchange="applyCommunityNotebookFilters()">
+                            <input class="ctl" id="community-notebook-filter-expected-month" type="month" aria-label="預計出貨月份" onchange="applyCommunityNotebookFilters()">
                             <span class="admin-filter-hint">預計出貨月份</span>
                         </div>
                         <button class="ibtn clear" type="button" onclick="clearCommunityNotebookFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
@@ -3328,10 +3328,10 @@
                     <h3 class="page-title" style="font-size:1.05rem;margin:0 0 0.5rem;">訂單明細</h3>
                     <div class="backend-member-filter-row">
                         <div class="backend-member-filter-field" style="min-width:260px;">
-                            <input id="community-order-search" type="search" placeholder="社群暱稱、記事本名稱、商品名稱" aria-label="搜尋" onkeydown="handleCommunityOrderSearchKey(event)">
+                            <input class="ctl" id="community-order-search" type="search" placeholder="社群暱稱、記事本名稱、商品名稱" aria-label="搜尋" onkeydown="handleCommunityOrderSearchKey(event)">
                         </div>
                         <div class="backend-member-filter-field">
-                            <select id="community-order-filter-payment" aria-label="匯款狀態" onchange="applyCommunityOrderStatusFilters()">
+                            <select class="ctl" id="community-order-filter-payment" aria-label="匯款狀態" onchange="applyCommunityOrderStatusFilters()">
                                 <option value="">全部匯款狀態</option>
                                 <option value="unpaid">待匯款</option>
                                 <option value="paid">已匯款</option>
@@ -3339,7 +3339,7 @@
                             </select>
                         </div>
                         <div class="backend-member-filter-field">
-                            <select id="community-order-filter-arrival" aria-label="到貨狀態" onchange="applyCommunityOrderStatusFilters()">
+                            <select class="ctl" id="community-order-filter-arrival" aria-label="到貨狀態" onchange="applyCommunityOrderStatusFilters()">
                                 <option value="">全部到貨狀態</option>
                                 <option value="not_shipped">未出貨</option>
                                 <option value="shipped_japan">日本出貨</option>
@@ -3348,7 +3348,7 @@
                             </select>
                         </div>
                         <div class="backend-member-filter-field">
-                            <select id="community-order-filter-stage" aria-label="下單狀態" onchange="applyCommunityOrderStatusFilters()">
+                            <select class="ctl" id="community-order-filter-stage" aria-label="下單狀態" onchange="applyCommunityOrderStatusFilters()">
                                 <option value="">全部下單狀態</option>
                                 <option value="open">開單</option>
                                 <option value="in_person">面交</option>
@@ -3359,7 +3359,7 @@
                         <span id="community-order-selected-count" style="font-size:0.78rem;font-weight:500;color:var(--text-muted);margin-left:auto;">已選 0 筆</span>
                         <div class="backend-member-filter-field">
                             <label for="community-batch-field">批次修改欄位</label>
-                            <select id="community-batch-field" onchange="renderCommunityBatchValueOptions()">
+                            <select class="ctl" id="community-batch-field" onchange="renderCommunityBatchValueOptions()">
                                 <option value="paymentStatus">匯款狀態</option>
                                 <option value="arrivalStatus">到貨狀態</option>
                                 <option value="orderStage">下單狀態</option>
@@ -3367,13 +3367,13 @@
                         </div>
                         <div class="backend-member-filter-field">
                             <label for="community-batch-value">修改為</label>
-                            <select id="community-batch-value"></select>
+                            <select class="ctl" id="community-batch-value"></select>
                         </div>
                         <button class="btn btn-primary" type="button" id="community-batch-apply-btn" onclick="applyCommunityOrderBatchUpdate()" disabled><i class="fa-solid fa-check-double"></i> 套用</button>
                     </div>
                     <div class="backend-member-filter-row" style="margin-top:0.5rem;justify-content:flex-end;">
                         <div class="backend-member-filter-field">
-                            <select id="community-line-notify-kind" aria-label="LINE 通知類型">
+                            <select class="ctl" id="community-line-notify-kind" aria-label="LINE 通知類型">
                                 <option value="bought">通知付款</option>
                                 <option value="arrived">到貨提醒</option>
                             </select>
@@ -3432,7 +3432,7 @@
                     </div>
                     <div class="backend-member-filter-row">
                         <div class="backend-member-filter-field" style="min-width:220px;">
-                            <input id="community-shipment-search" type="search" placeholder="社群暱稱、記事本名稱" aria-label="搜尋" onkeydown="handleCommunityShipmentSearchKey(event)">
+                            <input class="ctl" id="community-shipment-search" type="search" placeholder="社群暱稱、記事本名稱" aria-label="搜尋" onkeydown="handleCommunityShipmentSearchKey(event)">
                         </div>
                         <button class="ibtn search-go" type="button" onclick="applyCommunityShipmentFilters()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
                         <button class="ibtn clear" type="button" onclick="clearCommunityShipmentFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
@@ -3481,10 +3481,10 @@
                 </div>
                 <div class="backend-member-filterbar">
                     <div class="backend-member-filter-row">
-                        <div class="backend-member-filter-field"><label>日期</label><input id="community-meetup-date" type="date"></div>
-                        <div class="backend-member-filter-field"><label>開始</label><input id="community-meetup-start" type="time"></div>
-                        <div class="backend-member-filter-field"><label>結束</label><input id="community-meetup-end" type="time"></div>
-                        <div class="backend-member-filter-field" style="min-width:220px;"><label>地點</label><input id="community-meetup-location" type="text" placeholder="面交地點"></div>
+                        <div class="backend-member-filter-field"><label>日期</label><input id="community-meetup-date" type="text"></div>
+                        <div class="backend-member-filter-field"><label>開始</label><input id="community-meetup-start" type="text"></div>
+                        <div class="backend-member-filter-field"><label>結束</label><input id="community-meetup-end" type="text"></div>
+                        <div class="backend-member-filter-field" style="min-width:220px;"><label>地點</label><input class="ctl" id="community-meetup-location" type="text" placeholder="面交地點"></div>
                         <label style="display:flex;align-items:center;gap:0.4rem;font-weight:800;"><input id="community-meetup-open" type="checkbox" checked> 開放</label>
                         <button class="btn btn-primary" type="button" onclick="createCommunityMeetupSlot()">新增時段</button>
                     </div>
@@ -3544,12 +3544,12 @@
                 <div class="backend-member-filterbar community-livestream-filterbar">
                     <div class="backend-member-filter-row">
                         <div class="backend-member-filter-field" style="min-width:180px;">
-                            <select id="community-livestream-session-filter" aria-label="場次" onchange="applyCommunityLivestreamFilters()">
+                            <select class="ctl" id="community-livestream-session-filter" aria-label="場次" onchange="applyCommunityLivestreamFilters()">
                                 <option value="">載入中...</option>
                             </select>
                         </div>
                         <div class="backend-member-filter-field community-livestream-search-row" style="min-width:220px;">
-                            <input id="community-livestream-search" type="search" placeholder="LINE 名稱、暱稱、IG、商品名" aria-label="搜尋" onkeydown="handleCommunityLivestreamSearchKey(event)">
+                            <input class="ctl" id="community-livestream-search" type="search" placeholder="LINE 名稱、暱稱、IG、商品名" aria-label="搜尋" onkeydown="handleCommunityLivestreamSearchKey(event)">
                             <button class="ibtn search-go community-livestream-search-btn" type="button" onclick="applyCommunityLivestreamFilters()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
                         </div>
                         <button class="ibtn clear" type="button" onclick="clearCommunityLivestreamFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
@@ -3567,7 +3567,7 @@
                     <div class="community-livestream-batch-bar">
                         <div class="community-livestream-batch-group">
                             <label for="community-livestream-batch-payment-value">匯款</label>
-                            <select id="community-livestream-batch-payment-value">
+                            <select class="ctl" id="community-livestream-batch-payment-value">
                                 <option value="unpaid">未付款</option>
                                 <option value="confirming">確認中</option>
                                 <option value="paid">已付款</option>
@@ -3581,7 +3581,7 @@
                 <div id="community-livestream-result-count" class="community-livestream-count-line">
                     <span><span id="community-livestream-total-count-text">共 0 筆</span>・<span id="community-livestream-selected-count">已選 0 筆</span></span>
                     <span class="community-livestream-count-controls">
-                        <select id="community-livestream-sort-order" aria-label="排序方式" onchange="setCommunityLivestreamSortOrder(this.value)">
+                        <select class="ctl" id="community-livestream-sort-order" aria-label="排序方式" onchange="setCommunityLivestreamSortOrder(this.value)">
                             <option value="desc">下單時間：最新在前</option>
                             <option value="asc">下單時間：最舊在前</option>
                         </select>
@@ -3620,7 +3620,7 @@
                         </select>
                     </div>
                     <div class="community-remittances-search-row">
-                        <input id="community-remittances-search" type="search" placeholder="暱稱、IG、LINE 名稱" aria-label="搜尋" onkeydown="handleCommunityRemittancesSearchKey(event)">
+                        <input class="ctl" id="community-remittances-search" type="search" placeholder="暱稱、IG、LINE 名稱" aria-label="搜尋" onkeydown="handleCommunityRemittancesSearchKey(event)">
                         <button class="community-remittances-search-btn go" type="button" onclick="applyCommunityRemittancesFilters()" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
                         <button class="community-remittances-search-btn" type="button" onclick="clearCommunityRemittancesFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
@@ -3669,7 +3669,7 @@
                             </select>
                         </div>
                         <div class="community-wishes-fsearch">
-                            <input id="community-wishes-search" type="search" placeholder="暱稱、內容關鍵字" aria-label="搜尋" onkeydown="handleCommunityWishesSearchKey(event)">
+                            <input class="ctl" id="community-wishes-search" type="search" placeholder="暱稱、內容關鍵字" aria-label="搜尋" onkeydown="handleCommunityWishesSearchKey(event)">
                             <button class="community-wishes-sbtn go" type="button" onclick="applyCommunityWishesFilters()" aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
                             <button class="community-wishes-sbtn" type="button" onclick="clearCommunityWishesFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                         </div>
@@ -3782,7 +3782,7 @@
                     <div class="backend-member-filterbar community-remittances-filterbar">
                         <div class="backend-member-filter-row">
                             <div class="backend-member-filter-field" style="min-width:220px;">
-                                <input id="community-line-identities-search" type="search" placeholder="暱稱、IG、LINE 名稱" aria-label="搜尋" onkeydown="handleCommunityLineIdentitiesSearchKey(event)">
+                                <input class="ctl" id="community-line-identities-search" type="search" placeholder="暱稱、IG、LINE 名稱" aria-label="搜尋" onkeydown="handleCommunityLineIdentitiesSearchKey(event)">
                             </div>
                             <button class="ibtn search-go" type="button" onclick="applyCommunityLineIdentitiesFilters()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
                             <button class="ibtn clear" type="button" onclick="clearCommunityLineIdentitiesFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
@@ -20012,6 +20012,9 @@
         async function loadCommunityMeetupSlots() {
             const tbody = document.getElementById('community-meetup-slot-tbody');
             if (!tbody) return;
+            initDatetimeField(document.getElementById('community-meetup-date'), { mode: 'date' });
+            initDatetimeField(document.getElementById('community-meetup-start'), { mode: 'time' });
+            initDatetimeField(document.getElementById('community-meetup-end'), { mode: 'time' });
             tbody.innerHTML = '<tr><td colspan="6" class="empty-state">面交時段讀取中...</td></tr>';
             try {
                 const response = await fetch('/api/backend/community/meetup-slots', { cache: 'no-store' });
@@ -20033,19 +20036,24 @@
             }
             tbody.innerHTML = slots.map(slot => `
                 <tr>
-                    <td><input id="meetup-date-${slot.id}" type="date" value="${escapeHtml(slot.date)}"></td>
-                    <td><input id="meetup-start-${slot.id}" type="time" value="${escapeHtml(slot.startTime)}"></td>
-                    <td><input id="meetup-end-${slot.id}" type="time" value="${escapeHtml(slot.endTime)}"></td>
-                    <td><input id="meetup-location-${slot.id}" type="text" value="${escapeHtml(slot.location)}"></td>
+                    <td><input class="ctl" id="meetup-date-${slot.id}" type="text" value="${escapeHtml(dashToSlashDate(slot.date))}"></td>
+                    <td><input class="ctl" id="meetup-start-${slot.id}" type="text" value="${escapeHtml(slot.startTime)}"></td>
+                    <td><input class="ctl" id="meetup-end-${slot.id}" type="text" value="${escapeHtml(slot.endTime)}"></td>
+                    <td><input class="ctl" id="meetup-location-${slot.id}" type="text" value="${escapeHtml(slot.location)}"></td>
                     <td><input id="meetup-open-${slot.id}" type="checkbox" ${slot.isOpen ? 'checked' : ''}></td>
                     <td><button class="btn btn-primary btn-sm" type="button" onclick="saveCommunityMeetupSlot('${slot.id}')">儲存</button></td>
                 </tr>
             `).join('');
+            slots.forEach(slot => {
+                initDatetimeField(document.getElementById(`meetup-date-${slot.id}`), { mode: 'date' });
+                initDatetimeField(document.getElementById(`meetup-start-${slot.id}`), { mode: 'time' });
+                initDatetimeField(document.getElementById(`meetup-end-${slot.id}`), { mode: 'time' });
+            });
         }
 
         function communityMeetupSlotPayload(id = '') {
             return {
-                date: document.getElementById(id ? `meetup-date-${id}` : 'community-meetup-date')?.value || '',
+                date: slashToDashDate(document.getElementById(id ? `meetup-date-${id}` : 'community-meetup-date')?.value || ''),
                 startTime: document.getElementById(id ? `meetup-start-${id}` : 'community-meetup-start')?.value || '',
                 endTime: document.getElementById(id ? `meetup-end-${id}` : 'community-meetup-end')?.value || '',
                 location: document.getElementById(id ? `meetup-location-${id}` : 'community-meetup-location')?.value.trim() || '',
