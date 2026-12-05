@@ -3691,17 +3691,17 @@
                         <button class="btn btn-secondary" type="button" onclick="loadPreorderWindowOrders()"><i class="fa-solid fa-rotate"></i><span class="btn-label"> 刷新</span></button>
                     </div>
                 </div>
-                <div class="filter-bar">
-                    <select id="preorder-window-status-filter" aria-label="狀態" onchange="applyPreorderWindowFilters()">
+                <div class="filter-row">
+                    <select class="ctl" id="preorder-window-status-filter" aria-label="狀態" onchange="applyPreorderWindowFilters()">
                         <option value="">全部狀態</option>
                         <option value="pending">預購中</option>
                         <option value="confirmed">已確認購買</option>
                         <option value="arrived">已到貨</option>
                         <option value="cancelled">已取消</option>
                     </select>
-                    <input id="preorder-window-search" type="search" placeholder="暱稱、訂單編號、商品名稱" aria-label="搜尋" onkeydown="if(event.key==='Enter')applyPreorderWindowFilters()">
-                    <button class="btn btn-secondary" type="button" title="搜尋" aria-label="搜尋" onclick="applyPreorderWindowFilters()"><svg class="isvg"><use href="#i-search"></use></svg></button>
-                    <button class="btn btn-secondary" type="button" title="清除" aria-label="清除" onclick="clearPreorderWindowFilters()"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                    <input class="ctl" id="preorder-window-search" type="search" placeholder="暱稱、訂單編號、商品名稱" aria-label="搜尋" onkeydown="if(event.key==='Enter')applyPreorderWindowFilters()">
+                    <button class="ibtn search-go" type="button" title="搜尋" aria-label="搜尋" onclick="applyPreorderWindowFilters()"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                    <button class="ibtn clear" type="button" title="清除" aria-label="清除" onclick="clearPreorderWindowFilters()"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                 </div>
                 <div style="display:flex;align-items:center;gap:0.6rem;margin:0.5rem 0;flex-wrap:wrap;">
                     <label style="display:flex;align-items:center;gap:0.3rem;font-size:0.8rem;font-weight:800;">
@@ -3715,7 +3715,10 @@
                     </div>
                 </div>
                 <div class="table-wrapper">
-                    <table>
+                    <table class="std">
+                        <colgroup>
+                            <col style="width:2.2rem;"><col style="width:130px;"><col style="width:110px;"><col><col style="width:70px;"><col style="width:90px;"><col style="width:100px;"><col style="width:140px;"><col style="width:140px;">
+                        </colgroup>
                         <thead>
                             <tr>
                                 <th style="width:2.2rem;"></th>
@@ -17987,6 +17990,7 @@
         // ＋匯款核對。資料來源是 order_items（product_type='preorder'，
         // 跟官方LINE現有預購流程共用同一套表），不是另一張獨立的表。 =====
         const PREORDER_WINDOW_STATUS_LABELS = { pending: '預購中', confirmed: '已確認購買', arrived: '已到貨', cancelled: '已取消' };
+        const PREORDER_WINDOW_STATUS_PILL = { pending: 'warn', confirmed: 'info', arrived: 'ok', cancelled: 'bad' };
         let preorderWindowOrdersRaw = [];
         let preorderWindowSelectedIds = new Set();
 
@@ -18032,7 +18036,7 @@
                     <td>${escapeHtml(item.productName)}</td>
                     <td>${item.quantity}</td>
                     <td>${storefrontMoney(item.unitPrice)}</td>
-                    <td>${escapeHtml(PREORDER_WINDOW_STATUS_LABELS[item.status] || item.status)}</td>
+                    <td><span class="pill ${PREORDER_WINDOW_STATUS_PILL[item.status] || 'gray'}">${escapeHtml(PREORDER_WINDOW_STATUS_LABELS[item.status] || item.status)}</span></td>
                     <td>${preorderWindowFormatTime(item.createdAt)}</td>
                     <td>
                         ${item.status !== 'confirmed' ? `<button class="btn btn-sm btn-primary" type="button" onclick="batchSetPreorderWindowStatus('confirmed', ['${item.id}'])">確認購買</button>` : ''}
