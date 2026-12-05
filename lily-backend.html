@@ -383,6 +383,7 @@
         .community-status-green { background: var(--status-success-bg); }
         .community-status-red { background: var(--status-abnormal-bg); }
         .community-status-yellow { background: var(--status-topup-bg); }
+        .community-status-blue { background: var(--status-refund-bg); }
         .community-status-neutral { background: var(--gray-bg); }
         /* 連線場次清單的狀態（未開始／進行中／已結束）沿用同一組
            community-status-* 色調 class，外觀統一套這顆小膠囊 class。 */
@@ -3475,7 +3476,8 @@
                     </div>
                 </div>
                 <div class="table-wrapper" style="overflow-x:auto;margin-top:0.6rem;">
-                    <table class="backend-member-table">
+                    <table class="std backend-member-table">
+                        <colgroup><col style="width:120px;"><col style="width:90px;"><col style="width:90px;"><col><col style="width:80px;"><col style="width:110px;"></colgroup>
                         <thead><tr><th>日期</th><th>開始</th><th>結束</th><th>地點</th><th>開放</th><th>操作</th></tr></thead>
                         <tbody id="community-meetup-slot-tbody"><tr><td colspan="6" class="empty-state">尚未載入面交時段</td></tr></tbody>
                     </table>
@@ -3484,7 +3486,8 @@
                     <h3 class="page-title" style="font-size:1rem;">面交預約</h3>
                 </div>
                 <div class="table-wrapper" style="overflow-x:auto;">
-                    <table class="backend-member-table">
+                    <table class="std backend-member-table">
+                        <colgroup><col style="width:110px;"><col><col style="width:140px;"><col style="width:120px;"><col style="width:90px;"><col style="width:90px;"><col style="width:90px;"></colgroup>
                         <thead><tr><th>客人</th><th>記事本</th><th>日期／時間</th><th>地點</th><th>付款方式</th><th>付款狀態</th><th>預約狀態</th></tr></thead>
                         <tbody id="community-meetup-request-tbody"><tr><td colspan="7" class="empty-state">尚未載入面交預約</td></tr></tbody>
                     </table>
@@ -18324,9 +18327,16 @@
             { value: 'not_bought', label: '缺貨' }
         ];
         function communityStatusTone(value) {
-            if (['bought', 'unpaid', 'arrived_taiwan'].includes(value)) return 'community-status-green';
-            if (['not_bought', 'paid', 'not_shipped'].includes(value)) return 'community-status-red';
-            if (['in_person', 'shipped_japan', 'shipped_korea'].includes(value)) return 'community-status-yellow';
+            // 面交時段狀態（pending/confirmed/completed/cancelled，見
+            // COMMUNITY_MEETUP_STATUS_OPTIONS）跟集運寄件狀態（pending/
+            // accepted/cancelled，見 COMMUNITY_SHIPMENT_STATUS_OPTIONS）
+            // 共用這支函式，但原本只認得購買/匯款/到貨這組 value，這兩組
+            // 狀態一直落到預設的灰色——這裡補上對應的顏色規則：完成=綠、
+            // 進行中/已受理=藍、等待處理=黃、取消=紅。
+            if (['bought', 'unpaid', 'arrived_taiwan', 'completed'].includes(value)) return 'community-status-green';
+            if (['not_bought', 'paid', 'not_shipped', 'cancelled'].includes(value)) return 'community-status-red';
+            if (['in_person', 'shipped_japan', 'shipped_korea', 'pending'].includes(value)) return 'community-status-yellow';
+            if (['confirmed', 'accepted'].includes(value)) return 'community-status-blue';
             return 'community-status-neutral';
         }
 
@@ -20049,7 +20059,7 @@
                         <td>${escapeHtml(request.meetup_date || '')} ${escapeHtml(String(request.start_time || '').slice(0,5))}～${escapeHtml(String(request.end_time || '').slice(0,5))}</td>
                         <td>${escapeHtml(request.location)}</td>
                         <td>${request.payment_method === 'pay_at_meetup' ? '面交付款' : '先匯款'}</td>
-                        <td>${request.payment_status === 'paid' ? '已付款' : '未付款'}</td>
+                        <td><span class="pill ${request.payment_status === 'paid' ? 'ok' : 'warn'}">${request.payment_status === 'paid' ? '已付款' : '未付款'}</span></td>
                         <td>${communityStatusSelect(COMMUNITY_MEETUP_STATUS_OPTIONS, request.status, `updateCommunityMeetupRequest('${escapeHtml(request.id)}', this.value)`)}</td>
                     </tr>
                 `).join('') : '<tr><td colspan="7" class="empty-state">目前沒有面交預約</td></tr>';
