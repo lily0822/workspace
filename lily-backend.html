@@ -434,8 +434,8 @@
         .site-feature-flag-col-maintenance { display: flex; gap: 0.75rem; }
         .site-feature-flag-col-maintenance > div { flex: 1; min-width: 0; }
         .site-feature-flag-col-maintenance label { display: block; font-size: 0.66rem; font-weight: 500; color: var(--text-muted); margin-bottom: 0.25rem; }
-        .site-feature-flag-col-maintenance input[type="datetime-local"] { width: 100%; padding: 0.4rem 0.5rem; border: 1px solid var(--border-color); border-radius: 0.375rem; font-family: inherit; font-size: 0.78rem; color: var(--text-dark); transition: border-color 0.2s; }
-        .site-feature-flag-col-maintenance input[type="datetime-local"]:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.1); }
+        .site-feature-flag-col-maintenance .dt-wrap { display: block; width: 100%; }
+        .site-feature-flag-col-maintenance .ctl { width: 100%; }
         @media (max-width: 860px) {
             .site-feature-flag-table-row { grid-template-columns: 1fr; gap: 0.6rem; }
             .site-feature-flag-status { margin-left: 0; }
@@ -2002,7 +2002,6 @@
             .site-feature-flag-table-row { padding: 0.7rem 0; gap: 0.5rem; }
             .site-feature-flag-col-main { gap: 0.5rem; }
             .site-feature-flag-col-maintenance { flex-direction: row !important; gap: 0.3rem; }
-            .site-feature-flag-col-maintenance input[type="datetime-local"] { padding: 0.3rem 0.2rem; font-size: 0.68rem; }
             .site-feature-flag-col-message textarea { min-height: 2.2rem; font-size: 0.78rem; }
 
             /* 黑名單：桌機版的 10 欄表格在手機上改成卡片（跟訂單/會員表同一套
@@ -17238,15 +17237,19 @@
                     <div class="site-feature-flag-col-maintenance">
                         <div>
                             <label>維護開始<span class="mobile-hide-note">（台灣時間，可留空）</span></label>
-                            <input type="datetime-local" id="${siteFeatureFlagMaintenanceStartId(def.key)}">
+                            <input type="text" class="ctl" id="${siteFeatureFlagMaintenanceStartId(def.key)}">
                         </div>
                         <div>
                             <label>維護結束<span class="mobile-hide-note">（台灣時間，可留空）</span></label>
-                            <input type="datetime-local" id="${siteFeatureFlagMaintenanceEndId(def.key)}">
+                            <input type="text" class="ctl" id="${siteFeatureFlagMaintenanceEndId(def.key)}">
                         </div>
                     </div>
                 </div>
             `).join('');
+            SITE_FEATURE_FLAG_KEYS.forEach(flag => {
+                initDatetimeField(document.getElementById(siteFeatureFlagMaintenanceStartId(flag)), {});
+                initDatetimeField(document.getElementById(siteFeatureFlagMaintenanceEndId(flag)), {});
+            });
         }
 
         function applySiteFeatureFlagEnabledState(flag, enabled) {
@@ -17298,9 +17301,9 @@
                     const msgEl = document.getElementById(siteFeatureFlagMessageId(flag));
                     if (msgEl) msgEl.value = state.message || '';
                     const startEl = document.getElementById(siteFeatureFlagMaintenanceStartId(flag));
-                    if (startEl) startEl.value = isoToTaipeiLocalInputValue(state.maintenanceStart);
+                    if (startEl) startEl.value = dashToSlashDatetime(isoToTaipeiLocalInputValue(state.maintenanceStart));
                     const endEl = document.getElementById(siteFeatureFlagMaintenanceEndId(flag));
-                    if (endEl) endEl.value = isoToTaipeiLocalInputValue(state.maintenanceEnd);
+                    if (endEl) endEl.value = dashToSlashDatetime(isoToTaipeiLocalInputValue(state.maintenanceEnd));
                 });
             } catch (error) {
                 console.error(error);
@@ -17323,8 +17326,8 @@
                 flags[flag] = {
                     enabled: Boolean(toggle?.checked),
                     message: String(msgEl?.value || '').trim(),
-                    maintenanceStart: taipeiLocalInputValueToIso(startEl?.value),
-                    maintenanceEnd: taipeiLocalInputValueToIso(endEl?.value)
+                    maintenanceStart: taipeiLocalInputValueToIso(slashToDashDatetime(startEl?.value)),
+                    maintenanceEnd: taipeiLocalInputValueToIso(slashToDashDatetime(endEl?.value))
                 };
             });
             if (button) button.disabled = true;
