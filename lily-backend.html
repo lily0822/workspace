@@ -1081,6 +1081,12 @@
                4 欄，變成每排 4 顆、共 2 排，而不是每排 2 顆、4 排。文字
                一樣包在 .btn-label 裡隱藏，不是整個拿掉。 */
             .community-livestream-toolbar .btn-label { display: none; }
+            /* 集運帳表「編輯/發票/貨況」三顆：桌機版是圖示+文字，手機版
+               縮回純圖示32px正方形（後台統一元件改版 第④段，跟上面幾條
+               .btn-label隱藏規則同一個既有慣例，只是這次額外把按鈕本身
+               也縮成固定正方形，不是只隱藏文字跟著.btn-sm自然寬度縮）。 */
+            .btn-action-square { width: 32px; height: 32px; min-width: 32px; padding: 0; justify-content: center; }
+            .btn-action-square .btn-label { display: none; }
             .page-header .toolbar.community-livestream-toolbar { grid-template-columns: repeat(4, minmax(0,1fr)) !important; }
             /* 搜尋輸入框＋搜尋按鈕這輪合併進同一格（見上面桌面版 CSS），
                手機上按鈕改成跟輸入框同高的圓角正方形、只留白色放大鏡圖示
@@ -4864,8 +4870,11 @@
                    SVG 的線條色也從 #475569 換成接近 --text-muted 的
                    #7b6f82（data URI 內的顏色無法用 var()，只能换成同色
                    系的實際色碼）。 */
-                .btn-action-square { background-color: var(--gray-bg); color: var(--text-dark); border: none; border-radius: 0.5rem; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color 0.2s; }
-                .btn-action-square:hover { background-color: var(--border-color); }
+                /* 後台統一元件改版 第④段：這三顆桌機版改成「圖示+文字」
+                   （.btn.btn-secondary.btn-sm跟共用SVG sprite），手機版
+                   縮回純圖示32px正方形（.btn-label用跟topbar/搜尋列同一套
+                   既有慣例隱藏文字，見下面 @media）。 */
+                .btn-action-square svg { width: 14px; height: 14px; }
                 .freight-company-select { width: 100%; min-height: 34px; padding: 0.42rem 0.75rem; border: 1px solid var(--border-color); border-radius: 0.625rem; background-color: var(--surface-color); font-size: 1rem; color: var(--text-dark); appearance: none; cursor: pointer; background-image: url('data:image/svg+xml;utf8,<svg fill=%22%237b6f82%22 height=%2224%22 viewBox=%220 0 24 24%22 width=%2224%22 xmlns=%22http://www.w3.org/2000/svg%22><path d=%22M7 10l5 5 5-5z%22/></svg>'); background-repeat: no-repeat; background-position: right 1rem center; }
                 .freight-company-select:focus { outline: 2px solid var(--primary-color); outline-offset: 1px; border-color: var(--primary-color); }
                 .freight-amount-cell { text-align: right; font-variant-numeric: tabular-nums; }
@@ -4920,9 +4929,9 @@
                                 <td><span class="freight-payment-status paid">已付款</span></td>
                                 <td>2026-05-18 14:16:20</td>
                                 <td>2026-05-09 13:37:11</td>
-                                <td style="text-align: center;"><button class="btn-action-square"><i class="fa-solid fa-pen-to-square"></i></button></td>
-                                <td style="text-align: center;"><button class="btn-action-square"><i class="fa-solid fa-file-invoice"></i></button></td>
-                                <td style="text-align: center;"><button class="btn-action-square"><i class="fa-solid fa-truck"></i></button></td>
+                                <td style="text-align: center;"><button class="btn btn-secondary btn-sm btn-action-square" title="編輯"><svg class="isvg"><use href="#i-edit"></use></svg><span class="btn-label"> 編輯</span></button></td>
+                                <td style="text-align: center;"><button class="btn btn-secondary btn-sm btn-action-square" title="發票"><svg class="isvg"><use href="#i-invoice"></use></svg><span class="btn-label"> 發票</span></button></td>
+                                <td style="text-align: center;"><button class="btn btn-secondary btn-sm btn-action-square" title="貨況"><svg class="isvg"><use href="#i-truck"></use></svg><span class="btn-label"> 貨況</span></button></td>
                             </tr>
                             <tr>
                                 <td>TYO6631515626</td>
@@ -4932,9 +4941,9 @@
                                 <td><span class="freight-payment-status paid">已付款</span></td>
                                 <td>2026-05-08 15:00:39</td>
                                 <td>2026-04-28 11:15:52</td>
-                                <td style="text-align: center;"><button class="btn-action-square"><i class="fa-solid fa-pen-to-square"></i></button></td>
-                                <td style="text-align: center;"><button class="btn-action-square"><i class="fa-solid fa-file-invoice"></i></button></td>
-                                <td style="text-align: center;"><button class="btn-action-square"><i class="fa-solid fa-truck"></i></button></td>
+                                <td style="text-align: center;"><button class="btn btn-secondary btn-sm btn-action-square" title="編輯"><svg class="isvg"><use href="#i-edit"></use></svg><span class="btn-label"> 編輯</span></button></td>
+                                <td style="text-align: center;"><button class="btn btn-secondary btn-sm btn-action-square" title="發票"><svg class="isvg"><use href="#i-invoice"></use></svg><span class="btn-label"> 發票</span></button></td>
+                                <td style="text-align: center;"><button class="btn btn-secondary btn-sm btn-action-square" title="貨況"><svg class="isvg"><use href="#i-truck"></use></svg><span class="btn-label"> 貨況</span></button></td>
                             </tr>
                             <tr>
                                 <td>TYO2617873286</td>
@@ -4944,9 +4953,9 @@
                                 <td><span class="freight-payment-status paid">已付款</span></td>
                                 <td>2026-05-08 14:59:58</td>
                                 <td>2026-04-28 11:15:43</td>
-                                <td style="text-align: center;"><button class="btn-action-square"><i class="fa-solid fa-pen-to-square"></i></button></td>
-                                <td style="text-align: center;"><button class="btn-action-square"><i class="fa-solid fa-file-invoice"></i></button></td>
-                                <td style="text-align: center;"><button class="btn-action-square"><i class="fa-solid fa-truck"></i></button></td>
+                                <td style="text-align: center;"><button class="btn btn-secondary btn-sm btn-action-square" title="編輯"><svg class="isvg"><use href="#i-edit"></use></svg><span class="btn-label"> 編輯</span></button></td>
+                                <td style="text-align: center;"><button class="btn btn-secondary btn-sm btn-action-square" title="發票"><svg class="isvg"><use href="#i-invoice"></use></svg><span class="btn-label"> 發票</span></button></td>
+                                <td style="text-align: center;"><button class="btn btn-secondary btn-sm btn-action-square" title="貨況"><svg class="isvg"><use href="#i-truck"></use></svg><span class="btn-label"> 貨況</span></button></td>
                             </tr>
                         </tbody>
                     </table>
