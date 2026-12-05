@@ -373,10 +373,12 @@
         .community-payment-status.approved { background: var(--status-success-bg); color: var(--status-success-fg); }
         .community-payment-status.rejected { background: var(--status-abnormal-bg); color: var(--status-abnormal-fg); }
         .community-payment-status.topup { background: var(--status-topup-bg); color: var(--status-topup-fg); }
-        /* overpaid（多匯待退款＝還欠客人錢，要退）改用 refund 這組（跟
-           匯款紀錄頁的「待退款」同色）；refunded（退款完成）改用
+        /* overpaid（多匯待退款）改用 bad（紅）：統一色彩規範明訂「待退款
+           ＝紅bad」，原本跟匯款紀錄頁的「待退款」一起用 refund（藍）這組，
+           這輪照新規範改過來，refund 這個藍色 token 本身保留給其他「進行
+           中/資訊性」用途，不直接改 token 數值；refunded（退款完成）維持
            success（綠，代表這件事已經處理完畢）。 */
-        .community-payment-status.overpaid { background: var(--status-refund-bg); color: var(--status-refund-fg); }
+        .community-payment-status.overpaid { background: var(--bad-bg); color: var(--bad-fg); }
         .community-payment-status.refunded { background: var(--status-success-bg); color: var(--status-success-fg); }
         .community-order-status-select { min-height: 30px; border: 0; border-radius: 999px; padding: 0.34rem 0.7rem; color: var(--text-dark); font-size: 0.76rem; font-weight: 700; outline: none; cursor: pointer; appearance: none; -webkit-appearance: none; text-align: center; }
         .community-order-status-select:focus { box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.15); }
@@ -665,7 +667,7 @@
         .community-remittances-customer-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
         .community-remittances-tag { display: inline-flex; align-items: center; border-radius: 999px; padding: 0.15rem 0.55rem; font-size: 0.72rem; font-weight: 500; flex-shrink: 0; }
         .community-remittances-tag-session { background: var(--gray-bg); color: var(--text-muted); }
-        .community-remittances-tag-refund { color: var(--cr-refund-fg); background: var(--cr-refund-bg); }
+        .community-remittances-tag-refund { color: var(--bad-fg); background: var(--bad-bg); }
         .community-remittances-tag-owedpaid { color: var(--cr-owed-fg); background: var(--cr-owed-bg); }
         .community-remittances-tag-anomaly { color: var(--cr-anomaly-fg); background: var(--cr-anomaly-bg); }
         /* 標頭下方唯一一行摘要——單一展開鈕＋四個數字（第五個應退款視情況
@@ -681,8 +683,8 @@
         .community-remittances-summary b { color: var(--text-dark); font-weight: 700; }
         .community-remittances-summary-pay b { color: var(--cr-reviewed-fg); }
         .community-remittances-summary-wait b { color: var(--cr-unpaid-fg); font-weight: 500; }
-        .community-remittances-summary-refund { background: var(--cr-refund-bg); border-radius: 0.4rem; padding: 0.05rem 0.5rem; }
-        .community-remittances-summary-refund b { color: var(--cr-refund-fg); }
+        .community-remittances-summary-refund { background: var(--bad-bg); border-radius: 0.4rem; padding: 0.05rem 0.5rem; }
+        .community-remittances-summary-refund b { color: var(--bad-fg); }
         .community-remittances-customer-body { display: none; gap: 0; padding: 0 0.85rem 0.7rem; }
         .community-remittances-customer-body.open { display: grid; }
         .community-remittances-row { border-top: none; border-bottom: 1px solid var(--border-color); padding: 0.55rem 0; }
@@ -13995,8 +13997,11 @@
         ];
 
         function communityLivestreamStatusTone(value) {
+            // 統一色彩規範：完成＝綠ok、等待付款/處理中＝橘warn、異常/缺貨
+            // ＝紅bad。原本「未付款(unpaid)」被分到紅色，跟「等待付款」
+            // 該用橘色的規範不符，這輪改到跟 confirming（確認中）同一組。
             if (['bought', 'paid'].includes(value)) return 'community-status-green';
-            if (['not_bought', 'unpaid'].includes(value)) return 'community-status-red';
+            if (value === 'not_bought') return 'community-status-red';
             return 'community-status-yellow';
         }
 
@@ -14593,7 +14598,7 @@
                     statTiles.push(`<div class="community-livestream-settlement-stat" style="--c:var(--status-topup-fg);"><span class="community-livestream-settlement-stat-label">待補款</span><span class="community-livestream-settlement-stat-value">${topupCustomers} 位</span><span class="community-livestream-settlement-stat-amount">合計 ${storefrontMoney(topupTotal)}</span></div>`);
                 }
                 if (refundCustomers > 0) {
-                    statTiles.push(`<div class="community-livestream-settlement-stat" style="--c:var(--status-refund-fg);"><span class="community-livestream-settlement-stat-label">應退款</span><span class="community-livestream-settlement-stat-value">${refundCustomers} 位</span><span class="community-livestream-settlement-stat-amount">合計 ${storefrontMoney(refundTotal)}</span></div>`);
+                    statTiles.push(`<div class="community-livestream-settlement-stat" style="--c:var(--bad-fg);"><span class="community-livestream-settlement-stat-label">應退款</span><span class="community-livestream-settlement-stat-value">${refundCustomers} 位</span><span class="community-livestream-settlement-stat-amount">合計 ${storefrontMoney(refundTotal)}</span></div>`);
                 }
                 statsEl.innerHTML = statTiles.join('');
             }
@@ -15738,7 +15743,7 @@
         // 要不要過濾列表。count/amount 全部用後端算好的 customer.summary
         // 加總，前端不重算結算邏輯。
         const COMMUNITY_REMITTANCE_OVERVIEW_CATEGORIES = [
-            { key: 'refundDue', label: '待退款', fg: 'var(--cr-refund-fg)', bg: 'var(--cr-refund-bg)' },
+            { key: 'refundDue', label: '待退款', fg: 'var(--bad-fg)', bg: 'var(--bad-bg)' },
             { key: 'owedPaid', label: '待補款', fg: 'var(--cr-owed-fg)', bg: 'var(--cr-owed-bg)' },
             { key: 'unpaid', label: '未匯款', fg: 'var(--cr-unpaid-fg)', bg: 'var(--cr-unpaid-bg)' },
             { key: 'anomaly', label: '金額異常', fg: 'var(--cr-anomaly-fg)', bg: 'var(--cr-anomaly-bg)' },
@@ -18326,13 +18331,17 @@
             // 面交時段狀態（pending/confirmed/completed/cancelled，見
             // COMMUNITY_MEETUP_STATUS_OPTIONS）跟集運寄件狀態（pending/
             // accepted/cancelled，見 COMMUNITY_SHIPMENT_STATUS_OPTIONS）
-            // 共用這支函式，但原本只認得購買/匯款/到貨這組 value，這兩組
-            // 狀態一直落到預設的灰色——這裡補上對應的顏色規則：完成=綠、
-            // 進行中/已受理=藍、等待處理=黃、取消=紅。
-            if (['bought', 'unpaid', 'arrived_taiwan', 'completed'].includes(value)) return 'community-status-green';
-            if (['not_bought', 'paid', 'not_shipped', 'cancelled'].includes(value)) return 'community-status-red';
-            if (['in_person', 'shipped_japan', 'shipped_korea', 'pending'].includes(value)) return 'community-status-yellow';
-            if (['confirmed', 'accepted'].includes(value)) return 'community-status-blue';
+            // 共用這支函式。原本這裡的顏色分組是舊的、沒有照統一規範
+            // （完成=綠ok、等待付款/處理中=橘warn、進行中/已出貨=藍info、
+            // 異常/已取消/缺貨=紅bad、未開始=灰gray），而且「已匯款
+            // (paid)」原本被分到紅色、「待匯款(unpaid)」原本被分到綠色
+            // ——跟語意完全相反，這輪一起改正：
+            if (['bought', 'arrived_taiwan', 'completed', 'paid'].includes(value)) return 'community-status-green';
+            if (['not_bought', 'cancelled'].includes(value)) return 'community-status-red';
+            if (['unpaid', 'pending'].includes(value)) return 'community-status-yellow';
+            if (['in_person', 'shipped_japan', 'shipped_korea', 'confirmed', 'accepted'].includes(value)) return 'community-status-blue';
+            // 其餘（如 not_shipped「未出貨」、open「開單」）都是還沒開始
+            // 動作的起始狀態，比照「未開始＝灰」維持預設灰色。
             return 'community-status-neutral';
         }
 
