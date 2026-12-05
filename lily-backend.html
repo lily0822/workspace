@@ -385,9 +385,6 @@
         .community-status-yellow { background: var(--status-topup-bg); }
         .community-status-blue { background: var(--status-refund-bg); }
         .community-status-neutral { background: var(--gray-bg); }
-        /* 連線場次清單的狀態（未開始／進行中／已結束）沿用同一組
-           community-status-* 色調 class，外觀統一套這顆小膠囊 class。 */
-        .community-livestream-session-status-pill { display: inline-block; padding: 0.3rem 0.7rem; border-radius: 999px; font-weight: 700; font-size: 0.76rem; color: var(--text-dark); }
         .community-order-notes-input { width: 150px; height: 34px; border: 1px solid var(--border-color); border-radius: 999px; padding: 0.38rem 0.75rem; color: var(--text-dark); font-size: 0.78rem; font-weight: 700; line-height: 1; vertical-align: middle; }
         .community-shipment-marketplace-input { min-width: 200px; flex: 1; height: 34px; border: 1px solid var(--border-color); border-radius: 0.72rem; padding: 0.38rem 0.65rem; color: var(--text-dark); font-size: 0.78rem; font-weight: 700; }
         .community-shipment-card { border: 1px solid var(--border-color); border-radius: 0.9rem; background: var(--surface-color); overflow: hidden; }
@@ -3504,7 +3501,8 @@
                 </div>
                 <p style="margin:0 0 0.75rem;color:var(--text-muted);font-size:0.8rem;font-weight:700;">客人在場次時間內送出的訂單會自動歸到這一場；時間到了客人就不能再下單，不需要你手動關閉。同一時間只能有一個場次。</p>
                 <div class="table-wrapper">
-                    <table>
+                    <table class="std">
+                        <colgroup><col><col style="width:220px;"><col style="width:110px;"><col style="width:160px;"><col style="width:100px;"></colgroup>
                         <thead>
                             <tr><th>名稱</th><th>時間</th><th style="width:110px;">狀態</th><th style="width:160px;">客人・商品</th><th style="width:140px;">操作</th></tr>
                         </thead>
@@ -14075,10 +14073,13 @@
             return `${fmt(startsAt)} → ${fmt(endsAt)}`;
         }
         function communityLivestreamSessionStatus(startsAt, endsAt) {
+            // 色彩對應統一規範：未開始＝灰gray、進行中＝藍info、已結束比照
+            // 完成＝綠ok（原本這裡是 yellow/green/red，跟規範的對應完全不
+            // 一樣，這輪照規範改過來）。
             const now = Date.now();
-            if (now < new Date(startsAt).getTime()) return { label: '未開始', tone: 'community-status-yellow' };
-            if (now >= new Date(endsAt).getTime()) return { label: '已結束', tone: 'community-status-red' };
-            return { label: '進行中', tone: 'community-status-green' };
+            if (now < new Date(startsAt).getTime()) return { label: '未開始', tone: 'gray' };
+            if (now >= new Date(endsAt).getTime()) return { label: '已結束', tone: 'ok' };
+            return { label: '進行中', tone: 'info' };
         }
 
         let communityLivestreamSessions = [];
@@ -14112,10 +14113,10 @@
                     <tr>
                         <td>${escapeHtml(session.name)}</td>
                         <td>${communityLivestreamFormatTaipeiRange(session.starts_at, session.ends_at)}</td>
-                        <td><span class="community-livestream-session-status-pill ${status.tone}">${status.label}</span></td>
+                        <td><span class="pill ${status.tone}">${status.label}</span></td>
                         <td>${session.customerCount} 位客人・${session.productCount} 種商品</td>
                         <td>
-                            <button class="btn btn-sm btn-secondary" type="button" onclick="openCommunityLivestreamSessionModal('${session.id}')"><i class="fa-solid fa-pen"></i></button>
+                            <button class="ibtn edit" type="button" onclick="openCommunityLivestreamSessionModal('${session.id}')" title="編輯" aria-label="編輯"><svg class="isvg"><use href="#i-edit"></use></svg></button>
                             <button class="ibtn trash" type="button" onclick="deleteCommunityLivestreamSession('${session.id}')" title="刪除" aria-label="刪除"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                         </td>
                     </tr>
