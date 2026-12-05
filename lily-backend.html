@@ -374,6 +374,11 @@
         .community-line-template-row-preview { margin-top: 0.15rem; font-size: 0.74rem; font-weight: 500; color: var(--text-muted); max-width: 480px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .community-payment-status { display:inline-flex;align-items:center;border-radius:999px;padding:0.28rem 0.58rem;font-size:0.72rem;font-weight:700;white-space:nowrap; }
         .community-payment-status.pending { background: var(--status-review-bg); color: var(--status-review-fg); }
+        /* LINE 通知狀態「未通知」原本跟匯款「待審核」共用上面的 .pending
+           （紫色），但「未通知」語意是還沒開始動作，不是「待核對」，這裡
+           獨立出一個灰色版本，只給 communityLineNotificationStatusPill()
+           這支函式用，不影響「待審核」（仍是 .pending 紫色）。 */
+        .community-payment-status.notified-pending { background: var(--gray-bg); color: var(--muted); }
         .community-payment-status.approved { background: var(--status-success-bg); color: var(--status-success-fg); }
         .community-payment-status.rejected { background: var(--status-abnormal-bg); color: var(--status-abnormal-fg); }
         .community-payment-status.topup { background: var(--status-topup-bg); color: var(--status-topup-fg); }
@@ -19175,7 +19180,7 @@
         function communityLineNotificationStatusPill(status) {
             if (status === 'sent') return '<span class="community-payment-status approved" title="LINE API 發送請求成功">已送出</span>';
             if (status === 'failed') return '<span class="community-payment-status rejected" title="API 發送失敗，詳見失敗原因欄">失敗</span>';
-            return '<span class="community-payment-status pending">未通知</span>';
+            return '<span class="community-payment-status notified-pending">未通知</span>';
         }
 
         async function loadCommunityLineNotifications() {
