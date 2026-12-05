@@ -6250,7 +6250,7 @@
             <div class="mobile-module-sheet-handle"></div>
             <header>
                 <div><span>所有後台功能</span><h2 id="mobileModuleSheetTitle">選擇要管理的項目</h2></div>
-                <button type="button" onclick="closeMobileModuleSheet()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" onclick="closeMobileModuleSheet()" aria-label="關閉"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </header>
             <div class="mobile-module-sheet-content" id="mobileModuleSheetContent"></div>
         </section>
@@ -6446,7 +6446,7 @@
             container.innerHTML = openTabs.map(t => `
                 <div class="tab-item ${t.name === activeTab ? 'active' : ''}" onclick="activateTab('${t.name}')">
                     ${t.title}
-                    <span class="close-tab" onclick="closeTab('${t.name}', event)"><i class="fa-solid fa-xmark"></i></span>
+                    <span class="close-tab" onclick="closeTab('${t.name}', event)"><svg class="isvg" style="width:12px;height:12px;"><use href="#i-x"></use></svg></span>
                 </div>
             `).join('');
         }
@@ -8073,7 +8073,7 @@
             modal.id = 'image-preview-modal';
             modal.className = 'image-preview-modal';
             modal.innerHTML = `
-                <button type="button" class="image-preview-modal-close" title="關閉" onclick="closeImagePreview()"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" class="image-preview-modal-close" title="關閉" onclick="closeImagePreview()"><svg class="isvg"><use href="#i-x"></use></svg></button>
                 <img class="image-preview-modal-img" alt="">
                 <p class="image-preview-modal-caption"></p>
             `;
@@ -21050,7 +21050,7 @@
                 <input type="number" class="r-qty" placeholder="數量" value="1">
                 <input type="number" class="r-price" placeholder="單價">
                 <input type="text" class="r-tracking col-tracking" placeholder="單號">
-                <button class="btn-icon" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="ibtn trash" type="button" title="刪除這一列" aria-label="刪除" onclick="this.parentElement.remove()"><svg class="isvg"><use href="#i-trash"></use></svg></button>
             `;
             document.getElementById('batch-items-container').appendChild(div);
         }
@@ -21107,7 +21107,7 @@
                         <input type="number" class="r-qty" placeholder="數量" value="${qty}">
                         <input type="number" class="r-price" placeholder="單價" value="${price}">
                         <input type="text" class="r-tracking col-tracking" placeholder="單號" value="${tracking}">
-                        <button class="btn-icon" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>
+                        <button class="ibtn trash" type="button" title="刪除這一列" aria-label="刪除" onclick="this.parentElement.remove()"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                     `;
                     container.appendChild(div);
                 });
