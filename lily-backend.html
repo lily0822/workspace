@@ -1533,8 +1533,6 @@
            選擇器蓋過去，只影響商品批次這個情境。 */
         .product-batch-row input[type="text"],
         .product-batch-row input[type="number"],
-        .product-batch-row input[type="date"],
-        .product-batch-row input[type="datetime-local"],
         .product-batch-row select,
         .product-batch-row input:focus,
         .product-batch-row select:focus {
@@ -5224,7 +5222,6 @@
                     <span>數量</span>
                     <span>IP</span>
                     <span>商品類別</span>
-                    <span class="product-batch-preorder-only">結單時間</span>
                     <span>描述</span>
                     <span></span>
                 </div>
@@ -9738,11 +9735,6 @@
             const row = document.createElement('div');
             row.className = 'dynamic-row product-batch-row';
             row.dataset.rowId = rowId;
-            const deadlineField = type === 'preorder'
-                ? `<label class="product-batch-field product-batch-field-wide">結單時間<input type="datetime-local" class="pb-deadline"></label>
-                   <label class="product-batch-field product-batch-field-wide">所屬系列<select class="pb-series"><option value="">請選擇系列</option>${preorderSeriesList.map(series => `<option value="${escapeHtml(series.id)}">${escapeHtml(series.name)}</option>`).join('')}</select></label>
-                   <label class="product-batch-field product-batch-field-wide">預計到貨日期<input type="date" class="pb-arrival"></label>`
-                : '';
             row.innerHTML = `
                 <label class="product-batch-field product-batch-field-wide">商品名稱<input type="text" class="pb-name" placeholder="商品名稱"></label>
                 <label class="product-batch-field">成本價<input type="number" class="pb-cost" min="0" placeholder="成本價"></label>
@@ -9753,7 +9745,6 @@
                     ${type === 'preorder' ? '' : productBatchTagCheckboxes(rowId, 'ip')}
                     ${productBatchTagCheckboxes(rowId, 'category')}
                 </div>
-                ${deadlineField}
                 <label class="product-batch-field product-batch-description">描述<input type="text" class="pb-description" placeholder="商品描述"></label>
                 <div class="product-batch-image-row">${productImagesEditorHtml(type, { id: rowId, images: [] })}</div>
             `;
@@ -9803,29 +9794,20 @@
                 uploadedPublicIds.push(...(store?.lastUploadedPublicIds || []));
                 const baseWithImages = applyProductImages(base, uploadedImages);
 
-                if (type === 'stock') {
-                    const product = { ...baseWithImages, quantity: Number(row.querySelector('.pb-qty').value || 0) };
-                    product.variants = normalizeProductVariants(product, type);
-                    newProducts.push(product);
-                    continue;
-                }
-
-                const seriesId = row.querySelector('.pb-series')?.value || '';
-                if (!seriesId) return showToast(`「${base.name}」請選擇所屬系列`, 'error')
-                const product = {
-                    ...baseWithImages,
-                    quota: Number(row.querySelector('.pb-qty').value || 0),
-                    deadline: row.querySelector('.pb-deadline').value,
-                    seriesId,
-                    estimatedArrivalDate: row.querySelector('.pb-arrival')?.value || ''
-                };
+                // 這個批量新增視窗只有「批量新增現貨商品」這一顆按鈕會
+                // 打開（type 永遠是 'stock'——openProductBatchModal() 唯一
+                // 的呼叫點就是寫死傳 'stock'），原本這裡還有一段 type===
+                // 'preorder' 的分支（存系列/收單時間/預計到貨日期），
+                // 已經確認沒有任何入口能讓 type 變成 'preorder'，是純
+                // 死碼，這輪整段刪掉，不是功能退化。
+                const product = { ...baseWithImages, quantity: Number(row.querySelector('.pb-qty').value || 0) };
                 product.variants = normalizeProductVariants(product, type);
                 newProducts.push(product);
             }
 
             if (!newProducts.length) return showToast('請至少填寫一個商品名稱', 'error')
-            if (type === 'stock') { stockProducts = [...newProducts, ...stockProducts]; renderStockProducts(); }
-            else { preorderProducts = [...newProducts, ...preorderProducts]; renderPreorderProducts(); }
+            stockProducts = [...newProducts, ...stockProducts];
+            renderStockProducts();
             closeProductBatchModal();
             persistProductManagement();
             renderProductTags();
