@@ -11526,6 +11526,7 @@
                     <td>
                         <div class="pb-thumb-empty" id="pb-thumb-${rowId}" onclick="document.getElementById('pb-row-file-${rowId}')?.click()"><i class="fa-regular fa-image"></i></div>
                         <input type="file" id="pb-row-file-${rowId}" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handlePreorderBatchRowFile('${rowId}', this.files); this.value='';">
+                        <div id="pb-thumb-error-${rowId}" style="display:none;color:var(--bad-fg);font-size:10px;font-weight:700;margin-top:0.2rem;max-width:56px;white-space:normal;word-break:break-word;"></div>
                     </td>
                     <td><input type="text" class="ctl pb-row-name" value="${escapeHtml(nameGuess || '')}" placeholder="商品名稱"></td>
                     <td><input type="number" class="ctl pb-row-jpy" min="0" oninput="updatePreorderBatchRowCost('${rowId}')"></td>
@@ -11567,6 +11568,8 @@
             const row = document.querySelector(`.pb-row[data-row-id="${rowId}"]`);
             if (!row) return;
             const pendingPublicId = preorderBatchImageState[rowId]?.pendingPublicId;
+            const previewUrl = preorderBatchImageState[rowId]?.previewUrl;
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
             delete preorderBatchImageState[rowId];
             row.remove();
             updatePreorderBatchStat();
@@ -11575,16 +11578,35 @@
 
         function renderPreorderBatchThumb(rowId) {
             const thumb = document.getElementById(`pb-thumb-${rowId}`);
+            const errorEl = document.getElementById(`pb-thumb-error-${rowId}`);
             if (!thumb) return;
             const state = preorderBatchImageState[rowId];
+            // D 項：上傳中如果已經有本機預覽圖（URL.createObjectURL），直接
+            // 顯示那張圖＋角落小轉圈，不要等上傳完成才有圖——拖進圖片後要
+            // 立刻看得到自己選的是哪張，不是只看到轉圈圈。沒有預覽圖（例如
+            // 重試時 file 還在但還沒重新產生 blob URL 的極少數情況）才退回
+            // 純轉圈圈。
             if (state?.uploading) {
-                thumb.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+                thumb.innerHTML = state.previewUrl
+                    ? `<div style="position:relative;width:100%;height:100%;"><img src="${state.previewUrl}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px;"><span style="position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:var(--surface-color);display:grid;place-items:center;box-shadow:0 0 0 1px var(--border-color);"><i class="fa-solid fa-spinner fa-spin" style="font-size:9px;"></i></span></div>`
+                    : '<i class="fa-solid fa-spinner fa-spin"></i>';
             } else if (state?.error) {
                 thumb.innerHTML = `<span onclick="event.stopPropagation(); retryPreorderBatchRowUpload('${rowId}')" title="${escapeHtml(state.error)}，點擊重試" style="color:var(--bad-fg);"><i class="fa-solid fa-triangle-exclamation"></i></span>`;
             } else if (state?.currentUrl) {
                 thumb.innerHTML = `<img src="${state.currentUrl}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">`;
             } else {
                 thumb.innerHTML = '<i class="fa-regular fa-image"></i>';
+            }
+            // D 項：失敗時把實際的 HTTP 狀態碼/回應內容顯示在縮圖底下的
+            // 小紅字，方便使用者截圖回報，不用再另外打開瀏覽器開發工具。
+            if (errorEl) {
+                if (state?.error) {
+                    errorEl.style.display = 'block';
+                    errorEl.textContent = state.errorDetail || state.error;
+                } else {
+                    errorEl.style.display = 'none';
+                    errorEl.textContent = '';
+                }
             }
         }
 
@@ -11599,8 +11621,14 @@
         // 的載入動畫會讓使用者以為整批都卡住。
         async function uploadPreorderBatchRowImage(rowId, file) {
             const previousPendingPublicId = preorderBatchImageState[rowId]?.pendingPublicId;
-            preorderBatchImageState[rowId] = { ...(preorderBatchImageState[rowId] || {}), uploading: true, error: null, file };
+            const previousPreviewUrl = preorderBatchImageState[rowId]?.previewUrl;
+            // D 項：拖進圖片後立刻用本機 blob URL 顯示預覽，不用等上傳完成
+            // 才有圖；成功換成雲端網址、重試/移除列時才 revoke，避免跟
+            // 瀏覽器記憶體裡還在顯示中的圖片搶著釋放。
+            const previewUrl = URL.createObjectURL(file);
+            preorderBatchImageState[rowId] = { ...(preorderBatchImageState[rowId] || {}), uploading: true, error: null, errorDetail: null, file, previewUrl };
             renderPreorderBatchThumb(rowId);
+            if (previousPreviewUrl && previousPreviewUrl !== previewUrl) URL.revokeObjectURL(previousPreviewUrl);
             const formData = new FormData();
             formData.append('productId', `preorder-batch-${rowId}`);
             formData.append('files', file);
@@ -11617,21 +11645,40 @@
                 } finally {
                     window.clearTimeout(timeoutId);
                 }
-                const result = await response.json().catch(() => ({}));
-                if (!response.ok) throw new Error(result.error || '圖片上傳失敗');
+                // D 項：先留一份原始回應文字，不管後面 JSON 解析成不成功都
+                // 留得住，失敗時才能把「實際的 HTTP 狀態碼與回應內容」顯示
+                // 出來、console.error 完整資訊，不是只有一句籠統的訊息。
+                const rawText = await response.text().catch(() => '');
+                let result = {};
+                try { result = rawText ? JSON.parse(rawText) : {}; } catch { /* 回應不是 JSON，rawText 原樣留著給錯誤訊息用 */ }
+                if (!response.ok) {
+                    const detail = `HTTP ${response.status}${result?.error ? '：' + result.error : rawText ? '：' + rawText.slice(0, 200) : ''}`;
+                    throw new Error(detail);
+                }
                 const uploaded = (result.images || [])[0];
                 const url = normalizeProductImageUrl(uploaded?.secure_url || uploaded?.url || '');
                 const publicId = String(uploaded?.public_id || uploaded?.publicId || '').trim();
-                if (!url || !publicId) throw new Error('Cloudinary 未回傳完整圖片資料');
-                preorderBatchImageState[rowId] = { currentUrl: url, pendingPublicId: publicId, uploading: false, error: null, file: null };
+                if (!url || !publicId) throw new Error(`Cloudinary 未回傳完整圖片資料（HTTP ${response.status}：${rawText.slice(0, 200)}）`);
+                preorderBatchImageState[rowId] = { currentUrl: url, pendingPublicId: publicId, uploading: false, error: null, errorDetail: null, file: null, previewUrl: null };
                 renderPreorderBatchThumb(rowId);
+                URL.revokeObjectURL(previewUrl);
                 if (previousPendingPublicId && previousPendingPublicId !== publicId) {
                     await cleanupScheduleImages([previousPendingPublicId], '新圖片已上傳，但前一張暫存圖片清理失敗');
                 }
             } catch (error) {
-                console.error('Preorder batch row image upload failed:', error);
-                const message = error?.name === 'AbortError' ? '上傳逾時，請重試' : error?.message || '上傳失敗';
-                preorderBatchImageState[rowId] = { ...(preorderBatchImageState[rowId] || {}), uploading: false, error: message };
+                // D 項：console.error 連同 productId/檔案資訊一起印出來，使用者
+                // 開 devtools 截圖給我們時，資訊一次到位。
+                console.error('Preorder batch row image upload failed:', {
+                    rowId,
+                    productId: `preorder-batch-${rowId}`,
+                    fileName: file?.name,
+                    fileType: file?.type,
+                    fileSize: file?.size,
+                    error,
+                });
+                const message = error?.name === 'AbortError' ? '上傳逾時，請重試' : '上傳失敗，點擊重試';
+                const detail = error?.name === 'AbortError' ? '逾時 30 秒無回應' : error?.message || '未知錯誤';
+                preorderBatchImageState[rowId] = { ...(preorderBatchImageState[rowId] || {}), uploading: false, error: message, errorDetail: detail };
                 renderPreorderBatchThumb(rowId);
             }
         }
