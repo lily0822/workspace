@@ -2725,32 +2725,57 @@
         .thumb-wrap .x svg { width: 11px; height: 11px; }
 
         /* ---- 批量新增預購商品：多系列區塊（後台統一元件改版 第③段之四）---- */
+        /* A1：視窗電腦版放寬到螢幕寬度 90%、上限 1400px，手機版（見下面
+           max-width:720px 區塊）維持原來的底部抽屜寬度不變。 */
+        @media (min-width: 721px) {
+            #preorderBatchModal .modal-content.large { width: 90vw; max-width: 1400px; }
+        }
         .pb-block { border: 1px solid var(--border-color); border-radius: 14px; background: var(--surface-color); padding: 0.9rem; margin-bottom: 0.9rem; }
         .pb-block-grid { display: grid; grid-template-columns: 1fr 1.3fr 1fr auto; gap: 0.9rem; align-items: start; }
         .pb-col-left, .pb-col-right { display: flex; flex-direction: column; gap: 0.5rem; }
         .pb-col-actions { display: flex; flex-direction: column; gap: 0.4rem; }
+        /* A3：右側欄改成兩行——第一行初始價格/定價各半寬並排，第二行
+           成本價預覽（吃剩餘寬度）跟「套用全部」按鈕同一行。 */
+        .pb-col-right-row { display: flex; gap: 0.5rem; }
+        .pb-col-right-row .field { flex: 1; min-width: 0; }
+        .pb-col-right-row-bottom { align-items: center; justify-content: space-between; }
         .pb-series-info { font-size: 12.5px; color: var(--muted); line-height: 1.6; background: var(--gray-bg); border-radius: 8px; padding: 0.5rem 0.6rem; }
         .pb-drop { min-height: 96px; }
-        .pb-cost-preview { font-size: 12.5px; font-weight: 700; color: var(--primary); }
-        /* B3：區塊內的商品列表格（table.pb-rows-table）欄位有 min-width，
-           商品很多/欄位撐開時原本會把整個視窗往右撐寬，改成只在這個區塊
-           自己裡面橫向捲動，不影響視窗本身的寬度。 */
-        .pb-rows-wrap { margin-top: 0.8rem; border-top: 1px dashed var(--border-color); padding-top: 0.6rem; overflow-x: auto; }
-        /* B3：#pb-blocks 是 .modal-body（flex-direction:column）的子項，
-           flex item 預設不會縮小到比內容還窄（min-width:auto），裡面的
-           表格一撐開就會把 .modal-body 往寬推，連帶讓視窗整個變寬、右邊
-           超出。補 min-width:0 讓它可以正常縮小，超出的部分交給上面
-           .pb-rows-wrap 自己捲動。 */
+        .pb-cost-preview { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 700; color: var(--primary); }
+        .pb-cost-preview .pb-cost-formula { margin-top: 0.15rem; font-size: 11px; font-weight: 500; color: var(--muted); }
+        .pb-cost-preview .pb-cost-hint { margin-top: 0.15rem; font-size: 11px; font-weight: 700; color: var(--warn-fg); }
+        /* A2：系列區塊內（含商品列表格）不可以有自己的捲軸，商品很多時
+           直接往下長高，整個彈窗只靠最外層 .modal-body 一條直向捲軸——
+           原本這裡設了 overflow-x:auto 讓表格自己橫向捲動（上一輪 B3），
+           這次改成用更窄的欄寬＋table-layout:fixed 讓整排在視窗變寬後
+           直接放得下，不需要再自己捲動。.modal-body 的 overflow-x:hidden
+           留著當保險（極窄視窗時裁切，不會另外生出一條橫向捲軸，也不會
+           把彈窗撐寬）；#pb-blocks 的 min-width:0 讓它可以正常縮小配合
+           table-layout:fixed 的欄寬設定，不會被內容撐開。 */
         #pb-blocks { min-width: 0; }
         #preorderBatchModal .modal-body { overflow-x: hidden; }
-        table.pb-rows-table { width: 100%; border-collapse: collapse; }
-        table.pb-rows-table th { text-align: left; font-size: 12px; color: var(--text-th); font-weight: 700; padding: 0.3rem 0.4rem; }
-        table.pb-rows-table td { padding: 0.35rem 0.4rem; vertical-align: middle; }
-        table.pb-rows-table .pb-row-name { width: 100%; min-width: 120px; }
-        table.pb-rows-table .pb-row-desc { width: 100%; min-width: 140px; }
-        .pb-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; display: block; background: var(--gray-bg); cursor: pointer; }
-        .pb-thumb-empty { width: 44px; height: 44px; border-radius: 8px; background: var(--gray-bg); display: grid; place-items: center; color: var(--muted); cursor: pointer; }
-        .pb-thumb-status { width: 44px; height: 44px; border-radius: 8px; display: grid; place-items: center; background: var(--gray-bg); color: var(--muted); font-size: 11px; cursor: pointer; text-align: center; }
+        table.pb-rows-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+        table.pb-rows-table th { text-align: center; font-size: 12px; color: var(--text-th); font-weight: 700; padding: 0.3rem 0.4rem; white-space: nowrap; }
+        table.pb-rows-table td { padding: 0.35rem 0.4rem; vertical-align: middle; text-align: center; }
+        table.pb-rows-table .pb-row-name, table.pb-rows-table .pb-row-desc { text-align: left; }
+        /* 搭配 table-layout:fixed＋colgroup 固定欄寬，每個輸入框都要明確
+           width:100% 才會真的填滿變窄的格子，不然 .ctl 本身沒有設寬度，
+           會維持瀏覽器預設的輸入框寬度，看起來跟欄寬對不上。 */
+        table.pb-rows-table .pb-row-name,
+        table.pb-rows-table .pb-row-jpy,
+        table.pb-rows-table .pb-row-cost,
+        table.pb-rows-table .pb-row-price,
+        table.pb-rows-table .pb-row-limit,
+        table.pb-rows-table .pb-row-desc { width: 100%; }
+        /* A1：數字輸入框內文統一靠右、隱藏 number 輸入框的上下箭頭
+           （spinner）——這幾欄（初始價格/成本價/定價/限購）才需要，名稱/
+           描述欄的文字輸入框不受影響。 */
+        table.pb-rows-table input[type="number"] { text-align: right; -moz-appearance: textfield; }
+        table.pb-rows-table input[type="number"]::-webkit-outer-spin-button,
+        table.pb-rows-table input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .pb-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; display: block; background: var(--gray-bg); cursor: pointer; margin: 0 auto; }
+        .pb-thumb-empty { width: 44px; height: 44px; border-radius: 8px; background: var(--gray-bg); display: grid; place-items: center; color: var(--muted); cursor: pointer; margin: 0 auto; }
+        .pb-thumb-status { width: 44px; height: 44px; border-radius: 8px; display: grid; place-items: center; background: var(--gray-bg); color: var(--muted); font-size: 11px; cursor: pointer; text-align: center; margin: 0 auto; }
         .pb-thumb-status.error { color: var(--bad-fg); background: var(--bad-bg); }
         .pb-foot-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.5rem; }
         .pb-stat { font-size: 12.5px; color: var(--muted); }
@@ -11432,10 +11457,14 @@
                         </div>
                     </div>
                     <div class="pb-col-right">
-                        <div class="field"><label class="lbl">初始價格（日圓）</label><input type="number" class="ctl w-s" id="pb-apply-jpy-${blockId}"></div>
-                        <div class="field"><label class="lbl">定價（台幣）</label><input type="number" class="ctl w-s" id="pb-apply-price-${blockId}"></div>
-                        <button class="btn btn-secondary btn-sm" type="button" onclick="applyPreorderBatchBlockFields('${blockId}')">套用到全部商品</button>
-                        <div class="pb-cost-preview" id="pb-cost-preview-${blockId}">成本價預覽：—</div>
+                        <div class="pb-col-right-row">
+                            <div class="field"><label class="lbl">初始價格（日圓）</label><input type="number" class="ctl" id="pb-apply-jpy-${blockId}" oninput="updatePreorderBatchCostPreview('${blockId}')"></div>
+                            <div class="field"><label class="lbl">定價（台幣）</label><input type="number" class="ctl" id="pb-apply-price-${blockId}"></div>
+                        </div>
+                        <div class="pb-col-right-row pb-col-right-row-bottom">
+                            <div class="pb-cost-preview" id="pb-cost-preview-${blockId}">請先選系列並填入匯率與初始價格</div>
+                            <button class="btn btn-secondary btn-sm" type="button" onclick="applyPreorderBatchBlockFields('${blockId}')">套用全部</button>
+                        </div>
                     </div>
                     <div class="pb-col-actions">
                         <button class="ibtn trash" type="button" title="刪除這個系列區塊" aria-label="刪除" onclick="removePreorderBatchBlock('${blockId}')"><svg class="isvg"><use href="#i-trash"></use></svg></button>
@@ -11444,7 +11473,10 @@
                 </div>
                 <div class="pb-rows-wrap" id="pb-rows-wrap-${blockId}">
                     <table class="pb-rows-table">
-                        <thead><tr><th style="width:52px;">圖片</th><th>名稱</th><th style="width:100px;">初始價格</th><th style="width:100px;">成本價</th><th style="width:100px;">定價</th><th style="width:80px;">限購</th><th>描述</th><th style="width:40px;"></th></tr></thead>
+                        <colgroup>
+                            <col style="width:52px;"><col style="width:180px;"><col style="width:100px;"><col style="width:100px;"><col style="width:100px;"><col style="width:80px;"><col><col style="width:40px;">
+                        </colgroup>
+                        <thead><tr><th>圖片</th><th>名稱</th><th>初始價格</th><th>成本價</th><th>定價</th><th>限購</th><th>描述</th><th></th></tr></thead>
                         <tbody id="pb-rows-${blockId}"></tbody>
                     </table>
                 </div>
@@ -11494,14 +11526,30 @@
             updatePreorderBatchCostPreview(blockId);
         }
 
+        // A4：初始價格欄位現在也會呼叫這支（oninput），不是只有匯率/選系列
+        // 才更新；還沒選系列或缺匯率/初始價格時給明確提示文字，不要只顯示
+        // 「—」；系列有選但沒設定折數時，額外提示「以原價計算」（算式本身
+        // 不變，折數預設 100 代表原價，見 computePreorderCost）。公式/折數/
+        // 匯率的資料來源跟計算方式完全不變，這裡只是把過程秀出來。
         function updatePreorderBatchCostPreview(blockId) {
             const previewEl = document.getElementById(`pb-cost-preview-${blockId}`);
             if (!previewEl) return;
-            const rate = document.querySelector(`.pb-block[data-block-id="${blockId}"] .pb-exchange-rate`)?.value;
-            const jpy = document.getElementById(`pb-apply-jpy-${blockId}`)?.value;
+            const seriesId = document.querySelector(`.pb-block[data-block-id="${blockId}"] .pb-series-select`)?.value || '';
+            const rateRaw = document.querySelector(`.pb-block[data-block-id="${blockId}"] .pb-exchange-rate`)?.value || '';
+            const jpyRaw = document.getElementById(`pb-apply-jpy-${blockId}`)?.value || '';
             const discount = preorderBatchDiscountRateForBlock(blockId);
-            const cost = computePreorderCost(jpy, rate, discount);
-            previewEl.textContent = `成本價預覽：${cost != null ? 'NT$ ' + Math.round(cost).toLocaleString() : '—'}`;
+            const cost = computePreorderCost(jpyRaw, rateRaw, discount);
+
+            if (!seriesId || !rateRaw || !jpyRaw || cost == null) {
+                previewEl.textContent = '請先選系列並填入匯率與初始價格';
+                return;
+            }
+
+            const discountValue = discount != null && discount !== '' ? Number(discount) : 100;
+            const discountDisplay = Number((discountValue / 100).toFixed(2));
+            const formula = `¥${Number(jpyRaw).toLocaleString()} × ${discountDisplay} × ${Number(rateRaw)} ＝ NT$ ${Math.round(cost).toLocaleString()}`;
+            const hint = discount == null ? '<div class="pb-cost-hint">系列尚未設定折數，以原價計算</div>' : '';
+            previewEl.innerHTML = `<div>成本價預覽：NT$ ${Math.round(cost).toLocaleString()}</div><div class="pb-cost-formula">${formula}</div>${hint}`;
         }
 
         function applyPreorderBatchBlockFields(blockId) {
