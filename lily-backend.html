@@ -1210,20 +1210,28 @@
         .product-batch-image-row .product-image-list { width: 100%; align-items: flex-start; }
         .product-batch-description { grid-column: 1 / -1; }
         .product-filter-card { overflow: visible; position: relative; z-index: 30; }
-        /* 現貨/預購商品管理、預購系列管理共用的表格縮圖（productImageCell）
-           跟右側數字欄位靠右對齊；現貨/預購兩張表格「庫存/名額、成本價、
-           定價」剛好都在第 7/8/9 欄，同一條規則就能同時套用兩張表格。 */
-        .product-thumb-cell { width: 36px; height: 36px; object-fit: cover; border-radius: 0.5rem; border: 1px solid var(--border-color); cursor: zoom-in; display: block; }
-        .product-thumb-cell-empty { width: 36px; height: 36px; border-radius: 0.5rem; background: var(--gray-bg); display: grid; place-items: center; color: var(--text-muted); }
+        /* 現貨/預購商品管理、預購系列管理共用的表格縮圖（productImageCell）。
+           B 項：縮圖本身是 display:block/grid 的固定寬方塊，父層 td 的
+           text-align:center 不會讓它置中（那只影響 inline 內容），補
+           margin:0 auto 讓縮圖在欄位內真正置中。 */
+        .product-thumb-cell { width: 36px; height: 36px; object-fit: cover; border-radius: 0.5rem; border: 1px solid var(--border-color); cursor: zoom-in; display: block; margin: 0 auto; }
+        .product-thumb-cell-empty { width: 36px; height: 36px; border-radius: 0.5rem; background: var(--gray-bg); display: grid; place-items: center; color: var(--text-muted); margin: 0 auto; }
         /* 預購系列列表主圖比其他列表大一點（72px），只影響這張表、只在
            桌機版（手機版維持既有的卡片版型，不受這次調整影響）。 */
         @media (min-width: 721px) {
             #preorder-series-tbody .product-thumb-cell,
             #preorder-series-tbody .product-thumb-cell-empty { width: 72px; height: 72px; border-radius: 0.7rem; }
         }
-        .product-table th:nth-child(7), .product-table td:nth-child(7),
-        .product-table th:nth-child(8), .product-table td:nth-child(8),
-        .product-table th:nth-child(9), .product-table td:nth-child(9) { text-align: right; font-variant-numeric: tabular-nums; }
+        /* B 項：這條原本同時套用現貨跟預購商品管理兩張表格（靠右對齊第
+           7/8/9 欄），但預購商品管理後來改版（第③段之三）欄位已經不是
+           「初始價格/成本價/定價」，現在第 7/8/9 欄其實是定價/限購/下單
+           狀態（下單狀態是 pill，不該強制靠右）——這條規則對預購商品管理
+           來說已經是對不上欄位的舊規則。這次改成只限定現貨商品管理
+           （#section-stock-products 的庫存/成本價/定價確實還在第7/8/9欄），
+           預購商品管理交給 table.std 預設的置中對齊（B 項新規範）。 */
+        #section-stock-products .product-table th:nth-child(7), #section-stock-products .product-table td:nth-child(7),
+        #section-stock-products .product-table th:nth-child(8), #section-stock-products .product-table td:nth-child(8),
+        #section-stock-products .product-table th:nth-child(9), #section-stock-products .product-table td:nth-child(9) { text-align: right; font-variant-numeric: tabular-nums; }
         /* B1：.mobile-only-cell（手機摘要用的 data-mc="line2" 欄位，見
            @media(max-width:720px) 裡的說明）原本只在手機版媒體查詢裡被
            隱藏，電腦版完全沒有對應規則，變成電腦版表格最右邊多出一欄
@@ -2672,6 +2680,16 @@
         table.std td { background: var(--surface-color); color: var(--text); font-size: 13px; font-variant-numeric: tabular-nums; }
         table.std tbody tr:hover td { background: var(--table-hover); }
         table.std col.grow { width: auto; }
+        /* B 項：預購商品管理／預購系列管理共用的欄寬角色 class——固定寬的
+           角色（勾選/展開箭頭/縮圖/名稱/操作）給明確 px，其餘欄位都給
+           上面既有的 col.grow（table-layout:fixed 下，沒有指定寬度的欄位
+           會平均分配剩餘空間，不用另外算百分比）。兩頁現在各自套用同一套
+           class，之後兩頁合併成一頁時直接沿用，不用重新定一份數字。 */
+        table.std col.col-check { width: 44px; }
+        table.std col.col-chev { width: 46px; }
+        table.std col.col-thumb { width: 72px; }
+        table.std col.col-name { width: 220px; }
+        table.std col.col-action { width: 140px; }
         .std-wrap { border: 1px solid var(--border-color); border-radius: 14px; overflow-x: auto; overflow-y: hidden; }
 
         /* B3：.mh/.mb/.mf 這組原本打算逐頁替換 .modal-header/-body/-footer
@@ -4139,21 +4157,23 @@
                 <div class="table-wrapper">
                     <table class="product-table mobile-card-table std">
                         <colgroup>
-                            <col style="width:46px;"><col style="width:44px;"><col style="width:72px;"><col><col style="width:120px;"><col style="width:100px;"><col style="width:100px;"><col style="width:80px;"><col style="width:100px;"><col style="width:100px;"><col style="width:120px;">
+                            <col class="col-chev"><col class="col-check"><col class="col-thumb"><col class="col-name">
+                            <col class="grow"><col class="grow"><col class="grow"><col class="grow"><col class="grow"><col class="grow">
+                            <col class="col-action">
                         </colgroup>
                         <thead>
                             <tr>
-                                <th style="width: 46px; text-align: center;"><svg class="isvg"><use href="#i-chev"></use></svg></th>
-                                <th style="width: 44px; text-align:center;"><input class="ck" type="checkbox" onchange="toggleAllProductRows('preorder', this)"></th>
-                                <th style="width: 72px;">商品圖</th>
+                                <th><svg class="isvg"><use href="#i-chev"></use></svg></th>
+                                <th><input class="ck" type="checkbox" onchange="toggleAllProductRows('preorder', this)"></th>
+                                <th>商品圖</th>
                                 <th>名稱</th>
-                                <th style="width: 120px;">系列</th>
-                                <th style="width: 100px;">初始價格</th>
-                                <th style="width: 100px;">定價（台幣）</th>
-                                <th style="width: 80px;">限購</th>
-                                <th style="width: 100px;">下單狀態</th>
-                                <th style="width: 100px;">貨運狀態</th>
-                                <th style="width: 120px; text-align: center;">操作</th>
+                                <th>系列</th>
+                                <th>初始價格</th>
+                                <th>定價（台幣）</th>
+                                <th>限購</th>
+                                <th>下單狀態</th>
+                                <th>貨運狀態</th>
+                                <th>操作</th>
                             </tr>
                         </thead>
                         <tbody id="preorder-products-tbody"></tbody>
@@ -4182,10 +4202,12 @@
                 <div class="table-wrapper">
                     <table class="mobile-card-table std">
                         <colgroup>
-                            <col style="width:72px;"><col><col style="width:90px;"><col style="width:110px;"><col style="width:110px;"><col style="width:100px;"><col style="width:100px;"><col style="width:90px;"><col style="width:80px;"><col style="width:140px;">
+                            <col class="col-thumb"><col class="col-name">
+                            <col class="grow"><col class="grow"><col class="grow"><col class="grow"><col class="grow"><col class="grow"><col class="grow">
+                            <col class="col-action">
                         </colgroup>
                         <thead>
-                            <tr><th style="width:72px;">主圖</th><th>名稱</th><th style="width:90px;">類型</th><th style="width:110px;">收單時間</th><th style="width:110px;">日本出貨</th><th style="width:100px;">下單狀態</th><th style="width:100px;">貨運狀態</th><th style="width:90px;">底下商品數</th><th style="width:80px;">排序</th><th style="width:140px;">操作</th></tr>
+                            <tr><th>主圖</th><th>名稱</th><th>類型</th><th>收單時間</th><th>日本出貨</th><th>下單狀態</th><th>貨運狀態</th><th>底下商品數</th><th>排序</th><th>操作</th></tr>
                         </thead>
                         <tbody id="preorder-series-tbody"></tbody>
                     </table>
@@ -9445,7 +9467,7 @@
                 <td data-mc="chevron" style="text-align:center;cursor:pointer;" onclick="toggleProductVariantRow('preorder', ${productId}, this)"><svg class="isvg chev-toggle"><use href="#i-chev"></use></svg></td>
                 <td data-mc="lead1" style="text-align:center;"><input type="checkbox" class="ck preorder-product-check" value="${escapeHtml(product.id)}"></td>
                 <td data-mc="lead2">${productImageCell(productMainImage(product), product.name)}</td>
-                <td data-mc="line1"><strong>${escapeHtml(product.name)}</strong><div class="product-line1-desc" style="color:var(--text-muted);font-size:0.78rem;margin-top:0.25rem;">${escapeHtml(product.description || '')}</div></td>
+                <td data-mc="line1" title="${escapeHtml(product.name)}"><strong>${escapeHtml(product.name)}</strong><div class="product-line1-desc" style="color:var(--text-muted);font-size:0.78rem;margin-top:0.25rem;">${escapeHtml(product.description || '')}</div></td>
                 <td data-mc="detail" data-mc-label="系列：">${seriesName}</td>
                 <td data-mc="detail" data-mc-label="初始價格：">${initialPriceText}</td>
                 <td data-mc="detail" data-mc-label="定價（台幣）：">${priceText}</td>
@@ -10255,7 +10277,7 @@
                 return `
                 <tr class="mobile-card-row">
                     <td data-mc="lead2">${productImageCell(series.coverImageUrl, series.name)}</td>
-                    <td data-mc="line1"><strong>${escapeHtml(series.name)}</strong></td>
+                    <td data-mc="line1" title="${escapeHtml(series.name)}"><strong>${escapeHtml(series.name)}</strong></td>
                     <td data-mc="detail" data-mc-label="類型：">${escapeHtml(typeLabel)}</td>
                     <td data-mc="detail" data-mc-label="收單時間：">${escapeHtml(deadlineLabel)}</td>
                     <td data-mc="detail" data-mc-label="日本出貨：">${escapeHtml(japanShipLabel)}</td>
