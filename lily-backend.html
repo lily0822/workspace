@@ -3604,12 +3604,13 @@
                         <button class="btn btn-primary" type="button" onclick="openCommunityLivestreamSessionModal()"><i class="fa-solid fa-plus"></i><span class="btn-label"> 新增場次</span></button>
                     </div>
                 </div>
-                <p style="margin:0 0 0.75rem;color:var(--text-muted);font-size:0.8rem;font-weight:700;">客人在場次時間內送出的訂單會自動歸到這一場；時間到了客人就不能再下單，不需要你手動關閉。同一時間只能有一個場次。</p>
+                <p style="margin:0 0 0.75rem;color:var(--text-muted);font-size:0.8rem;font-weight:700;">哪一場開放下單／許願由下面「開放中」開關決定，不再依時間自動判斷；開新的一場會自動關閉原本開啟的那一場，同一時間只能有一場開啟。</p>
+                <div id="community-livestream-active-banner" style="margin:0 0 0.75rem;"></div>
                 <div class="table-wrapper">
                     <table class="std">
-                        <colgroup><col><col style="width:220px;"><col style="width:110px;"><col style="width:160px;"><col style="width:100px;"></colgroup>
+                        <colgroup><col><col style="width:220px;"><col style="width:90px;"><col style="width:160px;"><col style="width:100px;"></colgroup>
                         <thead>
-                            <tr><th>名稱</th><th>時間</th><th style="width:110px;">狀態</th><th style="width:160px;">客人・商品</th><th style="width:140px;">操作</th></tr>
+                            <tr><th>名稱</th><th>時間</th><th style="width:90px;">開放中</th><th style="width:160px;">客人・商品</th><th style="width:140px;">操作</th></tr>
                         </thead>
                         <tbody id="community-livestream-sessions-tbody"></tbody>
                     </table>
@@ -5795,11 +5796,34 @@
                     <label>結束時間</label>
                     <input id="community-livestream-session-ends-at" type="text" class="ctl">
                 </div>
+                <div class="form-group" id="community-livestream-session-activate-now-group">
+                    <label style="display:flex;align-items:center;gap:0.4rem;font-weight:600;">
+                        <input type="checkbox" id="community-livestream-session-activate-now" style="width:auto;">
+                        建立後立即開啟
+                    </label>
+                </div>
                 <p id="community-livestream-session-error" style="margin:0;color:var(--status-abnormal-fg);font-size:0.78rem;font-weight:500;min-height:1.1rem;"></p>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-secondary" type="button" onclick="closeCommunityLivestreamSessionModal()">取消</button>
                 <button class="btn btn-primary" type="button" id="community-livestream-session-save-btn" onclick="saveCommunityLivestreamSession(this)">儲存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 連線場次開啟／關閉的共用確認視窗——兩種情境（開啟且會連動關閉別場／關閉目前開啟中的場次）共用同一個彈窗，文字由 JS 填入，不另外做樣式。 -->
+    <div class="modal-overlay" id="communityLivestreamSessionActiveConfirmModal">
+        <div class="modal-content" style="max-width:420px;">
+            <div class="modal-header">
+                <h3 id="community-livestream-session-active-confirm-title"><i class="fa-solid fa-circle-question"></i> 確認</h3>
+                <button class="close-btn" type="button" onclick="closeCommunityLivestreamSessionActiveConfirmModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
+            </div>
+            <div class="modal-body">
+                <p id="community-livestream-session-active-confirm-message" style="margin:0;font-size:0.9rem;line-height:1.6;"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeCommunityLivestreamSessionActiveConfirmModal()">取消</button>
+                <button class="btn btn-primary" type="button" id="community-livestream-session-active-confirm-btn" onclick="confirmCommunityLivestreamSessionActiveChange(this)">確定</button>
             </div>
         </div>
     </div>
@@ -14284,16 +14308,6 @@
             };
             return `${fmt(startsAt)} → ${fmt(endsAt)}`;
         }
-        function communityLivestreamSessionStatus(startsAt, endsAt) {
-            // 色彩對應統一規範：未開始＝灰gray、進行中＝藍info、已結束比照
-            // 完成＝綠ok（原本這裡是 yellow/green/red，跟規範的對應完全不
-            // 一樣，這輪照規範改過來）。
-            const now = Date.now();
-            if (now < new Date(startsAt).getTime()) return { label: '未開始', tone: 'gray' };
-            if (now >= new Date(endsAt).getTime()) return { label: '已結束', tone: 'ok' };
-            return { label: '進行中', tone: 'info' };
-        }
-
         let communityLivestreamSessions = [];
 
         async function loadCommunityLivestreamSessions() {
@@ -14306,9 +14320,23 @@
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '場次讀取失敗。');
                 communityLivestreamSessions = result.sessions || [];
                 renderCommunityLivestreamSessionsList();
+                renderCommunityLivestreamActiveBanner();
             } catch (error) {
                 console.error(error);
                 tbody.innerHTML = '<tr><td colspan="5" class="empty-state">場次讀取失敗</td></tr>';
+            }
+        }
+
+        // 頁面上方的「目前開啟哪一場」提示——有開啟的場次就是 info 提示，
+        // 沒有任何場次開啟時改成 warn 警告（客人完全不能下單／許願）。
+        function renderCommunityLivestreamActiveBanner() {
+            const el = document.getElementById('community-livestream-active-banner');
+            if (!el) return;
+            const active = communityLivestreamSessions.find(s => s.isActive);
+            if (active) {
+                el.innerHTML = `<div class="alert info"><svg class="isvg"><use href="#i-check"></use></svg><span>目前開啟的場次：${escapeHtml(active.name)}</span></div>`;
+            } else {
+                el.innerHTML = `<div class="alert warn"><svg class="isvg"><use href="#i-warn"></use></svg><span>目前沒有開啟任何連線場次，客人無法下單與許願</span></div>`;
             }
         }
 
@@ -14320,12 +14348,11 @@
                 return;
             }
             tbody.innerHTML = communityLivestreamSessions.map(session => {
-                const status = communityLivestreamSessionStatus(session.starts_at, session.ends_at);
                 return `
                     <tr>
                         <td>${escapeHtml(session.name)}</td>
                         <td>${communityLivestreamFormatTaipeiRange(session.starts_at, session.ends_at)}</td>
-                        <td><span class="pill ${status.tone}">${status.label}</span></td>
+                        <td><button type="button" class="sw ${session.isActive ? 'on' : ''}" onclick="requestCommunityLivestreamSessionActiveChange('${session.id}', ${session.isActive ? 'false' : 'true'})" title="${session.isActive ? '開放中，點擊關閉' : '未開放，點擊開啟'}" aria-label="${session.isActive ? '開放中' : '未開放'}"></button></td>
                         <td>${session.customerCount} 位客人・${session.productCount} 種商品</td>
                         <td>
                             <button class="ibtn edit" type="button" onclick="openCommunityLivestreamSessionModal('${session.id}')" title="編輯" aria-label="編輯"><svg class="isvg"><use href="#i-edit"></use></svg></button>
@@ -14334,6 +14361,69 @@
                     </tr>
                 `;
             }).join('');
+        }
+
+        // 開啟／關閉開關的確認流程：開啟且目前沒有別場開啟時直接送出；
+        // 其餘情況（開啟且有別場開啟／關閉目前開啟中的場次）都要先跳共用
+        // 確認視窗，確認後才真的呼叫 API。
+        let communityLivestreamSessionActivePending = null;
+
+        function requestCommunityLivestreamSessionActiveChange(id, nextActive) {
+            const target = communityLivestreamSessions.find(s => s.id === id);
+            if (!target) return;
+            const currentlyActive = communityLivestreamSessions.find(s => s.isActive);
+            if (nextActive && !currentlyActive) {
+                applyCommunityLivestreamSessionActive(id, true);
+                return;
+            }
+            const message = nextActive
+                ? `開啟「${target.name}」會自動關閉「${currentlyActive.name}」，客人下單與許願會改為這一場。確定嗎？`
+                : `關閉後客人會看到「目前沒有開放連線」。確定嗎？`;
+            communityLivestreamSessionActivePending = { id, active: nextActive };
+            document.getElementById('community-livestream-session-active-confirm-message').textContent = message;
+            document.getElementById('communityLivestreamSessionActiveConfirmModal')?.classList.add('active');
+        }
+
+        function closeCommunityLivestreamSessionActiveConfirmModal() {
+            communityLivestreamSessionActivePending = null;
+            document.getElementById('communityLivestreamSessionActiveConfirmModal')?.classList.remove('active');
+        }
+
+        async function confirmCommunityLivestreamSessionActiveChange(button) {
+            const pending = communityLivestreamSessionActivePending;
+            if (!pending) return;
+            if (button) button.disabled = true;
+            try {
+                await applyCommunityLivestreamSessionActive(pending.id, pending.active);
+            } finally {
+                if (button) button.disabled = false;
+            }
+            closeCommunityLivestreamSessionActiveConfirmModal();
+        }
+
+        // 實際呼叫開啟／關閉 API——開關狀態以伺服器回傳為準：只有成功時才
+        // 用回傳的 sessions 覆蓋本地狀態並重繪，失敗的話本地狀態完全沒被
+        // 動過，畫面自然維持原狀（不需要額外的「還原」步驟），並用 toast
+        // 顯示錯誤。
+        async function applyCommunityLivestreamSessionActive(id, active) {
+            try {
+                const response = await fetch(`/api/backend/community/livestream-sessions/${encodeURIComponent(id)}/active`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ active }),
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '操作失敗，請稍後再試。');
+                communityLivestreamSessions = result.sessions || communityLivestreamSessions;
+                renderCommunityLivestreamSessionsList();
+                renderCommunityLivestreamActiveBanner();
+                communityLivestreamSessionOptionsLoaded = false;
+                communityRemittancesSessionOptionsLoaded = false;
+                communityWishesSessionOptionsLoaded = false;
+                showToast(active ? '場次已開啟' : '場次已關閉', 'success');
+            } catch (error) {
+                showToast(error.message || '操作失敗，請稍後再試。', 'error');
+            }
         }
 
         function openCommunityLivestreamSessionModal(id) {
@@ -14348,6 +14438,13 @@
             document.getElementById('community-livestream-session-starts-at').value = session ? dashToSlashDatetime(communityLivestreamToTaipeiInputValue(session.starts_at)) : '';
             document.getElementById('community-livestream-session-ends-at').value = session ? dashToSlashDatetime(communityLivestreamToTaipeiInputValue(session.ends_at)) : '';
             document.getElementById('community-livestream-session-error').textContent = '';
+            // 「建立後立即開啟」只在新增時顯示——既有場次的開關已經有表格
+            // 裡的 .sw 可以操作，編輯視窗不重複做一套開關邏輯，避免跟
+            // 「編輯時間不影響開啟狀態」這件事混在一起看不清楚。
+            const activateNowGroup = document.getElementById('community-livestream-session-activate-now-group');
+            const activateNowInput = document.getElementById('community-livestream-session-activate-now');
+            if (activateNowGroup) activateNowGroup.style.display = session ? 'none' : '';
+            if (activateNowInput) activateNowInput.checked = false;
             document.getElementById('communityLivestreamSessionModal')?.classList.add('active');
         }
 
@@ -14362,6 +14459,7 @@
             const name = document.getElementById('community-livestream-session-name').value.trim();
             const startsAtRaw = document.getElementById('community-livestream-session-starts-at').value;
             const endsAtRaw = document.getElementById('community-livestream-session-ends-at').value;
+            const activateNow = !id && document.getElementById('community-livestream-session-activate-now')?.checked;
             if (!name || !startsAtRaw || !endsAtRaw) {
                 errorEl.textContent = '請填寫完整的場次名稱與時間。';
                 return;
@@ -14383,6 +14481,9 @@
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '儲存失敗，請稍後再試。');
                 closeCommunityLivestreamSessionModal();
                 communityLivestreamSessionOptionsLoaded = false;
+                if (activateNow && result.session?.id) {
+                    await applyCommunityLivestreamSessionActive(result.session.id, true);
+                }
                 loadCommunityLivestreamSessions();
                 showToast('場次已儲存', 'success');
             } catch (error) {
@@ -15546,9 +15647,8 @@
             if (bankSelect) bankSelect.value = communityRemittancesFilters.bank || '';
         }
 
-        // 開啟時的預設場次：優先選「連線中」的場次（開始時間 <= 現在 <
-        // 結束時間，沿用既有的 communityLivestreamSessionStatus 判斷，跟
-        // 「場次管理」頁同一套邏輯，不另外發明一套）；沒有連線中的場次
+        // 開啟時的預設場次：優先選後台開關「開放中」（isActive）的場次，
+        // 跟「場次管理」頁同一個欄位、不再用時間推算；沒有任何場次開啟
         // 就退回「最近的一個場次」——定義：場次列表本來就已經依開始時間
         // 新到舊排序（見 livestream-sessions route.ts 的
         // .order('starts_at', { ascending: false })），所以「最近」＝
@@ -15562,7 +15662,7 @@
         function communityRemittancesResolveDefaultSessionId(sessions) {
             if (!sessions.length) return '';
             const now = Date.now();
-            const live = sessions.find(session => communityLivestreamSessionStatus(session.starts_at, session.ends_at).label === '進行中');
+            const live = sessions.find(session => session.isActive);
             if (live) return String(live.id);
             const started = sessions.find(session => new Date(session.starts_at).getTime() <= now);
             if (started) return String(started.id);
@@ -16182,14 +16282,15 @@
             return wish.binding && wish.binding.value ? wish.binding.value : '已解除綁定';
         }
 
-        // 當前場次：連線中優先，沒有連線中就取「即將到來」裡 starts_at
-        // 最早的那一個；兩者都沒有就沒有合理的「當前」可選，退回全部場次
-        // （空字串）——跟客人端 resolveWishSession 的判斷方向一致，差別
-        // 只在「都沒有」時這裡退回全部場次，客人端是直接擋住。
+        // 當前場次：後台開關「開放中」（isActive）優先，沒有開啟的場次就
+        // 取「即將到來」裡 starts_at 最早的那一個；兩者都沒有就沒有合理的
+        // 「當前」可選，退回全部場次（空字串）——跟客人端的判斷（現在只看
+        // is_active）方向一致，差別只在「都沒有」時這裡退回全部場次，
+        // 客人端是直接擋住。
         function communityWishesResolveDefaultSessionId(sessions) {
             if (!sessions.length) return '';
             const now = Date.now();
-            const live = sessions.find(session => communityLivestreamSessionStatus(session.starts_at, session.ends_at).label === '進行中');
+            const live = sessions.find(session => session.isActive);
             if (live) return String(live.id);
             const upcoming = sessions
                 .filter(session => new Date(session.starts_at).getTime() > now)
