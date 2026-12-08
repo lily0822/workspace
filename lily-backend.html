@@ -7742,6 +7742,9 @@
             const variants = normalizeProductVariants(product, type);
             const images = normalizeProductImages(product);
             const payload = { ...applyProductImages(product, images), variantsJson: JSON.stringify(variants) };
+            if (type === 'preorder' && product.unlimitedQuota && Array.isArray(product.variants) && !product.variants.length) {
+                return { ...payload, variants: [], variantsJson: '[]' };
+            }
             delete payload.variants;
             return payload;
         }
@@ -11831,9 +11834,7 @@
         // 全部新增：沿用既有「批量新增商品」(saveProductBatchRows) 同一套
         // 存檔路線——樂觀更新本機列表、呼叫既有的批次 API
         // /api/backend/products/preorder/batch（syncProductsToBackend），
-        // 不是重新發明一套存檔流程。每個商品列用
-        // normalizeProductVariants() 轉成規格陣列，跟「批量新增商品」
-        // 既有預購分支做法一致。
+        // 這個表單只輸入商品價格與限購，商品沒有實際規格。
         async function savePreorderBatchRows(button) {
             const saveKey = 'preorder-batch-products';
             if (productSaveInProgress[saveKey]) return;
@@ -11886,7 +11887,7 @@
                             unlimitedQuota: true,
                         };
                         const productWithImages = applyProductImages(product, imageUrl ? [{ url: imageUrl, isPrimary: true }] : []);
-                        productWithImages.variants = normalizeProductVariants(productWithImages, 'preorder');
+                        productWithImages.variants = [];
                         newProducts.push(productWithImages);
                         // 這個商品列的圖片已經要存進新商品了，不再是「可以
                         // 清掉的暫存圖片」——跟批量新增系列那邊成功送出後
