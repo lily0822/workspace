@@ -2691,9 +2691,16 @@
         table.std col.col-name { width: 220px; }
         table.std col.col-action { width: 140px; }
         .std-wrap { border: 1px solid var(--border-color); border-radius: 14px; overflow-x: auto; overflow-y: hidden; }
+        #preorder-catalog-sort-root .modal-body { min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; }
+        #preorder-catalog-sort-root .modal-body > * { flex-shrink: 0; }
         #preorder-series-tbody > .preorder-series-products > td { padding: 0; white-space: normal; }
         #preorder-series-tbody > .preorder-series-products[hidden] { display: none !important; }
         .preorder-series-expand-label { display: flex; align-items: center; gap: .25rem; }
+        table.std #preorder-series-tbody > tr > .preorder-series-cover-cell { padding-inline: 0; }
+        .preorder-series-cover { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .25rem; }
+        #preorder-series-tbody .preorder-series-cover :is(.product-thumb-cell, .product-thumb-cell-empty) {
+            max-width: 100%; height: auto; aspect-ratio: 1;
+        }
         .preorder-series-product-toolbar { display: flex; align-items: center; gap: .5rem; padding: .5rem; flex-wrap: wrap; }
         @media (max-width: 720px) {
             #preorder-series-tbody > .preorder-series-products,
@@ -8785,10 +8792,11 @@
             if (label) label.innerText = selected.length ? `已選 ${selected.length} 個項目` : '全部 IP / 類別';
         }
 
-        function productImageCell(image, name) {
+        function productImageCell(image, name, { preview = true } = {}) {
             const safeImage = normalizeStoredProductImageUrl(image);
             if (!safeImage) return '<div class="product-thumb-cell-empty"><i class="fa-regular fa-image"></i></div>';
-            return `<img src="${escapeHtml(safeImage)}" alt="${escapeHtml(name)}" class="product-thumb-cell" onclick="openImagePreview(${quoteJs(safeImage)}, ${quoteJs(name)})">`;
+            const interaction = preview ? `onclick="openImagePreview(${quoteJs(safeImage)}, ${quoteJs(name)})"` : 'loading="lazy" decoding="async"';
+            return `<img src="${escapeHtml(safeImage)}" alt="${escapeHtml(name)}" class="product-thumb-cell" ${interaction}>`;
         }
 
         function productImageStoreKey(type, id) {
@@ -10459,8 +10467,8 @@
                 const shippingPill = `<button type="button" class="pill clickable ${SERIES_SHIPPING_STATUS_PILL[shippingStatus] || 'gray'}" onclick="openSeriesShippingStatusMenu('${series.id}', this)">${escapeHtml(SERIES_SHIPPING_STATUS_LABELS[shippingStatus] || shippingStatus)}</button>`;
                 return `
                 <tr class="mobile-card-row">
-                    <td data-mc="lead2">${productImageCell(series.coverImageUrl, series.name)}</td>
-                    <td data-mc="line1" title="${escapeHtml(series.name)}"><div class="preorder-series-expand-label">${preorderSeriesExpandButton(id, open)}<strong>${escapeHtml(series.name)}</strong></div></td>
+                    <td data-mc="lead2" class="preorder-series-cover-cell"><div class="preorder-series-cover">${preorderSeriesExpandButton(id, open)}${productImageCell(series.coverImageUrl, series.name)}</div></td>
+                    <td data-mc="line1" title="${escapeHtml(series.name)}"><strong>${escapeHtml(series.name)}</strong></td>
                     <td data-mc="detail" data-mc-label="類型：">${escapeHtml(typeLabel)}</td>
                     <td data-mc="detail" data-mc-label="收單時間：">${escapeHtml(deadlineLabel)}</td>
                     <td data-mc="detail" data-mc-label="日本出貨：">${escapeHtml(japanShipLabel)}</td>
@@ -10511,8 +10519,8 @@
                 }
             }
             const rows = seriesId === null
-                ? preorderSeriesList.map(row => ({ id: row.id, name: row.name, position: row.sortOrder || 0 }))
-                : products.map((row, index) => ({ id: row.catalogId, name: row.name, position: row.preorderSortOrder ?? (index + 1) * 10 }));
+                ? preorderSeriesList.map(row => ({ id: row.id, name: row.name, image: row.coverImageUrl, position: row.sortOrder || 0 }))
+                : products.map((row, index) => ({ id: row.catalogId, name: row.name, image: productMainImage(row), position: row.preorderSortOrder ?? (index + 1) * 10 }));
             if (!rows.length) return showToast('目前沒有可調整的項目', 'error');
             if (rows.some(row => !row.id)) return showToast('請重新整理後再調整排序', 'error');
             preorderCatalogSort = { seriesId, rows, saving: false };
@@ -10520,17 +10528,18 @@
             document.getElementById('preorder-catalog-sort-root').innerHTML = `
                 <div class="modal-overlay active"><div class="modal-content" role="dialog" aria-modal="true" aria-label="${escapeHtml(label)}">
                     <div class="modal-header"><h3>${escapeHtml(label)}</h3><button type="button" class="close-btn" aria-label="關閉" onclick="closePreorderCatalogSort()"><svg class="isvg"><use href="#i-x"></use></svg></button></div>
-                    <div class="modal-body">
+                    <div class="modal-body" tabindex="0" aria-label="排序清單">
                         <p>數字越小越前面。儲存後同步到官方 LINE 和官網。</p>
-                        <div class="std-wrap"><table class="std"><thead><tr><th>名稱</th><th>排序</th></tr></thead><tbody>
-                            ${rows.map(row => `<tr><td>${escapeHtml(row.name)}</td><td><input type="number" min="0" step="1" max="2147483647"
+                        <div class="std-wrap"><table class="std"><colgroup><col class="col-thumb"><col class="grow"><col class="col-action"></colgroup>
+                            <thead><tr><th>圖片</th><th>名稱</th><th>排序</th></tr></thead><tbody>
+                            ${rows.map(row => `<tr><td>${productImageCell(row.image, row.name, { preview: false })}</td><td title="${escapeHtml(row.name)}">${escapeHtml(row.name)}</td><td><input type="number" min="0" step="1" max="2147483647"
                                 inputmode="numeric" class="ctl w-s preorder-sort-input" aria-label="${escapeHtml(row.name)}的排序" value="${row.position}"></td></tr>`).join('')}
                         </tbody></table></div>
                     </div>
                     <div class="modal-footer"><button class="btn btn-secondary" type="button" onclick="closePreorderCatalogSort()">取消</button>
                         <button class="btn btn-primary" type="button" onclick="savePreorderCatalogSort(this)">儲存</button></div>
                 </div></div>`;
-            document.querySelector('#preorder-catalog-sort-root .preorder-sort-input')?.focus();
+            document.querySelector('#preorder-catalog-sort-root .modal-body')?.focus({ preventScroll: true });
         }
 
         function closePreorderCatalogSort() {
