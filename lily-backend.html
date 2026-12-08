@@ -2706,7 +2706,7 @@
             #preorder-series-tbody > .preorder-series-products,
             #preorder-series-tbody > .preorder-series-products > td { display: block; }
         }
-        #section-community-preorder-window .preorder-order-table { min-width: 780px; }
+        #section-community-preorder-window :is(.preorder-order-table, .preorder-series-table) { min-width: 780px; }
         #section-community-preorder-window [hidden] { display: none !important; }
         #section-community-preorder-window .preorder-buyer-table { min-width: 770px; }
         #section-community-preorder-window .preorder-item-table { width: 534px; max-width: 100%; }
@@ -2714,13 +2714,19 @@
         #section-community-preorder-window table.std .preorder-left,
         #section-community-preorder-window .preorder-buyer-table :is(th, td) { text-align: left; }
         #section-community-preorder-window .preorder-detail-cell { padding: 0.35rem 0.5rem; }
-        #section-community-preorder-window .preorder-series-group { margin-block: 0.5rem; }
-        #section-community-preorder-window summary { padding: 0.45rem; }
+        #section-community-preorder-window summary { display: flex; align-items: center; padding: .45rem; list-style: none; cursor: pointer; }
+        #section-community-preorder-window summary::-webkit-details-marker { display: none; }
+        #section-community-preorder-window details[open] > summary > .ibtn .isvg { transform: rotate(180deg); }
         #section-community-preorder-window .preorder-product-label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; vertical-align: middle; }
         #section-community-preorder-window .preorder-thumb { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; vertical-align: middle; }
+        #section-community-preorder-window .preorder-series-table .product-thumb-cell { cursor: default; }
+        #section-community-preorder-window .preorder-meta { font-size: 12px; color: var(--muted); }
+        #section-community-preorder-window .preorder-number { font-variant-numeric: tabular-nums; }
+        #section-community-preorder-window .preorder-order-actions { margin-top: .5rem; }
+        #section-community-preorder-window .preorder-remittance { border: 1px solid var(--border-color); border-radius: var(--r); padding: .75rem; margin-bottom: .6rem; }
+        #section-community-preorder-window .preorder-remittance-heading { display: flex; justify-content: space-between; gap: .5rem; font-weight: 600; }
         #section-community-preorder-window .preorder-status { width: 100%; min-width: 0; }
         #section-community-preorder-window .preorder-buyer-table .preorder-note { width: 100%; min-width: 0; }
-        #section-community-preorder-window .preorder-payable { color: var(--text-success); }
 
         /* B3：.mh/.mb/.mf 這組原本打算逐頁替換 .modal-header/-body/-footer
            的過渡 class，只有這一個彈窗（批量新增預購商品）用過，而且只有
@@ -3829,10 +3835,10 @@
                 </div>
                 <div class="filter-row">
                     <input class="ctl w-grow" id="preorder-window-search" type="search" placeholder="買家、訂單編號、系列、商品" aria-label="搜尋" onkeydown="if(event.key==='Enter')applyPreorderWindowFilters()">
-                    <select class="ctl" id="preorder-window-status-filter" aria-label="狀態" onchange="applyPreorderWindowFilters()">
-                        <option value="">全部狀態</option>
-                        <option value="pending">預購中</option>
-                        <option value="confirmed">已確認購買</option>
+                    <select class="ctl w-m" id="preorder-window-status-filter" aria-label="採購狀態" onchange="applyPreorderWindowFilters()">
+                        <option value="">全部採購狀態</option>
+                        <option value="pending">待採購</option>
+                        <option value="confirmed">已買到</option>
                         <option value="arrived">已到貨</option>
                         <option value="unavailable">未買到</option>
                         <option value="cancelled">已取消</option>
@@ -3845,7 +3851,7 @@
                         <button id="preorder-view-series" class="on" aria-pressed="true" type="button" onclick="setPreorderWindowView('series')">按系列</button>
                         <button id="preorder-view-orders" aria-pressed="false" type="button" onclick="setPreorderWindowView('orders')">按訂單</button>
                     </div>
-                    <span id="preorder-window-count-text" style="font-size:0.8rem;color:var(--text-muted);"></span>
+                    <span id="preorder-window-count-text" class="preorder-meta" aria-live="polite"></span>
                 </div>
                 <div id="preorder-window-content" aria-busy="false"></div>
                 <button id="preorder-window-more" class="btn btn-secondary" type="button" hidden onclick="loadPreorderWindowOrders(true)">載入更早的訂單</button>
@@ -18583,6 +18589,7 @@
         const PREORDER_WINDOW_STATUS_LABELS = { pending: '待採購', confirmed: '已買到', arrived: '已到貨', unavailable: '未買到', cancelled: '已取消' };
         const PREORDER_WINDOW_STATUS_PILL = { pending: 'warn', confirmed: 'ok', arrived: 'info', unavailable: 'bad', cancelled: 'gray' };
         let preorderWindowOrdersRaw = [];
+        let preorderWindowSeries = new Map();
         let preorderWindowView = 'series';
         let preorderWindowOrderOffset = 0;
         let preorderWindowLoading = false;
@@ -18605,7 +18612,8 @@
             return preorderWindowOrdersRaw.filter(item => {
                 if (status && item.status !== status) return false;
                 if (keyword) {
-                    const haystack = `${item.orderNo} ${item.customerName} ${item.seriesName} ${item.productName} ${item.variantSpec || ''}`.toLowerCase();
+                    const seriesName = preorderWindowSeries.get(item.seriesId)?.name || item.seriesName;
+                    const haystack = `${item.orderNo} ${item.customerName} ${seriesName} ${item.productName} ${item.variantSpec || ''}`.toLowerCase();
                     if (!haystack.includes(keyword)) return false;
                 }
                 return true;
@@ -18645,8 +18653,10 @@
             return `<select class="ctl preorder-status" aria-label="採購狀態" ${preorderWindowSaving.has('status:' + item.id) ? 'disabled' : ''} onchange="savePreorderWindowItem(this, ${escapeHtml(quoteJs(item.id))}, 'status')">${options}</select>`;
         }
 
-        function preorderWindowDetails(key, title, body, cssClass = '') {
-            return `<details class="${cssClass}"${preorderWindowOpen.has(key) ? ' open' : ''} ontoggle="rememberPreorderWindowDetails(this, ${escapeHtml(quoteJs(key))})"><summary>${title}</summary>${body}</details>`;
+        function preorderWindowDetails(key, title, body) {
+            return `<details${preorderWindowOpen.has(key) ? ' open' : ''} ontoggle="rememberPreorderWindowDetails(this, ${escapeHtml(quoteJs(key))})">
+                <summary><span class="ibtn expand" aria-hidden="true"><svg class="isvg"><use href="#i-chev"></use></svg></span>${title}</summary>${body}
+            </details>`;
         }
 
         function rememberPreorderWindowDetails(details, key) {
@@ -18663,32 +18673,62 @@
             return items.reduce((sum, item) => sum + Number(item.quantity) * item.unitPrice, 0);
         }
 
+        function preorderWindowExpandButton(key, detailId, label) {
+            const open = preorderWindowOpen.has(key);
+            return `<button class="ibtn expand${open ? ' open' : ''}" type="button" aria-label="${label}" title="${label}"
+                aria-expanded="${open}" aria-controls="${detailId}" onclick="togglePreorderWindowRow(this, ${escapeHtml(quoteJs(key))})"><svg class="isvg" aria-hidden="true"><use href="#i-chev"></use></svg></button>`;
+        }
+
         function renderPreorderWindowSeries(matches) {
             const matchIds = new Set(matches.map(item => item.id));
             const sorted = [...preorderWindowOrdersRaw].sort((a, b) =>
                 Date.parse(a.createdAt) - Date.parse(b.createdAt) || a.orderNo.localeCompare(b.orderNo) || a.id.localeCompare(b.id));
-            const series = preorderWindowGroup(sorted, item => item.seriesId || '');
-            return [...series].map(([seriesId, items]) => {
+            const groups = [...preorderWindowGroup(sorted, item => item.seriesId || item.seriesName || '')];
+            groups.sort((a, b) => (preorderWindowSeries.get(a[0])?.sortOrder ?? Infinity) - (preorderWindowSeries.get(b[0])?.sortOrder ?? Infinity) ||
+                (preorderWindowSeries.get(a[0])?.name || a[1][0].seriesName).localeCompare(preorderWindowSeries.get(b[0])?.name || b[1][0].seriesName, 'zh-TW'));
+            const rows = groups.map(([seriesId, items]) => {
+                const series = preorderWindowSeries.get(seriesId);
+                const seriesName = series?.name || items[0].seriesName || '未分類系列';
                 const products = preorderWindowGroup(items, item => item.productId || item.productName);
                 const productHtml = [...products].map(([productId, entries]) => {
                     const rows = entries.map((item, index) => matchIds.has(item.id) ? `<tr>
-                        <td>${index + 1}</td><td>${escapeHtml(item.customerName)}${item.variantSpec ? `<br><small>${escapeHtml(item.variantSpec)}</small>` : ''}</td>
-                        <td>${escapeHtml(item.orderNo)}</td><td>${storefrontMoney(item.unitPrice)}</td><td>${item.quantity}</td>
-                        <td>${storefrontMoney(item.unitPrice * item.quantity)}</td><td>${preorderWindowFormatTime(item.createdAt)}</td><td>${preorderWindowStatus(item)}</td>
+                        <td class="preorder-number">${index + 1}</td><td>${escapeHtml(item.customerName)}${item.variantSpec ? `<br><small class="preorder-meta">${escapeHtml(item.variantSpec)}</small>` : ''}</td>
+                        <td>${escapeHtml(item.orderNo)}</td><td class="preorder-number">${storefrontMoney(item.unitPrice)}</td><td class="preorder-number">${item.quantity}</td>
+                        <td class="preorder-number">${storefrontMoney(item.unitPrice * item.quantity)}</td><td class="preorder-meta preorder-number">${preorderWindowFormatTime(item.createdAt)}</td><td>${preorderWindowStatus(item)}</td>
                         <td><input class="ctl preorder-note" type="text" maxlength="500" value="${escapeHtml(item.internalNote)}" aria-label="僅後台可見的內部備註" placeholder="僅後台可見" ${item.canEditNotes && !preorderWindowSaving.has('internalNote:' + item.id) ? '' : 'disabled'} onchange="savePreorderWindowItem(this, ${escapeHtml(quoteJs(item.id))}, 'internalNote')"></td>
                     </tr>` : '').join('');
                     if (!rows) return '';
                     const first = entries[0];
                     const count = new Set(entries.map(item => item.customerKey)).size;
-                    const label = `<span class="preorder-product-label">${preorderWindowImage(first)}<strong>${escapeHtml(first.productName)}</strong><small>${count} 位客人・共 ${preorderWindowQuantity(entries)} 件</small></span>`;
+                    const label = `<span class="preorder-product-label">${preorderWindowImage(first)}<strong>${escapeHtml(first.productName)}</strong><small class="preorder-meta">${count} 位客人・共 ${preorderWindowQuantity(entries)} 件</small></span>`;
                     const table = preorderWindowTable(first.productName, 'preorder-buyer-table', [
                         ['下單順序', 68], ['買家', 72], ['訂單編號', 113], ['單價', 77], ['數量', 47],
                         ['總金額', 78], ['下單時間', 127], ['採購狀態', 105], ['備註']
                     ], rows);
                     return preorderWindowDetails(JSON.stringify([seriesId, productId]), label, table);
                 }).join('');
-                return productHtml ? preorderWindowDetails('series:' + seriesId, escapeHtml(items[0].seriesName || '未分類系列'), productHtml, 'preorder-series-group') : '';
+                if (!productHtml) return '';
+                const key = 'series:' + seriesId;
+                const detailId = 'preorder-series-details-' + items[0].id;
+                const orderStatus = series?.orderStatus;
+                const shippingStatus = series?.shippingStatus;
+                const orderPill = orderStatus ? `<span class="pill ${SERIES_ORDER_STATUS_PILL[orderStatus] || 'gray'}">${escapeHtml(SERIES_ORDER_STATUS_LABELS[orderStatus] || orderStatus)}</span>` : '—';
+                const shippingPill = shippingStatus ? `<span class="pill ${SERIES_SHIPPING_STATUS_PILL[shippingStatus] || 'gray'}">${escapeHtml(SERIES_SHIPPING_STATUS_LABELS[shippingStatus] || shippingStatus)}</span>` : '—';
+                return `<tr>
+                    <td>${preorderWindowExpandButton(key, detailId, '展開或收合系列')}</td>
+                    <td>${productImageCell(series?.coverImageUrl || '', seriesName, { preview: false })}</td>
+                    <td class="preorder-left" title="${escapeHtml(seriesName)}">${escapeHtml(seriesName)}</td>
+                    <td>${escapeHtml(PREORDER_SERIES_TYPE_LABELS[series?.preorderType] || '—')}</td>
+                    <td class="preorder-meta preorder-number">${series ? formatSeriesDeadlineForList(series.deadline) : '—'}</td>
+                    <td>${escapeHtml(series ? series.japanShipDisplay || '未定' : '—')}</td>
+                    <td>${orderPill}</td><td>${shippingPill}</td>
+                    <td class="preorder-number">${series?.productCount ?? '—'}</td><td class="preorder-number">${series?.sortOrder ?? '—'}</td>
+                </tr><tr id="${detailId}"${preorderWindowOpen.has(key) ? '' : ' hidden'}><td class="preorder-detail-cell" colspan="10">${productHtml}</td></tr>`;
             }).join('');
+            return preorderWindowTable('預購訂單系列', 'preorder-series-table', [
+                ['', 46], ['圖片', 62], ['系列名稱', null, true], ['類型', 70], ['收單時間', 105],
+                ['日本出貨', 100], ['下單狀態', 94], ['貨運狀態', 94], ['商品數', 65], ['排序', 55]
+            ], rows);
         }
 
         function renderPreorderWindowOrderTable(matchedOrders) {
@@ -18696,26 +18736,31 @@
             const rows = [...groups].map(([orderNo, items]) => {
                 if (!matchedOrders.has(orderNo)) return '';
                 const first = items[0];
-                const seriesNames = [...new Set(items.map(item => item.seriesName || '未分類系列'))].join('、');
+                const seriesNames = [...new Set(items.map(item => preorderWindowSeries.get(item.seriesId)?.name || item.seriesName || '未分類系列'))].join('、');
                 const bought = items.filter(item => item.status === 'confirmed' || item.status === 'arrived');
-                const open = preorderWindowOpen.has('order:' + orderNo);
+                const key = 'order:' + orderNo;
+                const open = preorderWindowOpen.has(key);
                 const detailId = 'preorder-details-' + first.id;
                 const detailRows = items.map(item => `<tr>
                     <td>${preorderWindowImage(item)}</td>
-                    <td class="preorder-left">${escapeHtml(item.productName)}${item.variantSpec ? `<br><small>${escapeHtml(item.variantSpec)}</small>` : ''}</td>
-                    <td>${storefrontMoney(item.unitPrice)}</td><td>${item.quantity}</td>
-                    <td>${storefrontMoney(item.unitPrice * item.quantity)}</td><td>${preorderWindowStatus(item)}</td>
+                    <td class="preorder-left">${escapeHtml(item.productName)}${item.variantSpec ? `<br><small class="preorder-meta">${escapeHtml(item.variantSpec)}</small>` : ''}</td>
+                    <td class="preorder-number">${storefrontMoney(item.unitPrice)}</td><td class="preorder-number">${item.quantity}</td>
+                    <td class="preorder-number">${storefrontMoney(item.unitPrice * item.quantity)}</td><td>${preorderWindowStatus(item)}</td>
                 </tr>`).join('');
                 const details = preorderWindowTable('訂單商品明細', 'preorder-item-table', [
                     ['圖片', 56], ['商品名稱', 152, true], ['單價', 78], ['數量', 55], ['總金額', 88], ['採購狀態', 105]
                 ], detailRows);
+                const actions = first.canDeleteOrder ? `<div class="preorder-order-actions">
+                    <button class="ibtn trash" type="button" title="刪除訂單" aria-label="刪除訂單 ${escapeHtml(orderNo)}"
+                        ${preorderWindowSaving.has('delete:' + first.orderId) ? 'disabled' : ''}
+                        onclick="deletePreorderWindowOrder(this, ${escapeHtml(quoteJs(first.orderId))})"><svg class="isvg" aria-hidden="true"><use href="#i-trash"></use></svg></button>
+                </div>` : '';
                 return `<tr>
-                    <td><button class="ibtn expand${open ? ' open' : ''}" type="button" aria-label="展開或收合訂單" title="展開或收合訂單"
-                        aria-expanded="${open}" aria-controls="${detailId}" onclick="togglePreorderWindowOrder(this, ${escapeHtml(quoteJs(orderNo))})"><svg class="isvg"><use href="#i-chev"></use></svg></button></td>
+                    <td>${preorderWindowExpandButton(key, detailId, '展開或收合訂單')}</td>
                     <td class="preorder-left">${escapeHtml(orderNo)}</td><td>${escapeHtml(first.customerName)}</td><td title="${escapeHtml(seriesNames)}">${escapeHtml(seriesNames)}</td>
-                    <td>${preorderWindowFormatTime(first.createdAt)}</td><td>${preorderWindowQuantity(items)}</td><td>${storefrontMoney(preorderWindowTotal(items))}</td>
-                    <td>${preorderWindowQuantity(bought)}</td><td class="preorder-payable">${storefrontMoney(preorderWindowTotal(bought))}</td>
-                </tr><tr id="${detailId}"${open ? '' : ' hidden'}><td class="preorder-detail-cell" colspan="9">${details}</td></tr>`;
+                    <td class="preorder-meta preorder-number">${preorderWindowFormatTime(first.createdAt)}</td><td class="preorder-number">${preorderWindowQuantity(items)}</td><td class="preorder-number">${storefrontMoney(preorderWindowTotal(items))}</td>
+                    <td class="preorder-number">${preorderWindowQuantity(bought)}</td><td class="preorder-number">${storefrontMoney(preorderWindowTotal(bought))}</td>
+                </tr><tr id="${detailId}"${open ? '' : ' hidden'}><td class="preorder-detail-cell" colspan="9">${details}${actions}</td></tr>`;
             }).join('');
             return preorderWindowTable('預購訂單', 'preorder-order-table', [
                 ['', 46], ['訂單編號', 126, true], ['買家', 88], ['系列'], ['下單時間', 130],
@@ -18723,15 +18768,15 @@
             ], rows);
         }
 
-        function togglePreorderWindowOrder(button, orderNo) {
+        function togglePreorderWindowRow(button, key) {
             const detail = document.getElementById(button.getAttribute('aria-controls'));
             if (!detail) return;
             const open = detail.hidden;
             detail.hidden = !open;
             button.classList.toggle('open', open);
             button.setAttribute('aria-expanded', String(open));
-            if (open) preorderWindowOpen.add('order:' + orderNo);
-            else preorderWindowOpen.delete('order:' + orderNo);
+            if (open) preorderWindowOpen.add(key);
+            else preorderWindowOpen.delete(key);
         }
 
         function setPreorderWindowView(view) {
@@ -18748,7 +18793,7 @@
             const content = document.getElementById('preorder-window-content');
             const list = preorderWindowFilteredOrders();
             const orderNumbers = new Set(list.map(item => item.orderNo));
-            document.getElementById('preorder-window-count-text').textContent = `已載入・符合 ${orderNumbers.size} 筆訂單`;
+            document.getElementById('preorder-window-count-text').textContent = `已載入的訂單中，共 ${orderNumbers.size} 筆符合條件`;
             content.innerHTML = !list.length ? '<div class="empty-state">沒有符合的訂單</div>' :
                 preorderWindowView === 'orders' ? renderPreorderWindowOrderTable(orderNumbers) : renderPreorderWindowSeries(list);
         }
@@ -18769,6 +18814,8 @@
                 const merged = new Map((append ? preorderWindowOrdersRaw : []).map(item => [item.id, item]));
                 for (const item of result.items) merged.set(item.id, item);
                 preorderWindowOrdersRaw = [...merged.values()];
+                if (!append) preorderWindowSeries.clear();
+                for (const series of result.series || []) preorderWindowSeries.set(series.id, series);
                 preorderWindowOrderOffset = result.nextOffset;
                 more.hidden = !result.hasMore;
                 renderPreorderWindowOrders();
@@ -18793,10 +18840,37 @@
             renderPreorderWindowOrders();
         }
 
+        async function deletePreorderWindowOrder(button, orderId) {
+            const item = preorderWindowOrdersRaw.find(row => row.orderId === orderId);
+            if (!item?.canDeleteOrder || preorderWindowLoading || preorderWindowSaving.size) return;
+            if (!confirm(`確定要刪除預購訂單「${item.orderNo}」嗎？\n整筆訂單將標記為取消，並從此列表移除。`)) return;
+
+            const key = 'delete:' + orderId;
+            preorderWindowSaving.add(key);
+            button.disabled = true;
+            try {
+                const response = await fetch(`/api/backend/community/preorder-window-orders?id=${encodeURIComponent(orderId)}`, { method: 'DELETE' });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '刪除失敗');
+                preorderWindowOrdersRaw = preorderWindowOrdersRaw.filter(row => row.orderId !== orderId);
+                preorderWindowOrderOffset = Math.max(0, preorderWindowOrderOffset - 1);
+                preorderWindowOpen.delete('order:' + item.orderNo);
+                showToast('預購訂單已刪除', 'success');
+            } catch (error) {
+                showToast(error.message || '刪除失敗，請稍後再試', 'error');
+            } finally {
+                preorderWindowSaving.delete(key);
+                renderPreorderWindowOrders();
+            }
+        }
+
         async function savePreorderWindowItem(control, id, field) {
             const item = preorderWindowOrdersRaw.find(row => row.id === id);
             const key = field + ':' + id;
-            if (!item || preorderWindowSaving.has(key)) return;
+            if (!item || preorderWindowSaving.has(key) || preorderWindowSaving.has('delete:' + item.orderId)) {
+                if (item) control.value = item[field];
+                return;
+            }
             const value = field === 'internalNote' ? control.value.trim() : control.value;
             if (value === item[field]) return;
             preorderWindowSaving.add(key);
@@ -18831,10 +18905,10 @@
             if (!root) return;
             root.innerHTML = `
                 <div class="modal-overlay active">
-                    <div class="modal-content" style="max-width:560px;">
+                    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="preorder-window-remittance-title" style="max-width:560px;">
                         <div class="modal-header">
-                            <h3><i class="fa-solid fa-money-check-dollar"></i> 預購匯款核對</h3>
-                            <button class="close-btn" type="button" onclick="document.getElementById('preorder-window-remittance-modal-root').innerHTML=''"><svg class="isvg"><use href="#i-x"></use></svg></button>
+                            <h3 id="preorder-window-remittance-title">預購匯款核對</h3>
+                            <button class="close-btn" type="button" aria-label="關閉" onclick="document.getElementById('preorder-window-remittance-modal-root').innerHTML=''"><svg class="isvg"><use href="#i-x"></use></svg></button>
                         </div>
                         <div class="modal-body" id="preorder-window-remittance-list">
                             <div class="empty-state">載入中...</div>
@@ -18861,18 +18935,18 @@
                     return;
                 }
                 el.innerHTML = remittances.map(r => `
-                    <div style="border:1px solid var(--border-color);border-radius:0.6rem;padding:0.75rem;margin-bottom:0.6rem;">
-                        <div style="display:flex;justify-content:space-between;font-weight:900;">
+                    <div class="preorder-remittance">
+                        <div class="preorder-remittance-heading">
                             <span>${escapeHtml(r.customerName)}</span>
-                            <span>${storefrontMoney(r.reportedAmount)}</span>
+                            <span class="preorder-number">${storefrontMoney(r.reportedAmount)}</span>
                         </div>
-                        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.3rem;">
+                        <div class="preorder-meta preorder-number">
                             ${escapeHtml(r.bankName)}　末五碼 ${escapeHtml(r.accountLast5)}　${preorderWindowFormatTime(r.createdAt)}
                         </div>
-                        <div style="font-size:0.78rem;margin-top:0.4rem;">
+                        <div>
                             ${r.items.map(it => `${escapeHtml(it.productName)} × ${it.quantity}`).join('、')}
                         </div>
-                        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.2rem;">應匯 ${storefrontMoney(r.expectedAmount)}</div>
+                        <div class="preorder-meta preorder-number">應匯 ${storefrontMoney(r.expectedAmount)}</div>
                         <div style="margin-top:0.5rem;text-align:right;">
                             <button class="btn btn-sm btn-primary" type="button" onclick="reviewPreorderWindowRemittance('${r.id}')">核對完成</button>
                         </div>
