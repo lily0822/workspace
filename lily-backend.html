@@ -7679,7 +7679,7 @@
                 price: Number(variant.price ?? product.listPrice ?? product.price ?? 0),
                 costPrice: Number(variant.costPrice ?? variant.cost_price ?? 0),
                 originalPrice: variant.originalPrice ?? variant.original_price ?? undefined,
-                quantity: Number(variant.quantity ?? variant.qty ?? qty ?? 0),
+                quantity: type === 'preorder' && variant.quantity === null ? null : Number(variant.quantity ?? variant.qty ?? qty ?? 0),
                 link: String(variant.link || '').trim()
             })).filter(variant => variant.spec);
             if (variants.length) return variants;
@@ -7725,6 +7725,7 @@
         }
 
         function productQuantityCell(product, type) {
+            if (type === 'preorder' && product.unlimitedQuota) return '<strong>不限名額</strong>';
             const display = productDisplayQuantity(product, type);
             return `<div style="display:grid;gap:0.15rem;line-height:1.25;"><strong>${Number(display.quantity || 0).toLocaleString()}</strong>${display.isVariantTotal ? '<span style="color:var(--text-muted);font-size:0.72rem;font-weight:500;">規格合計</span>' : ''}</div>`;
         }
@@ -9124,7 +9125,7 @@
                     <tr data-variant-id="${escapeHtml(variant.id)}">
                         <td>${thumbHtml}</td>
                         <td class="v-spec">${escapeHtml(variant.spec)}</td>
-                        <td>${Number(variant.quantity || 0)}</td>
+                        <td>${type === 'preorder' && variant.quantity === null ? '不限名額' : Number(variant.quantity || 0)}</td>
                         <td>NT$${Number(variant.costPrice || 0).toLocaleString()}</td>
                         <td class="v-sale">NT$${Number(variant.price || 0).toLocaleString()}</td>
                         <td>${originalHtml}</td>
@@ -9168,14 +9169,18 @@
 
         function productEditVariantTableHtml(type, product) {
             const variants = normalizeProductVariants(product, type);
-            const rows = variants.map((variant, index) => productEditVariantRowHtml(type, product.id, variant, index)).join('');
+            const placeholder = type === 'preorder' && !productHasExplicitVariants(product) && !product.spec && variants.length === 1;
+            const rows = variants.map((variant, index) => productEditVariantRowHtml(type, product.id, variant, index, placeholder)).join('');
+            const previous = type === 'preorder' ? previousPreorderProduct(product.id) : null;
+            const copyButton = previous && productHasExplicitVariants(previous) ? `<button type="button" class="btn btn-secondary btn-sm"
+                onclick="copyPreviousPreorderProductSpecs(${escapeHtml(quoteJs(product.id))})" title="${escapeHtml(previous.name)}">複製上一個商品的規格</button>` : '';
             return `
                 <table class="product-variant-table" id="${type}-edit-variant-table-${product.id}">
                     <thead>
                         <tr>
                             <th class="col-thumb"></th>
                             <th>規格名稱</th>
-                            <th>庫存</th>
+                            <th>${type === 'preorder' ? '名額' : '庫存'}</th>
                             <th>成本價</th>
                             <th>特價</th>
                             <th>原價</th>
@@ -9186,16 +9191,18 @@
                     <tbody id="${type}-edit-variant-tbody-${product.id}">${rows}</tbody>
                 </table>
                 <button type="button" class="product-variant-add-btn" onclick="addProductEditVariantRow('${type}', ${quoteJs(product.id)})"><i class="fa-solid fa-plus"></i> 新增規格</button>
+                ${copyButton}
             `;
         }
 
-        function productEditVariantRowHtml(type, productId, variant, index) {
+        function productEditVariantRowHtml(type, productId, variant, index, placeholder = false) {
             const rowId = String(variant.id || `${productId}-${Date.now()}-${index}`);
+            const quantity = type === 'preorder' && variant.quantity === null ? '' : Number(variant.quantity || 0);
             return `
-                <tr class="product-edit-variant-row" data-variant-row-id="${escapeHtml(rowId)}">
+                <tr class="product-edit-variant-row" data-variant-row-id="${escapeHtml(rowId)}"${placeholder ? ' data-variant-placeholder' : ''}>
                     <td>${variantThumbPickerHtml(type, productId, rowId)}</td>
                     <td><input class="ctl variant-edit-spec" type="text" value="${escapeHtml(variant.spec || '')}" placeholder="規格名稱"></td>
-                    <td><input class="ctl variant-edit-quantity" type="number" min="0" value="${Number(variant.quantity || 0)}"></td>
+                    <td><input class="ctl variant-edit-quantity" type="number" min="0" value="${quantity}" aria-label="${type === 'preorder' ? '規格名額' : '規格庫存'}"${type === 'preorder' ? ' placeholder="不限名額"' : ''}></td>
                     <td><input class="ctl variant-edit-cost" type="number" min="0" value="${Number(variant.costPrice || 0)}"></td>
                     <td><input class="ctl variant-edit-price" type="number" min="0" value="${Number(variant.price || 0)}"></td>
                     <td><input class="ctl variant-edit-original" type="number" min="0" value="${variant.originalPrice ? Number(variant.originalPrice) : ''}" placeholder="不填則不顯示特價"></td>
@@ -9206,6 +9213,7 @@
         }
 
         function addProductEditVariantRow(type, id) {
+            if (type === 'preorder') return appendPreorderProductSpecs(id, ['']);
             const tbody = document.getElementById(`${type}-edit-variant-tbody-${id}`);
             if (!tbody) return;
             const rowId = `${id}-${Date.now()}`;
@@ -9213,15 +9221,49 @@
             tbody.insertAdjacentHTML('beforeend', productEditVariantRowHtml(type, id, placeholderVariant, tbody.children.length));
         }
 
+        function previousPreorderProduct(id) {
+            const current = preorderProducts.find(product => sameId(product.id, id));
+            if (!current) return null;
+            const products = preorderProductsInDisplayOrder(preorderProducts.filter(product => product.seriesId === current.seriesId));
+            return products[products.findIndex(product => sameId(product.id, id)) - 1] || null;
+        }
+
+        function copyPreviousPreorderProductSpecs(id) {
+            const previous = previousPreorderProduct(id);
+            if (!previous || !productHasExplicitVariants(previous)) return;
+            appendPreorderProductSpecs(id, normalizeProductVariants(previous, 'preorder').map(variant => variant.spec));
+        }
+
+        function appendPreorderProductSpecs(id, specs) {
+            const tbody = document.getElementById(`preorder-edit-variant-tbody-${id}`);
+            if (!tbody) return;
+            const existing = collectProductEditVariants('preorder', id);
+            const placeholder = tbody.querySelector('[data-variant-placeholder]');
+            const isDefault = placeholder?.querySelector('.variant-edit-spec')?.value.trim() === '預設款';
+            const names = new Set((isDefault ? existing.slice(1) : existing).map(variant => variant.spec));
+            const additions = [...new Set(specs)].filter(spec => !spec || !names.has(spec));
+            if (!additions.length) return showToast('已加入上一個商品的規格', 'success');
+            const price = existing[0];
+            const unlimited = document.getElementById(`preorder-edit-unlimited-quota-${id}`)?.checked;
+            if (isDefault) placeholder.remove();
+            for (const spec of additions) {
+                const variant = { id: crypto.randomUUID(), spec, quantity: unlimited ? null : 0,
+                    price: price?.price || 0, costPrice: price?.costPrice || 0, originalPrice: price?.originalPrice };
+                tbody.insertAdjacentHTML('beforeend', productEditVariantRowHtml('preorder', id, variant, tbody.children.length));
+            }
+            tbody.lastElementChild?.querySelector('.variant-edit-spec')?.focus();
+        }
+
         function collectProductEditVariants(type, id) {
             const tbody = document.getElementById(`${type}-edit-variant-tbody-${id}`);
             if (!tbody) return [];
             return Array.from(tbody.querySelectorAll('.product-edit-variant-row')).map(row => {
                 const originalRaw = row.querySelector('.variant-edit-original')?.value;
+                const quantity = row.querySelector('.variant-edit-quantity')?.value || '';
                 return {
                     id: row.dataset.variantRowId,
                     spec: row.querySelector('.variant-edit-spec')?.value.trim() || '',
-                    quantity: Number(row.querySelector('.variant-edit-quantity')?.value || 0),
+                    quantity: type === 'preorder' && quantity === '' ? null : Number(quantity || 0),
                     costPrice: Number(row.querySelector('.variant-edit-cost')?.value || 0),
                     price: Number(row.querySelector('.variant-edit-price')?.value || 0),
                     originalPrice: originalRaw ? Number(originalRaw) : undefined,
@@ -9411,7 +9453,7 @@
                 <div class="tag-group-inline" style="margin-bottom:0.9rem;flex-wrap:wrap;align-items:center;">
                     <label style="display:flex;align-items:center;gap:0.35rem;font-size:0.8rem;color:var(--text);">
                         <input type="checkbox" class="ck" id="${type}-edit-unlimited-quota-${product.id}" ${product.unlimitedQuota ? 'checked' : ''}>
-                        不限名額（總量，不是每人限購；勾選後規格數量只當庫存顯示，不會把總名額改回實際數字）
+                        不限名額（新增規格預設不限名額，也可填寫各規格的名額）
                     </label>
                     <span class="tag-group-inline-label">限購數量（每人最多幾件，留空＝不限）：</span>
                     <input type="number" class="ctl w-s" min="1" step="1" id="${type}-edit-preorder-limit-${product.id}" value="${product.preorderLimitQuantity != null ? escapeHtml(String(product.preorderLimitQuantity)) : ''}">
@@ -9471,7 +9513,7 @@
             const productId = quoteJs(product.id);
             const ipPills = tagPillsByType(product.tagIds, 'ip');
             const categoryPills = tagPillsByType(product.tagIds, 'category');
-            const qtyPlain = Number(productDisplayQuantity(product, type).quantity || 0).toLocaleString();
+            const qtyPlain = type === 'preorder' && product.unlimitedQuota ? '不限名額' : Number(productDisplayQuantity(product, type).quantity || 0).toLocaleString();
             const actionsHtml = `<div class="product-row-actions"><button class="ibtn edit" onclick="editProductRow('${type}', ${productId})" title="編輯" aria-label="編輯"><svg class="isvg"><use href="#i-edit"></use></svg></button><button class="ibtn trash" onclick="deleteProduct('${type}', ${productId})" title="刪除" aria-label="刪除"><svg class="isvg"><use href="#i-trash"></use></svg></button></div>`;
             return `<tr class="mobile-card-row">
                 <td data-mc="chevron" style="text-align:center;cursor:pointer;" onclick="toggleProductVariantRow('${type}', ${productId}, this)"><svg class="isvg chev-toggle"><use href="#i-chev"></use></svg></td>
@@ -9586,7 +9628,7 @@
         // 值是後端算的，這裡算錯也不影響實際存檔內容。
         function pickCheapestVariant(variants) {
             if (!variants.length) return null;
-            const inStock = variants.filter(variant => Number(variant.quantity || 0) > 0);
+            const inStock = variants.filter(variant => variant.quantity === null || Number(variant.quantity || 0) > 0);
             const pool = inStock.length ? inStock : variants;
             return pool.reduce((min, variant) => (Number(variant.price || 0) < Number(min.price || 0) ? variant : min), pool[0]);
         }
@@ -9612,6 +9654,8 @@
                 // 不再有獨立的商品層級輸入框。
                 const variants = collectProductEditVariants(type, id);
                 if (!variants.length) return showToast('請至少填寫一個規格', 'error')
+                const unlimited = type === 'preorder' && Boolean(document.getElementById(`${type}-edit-unlimited-quota-${id}`)?.checked);
+                if (!unlimited && variants.some(variant => variant.quantity === null)) return showToast('請填寫每個規格的名額', 'error');
                 const uploadedImages = await uploadPendingProductImages(type, id, String(existing.id));
                 const store = productImageEditStores[productImageStoreKey(type, id)];
                 uploadedPublicIds.push(...(store?.lastUploadedPublicIds || []));
@@ -9653,7 +9697,7 @@
                     updated.originalPriceJpy = jpyRaw.trim() ? Number(jpyRaw) : null;
                     const rateRaw = document.getElementById(`${type}-edit-exchange-rate-${id}`)?.value || '';
                     updated.exchangeRateAtSave = rateRaw.trim() ? Number(rateRaw) : null;
-                    updated.unlimitedQuota = Boolean(document.getElementById(`${type}-edit-unlimited-quota-${id}`)?.checked);
+                    updated.unlimitedQuota = unlimited;
                 }
                 if (!updated.name) return showToast('請填寫商品名稱', 'error')
                 if (type === 'preorder' && !updated.seriesId) return showToast('請選擇所屬系列', 'error')
