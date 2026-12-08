@@ -1562,7 +1562,7 @@
            的畫面），所以只在商品/系列這三個列表的 tbody 底下用更明確
            的選擇器蓋過去。 */
         #stock-products-tbody .product-row-actions .btn,
-        #preorder-products-tbody .product-row-actions .btn,
+        [data-preorder-products-body] .product-row-actions .btn,
         #preorder-series-tbody .product-row-actions .btn {
             border-radius: 0.375rem;
         }
@@ -2691,6 +2691,29 @@
         table.std col.col-name { width: 220px; }
         table.std col.col-action { width: 140px; }
         .std-wrap { border: 1px solid var(--border-color); border-radius: 14px; overflow-x: auto; overflow-y: hidden; }
+        #preorder-series-tbody > .preorder-series-products > td { padding: 0; white-space: normal; }
+        #preorder-series-tbody > .preorder-series-products[hidden] { display: none !important; }
+        .preorder-series-expand-label { display: flex; align-items: center; gap: .25rem; }
+        .preorder-series-product-toolbar { display: flex; align-items: center; gap: .5rem; padding: .5rem; flex-wrap: wrap; }
+        @media (max-width: 720px) {
+            #preorder-series-tbody > .preorder-series-products,
+            #preorder-series-tbody > .preorder-series-products > td { display: block; }
+        }
+        #section-community-preorder-window .preorder-order-table { min-width: 780px; }
+        #section-community-preorder-window [hidden] { display: none !important; }
+        #section-community-preorder-window .preorder-buyer-table { min-width: 770px; }
+        #section-community-preorder-window .preorder-item-table { width: 534px; max-width: 100%; }
+        #section-community-preorder-window .preorder-detail-cell > .std-wrap { width: fit-content; max-width: 100%; }
+        #section-community-preorder-window table.std .preorder-left,
+        #section-community-preorder-window .preorder-buyer-table :is(th, td) { text-align: left; }
+        #section-community-preorder-window .preorder-detail-cell { padding: 0.35rem 0.5rem; }
+        #section-community-preorder-window .preorder-series-group { margin-block: 0.5rem; }
+        #section-community-preorder-window summary { padding: 0.45rem; }
+        #section-community-preorder-window .preorder-product-label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; vertical-align: middle; }
+        #section-community-preorder-window .preorder-thumb { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; vertical-align: middle; }
+        #section-community-preorder-window .preorder-status { width: 100%; min-width: 0; }
+        #section-community-preorder-window .preorder-buyer-table .preorder-note { width: 100%; min-width: 0; }
+        #section-community-preorder-window .preorder-payable { color: var(--text-success); }
 
         /* B3：.mh/.mb/.mf 這組原本打算逐頁替換 .modal-header/-body/-footer
            的過渡 class，只有這一個彈窗（批量新增預購商品）用過，而且只有
@@ -3061,6 +3084,7 @@
                 </div>
                 <div class="submenu">
                     <div class="submenu-item" data-module-item-key="storefront-orders" onclick="openTab('storefront-orders', '訂單管理')">訂單管理</div>
+                    <div class="submenu-item" data-module-item-key="community-preorder-window" onclick="openTab('community-preorder-window', '預購訂單')">預購訂單</div>
                     <div class="submenu-item" data-module-item-key="customer-orders" onclick="openTab('customer-orders', '客戶訂單明細')">客戶訂單明細</div>
                 </div>
             </div>
@@ -3078,7 +3102,6 @@
                     <div class="submenu-item" data-module-item-key="community-livestream-orders" onclick="openTab('community-livestream-orders', '社群連線訂單')">社群連線訂單</div>
                     <div class="submenu-item" data-module-item-key="community-livestream-remittances" onclick="openTab('community-livestream-remittances', '匯款紀錄')">匯款紀錄</div>
                     <div class="submenu-item" data-module-item-key="community-wishes" onclick="openTab('community-wishes', '許願清單')">許願清單</div>
-                    <div class="submenu-item" data-module-item-key="community-preorder-window" onclick="openTab('community-preorder-window', 'LINE 預購視窗')">LINE 預購視窗</div>
                 </div>
             </div>
             <div class="menu-group" data-module-key="products">
@@ -3089,8 +3112,7 @@
                 </div>
                 <div class="submenu">
                     <div class="submenu-item" data-module-item-key="stock-products" onclick="openTab('stock-products', '現貨商品管理')">現貨商品管理</div>
-                    <div class="submenu-item" data-module-item-key="preorder-products" onclick="openTab('preorder-products', '預購商品管理')">預購商品管理</div>
-                    <div class="submenu-item" data-module-item-key="preorder-series" onclick="openTab('preorder-series', '預購系列管理')">預購系列管理</div>
+                    <div class="submenu-item" data-module-item-key="preorder-products" onclick="openTab('preorder-products', '預購系列與商品管理')">預購系列與商品管理</div>
                     <div class="submenu-item" data-module-item-key="product-tags" onclick="openTab('product-tags', '商品標籤管理')">商品標籤管理</div>
                 </div>
             </div>
@@ -3792,58 +3814,34 @@
                  匯款核對另外開 modal，不佔用列表版面。 -->
             <div id="section-community-preorder-window" class="section-container">
                 <div class="page-header">
-                    <h2 class="page-title">LINE 預購視窗</h2>
+                    <h2 class="page-title">預購訂單</h2>
                     <div class="toolbar">
                         <button class="btn btn-secondary" type="button" onclick="openPreorderWindowRemittanceModal()"><i class="fa-solid fa-money-check-dollar"></i><span class="btn-label"> 匯款核對</span></button>
                         <button class="btn btn-secondary" type="button" onclick="loadPreorderWindowOrders()"><i class="fa-solid fa-rotate"></i><span class="btn-label"> 刷新</span></button>
                     </div>
                 </div>
                 <div class="filter-row">
+                    <input class="ctl w-grow" id="preorder-window-search" type="search" placeholder="買家、訂單編號、系列、商品" aria-label="搜尋" onkeydown="if(event.key==='Enter')applyPreorderWindowFilters()">
                     <select class="ctl" id="preorder-window-status-filter" aria-label="狀態" onchange="applyPreorderWindowFilters()">
                         <option value="">全部狀態</option>
                         <option value="pending">預購中</option>
                         <option value="confirmed">已確認購買</option>
                         <option value="arrived">已到貨</option>
+                        <option value="unavailable">未買到</option>
                         <option value="cancelled">已取消</option>
                     </select>
-                    <input class="ctl" id="preorder-window-search" type="search" placeholder="暱稱、訂單編號、商品名稱" aria-label="搜尋" onkeydown="if(event.key==='Enter')applyPreorderWindowFilters()">
                     <button class="ibtn search-go" type="button" title="搜尋" aria-label="搜尋" onclick="applyPreorderWindowFilters()"><svg class="isvg"><use href="#i-search"></use></svg></button>
                     <button class="ibtn clear" type="button" title="清除" aria-label="清除" onclick="clearPreorderWindowFilters()"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                 </div>
                 <div style="display:flex;align-items:center;gap:0.6rem;margin:0.5rem 0;flex-wrap:wrap;">
-                    <label style="display:flex;align-items:center;gap:0.3rem;font-size:0.8rem;font-weight:800;">
-                        <input type="checkbox" id="preorder-window-select-all" onchange="togglePreorderWindowSelectAll(this.checked)"> 全選
-                    </label>
-                    <span id="preorder-window-count-text" style="font-size:0.8rem;color:var(--text-muted);">共 0 筆</span>
-                    <div id="preorder-window-batch-actions" style="display:none;gap:0.4rem;flex-wrap:wrap;">
-                        <button class="btn btn-sm btn-primary" type="button" onclick="batchSetPreorderWindowStatus('confirmed')">標為已確認購買</button>
-                        <button class="btn btn-sm btn-secondary" type="button" onclick="batchSetPreorderWindowStatus('arrived')">標為已到貨</button>
-                        <button class="btn btn-sm btn-secondary" type="button" onclick="batchSetPreorderWindowStatus('pending')">退回預購中</button>
+                    <div class="seg" role="group" aria-label="預購訂單顯示方式">
+                        <button id="preorder-view-series" class="on" aria-pressed="true" type="button" onclick="setPreorderWindowView('series')">按系列</button>
+                        <button id="preorder-view-orders" aria-pressed="false" type="button" onclick="setPreorderWindowView('orders')">按訂單</button>
                     </div>
+                    <span id="preorder-window-count-text" style="font-size:0.8rem;color:var(--text-muted);"></span>
                 </div>
-                <div class="table-wrapper">
-                    <table class="std">
-                        <colgroup>
-                            <col style="width:2.2rem;"><col style="width:130px;"><col style="width:110px;"><col><col style="width:70px;"><col style="width:90px;"><col style="width:100px;"><col style="width:140px;"><col style="width:140px;">
-                        </colgroup>
-                        <thead>
-                            <tr>
-                                <th style="width:2.2rem;"></th>
-                                <th>訂單編號</th>
-                                <th>客人</th>
-                                <th>商品</th>
-                                <th>數量</th>
-                                <th>單價</th>
-                                <th>狀態</th>
-                                <th>下單時間</th>
-                                <th>操作</th>
-                            </tr>
-                        </thead>
-                        <tbody id="preorder-window-orders-tbody">
-                            <tr><td colspan="9" class="empty-state">尚未載入</td></tr>
-                        </tbody>
-                    </table>
-                </div>
+                <div id="preorder-window-content" aria-busy="false"></div>
+                <button id="preorder-window-more" class="btn btn-secondary" type="button" hidden onclick="loadPreorderWindowOrders(true)">載入更早的訂單</button>
                 <div id="preorder-window-remittance-modal-root"></div>
             </div>
 
@@ -4122,7 +4120,7 @@
             <!-- Preorder Product Management Section -->
             <div id="section-preorder-products" class="section-container">
                 <div class="page-header">
-                    <h2 class="page-title">預購商品管理</h2>
+                    <h2 class="page-title">預購系列與商品管理</h2>
                 </div>
                 <!-- 這兩顆從「商品標籤管理」搬過來（電腦版同步搬，不是複製）——
                      功能/行為完全不變，只是入口換了位置，見
@@ -4134,11 +4132,13 @@
                     <button class="btn btn-secondary" type="button" onclick="openPreorderLinkGeneratorModal()"><i class="fa-solid fa-link"></i><span class="btn-label"> 產生連結</span></button>
                 </div>
                 <div class="product-batch-toolbar">
-                    <button class="btn btn-secondary" onclick="openPreorderBatchModal()"><i class="fa-solid fa-layer-group"></i> 批量新增</button>
+                    <button class="btn btn-secondary" onclick="openPreorderBatchModal()"><i class="fa-solid fa-layer-group"></i> 批量新增商品</button>
                     <button class="btn btn-secondary" onclick="batchSetProductActive('preorder', true)"><i class="fa-solid fa-eye"></i> 批量上架</button>
                     <button class="btn btn-secondary" onclick="batchSetProductActive('preorder', false)"><i class="fa-solid fa-eye-slash"></i> 批量下架</button>
                     <button class="btn btn-secondary" onclick="batchEditProducts('preorder')"><i class="fa-solid fa-pen-to-square"></i> 批量編輯</button>
                     <button class="btn btn-danger" onclick="batchDeleteProducts('preorder')"><i class="fa-solid fa-trash"></i> 批量刪除</button>
+                    <label><input class="ck" type="checkbox" id="preorder-select-all" onchange="toggleAllProductRows('preorder', this)"> 全選</label>
+                    <span id="preorder-picked-count"></span>
                 </div>
                 <div class="filter-row">
                     <input type="text" class="ctl w-grow" id="preorder-product-search" placeholder="搜尋商品名稱" aria-label="商品名稱" onkeydown="if(event.key==='Enter')applyProductSearch('preorder')">
@@ -4155,6 +4155,7 @@
                         <div class="product-default-image-preview" id="preorder-product-default-preview"><i class="fa-regular fa-image"></i></div>
                     </div>
                 </div>
+                <template id="preorder-series-product-table">
                 <div class="table-wrapper">
                     <table class="product-table mobile-card-table std">
                         <colgroup>
@@ -4177,20 +4178,17 @@
                                 <th>操作</th>
                             </tr>
                         </thead>
-                        <tbody id="preorder-products-tbody"></tbody>
+                        <tbody data-preorder-products-body></tbody>
                     </table>
                 </div>
-            </div>
-
-            <!-- 預購獨立流程：系列管理取代標籤批次機制。系列是預購商品編輯
-                 表單的必填下拉來源，也是「產生預購連結」工具的批次識別
-                 依據，所以獨立成自己的頁面，不是塞進商品標籤管理底下。 -->
-            <div id="section-preorder-series" class="section-container">
+                </template>
+            <div id="section-preorder-series">
                 <div class="page-header">
                     <h2 class="page-title">預購系列管理</h2>
                     <div class="toolbar">
-                        <button class="btn btn-secondary" type="button" onclick="openSeriesBatchModal()"><i class="fa-solid fa-layer-group"></i><span class="btn-label"> 批量新增</span></button>
-                        <button class="btn btn-primary" type="button" onclick="openSeriesModal()"><i class="fa-solid fa-plus"></i><span class="btn-label"> 新增</span></button>
+                        <button class="btn btn-secondary" type="button" onclick="openSeriesBatchModal()"><i class="fa-solid fa-layer-group"></i><span class="btn-label"> 批量新增系列</span></button>
+                        <button class="btn btn-primary" type="button" onclick="openSeriesModal()"><i class="fa-solid fa-plus"></i><span class="btn-label"> 新增系列</span></button>
+                        <button class="btn btn-secondary" type="button" onclick="openPreorderCatalogSort()"><svg class="isvg"><use href="#i-sort"></use></svg> 調整系列順序</button>
                     </div>
                 </div>
                 <div class="filter-row">
@@ -4213,6 +4211,8 @@
                         <tbody id="preorder-series-tbody"></tbody>
                     </table>
                 </div>
+            </div>
+            <div id="preorder-catalog-sort-root"></div>
             </div>
 
             <!-- Product Tag Management Section -->
@@ -6424,6 +6424,10 @@
         let activeTab = 'welcome';
 
         function openTab(name, title) {
+            if (name === 'preorder-series' || name === 'preorder-products') {
+                name = 'preorder-products';
+                title = '預購系列與商品管理';
+            }
             if (!openTabs.find(t => t.name === name)) {
                 openTabs.push({ name, title });
             }
@@ -6462,7 +6466,6 @@
             if(name === 'customer-orders') renderCustomerOrders();
             if(name === 'stock-products') renderStockProducts();
             if(name === 'preorder-products') renderPreorderProducts();
-            if(name === 'preorder-series') renderPreorderSeriesList();
             if(name === 'product-tags') renderProductTags();
             if(name === 'stall-schedules') renderSchedules('stall');
             if(name === 'connection-schedules') renderSchedules('connection');
@@ -6726,7 +6729,6 @@
             renderProductTagOptions();
             renderStockProducts();
             renderPreorderProducts();
-            renderPreorderSeriesList();
             renderProductTags();
             renderSchedules('stall');
             renderSchedules('connection');
@@ -7735,7 +7737,6 @@
             renderStockProducts();
             renderPreorderProducts();
             renderProductTags();
-            setInterval(renderPreorderProducts, 60000);
         }
 
         function productSheetPayload(product, type) {
@@ -9028,6 +9029,11 @@
                 tagIds: selectedFilterValues(`${type}-product-tag-filter`),
                 status: document.getElementById(`${type}-product-status-filter`)?.value || ''
             };
+            if (type === 'preorder' && preorderProductFilterActive()) {
+                for (const [id, products] of preorderCatalogGroups()) {
+                    if (products.some(product => matchesProductSearch(product, type))) expandedPreorderSeries.add(id);
+                }
+            }
             renderProductRows(type);
         }
 
@@ -9492,7 +9498,7 @@
             const actionsHtml = `<div class="product-row-actions">${status}<button class="ibtn edit" title="編輯" aria-label="編輯" onclick="editProductRow('preorder', ${productId})"><svg class="isvg"><use href="#i-edit"></use></svg></button><button class="ibtn trash" title="刪除" aria-label="刪除" onclick="deleteProduct('preorder', ${productId})"><svg class="isvg"><use href="#i-trash"></use></svg></button></div>`;
             return `<tr class="mobile-card-row">
                 <td data-mc="chevron" style="text-align:center;cursor:pointer;" onclick="toggleProductVariantRow('preorder', ${productId}, this)"><svg class="isvg chev-toggle"><use href="#i-chev"></use></svg></td>
-                <td data-mc="lead1" style="text-align:center;"><input type="checkbox" class="ck preorder-product-check" value="${escapeHtml(product.id)}"></td>
+                <td data-mc="lead1" style="text-align:center;"><input type="checkbox" class="ck preorder-product-check" value="${escapeHtml(product.id)}" ${pickedPreorderProducts.has(String(product.id)) ? 'checked' : ''} onchange="pickPreorderProduct(this)"></td>
                 <td data-mc="lead2">${productImageCell(productMainImage(product), product.name)}</td>
                 <td data-mc="line1" title="${escapeHtml(product.name)}"><strong>${escapeHtml(product.name)}</strong><div class="product-line1-desc" style="color:var(--text-muted);font-size:0.78rem;margin-top:0.25rem;">${escapeHtml(product.description || '')}</div></td>
                 <td data-mc="detail" data-mc-label="系列：">${seriesName}</td>
@@ -9507,6 +9513,10 @@
         }
 
         function renderProductRows(type) {
+            if (type === 'preorder') {
+                renderPreorderSeriesList();
+                return;
+            }
             const tbody = document.getElementById(`${type}-products-tbody`);
             if (!tbody) return;
             const products = type === 'stock' ? stockProducts : preorderProducts;
@@ -9530,7 +9540,7 @@
             return `<span style="color:var(--primary-color);font-weight:800;">${days}天 ${hours}時 ${minutes}分</span>`;
         }
 
-        function renderPreorderProducts() { renderProductRows('preorder'); }
+        function renderPreorderProducts() { renderPreorderSeriesList(); }
 
         function editProductRow(type, id) { editingProductRows[type] = String(id); renderProductRows(type); }
         function cancelProductRowEdit(type) {
@@ -9571,7 +9581,7 @@
             const saveKey = `edit-${type}-${id}`;
             if (productSaveInProgress[saveKey]) return;
             productSaveInProgress[saveKey] = true;
-            const saveButton = document.querySelector(`#${type}-products-tbody .btn-primary[onclick^="saveProductRow"]`);
+            const saveButton = document.getElementById(`${type}-edit-name-${id}`)?.closest('tr')?.querySelector('.btn-primary[onclick^="saveProductRow"]');
             setSavingButton(saveButton, true);
             const uploadedPublicIds = [];
             const previousProducts = type === 'stock' ? [...stockProducts] : [...preorderProducts];
@@ -9724,8 +9734,24 @@
 
         async function deleteStockProduct(id) { await deleteProduct('stock', id); }
         async function deletePreorderProduct(id) { await deleteProduct('preorder', id); }
-        function selectedProductIds(type) { return Array.from(document.querySelectorAll(`.${type}-product-check:checked`)).map(input => input.value); }
-        function toggleAllProductRows(type, checkbox) { document.querySelectorAll(`.${type}-product-check`).forEach(input => input.checked = checkbox.checked); }
+        function selectedProductIds(type) {
+            if (type === 'preorder') return preorderProducts.filter(product => pickedPreorderProducts.has(String(product.id))).map(product => String(product.id));
+            return Array.from(document.querySelectorAll(`.${type}-product-check:checked`)).map(input => input.value);
+        }
+        function toggleAllProductRows(type, checkbox) {
+            if (type === 'preorder') {
+                const group = checkbox.closest('[data-preorder-series-group]');
+                const products = group ? (preorderCatalogGroups().get(group.dataset.preorderSeriesGroup) || []).filter(product => matchesProductSearch(product, type)) : filteredPreorderCatalogProducts();
+                for (const product of products) {
+                    if (checkbox.checked) pickedPreorderProducts.add(String(product.id));
+                    else pickedPreorderProducts.delete(String(product.id));
+                }
+                document.querySelectorAll('.preorder-product-check').forEach(input => { input.checked = pickedPreorderProducts.has(input.value); });
+                syncPreorderPickedCount();
+                return;
+            }
+            document.querySelectorAll(`.${type}-product-check`).forEach(input => input.checked = checkbox.checked);
+        }
 
         // 批次存檔失敗（results 裡部分 ok:false）時，只把失敗的那幾筆本機
         // 狀態復原成批次前的值，成功的那些維持新值——不要整批一起復原，
@@ -10283,17 +10309,147 @@
         //       batches.ts KV 對照表，是一張真正的表 product_series）=====
 
         const PREORDER_SERIES_TYPE_LABELS = { short_term: '近期預購', long_term: '長期預購' };
+        const expandedPreorderSeries = new Set();
+        const pickedPreorderProducts = new Set();
+        let preorderCatalogInitialOpen = true;
+        let preorderCatalogSort = null;
+        let preorderCatalogSortLoading = false;
+
+        function preorderCatalogGroups() {
+            const groups = new Map();
+            const validIds = new Set(preorderSeriesList.map(series => String(series.id)));
+            for (const product of preorderProducts) {
+                const id = String(product.seriesId || '');
+                const group = validIds.has(id) ? id : '';
+                if (!groups.has(group)) groups.set(group, []);
+                groups.get(group).push(product);
+            }
+            return groups;
+        }
+
+        function preorderProductFilterActive() {
+            const filters = appliedProductFilters.preorder;
+            return Boolean(filters && (filters.name || filters.status || filters.tagIds?.length));
+        }
+
+        function filteredPreorderCatalogProducts() {
+            const type = document.getElementById('preorder-series-type-filter')?.value || '';
+            const allowed = new Set(preorderSeriesList.filter(series => !type || (series.preorderType || 'short_term') === type).map(series => String(series.id)));
+            return preorderProducts.filter(product => matchesProductSearch(product, 'preorder') && (!type || allowed.has(String(product.seriesId))));
+        }
+
+        function syncPreorderPickedCount() {
+            const count = document.getElementById('preorder-picked-count');
+            const picked = selectedProductIds('preorder').length;
+            if (count) count.textContent = picked ? `已選 ${picked} 件` : '';
+            const all = document.getElementById('preorder-select-all');
+            const eligible = filteredPreorderCatalogProducts();
+            const eligibleCount = eligible.filter(product => pickedPreorderProducts.has(String(product.id))).length;
+            if (all) {
+                all.checked = eligible.length > 0 && eligibleCount === eligible.length;
+                all.indeterminate = eligibleCount > 0 && eligibleCount < eligible.length;
+            }
+            document.querySelectorAll('[data-preorder-series-group]').forEach(row => {
+                const header = row.querySelector('thead input.ck');
+                if (!header) return;
+                const items = [...row.querySelectorAll('.preorder-product-check')];
+                const checked = items.filter(input => input.checked).length;
+                header.checked = items.length > 0 && checked === items.length;
+                header.indeterminate = checked > 0 && checked < items.length;
+            });
+        }
+
+        function pickPreorderProduct(input) {
+            if (input.checked) pickedPreorderProducts.add(input.value);
+            else pickedPreorderProducts.delete(input.value);
+            syncPreorderPickedCount();
+        }
+
+        function preorderProductsInDisplayOrder(products) {
+            return [...products].sort((a, b) =>
+                (a.preorderSortOrder ?? Infinity) - (b.preorderSortOrder ?? Infinity) ||
+                (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0) ||
+                String(a.catalogId || a.id).localeCompare(String(b.catalogId || b.id)));
+        }
+
+        function setUpPreorderProductEditor(id) {
+            if (!id || !document.getElementById(`preorder-edit-name-${id}`)) return;
+            renderProductImageEditor('preorder', id);
+            const arrival = document.getElementById(`preorder-edit-arrival-${id}`);
+            if (arrival) initDatetimeField(arrival, { mode: 'date' });
+        }
+
+        function fillPreorderSeriesProducts(row, products, existingEditor = null) {
+            const slot = row.querySelector('.preorder-series-product-slot');
+            if (!slot || slot.hasChildNodes()) return;
+            const template = document.getElementById('preorder-series-product-table');
+            const table = template.content.cloneNode(true);
+            const body = table.querySelector('[data-preorder-products-body]');
+            const sorted = preorderProductsInDisplayOrder(products.filter(product => matchesProductSearch(product, 'preorder')));
+            const editing = editingProductRows.preorder;
+            body.innerHTML = sorted.length ? sorted.map(product =>
+                `${sameId(editing, product.id) ? productEditRow(product, 'preorder') : productDisplayRow(product, 'preorder')}${productVariantSubRow(product, 'preorder')}`
+            ).join('') : '<tr><td colspan="11" class="empty-state">此系列沒有符合條件的商品</td></tr>';
+            slot.appendChild(table);
+            const generatedEditor = editing && slot.querySelector('.product-edit-row');
+            if (generatedEditor) {
+                if (existingEditor) generatedEditor.replaceWith(existingEditor);
+                else setUpPreorderProductEditor(editing);
+            }
+        }
+
+        function togglePreorderSeriesProducts(button, id) {
+            const row = document.getElementById(button.getAttribute('aria-controls'));
+            if (!row) return;
+            const open = row.hidden;
+            row.hidden = !open;
+            button.setAttribute('aria-expanded', String(open));
+            button.classList.toggle('open', open);
+            if (open) {
+                expandedPreorderSeries.add(id);
+                fillPreorderSeriesProducts(row, preorderCatalogGroups().get(id) || []);
+            } else expandedPreorderSeries.delete(id);
+            syncPreorderPickedCount();
+        }
+
+        function preorderSeriesProductsRow(id, open) {
+            const key = escapeHtml(id);
+            const toolbar = id ? `<div class="preorder-series-product-toolbar"><button type="button" class="btn btn-secondary"
+                onclick="openPreorderCatalogSort(${escapeHtml(quoteJs(id))})"><svg class="isvg"><use href="#i-sort"></use></svg> 調整商品順序</button></div>` : '';
+            return `<tr class="preorder-series-products" id="preorder-series-products-${key}" data-preorder-series-group="${key}"${open ? '' : ' hidden'}>
+                <td colspan="10">${toolbar}<div class="preorder-series-product-slot"></div></td></tr>`;
+        }
+
+        function preorderSeriesExpandButton(id, open) {
+            return `<button type="button" class="ibtn expand${open ? ' open' : ''}" aria-expanded="${open}"
+                aria-controls="preorder-series-products-${escapeHtml(id)}" title="展開或收合系列商品" aria-label="展開或收合系列商品"
+                onclick="togglePreorderSeriesProducts(this, ${escapeHtml(quoteJs(id))})"><svg class="isvg"><use href="#i-chev"></use></svg></button>`;
+        }
 
         function renderPreorderSeriesList() {
             const tbody = document.getElementById('preorder-series-tbody');
             if (!tbody) return;
             const typeFilter = document.getElementById('preorder-series-type-filter')?.value || '';
-            const list = typeFilter ? preorderSeriesList.filter(series => (series.preorderType || 'short_term') === typeFilter) : preorderSeriesList;
-            if (!list.length) {
+            const groups = preorderCatalogGroups();
+            const filterProducts = preorderProductFilterActive();
+            const list = preorderSeriesList.filter(series =>
+                (!typeFilter || (series.preorderType || 'short_term') === typeFilter) &&
+                (!filterProducts || (groups.get(String(series.id)) || []).some(product => matchesProductSearch(product, 'preorder'))));
+            const orphans = !typeFilter && (groups.get('') || []).some(product => matchesProductSearch(product, 'preorder'));
+            const editing = editingProductRows.preorder;
+            const existingEditor = editing ? document.getElementById(`preorder-edit-name-${editing}`)?.closest('tr') : null;
+            if (!list.length && !orphans) {
                 tbody.innerHTML = `<tr><td colspan="10" class="empty-state">${preorderSeriesList.length ? '沒有符合篩選條件的系列' : '尚無預購系列，請先新增'}</td></tr>`;
+                syncPreorderPickedCount();
                 return;
             }
+            if (preorderCatalogInitialOpen) {
+                expandedPreorderSeries.add(String(list[0]?.id || ''));
+                preorderCatalogInitialOpen = false;
+            }
             tbody.innerHTML = list.map(series => {
+                const id = String(series.id);
+                const open = expandedPreorderSeries.has(id);
                 const typeLabel = PREORDER_SERIES_TYPE_LABELS[series.preorderType] || PREORDER_SERIES_TYPE_LABELS.short_term;
                 const deadlineLabel = formatSeriesDeadlineForList(series.deadline);
                 const japanShipLabel = series.japanShipDisplay || '未定';
@@ -10304,7 +10460,7 @@
                 return `
                 <tr class="mobile-card-row">
                     <td data-mc="lead2">${productImageCell(series.coverImageUrl, series.name)}</td>
-                    <td data-mc="line1" title="${escapeHtml(series.name)}"><strong>${escapeHtml(series.name)}</strong></td>
+                    <td data-mc="line1" title="${escapeHtml(series.name)}"><div class="preorder-series-expand-label">${preorderSeriesExpandButton(id, open)}<strong>${escapeHtml(series.name)}</strong></div></td>
                     <td data-mc="detail" data-mc-label="類型：">${escapeHtml(typeLabel)}</td>
                     <td data-mc="detail" data-mc-label="收單時間：">${escapeHtml(deadlineLabel)}</td>
                     <td data-mc="detail" data-mc-label="日本出貨：">${escapeHtml(japanShipLabel)}</td>
@@ -10320,9 +10476,109 @@
                     </td>
                     <td data-mc="line2" class="mc-new">${escapeHtml(typeLabel)}・底下商品 ${Number(series.productCount || 0)} 項</td>
                     <td data-mc="chevron" class="mc-new"><button type="button" class="mc-chev-btn" onclick="toggleMobileCardRow(this)" aria-label="展開"></button></td>
-                </tr>
+                </tr>${preorderSeriesProductsRow(id, open)}
             `;
-            }).join('');
+            }).join('') + (orphans ? `<tr><td colspan="10"><div class="preorder-series-expand-label">
+                ${preorderSeriesExpandButton('', expandedPreorderSeries.has(''))}<strong>未歸類商品</strong>
+                </div></td></tr>${preorderSeriesProductsRow('', expandedPreorderSeries.has(''))}` : '');
+            tbody.querySelectorAll('[data-preorder-series-group]:not([hidden])').forEach(row =>
+                fillPreorderSeriesProducts(row, groups.get(row.dataset.preorderSeriesGroup) || [], existingEditor));
+            syncPreorderPickedCount();
+        }
+
+        async function openPreorderCatalogSort(seriesId = null) {
+            if (preorderCatalogSortLoading || preorderCatalogSort) return;
+            const series = preorderSeriesList.find(row => String(row.id) === seriesId);
+            let products = [];
+            if (seriesId !== null) {
+                preorderCatalogSortLoading = true;
+                try {
+                    const result = await fetchJson('/api/backend/products/preorder');
+                    if (!result?.ok || !Array.isArray(result.products)) throw new Error('無法載入最新的商品排序');
+                    products = preorderProductsInDisplayOrder(result.products.filter(product => String(product.seriesId) === seriesId));
+                    const saved = new Map(products.map(product => [String(product.id), product]));
+                    for (const product of preorderProducts) {
+                        const current = saved.get(String(product.id));
+                        if (current) {
+                            product.catalogId = current.catalogId;
+                            product.preorderSortOrder = current.preorderSortOrder;
+                        }
+                    }
+                } catch (error) {
+                    return showToast(error.message || '無法載入最新的商品排序', 'error');
+                } finally {
+                    preorderCatalogSortLoading = false;
+                }
+            }
+            const rows = seriesId === null
+                ? preorderSeriesList.map(row => ({ id: row.id, name: row.name, position: row.sortOrder || 0 }))
+                : products.map((row, index) => ({ id: row.catalogId, name: row.name, position: row.preorderSortOrder ?? (index + 1) * 10 }));
+            if (!rows.length) return showToast('目前沒有可調整的項目', 'error');
+            if (rows.some(row => !row.id)) return showToast('請重新整理後再調整排序', 'error');
+            preorderCatalogSort = { seriesId, rows, saving: false };
+            const label = seriesId === null ? '調整系列順序' : `調整商品順序 · ${series?.name || ''}`;
+            document.getElementById('preorder-catalog-sort-root').innerHTML = `
+                <div class="modal-overlay active"><div class="modal-content" role="dialog" aria-modal="true" aria-label="${escapeHtml(label)}">
+                    <div class="modal-header"><h3>${escapeHtml(label)}</h3><button type="button" class="close-btn" aria-label="關閉" onclick="closePreorderCatalogSort()"><svg class="isvg"><use href="#i-x"></use></svg></button></div>
+                    <div class="modal-body">
+                        <p>數字越小越前面。儲存後同步到官方 LINE 和官網。</p>
+                        <div class="std-wrap"><table class="std"><thead><tr><th>名稱</th><th>排序</th></tr></thead><tbody>
+                            ${rows.map(row => `<tr><td>${escapeHtml(row.name)}</td><td><input type="number" min="0" step="1" max="2147483647"
+                                inputmode="numeric" class="ctl w-s preorder-sort-input" aria-label="${escapeHtml(row.name)}的排序" value="${row.position}"></td></tr>`).join('')}
+                        </tbody></table></div>
+                    </div>
+                    <div class="modal-footer"><button class="btn btn-secondary" type="button" onclick="closePreorderCatalogSort()">取消</button>
+                        <button class="btn btn-primary" type="button" onclick="savePreorderCatalogSort(this)">儲存</button></div>
+                </div></div>`;
+            document.querySelector('#preorder-catalog-sort-root .preorder-sort-input')?.focus();
+        }
+
+        function closePreorderCatalogSort() {
+            if (preorderCatalogSort?.saving) return;
+            preorderCatalogSort = null;
+            document.getElementById('preorder-catalog-sort-root').innerHTML = '';
+        }
+
+        async function savePreorderCatalogSort(button) {
+            const draft = preorderCatalogSort;
+            if (!draft || draft.saving) return;
+            const inputs = [...document.querySelectorAll('#preorder-catalog-sort-root .preorder-sort-input')];
+            const invalid = inputs.find(input => !/^\d+$/.test(input.value) || Number(input.value) > 2147483647);
+            if (invalid) {
+                invalid.focus();
+                return showToast('請填入有效的非負整數排序', 'error');
+            }
+            const rows = draft.rows.map((row, index) => ({ id: row.id, position: Number(inputs[index].value) }));
+            draft.saving = true;
+            setSavingButton(button, true);
+            try {
+                const res = await fetch('/api/backend/preorder-series/sort', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seriesId: draft.seriesId, rows })
+                });
+                const result = await res.json().catch(() => null);
+                if (!res.ok || !result?.ok) throw new Error(result?.error || '排序儲存失敗');
+                const values = new Map(rows.map(row => [row.id, row.position]));
+                if (draft.seriesId === null) {
+                    preorderSeriesList = preorderSeriesList.map(row => values.has(row.id) ? { ...row, sortOrder: values.get(row.id) } : row)
+                        .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, 'zh-Hant'));
+                    const latest = await fetchJson('/api/backend/preorder-series');
+                    if (latest?.ok && Array.isArray(latest.series)) preorderSeriesList = latest.series;
+                } else {
+                    for (const row of preorderProducts) {
+                        if (values.has(row.catalogId)) row.preorderSortOrder = values.get(row.catalogId);
+                    }
+                    persistProductManagement();
+                }
+                draft.saving = false;
+                closePreorderCatalogSort();
+                renderPreorderSeriesList();
+                showToast('排序已儲存', 'success');
+            } catch (error) {
+                showToast(error.message || '排序儲存失敗', 'error');
+            } finally {
+                draft.saving = false;
+                setSavingButton(button, false);
+            }
         }
 
         function formatSeriesDeadlineForList(value) {
@@ -11011,12 +11267,16 @@
             document.getElementById('series-type-long-btn')?.classList.toggle('on', normalized === 'long_term');
         }
 
+        function nextPreorderSeriesSortOrder(other = []) {
+            return Math.min(2147483647, Math.max(0, ...preorderSeriesList.map(row => Number(row.sortOrder) || 0), ...other) + 10);
+        }
+
         function openSeriesModal(id = null) {
             const series = id ? preorderSeriesList.find(row => String(row.id) === String(id)) : null;
             document.getElementById('series-modal-title').innerText = id ? '編輯系列' : '新增系列';
             document.getElementById('series-id').value = series?.id || '';
             document.getElementById('series-name').value = series?.name || '';
-            document.getElementById('series-sort-order').value = Number(series?.sortOrder || 0);
+            document.getElementById('series-sort-order').value = series ? Number(series.sortOrder || 0) : nextPreorderSeriesSortOrder();
             const ipTagsContainer = document.getElementById('series-ip-tags');
             if (ipTagsContainer) ipTagsContainer.innerHTML = seriesIpTagCheckboxesHtml(series?.ipTagIds || []);
             resetSeriesImageEditState(series?.coverImageUrl || '');
@@ -11112,6 +11372,7 @@
         // 這一列的上傳。
         function addSeriesBatchRow(prefill) {
             const rowId = `s${Date.now()}${Math.floor(Math.random() * 10000)}`;
+            const sortOrder = nextPreorderSeriesSortOrder([...document.querySelectorAll('#series-batch-container .sb-sort')].map(input => Number(input.value) || 0));
             const row = document.createElement('div');
             row.className = 'series-batch-row';
             row.dataset.rowId = rowId;
@@ -11120,7 +11381,7 @@
                 <div class="series-batch-thumb" id="sb-thumb-${rowId}" onclick="document.getElementById('sb-image-file-${rowId}')?.click()" ondragover="handleSeriesImageDragOver(event, this)" ondragleave="handleSeriesImageDragLeave(event, this)" ondrop="handleSeriesBatchRowThumbDrop(event, '${rowId}', this)" title="點擊或拖曳上傳主圖"><i class="fa-regular fa-image"></i></div>
                 <input type="text" class="ctl sb-name" placeholder="系列名稱" value="${escapeHtml(prefill?.name || '')}">
                 <div class="series-ip-chip-row">${seriesIpTagCheckboxesHtml([], rowId)}</div>
-                <input type="number" class="ctl sb-sort series-batch-sort" placeholder="排序" value="0">
+                <input type="number" class="ctl sb-sort series-batch-sort" placeholder="排序" value="${sortOrder}">
                 <button class="ibtn trash" type="button" title="刪除這一列" aria-label="刪除" onclick="removeSeriesBatchRow(this)"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                 <div class="series-batch-extra-fields">
                     <div class="field">
@@ -11617,7 +11878,7 @@
             showToast('已套用到這個系列的全部商品', 'success');
         }
 
-        function renderPreorderBatchRowHtml(rowId, nameGuess) {
+        function renderPreorderBatchRowHtml(rowId) {
             return `
                 <tr class="pb-row" data-row-id="${rowId}">
                     <td>
@@ -11625,7 +11886,7 @@
                         <input type="file" id="pb-row-file-${rowId}" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handlePreorderBatchRowFile('${rowId}', this.files); this.value='';">
                         <div id="pb-thumb-error-${rowId}" style="display:none;color:var(--bad-fg);font-size:10px;font-weight:700;margin-top:0.2rem;max-width:56px;white-space:normal;word-break:break-word;"></div>
                     </td>
-                    <td><input type="text" class="ctl pb-row-name" value="${escapeHtml(nameGuess || '')}" placeholder="商品名稱"></td>
+                    <td><input type="text" class="ctl pb-row-name" placeholder="商品名稱"></td>
                     <td><input type="number" class="ctl pb-row-jpy" min="0" oninput="updatePreorderBatchRowCost('${rowId}')"></td>
                     <td><input type="number" class="ctl pb-row-cost" min="0" placeholder="自動算"></td>
                     <td><input type="number" class="ctl pb-row-price" min="0"></td>
@@ -11652,11 +11913,11 @@
             if (costInput && cost != null) costInput.value = Math.round(cost);
         }
 
-        function addPreorderBatchRow(blockId, nameGuess) {
+        function addPreorderBatchRow(blockId) {
             const rowId = `pbr${Date.now()}${Math.floor(Math.random() * 10000)}`;
             const tbody = document.getElementById(`pb-rows-${blockId}`);
             if (!tbody) return rowId;
-            tbody.insertAdjacentHTML('beforeend', renderPreorderBatchRowHtml(rowId, nameGuess));
+            tbody.insertAdjacentHTML('beforeend', renderPreorderBatchRowHtml(rowId));
             updatePreorderBatchStat();
             return rowId;
         }
@@ -11813,8 +12074,7 @@
             const filesToUse = validFiles.slice(0, availableSlots);
             const overflowCount = validFiles.length - filesToUse.length;
             filesToUse.forEach(file => {
-                const nameGuess = file.name.replace(/\.[^.]+$/, '');
-                const rowId = addPreorderBatchRow(blockId, nameGuess);
+                const rowId = addPreorderBatchRow(blockId);
                 uploadPreorderBatchRowImage(rowId, file);
             });
             const notices = [];
@@ -11843,9 +12103,15 @@
             const previousPreorderProducts = [...preorderProducts];
             try {
                 const blocks = Array.from(document.querySelectorAll('.pb-block'));
+                // 先驗證整批名稱，再開始整理資料與轉移圖片暫存歸屬。
+                const unnamed = Array.from(document.querySelectorAll('.pb-row-name')).find(input => !input.value.trim());
+                if (unnamed) {
+                    unnamed.focus();
+                    return showToast('請填寫每張圖片對應的商品名稱', 'error');
+                }
                 const newProducts = [];
+                const submittedRowIds = [];
                 for (const block of blocks) {
-                    const blockId = block.dataset.blockId;
                     const seriesId = block.querySelector('.pb-series-select')?.value || '';
                     const rows = Array.from(block.querySelectorAll('.pb-row'));
                     for (const row of rows) {
@@ -11864,7 +12130,8 @@
                         const priceRaw = row.querySelector('.pb-row-price')?.value || '';
                         const limitRaw = row.querySelector('.pb-row-limit')?.value || '';
                         const rateRaw = block.querySelector('.pb-exchange-rate')?.value || '';
-                        const imageUrl = preorderBatchImageState[rowId]?.currentUrl || '';
+                        const image = preorderBatchImageState[rowId];
+                        const imageUrl = image?.currentUrl || '';
                         const productId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
                         const product = {
                             id: productId,
@@ -11886,19 +12153,16 @@
                             // quantity=0 被當成「0 件可登記」存進去。
                             unlimitedQuota: true,
                         };
-                        const productWithImages = applyProductImages(product, imageUrl ? [{ url: imageUrl, isPrimary: true }] : []);
+                        const productWithImages = applyProductImages(product, imageUrl ? [{ url: imageUrl, publicId: image.pendingPublicId, isPrimary: true }] : []);
                         productWithImages.variants = [];
                         newProducts.push(productWithImages);
-                        // 這個商品列的圖片已經要存進新商品了，不再是「可以
-                        // 清掉的暫存圖片」——跟批量新增系列那邊成功送出後
-                        // delete seriesBatchImageState[rowId] 是同一個理由，
-                        // 避免之後關視窗時被 closePreorderBatchModal() 當成
-                        // 沒用到的暫存圖片清掉。
-                        delete preorderBatchImageState[rowId];
+                        submittedRowIds.push(rowId);
                     }
                 }
                 if (!newProducts.length) return showToast('請至少新增一個商品（拖圖片進系列區塊）', 'error');
 
+                // 所有商品都通過驗證後，才標記圖片已交給批次儲存，讓關窗不會清掉它們。
+                submittedRowIds.forEach(rowId => { delete preorderBatchImageState[rowId]; });
                 preorderProducts = [...newProducts, ...preorderProducts];
                 renderProductRows('preorder');
                 closePreorderBatchModal();
@@ -18300,24 +18564,30 @@
             const target = new URLSearchParams(window.location.search).get('communityTab');
             if (target === 'orders') openTab('community-livestream-orders', '社群連線訂單');
             else if (target === 'remittances') openTab('community-livestream-remittances', '匯款紀錄');
-            else if (target === 'preorder-window') openTab('community-preorder-window', 'LINE 預購視窗');
+            else if (target === 'preorder-window') openTab('community-preorder-window', '預購訂單');
         }
         window.addEventListener('DOMContentLoaded', openCommunityTabDeepLinkIfRequested);
 
         // ===== LINE 預購視窗：訂單管理（確認購買／已到貨／退回預購中）
         // ＋匯款核對。資料來源是 order_items（product_type='preorder'，
         // 跟官方LINE現有預購流程共用同一套表），不是另一張獨立的表。 =====
-        const PREORDER_WINDOW_STATUS_LABELS = { pending: '預購中', confirmed: '已確認購買', arrived: '已到貨', cancelled: '已取消' };
-        const PREORDER_WINDOW_STATUS_PILL = { pending: 'warn', confirmed: 'info', arrived: 'ok', cancelled: 'bad' };
+        const PREORDER_WINDOW_STATUS_LABELS = { pending: '待採購', confirmed: '已買到', arrived: '已到貨', unavailable: '未買到', cancelled: '已取消' };
+        const PREORDER_WINDOW_STATUS_PILL = { pending: 'warn', confirmed: 'ok', arrived: 'info', unavailable: 'bad', cancelled: 'gray' };
         let preorderWindowOrdersRaw = [];
-        let preorderWindowSelectedIds = new Set();
+        let preorderWindowView = 'series';
+        let preorderWindowOrderOffset = 0;
+        let preorderWindowLoading = false;
+        const preorderWindowOpen = new Set();
+        const preorderWindowSaving = new Set();
 
         function preorderWindowFormatTime(iso) {
             if (!iso) return '';
             const d = new Date(iso);
             if (Number.isNaN(d.getTime())) return '';
-            const pad = n => String(n).padStart(2, '0');
-            return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            return new Intl.DateTimeFormat('sv-SE', {
+                timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+            }).format(d).replaceAll('-', '/');
         }
 
         function preorderWindowFilteredOrders() {
@@ -18326,58 +18596,180 @@
             return preorderWindowOrdersRaw.filter(item => {
                 if (status && item.status !== status) return false;
                 if (keyword) {
-                    const haystack = `${item.orderNo} ${item.customerName} ${item.productName}`.toLowerCase();
+                    const haystack = `${item.orderNo} ${item.customerName} ${item.seriesName} ${item.productName} ${item.variantSpec || ''}`.toLowerCase();
                     if (!haystack.includes(keyword)) return false;
                 }
                 return true;
             });
         }
 
-        function renderPreorderWindowOrders() {
-            const tbody = document.getElementById('preorder-window-orders-tbody');
-            if (!tbody) return;
-            const list = preorderWindowFilteredOrders();
-            const countText = document.getElementById('preorder-window-count-text');
-            if (countText) countText.textContent = `共 ${list.length} 筆`;
-            const batchActions = document.getElementById('preorder-window-batch-actions');
-            if (batchActions) batchActions.style.display = preorderWindowSelectedIds.size ? 'flex' : 'none';
-
-            if (!list.length) {
-                tbody.innerHTML = '<tr><td colspan="9" class="empty-state">沒有符合的項目</td></tr>';
-                return;
+        function preorderWindowGroup(items, getKey) {
+            const groups = new Map();
+            for (const item of items) {
+                const key = getKey(item);
+                if (!groups.has(key)) groups.set(key, []);
+                groups.get(key).push(item);
             }
-            tbody.innerHTML = list.map(item => `
-                <tr>
-                    <td><input type="checkbox" ${preorderWindowSelectedIds.has(item.id) ? 'checked' : ''} onchange="togglePreorderWindowSelect('${item.id}', this.checked)"></td>
-                    <td>${escapeHtml(item.orderNo)}</td>
-                    <td>${escapeHtml(item.customerName)}</td>
-                    <td>${escapeHtml(item.productName)}</td>
-                    <td>${item.quantity}</td>
-                    <td>${storefrontMoney(item.unitPrice)}</td>
-                    <td><span class="pill ${PREORDER_WINDOW_STATUS_PILL[item.status] || 'gray'}">${escapeHtml(PREORDER_WINDOW_STATUS_LABELS[item.status] || item.status)}</span></td>
-                    <td>${preorderWindowFormatTime(item.createdAt)}</td>
-                    <td>
-                        ${item.status !== 'confirmed' ? `<button class="btn btn-sm btn-primary" type="button" onclick="batchSetPreorderWindowStatus('confirmed', ['${item.id}'])">確認購買</button>` : ''}
-                        ${item.status !== 'arrived' ? `<button class="btn btn-sm btn-secondary" type="button" onclick="batchSetPreorderWindowStatus('arrived', ['${item.id}'])">已到貨</button>` : ''}
-                        ${item.status !== 'pending' && item.status !== 'cancelled' ? `<button class="btn btn-sm btn-secondary" type="button" onclick="batchSetPreorderWindowStatus('pending', ['${item.id}'])">退回預購中</button>` : ''}
-                    </td>
-                </tr>
-            `).join('');
+            return groups;
         }
 
-        async function loadPreorderWindowOrders() {
-            const tbody = document.getElementById('preorder-window-orders-tbody');
-            if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="empty-state">載入中...</td></tr>';
+        function preorderWindowTable(label, cssClass, columns, rows) {
+            const widths = columns.map(column => `<col${column[1] ? ` style="width:${column[1]}px"` : ''}>`).join('');
+            const headers = columns.map(([title, , left]) => `<th scope="col"${left ? ' class="preorder-left"' : ''}>${title}</th>`).join('');
+            return `<div class="std-wrap"><table class="std ${cssClass}" aria-label="${escapeHtml(label)}"><colgroup>${widths}</colgroup><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table></div>`;
+        }
+
+        function preorderWindowImage(item) {
+            const url = normalizeProductImageUrl(item.imageUrl);
+            return url ? `<img class="preorder-thumb" src="${escapeHtml(url)}" alt="" loading="lazy" width="36" height="36">` :
+                '<svg class="isvg" aria-hidden="true"><use href="#i-image"></use></svg>';
+        }
+
+        function preorderWindowStatus(item) {
+            const label = PREORDER_WINDOW_STATUS_LABELS[item.status] || item.status;
+            if (!item.managed || item.status === 'cancelled') {
+                return `<span class="pill ${PREORDER_WINDOW_STATUS_PILL[item.status] || 'gray'}">${escapeHtml(label)}</span>`;
+            }
+            const statuses = item.hasPayment ? ['confirmed', 'arrived'] : ['pending', 'confirmed', 'arrived', 'unavailable'];
+            if (!statuses.includes(item.status)) statuses.push(item.status);
+            const options = statuses.map(status => `<option value="${escapeHtml(status)}"${status === item.status ? ' selected' : ''}>${escapeHtml(PREORDER_WINDOW_STATUS_LABELS[status] || status)}</option>`).join('');
+            return `<select class="ctl preorder-status" aria-label="採購狀態" ${preorderWindowSaving.has('status:' + item.id) ? 'disabled' : ''} onchange="savePreorderWindowItem(this, ${escapeHtml(quoteJs(item.id))}, 'status')">${options}</select>`;
+        }
+
+        function preorderWindowDetails(key, title, body, cssClass = '') {
+            return `<details class="${cssClass}"${preorderWindowOpen.has(key) ? ' open' : ''} ontoggle="rememberPreorderWindowDetails(this, ${escapeHtml(quoteJs(key))})"><summary>${title}</summary>${body}</details>`;
+        }
+
+        function rememberPreorderWindowDetails(details, key) {
+            if (!details.isConnected) return;
+            if (details.open) preorderWindowOpen.add(key);
+            else preorderWindowOpen.delete(key);
+        }
+
+        function preorderWindowQuantity(items) {
+            return items.reduce((sum, item) => sum + Number(item.quantity), 0);
+        }
+
+        function preorderWindowTotal(items) {
+            return items.reduce((sum, item) => sum + Number(item.quantity) * item.unitPrice, 0);
+        }
+
+        function renderPreorderWindowSeries(matches) {
+            const matchIds = new Set(matches.map(item => item.id));
+            const sorted = [...preorderWindowOrdersRaw].sort((a, b) =>
+                Date.parse(a.createdAt) - Date.parse(b.createdAt) || a.orderNo.localeCompare(b.orderNo) || a.id.localeCompare(b.id));
+            const series = preorderWindowGroup(sorted, item => item.seriesId || '');
+            return [...series].map(([seriesId, items]) => {
+                const products = preorderWindowGroup(items, item => item.productId || item.productName);
+                const productHtml = [...products].map(([productId, entries]) => {
+                    const rows = entries.map((item, index) => matchIds.has(item.id) ? `<tr>
+                        <td>${index + 1}</td><td>${escapeHtml(item.customerName)}${item.variantSpec ? `<br><small>${escapeHtml(item.variantSpec)}</small>` : ''}</td>
+                        <td>${escapeHtml(item.orderNo)}</td><td>${storefrontMoney(item.unitPrice)}</td><td>${item.quantity}</td>
+                        <td>${storefrontMoney(item.unitPrice * item.quantity)}</td><td>${preorderWindowFormatTime(item.createdAt)}</td><td>${preorderWindowStatus(item)}</td>
+                        <td><input class="ctl preorder-note" type="text" maxlength="500" value="${escapeHtml(item.internalNote)}" aria-label="僅後台可見的內部備註" placeholder="僅後台可見" ${item.canEditNotes && !preorderWindowSaving.has('internalNote:' + item.id) ? '' : 'disabled'} onchange="savePreorderWindowItem(this, ${escapeHtml(quoteJs(item.id))}, 'internalNote')"></td>
+                    </tr>` : '').join('');
+                    if (!rows) return '';
+                    const first = entries[0];
+                    const count = new Set(entries.map(item => item.customerKey)).size;
+                    const label = `<span class="preorder-product-label">${preorderWindowImage(first)}<strong>${escapeHtml(first.productName)}</strong><small>${count} 位客人・共 ${preorderWindowQuantity(entries)} 件</small></span>`;
+                    const table = preorderWindowTable(first.productName, 'preorder-buyer-table', [
+                        ['下單順序', 68], ['買家', 72], ['訂單編號', 113], ['單價', 77], ['數量', 47],
+                        ['總金額', 78], ['下單時間', 127], ['採購狀態', 105], ['備註']
+                    ], rows);
+                    return preorderWindowDetails(JSON.stringify([seriesId, productId]), label, table);
+                }).join('');
+                return productHtml ? preorderWindowDetails('series:' + seriesId, escapeHtml(items[0].seriesName || '未分類系列'), productHtml, 'preorder-series-group') : '';
+            }).join('');
+        }
+
+        function renderPreorderWindowOrderTable(matchedOrders) {
+            const groups = preorderWindowGroup(preorderWindowOrdersRaw, item => item.orderNo);
+            const rows = [...groups].map(([orderNo, items]) => {
+                if (!matchedOrders.has(orderNo)) return '';
+                const first = items[0];
+                const seriesNames = [...new Set(items.map(item => item.seriesName || '未分類系列'))].join('、');
+                const bought = items.filter(item => item.status === 'confirmed' || item.status === 'arrived');
+                const open = preorderWindowOpen.has('order:' + orderNo);
+                const detailId = 'preorder-details-' + first.id;
+                const detailRows = items.map(item => `<tr>
+                    <td>${preorderWindowImage(item)}</td>
+                    <td class="preorder-left">${escapeHtml(item.productName)}${item.variantSpec ? `<br><small>${escapeHtml(item.variantSpec)}</small>` : ''}</td>
+                    <td>${storefrontMoney(item.unitPrice)}</td><td>${item.quantity}</td>
+                    <td>${storefrontMoney(item.unitPrice * item.quantity)}</td><td>${preorderWindowStatus(item)}</td>
+                </tr>`).join('');
+                const details = preorderWindowTable('訂單商品明細', 'preorder-item-table', [
+                    ['圖片', 56], ['商品名稱', 152, true], ['單價', 78], ['數量', 55], ['總金額', 88], ['採購狀態', 105]
+                ], detailRows);
+                return `<tr>
+                    <td><button class="ibtn expand${open ? ' open' : ''}" type="button" aria-label="展開或收合訂單" title="展開或收合訂單"
+                        aria-expanded="${open}" aria-controls="${detailId}" onclick="togglePreorderWindowOrder(this, ${escapeHtml(quoteJs(orderNo))})"><svg class="isvg"><use href="#i-chev"></use></svg></button></td>
+                    <td class="preorder-left">${escapeHtml(orderNo)}</td><td>${escapeHtml(first.customerName)}</td><td title="${escapeHtml(seriesNames)}">${escapeHtml(seriesNames)}</td>
+                    <td>${preorderWindowFormatTime(first.createdAt)}</td><td>${preorderWindowQuantity(items)}</td><td>${storefrontMoney(preorderWindowTotal(items))}</td>
+                    <td>${preorderWindowQuantity(bought)}</td><td class="preorder-payable">${storefrontMoney(preorderWindowTotal(bought))}</td>
+                </tr><tr id="${detailId}"${open ? '' : ' hidden'}><td class="preorder-detail-cell" colspan="9">${details}</td></tr>`;
+            }).join('');
+            return preorderWindowTable('預購訂單', 'preorder-order-table', [
+                ['', 46], ['訂單編號', 126, true], ['買家', 88], ['系列'], ['下單時間', 130],
+                ['總件數', 64], ['總金額', 81], ['買到件數', 72], ['應付金額', 85]
+            ], rows);
+        }
+
+        function togglePreorderWindowOrder(button, orderNo) {
+            const detail = document.getElementById(button.getAttribute('aria-controls'));
+            if (!detail) return;
+            const open = detail.hidden;
+            detail.hidden = !open;
+            button.classList.toggle('open', open);
+            button.setAttribute('aria-expanded', String(open));
+            if (open) preorderWindowOpen.add('order:' + orderNo);
+            else preorderWindowOpen.delete('order:' + orderNo);
+        }
+
+        function setPreorderWindowView(view) {
+            preorderWindowView = view;
+            for (const mode of ['series', 'orders']) {
+                const tab = document.getElementById('preorder-view-' + mode);
+                tab.classList.toggle('on', mode === view);
+                tab.setAttribute('aria-pressed', String(mode === view));
+            }
+            renderPreorderWindowOrders();
+        }
+
+        function renderPreorderWindowOrders() {
+            const content = document.getElementById('preorder-window-content');
+            const list = preorderWindowFilteredOrders();
+            const orderNumbers = new Set(list.map(item => item.orderNo));
+            document.getElementById('preorder-window-count-text').textContent = `已載入・符合 ${orderNumbers.size} 筆訂單`;
+            content.innerHTML = !list.length ? '<div class="empty-state">沒有符合的訂單</div>' :
+                preorderWindowView === 'orders' ? renderPreorderWindowOrderTable(orderNumbers) : renderPreorderWindowSeries(list);
+        }
+
+        async function loadPreorderWindowOrders(append = false) {
+            if (preorderWindowLoading || preorderWindowSaving.size) return;
+            const content = document.getElementById('preorder-window-content');
+            const more = document.getElementById('preorder-window-more');
+            const offset = append ? preorderWindowOrderOffset : 0;
+            preorderWindowLoading = true;
+            content.setAttribute('aria-busy', 'true');
+            more.disabled = true;
+            if (!append) content.innerHTML = '<div class="empty-state">載入中...</div>';
             try {
-                const response = await fetch('/api/backend/community/preorder-window-orders', { cache: 'no-store' });
+                const response = await fetch(`/api/backend/community/preorder-window-orders?offset=${offset}`, { cache: 'no-store' });
                 const result = await response.json().catch(() => null);
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '讀取失敗');
-                preorderWindowOrdersRaw = result.items || [];
-                preorderWindowSelectedIds = new Set();
+                const merged = new Map((append ? preorderWindowOrdersRaw : []).map(item => [item.id, item]));
+                for (const item of result.items) merged.set(item.id, item);
+                preorderWindowOrdersRaw = [...merged.values()];
+                preorderWindowOrderOffset = result.nextOffset;
+                more.hidden = !result.hasMore;
                 renderPreorderWindowOrders();
             } catch (error) {
-                console.error(error);
-                if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="empty-state">讀取失敗，請稍後再試</td></tr>';
+                if (!append) content.innerHTML = '<div class="empty-state">讀取失敗，請稍後再試</div>';
+                showToast(error.message || '讀取失敗', 'error');
+            } finally {
+                preorderWindowLoading = false;
+                content.setAttribute('aria-busy', 'false');
+                more.disabled = false;
             }
         }
 
@@ -18392,32 +18784,35 @@
             renderPreorderWindowOrders();
         }
 
-        function togglePreorderWindowSelect(id, checked) {
-            if (checked) preorderWindowSelectedIds.add(id);
-            else preorderWindowSelectedIds.delete(id);
-            renderPreorderWindowOrders();
-        }
-        function togglePreorderWindowSelectAll(checked) {
-            preorderWindowSelectedIds = checked ? new Set(preorderWindowFilteredOrders().map(item => item.id)) : new Set();
-            renderPreorderWindowOrders();
-        }
-
-        async function batchSetPreorderWindowStatus(status, explicitIds) {
-            const ids = explicitIds || [...preorderWindowSelectedIds];
-            if (!ids.length) return;
+        async function savePreorderWindowItem(control, id, field) {
+            const item = preorderWindowOrdersRaw.find(row => row.id === id);
+            const key = field + ':' + id;
+            if (!item || preorderWindowSaving.has(key)) return;
+            const value = field === 'internalNote' ? control.value.trim() : control.value;
+            if (value === item[field]) return;
+            preorderWindowSaving.add(key);
+            control.disabled = true;
             try {
                 const response = await fetch('/api/backend/community/preorder-window-orders', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ orderItemIds: ids, status })
+                    body: JSON.stringify({ orderItemIds: [id], [field]: value })
                 });
                 const result = await response.json().catch(() => null);
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '操作失敗');
-                showToast(`已更新 ${result.updated ?? ids.length} 筆`, 'success');
-                await loadPreorderWindowOrders();
+                const savedItem = preorderWindowOrdersRaw.find(row => row.id === id);
+                if (savedItem) savedItem[field] = field === 'internalNote' ? result.internalNote : value;
+                showToast(field === 'internalNote' ? '備註已儲存' : '採購狀態已更新', 'success');
             } catch (error) {
-                console.error(error);
                 showToast(error.message || '操作失敗，請稍後再試', 'error');
+            } finally {
+                preorderWindowSaving.delete(key);
+                if (field === 'status' || !control.isConnected) {
+                    renderPreorderWindowOrders();
+                } else {
+                    control.disabled = false;
+                    control.value = item[field];
+                }
             }
         }
 
