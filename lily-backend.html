@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
     <title>麗麗後台 | Portal</title>
     <!-- 後台 PWA：manifest/service worker 都放在 /backend 底下，scope
          限定不影響前台、會員與購物網站；資料操作維持連線優先，不快取
@@ -34,6 +35,7 @@
     </script>
     <style>
         :root {
+            color-scheme: only light;
             /* 後台統一新外觀 第1輪（基礎層）：色票改成 remit-overview.html／
                backend-style.html 模板的淺色系（粉白底、白卡片、淡邊線），
                側欄/頂欄從深色改成白底淺色系。沿用既有變數名稱、只改值，
@@ -87,10 +89,7 @@
             --status-review-fg: #6b4fb3; --status-review-bg: #eee9f9;
             --status-success-fg: #2f7d4f; --status-success-bg: #e4f4ea;
 
-            /* 匯款紀錄頁改版：總覽卡片／狀態標籤共用色票。後台本身目前
-               沒有深色模式系統（無 prefers-color-scheme、無切換開關），
-               這組變數連同下面 @media (prefers-color-scheme: dark) 的
-               覆寫只服務這次新增的匯款紀錄元件，不影響其他既有頁面。 */
+            /* 匯款紀錄總覽卡片與狀態標籤的共用淺色色票。 */
             --cr-refund-fg: #2b7a9b; --cr-refund-bg: #e5f3f8;
             --cr-owed-fg: #c2631a; --cr-owed-bg: #fcefe1;
             --cr-unpaid-fg: #7b6f82; --cr-unpaid-bg: #f0eaf1;
@@ -99,19 +98,6 @@
             --cr-all-fg: #d9467e; --cr-all-bg: #fde6ef;
             --cr-notbought-fg: #b4372b; --cr-notbought-bg: #fdeceb; --cr-notbought-border: #f4c9c5;
             --cr-reviewed-fg: #2f7d4f; --cr-reviewed-bg: #e4f4ea;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --cr-refund-fg: #7fd4ff; --cr-refund-bg: #16323d;
-                --cr-owed-fg: #ffb774; --cr-owed-bg: #3c2712;
-                --cr-unpaid-fg: #cbc0d6; --cr-unpaid-bg: #2c2733;
-                --cr-anomaly-fg: #ff8c7a; --cr-anomaly-bg: #3a1c17;
-                --cr-unreviewed-fg: #c6b4ff; --cr-unreviewed-bg: #2a2140;
-                --cr-all-fg: #ff9cc3; --cr-all-bg: #3a1b2b;
-                --cr-notbought-fg: #ff9a8a; --cr-notbought-bg: #3a1e1a; --cr-notbought-border: #5c2e28;
-                --cr-reviewed-fg: #7fe0a8; --cr-reviewed-bg: #163828;
-            }
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -762,10 +748,7 @@
            跟「簡約」（3欄縮圖grid+詳細視窗 modal），桌面版沒有這個切換。
            斷點跟既有側邊選單手機判斷（isMobileSidebarLayout）同一個
            720px，是這個後台既有的手機寬度慣例。打勾/刪除用的顏色全部
-           沿用既有色票（--cr-reviewed-*／--cr-anomaly-*／
-           --cr-notbought-border），這幾個 token 本來就有
-           @media(prefers-color-scheme:dark) 的深色模式覆寫，不用另外寫
-           一套新顏色。 */
+           沿用共用狀態色票（--cr-reviewed-*／--cr-anomaly-*／--cr-notbought-border）。 */
         .community-wishes-view-toggle { display: none; }
         @media (max-width: 720px) {
             .community-wishes-view-toggle { display: inline-flex; border: 1px solid var(--border-color); border-radius: 0.625rem; overflow: hidden; background: var(--surface-color); }
@@ -2499,10 +2482,7 @@
            改動而悄悄分裂。--text-th/--muted/--text 是這次新增的「文字
            顏色」語意變數集合，目的是把全站目前混用的黑/深灰/藍收斂成
            這三個，但這一段只先定義，實際逐頁套用（含文字色）在後面
-           的分段才做。深色模式比照既有 --cr-* 的做法，用
-           @media (prefers-color-scheme: dark) 覆寫（這個後台本來就沒有
-           手動切換深色模式的開關，純粹跟隨系統/瀏覽器設定，跟既有
-           --cr-* 系列的既有慣例一致）。 */
+           的分段才做。共用元件沿用後台固定的淺色色票。 */
         :root {
             --primary: var(--primary-color);
             /* --primary-hover 不用重新定義——上面既有的 :root 已經有
@@ -2526,36 +2506,14 @@
                --text-success/--text-warn/--text-danger 直接 var() 參照上面
                既有的 --text/--link/--ok-fg/--warn-fg/--bad-fg，不是另外
                定義一組數值相同但來源不同的顏色（避免兩組各自被改動、
-               之後悄悄分裂）。--text-muted 沿用舊名稱但改指到這裡的
-               --muted（深色模式會自動跟著 --muted 一起變，舊的 --text-
-               muted 本身沒有深色模式覆寫）。--text-disabled 是「次要文字
-               降 40% 透明度」算出來的 rgba，不是另一個色碼。 */
+               之後悄悄分裂）。--text-muted 沿用舊名稱並指向 --muted。
+               --text-disabled 取次要文字色的 60% 不透明度。 */
             --text-main: var(--text);
             --text-link: var(--link);
             --text-success: var(--ok-fg);
             --text-warn: var(--warn-fg);
             --text-danger: var(--bad-fg);
             --text-disabled: rgba(123, 111, 130, 0.6);
-        }
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --text-disabled: rgba(179, 167, 187, 0.6);
-            }
-        }
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --primary-soft: #3a1b2b;
-                --trash-bg: #4a2429; --trash-fg: #f0848c;
-                --text: #f1e9f3;
-                --muted: #b3a7bb;
-                --text-th: #c4b8cc;
-                --link: #ff9cc3;
-                --ok-fg: #7fe0a8; --ok-bg: #163828;
-                --warn-fg: #ffb774; --warn-bg: #3c2712;
-                --bad-fg: #ff8c7a; --bad-bg: #3a1c17;
-                --info-fg: #7fd4ff; --info-bg: #16323d;
-                --rv-fg: #c6b4ff; --rv-bg: #2a2140;
-            }
         }
 
         /* ---- 控制項：輸入框／下拉／按鈕共用高度 34px、圓角 10px ---- */
