@@ -5992,6 +5992,7 @@
             </div>
             <div class="modal-body">
                 <input type="hidden" id="series-id">
+                <p id="series-new-hint" class="hint" style="margin:0 0 0.6rem;">新系列預設關閉上架，建立後請到系列列表打開上架開關，客人才看得到。</p>
                 <div class="series-form-row">
                     <div class="series-image-col">
                         <input type="file" id="series-image-file" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleSeriesImageFile(this.files); this.value='';">
@@ -6065,6 +6066,7 @@
                 <button class="close-btn" type="button" onclick="closeSeriesBatchModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
+                <p class="hint" style="margin:0 0 0.6rem;">新系列預設關閉上架，建立後請到系列列表逐一打開上架開關，客人才看得到。</p>
                 <input type="file" id="series-batch-dropzone-file" accept="image/jpeg,image/png,image/webp" multiple style="display:none;" onchange="handleSeriesBatchMultiFiles(this.files); this.value='';">
                 <div class="series-batch-dropzone" id="series-batch-dropzone" onclick="document.getElementById('series-batch-dropzone-file')?.click()" ondragover="handleSeriesBatchDropzoneDragOver(event)" ondragleave="handleSeriesBatchDropzoneDragLeave(event)" ondrop="handleSeriesBatchDropzoneDrop(event)">
                     <i class="fa-solid fa-images"></i> 把圖片拖到這裡，一張圖片會建立一個系列（也可以點這裡選檔，一次最多 30 張）
@@ -11291,6 +11293,8 @@
         function openSeriesModal(id = null) {
             const series = id ? preorderSeriesList.find(row => String(row.id) === String(id)) : null;
             document.getElementById('series-modal-title').innerText = id ? '編輯系列' : '新增系列';
+            const newHint = document.getElementById('series-new-hint');
+            if (newHint) newHint.style.display = id ? 'none' : '';
             document.getElementById('series-id').value = series?.id || '';
             document.getElementById('series-name').value = series?.name || '';
             document.getElementById('series-sort-order').value = series ? Number(series.sortOrder || 0) : nextPreorderSeriesSortOrder();
