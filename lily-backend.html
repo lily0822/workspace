@@ -1305,7 +1305,6 @@
         .preorder-edit-rate-input { width: 80px !important; }
         .preorder-edit-cost-value { font-weight: 800; color: var(--primary-color); }
         .preorder-edit-op { color: var(--text-muted); font-weight: 700; }
-        .preorder-variant-hint { margin: 0 0 0.4rem; font-size: 0.72rem; color: var(--muted); line-height: 1.5; }
         /* 預購規格表格改固定欄寬比例（圖92px｜規格名稱1.3｜名額90px｜
            成本價0.9｜定價0.9｜連結1.6｜顯示70px｜刪除52px），跟現貨
            的 .product-variant-table（auto 版面）完全分開一條規則，
@@ -2717,16 +2716,39 @@
         }
         .preorder-series-product-toolbar { display: flex; align-items: center; gap: .5rem; padding: .6rem .75rem; flex-wrap: wrap; }
         .preorder-series-picked-count { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); min-width: 56px; }
-        .preorder-series-batch-group { display: flex; gap: .4rem; flex-wrap: wrap; }
         .preorder-series-product-toolbar-right { display: flex; gap: .4rem; flex-wrap: wrap; margin-left: auto; }
         /* Part C：展開後的商品子表格刻意不用 .table-wrapper（白卡片＋圓角
            邊框那套），避免「卡片疊卡片」——只用左邊一條主色線當作「這是
            從上面系列列展開出來的」唯一視覺提示；底色不另外上色，列的
            背景跟系列列一樣預設透明／surface，只有 hover 時才出現既有的
-           table.std tbody tr:hover 粉色（不額外定義新規則）。 */
+           table.std tbody tr:hover 粉色。 */
         .preorder-series-product-wrapper { background: transparent; border-left: 2px solid var(--primary); border-radius: 0; overflow-x: auto; }
         .preorder-series-product-wrapper table.std tbody tr { border-bottom: 1px solid var(--border-color); }
         .preorder-series-product-wrapper table.std tbody tr:last-child { border-bottom: none; }
+        /* 第三輪 1：上面那句「只有 hover 時才出現既有的 table.std
+           tbody tr:hover 粉色」其實沒有真的生效過——子表格整個包在系列
+           展開列（tr.preorder-series-products）自己的一個 td 裡，共用的
+           table.std tbody tr:hover td 選擇器是「不限深度的子孫」，只要
+           滑鼠停在展開區裡任何地方（包含子表格任何一列），外層那個
+           tr 就是 :hover 狀態，會連帶把它底下所有子孫 td（含子表格每一
+           列）全部塗成粉色，而不是只塗滑鼠實際指到的那一列。這裡不改
+           共用規則（避免影響現貨商品等其他用 table.std 的頁面），改成
+           只在這頁：先把「外層展開列」自己造成的 hover 上色取消（整個
+           展開區，含它直屬的那個 colspan td 跟子表格每一列都重設回
+           正常底色），再用更高 specificity（多一個 #preorder-series-table
+           id）把「子表格自己那一列」的 hover 重新畫回來，效果等同系列
+           列：滑鼠指到哪一列，只有那一列變色。 */
+        #preorder-series-table tbody tr.preorder-series-products:hover td { background: var(--surface-color); }
+        #preorder-series-table .preorder-series-product-wrapper table.std tbody tr:hover td { background: var(--table-hover); }
+        /* 第三輪 2：子表格（含標題列）要撐滿整個展開區寬度。slot/wrapper
+           兩層原本都沒有明確寫 width:100%，照一般 block 元素規則理論上
+           會自動撐滿父層，但這裡還是明確補上，避免任何一層因為巢狀在
+           colspan 儲存格／overflow-x:auto 容器裡而沒有確實撐到底。欄寬
+           比例維持原本「固定角色欄給 px、其餘欄位用 col.grow 平分剩餘
+           空間」的規則，不改成另外算百分比。 */
+        #preorder-series-table .preorder-series-product-slot,
+        #preorder-series-table .preorder-series-product-wrapper { display: block; width: 100%; box-sizing: border-box; }
+        #preorder-series-table .preorder-series-product-wrapper > table.std { width: 100%; }
         /* 上架開關欄（系列列表／商品子表格共用同一個角色 class，跟
            col-check/col-chev 等既有角色欄寬同一套命名規則）。 */
         table.std col.col-switch { width: 64px; }
@@ -9667,7 +9689,6 @@
                         <span class="preorder-edit-cost-value" id="preorder-edit-cost-preview-${product.id}">${preorderCostPreviewText(product, series)}</span>
                         <button class="btn btn-secondary btn-sm" type="button" onclick="applyPreorderCostPreview('preorder', ${quoteJs(product.id)})">套用到成本價</button>
                     </div>
-                    <p class="preorder-variant-hint">商品上架關閉時，全部規格自動關閉；商品開啟時，用「顯示」決定哪些規格出現在前台。</p>
                     ${preorderEditVariantTableHtml(product)}
                     <div class="preorder-edit-row4">
                         <div class="preorder-edit-row4-left">
@@ -10808,12 +10829,18 @@
             syncPreorderPickedCount();
         }
 
-        // Part B：批次上架/下架/編輯/刪除這組按鈕從頁面層級的工具列搬進
-        // 每個系列自己的展開區（每個系列各自一份，勾選不跨系列），右邊
-        // 固定放「調整商品順序」（只有真正的系列才有，未分類商品沒有
-        // 排序欄位可調）跟「新增商品」（未分類商品這排呼叫時不帶
-        // seriesId，開啟的批量新增視窗讓使用者自己選系列）。系列已下架
-        // 時額外顯示一個警示 pill，提醒這裡勾的商品即使上架客人也看不到
+        // Part B 原本把批次上架/下架/編輯/刪除整組搬進每個系列自己的展開區
+        // （每個系列各自一份，勾選不跨系列）；第三輪 4：拿掉批量上架/下架/
+        // 編輯三顆（連同呼叫入口，上下架之後只能用每列商品自己的開關或
+        // 系列整體開關），只留批量刪除，跟「調整商品順序」「新增商品」
+        // 一起放進右側按鈕群、全部靠右對齊，批量刪除放最右邊。左邊只留
+        // 已選計數文字跟系列下架警示 pill，不放按鈕。批量刪除還是透過
+        // runPreorderSeriesBatch() 包一層，維持「只處理這個系列勾選的
+        // 商品」的既有 scope 邏輯（見 runPreorderSeriesBatch 定義處註解），
+        // 其餘「調整商品順序」（只有真正的系列才有，未分類商品沒有排序
+        // 欄位可調）跟「新增商品」（未分類商品這排呼叫時不帶 seriesId，
+        // 開啟的批量新增視窗讓使用者自己選系列）邏輯不變。系列已下架時
+        // 額外顯示一個警示 pill，提醒這裡勾的商品即使上架客人也看不到
         // （因為整個系列被關掉了）。
         function preorderSeriesProductsRow(id, open, series = null) {
             const key = escapeHtml(id);
@@ -10823,16 +10850,11 @@
                 ? '<span class="pill warn">系列下架中，客人看不到這些商品</span>' : '';
             const toolbar = `<div class="preorder-series-product-toolbar">
                 <span class="preorder-series-picked-count"></span>
-                <div class="preorder-series-batch-group">
-                    <button type="button" class="btn btn-secondary btn-sm preorder-series-batch-btn" onclick="runPreorderSeriesBatch(${keyJs}, () => batchSetProductActive('preorder', true))">批量上架</button>
-                    <button type="button" class="btn btn-secondary btn-sm preorder-series-batch-btn" onclick="runPreorderSeriesBatch(${keyJs}, () => batchSetProductActive('preorder', false))">批量下架</button>
-                    <button type="button" class="btn btn-secondary btn-sm preorder-series-batch-btn" onclick="runPreorderSeriesBatch(${keyJs}, () => batchEditProducts('preorder'))"><svg class="isvg"><use href="#i-edit"></use></svg> 批量編輯</button>
-                    <button type="button" class="btn btn-secondary btn-sm preorder-series-batch-btn" onclick="runPreorderSeriesBatch(${keyJs}, () => batchDeleteProducts('preorder'))"><svg class="isvg"><use href="#i-trash"></use></svg> 批量刪除</button>
-                </div>
                 ${warnChip}
                 <div class="preorder-series-product-toolbar-right">
                     ${isSeries ? `<button type="button" class="btn btn-secondary" onclick="openPreorderCatalogSort(${keyJs})"><svg class="isvg"><use href="#i-sort"></use></svg> 調整商品順序</button>` : ''}
                     <button type="button" class="btn btn-secondary" onclick="openPreorderBatchModal(${isSeries ? keyJs : "''"})"><svg class="isvg"><use href="#i-plus"></use></svg> 新增商品</button>
+                    <button type="button" class="btn btn-secondary" onclick="runPreorderSeriesBatch(${keyJs}, () => batchDeleteProducts('preorder'))"><svg class="isvg"><use href="#i-trash"></use></svg> 批量刪除</button>
                 </div>
             </div>`;
             return `<tr class="preorder-series-products" id="preorder-series-products-${key}" data-preorder-series-group="${key}"${open ? '' : ' hidden'}>
