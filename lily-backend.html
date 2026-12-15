@@ -2245,16 +2245,15 @@
             #section-customer-orders .customer-order-filterbar > button:nth-of-type(2), #section-customer-orders .filter-row > button:nth-of-type(2) { order: 6; }
             #section-customer-orders .filter-row > button.ibtn { width: 34px !important; justify-self: start; }
 
-            /* R10：預購系列管理／擺攤時程／連線時程這三頁只有「新增」
-               單顆按鈕（不是一排 toolbar），蓋掉上面 .page-header 手機版
-               預設直向堆疊，改回同一行、按鈕靠右。 */
-            #section-preorder-series .page-header,
+            /* R10：擺攤時程／連線時程這兩頁只有「新增」單顆按鈕（不是一排
+               toolbar），蓋掉上面 .page-header 手機版預設直向堆疊，改回
+               同一行、按鈕靠右。預購系列與商品管理這頁的 #section-
+               preorder-series 這個巢狀容器已經在 Part B 拿掉、併回
+               #section-preorder-products 一頁，這條規則不用再列它。 */
             #section-stall-schedules .page-header,
             #section-connection-schedules .page-header { flex-direction: row !important; align-items: center !important; flex-wrap: nowrap; gap: 0.5rem; }
-            #section-preorder-series .page-header .page-title,
             #section-stall-schedules .page-header .page-title,
             #section-connection-schedules .page-header .page-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-            #section-preorder-series .page-header > button,
             #section-stall-schedules .page-header > button,
             #section-connection-schedules .page-header > button { flex: 0 0 auto; white-space: nowrap; font-size: 0.78rem; padding: 0.45rem 0.7rem; }
 
@@ -2570,6 +2569,10 @@
         .ibtn.edit:hover { filter: brightness(0.97); }
         .ibtn.trash { background: var(--trash-bg); color: var(--trash-fg); }
         .ibtn.trash:hover { filter: brightness(0.97); }
+        /* Part B：系列列表新增的「新增商品到這個系列」小按鈕，跟既有
+           edit(粉)/trash(紅) 同一套風格，用成功色當「新增」的識別色。 */
+        .ibtn.add { background: var(--ok-bg); color: var(--ok-fg); }
+        .ibtn.add:hover { filter: brightness(0.97); }
         .ibtn.expand { background: transparent; color: var(--primary); }
         .ibtn.expand svg { transition: transform 0.2s; }
         .ibtn.expand.open svg { transform: rotate(180deg); }
@@ -2659,7 +2662,35 @@
         #preorder-series-tbody .preorder-series-cover :is(.product-thumb-cell, .product-thumb-cell-empty) {
             max-width: 100%; height: auto; aspect-ratio: 1;
         }
-        .preorder-series-product-toolbar { display: flex; align-items: center; gap: .5rem; padding: .5rem; flex-wrap: wrap; }
+        .preorder-series-product-toolbar { display: flex; align-items: center; gap: .5rem; padding: .6rem .75rem; flex-wrap: wrap; }
+        .preorder-series-picked-count { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); min-width: 56px; }
+        .preorder-series-batch-group { display: flex; gap: .4rem; flex-wrap: wrap; }
+        .preorder-series-batch-group .btn[disabled] { opacity: .5; cursor: not-allowed; }
+        .preorder-series-product-toolbar-right { display: flex; gap: .4rem; flex-wrap: wrap; margin-left: auto; }
+        /* Part B：展開後的商品子表格刻意不用 .table-wrapper（白卡片＋圓角
+           邊框那套），避免「卡片疊卡片」——只用左邊一條主色線當作「這是
+           從上面系列列展開出來的」唯一視覺提示，底色沿用既有的
+           --gray-bg（介於 --bg-color 跟 --surface-color 之間的既有色階，
+           不是另外調一個新顏色），列與列之間只靠橫線分隔，不包白卡片。 */
+        .preorder-series-product-wrapper { background: var(--gray-bg); border-left: 2px solid var(--primary); border-radius: 0; overflow-x: auto; }
+        .preorder-series-product-wrapper table.std td,
+        .preorder-series-product-wrapper table.std th { background: transparent; }
+        .preorder-series-product-wrapper table.std tbody tr { border-bottom: 1px solid var(--border-color); }
+        .preorder-series-product-wrapper table.std tbody tr:last-child { border-bottom: none; }
+        /* 上架開關欄（系列列表／商品子表格共用同一個角色 class，跟
+           col-check/col-chev 等既有角色欄寬同一套命名規則）。 */
+        table.std col.col-switch { width: 64px; }
+        /* 系列列表這張表單獨放大主圖、調整名稱/商品數/操作欄寬——跟其他
+           頁共用的 table.std col-thumb/col-name/col-action 預設值不同，
+           只在 #preorder-series-table 生效，不影響現貨/預購商品列表等
+           還在用預設值的表格。 */
+        #preorder-series-table col.col-thumb { width: 112px; }
+        #preorder-series-table col.col-name { width: 210px; }
+        #preorder-series-table col.col-count { width: 78px; }
+        #preorder-series-table col.col-action { width: 132px; }
+        #preorder-series-tbody > tr.mobile-card-row.series-off { opacity: 0.55; }
+        /* 頂部按鈕列：調整系列順序／連結文案之間的細分隔線。 */
+        .toolbar-divider { width: 1px; align-self: stretch; margin: 0 0.3rem; background: var(--border-color); }
         @media (max-width: 720px) {
             #preorder-series-tbody > .preorder-series-products,
             #preorder-series-tbody > .preorder-series-products > td { display: block; }
@@ -2889,6 +2920,11 @@
         /* ---- SVG 圖示 sprite 共用外觀：預設線條風格，單個 symbol 想要
            實心圖形（例如 i-drag/i-more 的點）會在 symbol 內自己蓋掉。 ---- */
         .isvg { display: inline-block; width: 16px; height: 16px; vertical-align: middle; }
+        /* Part B：批量新增系列／批量新增商品上傳中的旋轉圖示（原本是
+           fa-spin），共用圖示庫沒有專門的 loading 動畫，借用既有的
+           i-refresh 圖形加一個旋轉動畫，不用另外畫一個新 symbol。 */
+        .isvg-spin { animation: isvg-spin 0.8s linear infinite; }
+        @keyframes isvg-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
@@ -3006,6 +3042,12 @@
             </symbol>
             <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>
+            </symbol>
+            <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/>
+            </symbol>
+            <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
             </symbol>
         </defs>
     </svg>
@@ -4088,50 +4130,59 @@
                 </div>
             </div>
 
-            <!-- Preorder Product Management Section -->
+            <!-- Preorder Series & Product Management Section（Part B：原本
+                 「預購商品管理」跟巢狀在裡面的「預購系列管理」這次正式
+                 合併成一頁，不再是兩個各自有頁首/工具列的區塊；拿掉
+                 #section-preorder-series 這個巢狀容器，所有系列操作都
+                 直接掛在 #section-preorder-products 底下。 -->
             <div id="section-preorder-products" class="section-container">
                 <div class="page-header">
                     <h2 class="page-title">預購系列與商品管理</h2>
                 </div>
-                <!-- 這兩顆從「商品標籤管理」搬過來（電腦版同步搬，不是複製）——
-                     功能/行為完全不變，只是入口換了位置，見
-                     openPreorderLinkSettingsModal()/openPreorderLinkGeneratorModal()
-                     跟 #preorderLinkSettingsModal/#preorderLinkGeneratorModal
-                     本身都沒有動，只搬了這兩顆觸發按鈕。 -->
+                <!-- 連結文案／產生連結／預設圖這三顆從「商品標籤管理」搬過來
+                     （電腦版同步搬，不是複製）——功能/行為完全不變，只是
+                     入口換了位置，見 openPreorderLinkSettingsModal()/
+                     openPreorderLinkGeneratorModal() 跟 #preorderLinkSettingsModal/
+                     #preorderLinkGeneratorModal 本身都沒有動，只搬了觸發
+                     按鈕。批量新增商品／批量上架／下架／編輯／刪除這組
+                     原本在這裡的頁面層級工具列，Part B 改成搬進下面每個
+                     系列自己的展開區（preorderSeriesProductsRow），避免
+                     跨系列一起勾選誤觸批次操作；全選/已選計數也跟著搬過去
+                     ，不再是一個全頁共用的計數。 -->
                 <div class="product-batch-toolbar">
-                    <button class="btn btn-secondary" type="button" onclick="openPreorderLinkSettingsModal()"><i class="fa-solid fa-gear"></i><span class="btn-label"> 連結文案</span></button>
-                    <button class="btn btn-secondary" type="button" onclick="openPreorderLinkGeneratorModal()"><i class="fa-solid fa-link"></i><span class="btn-label"> 產生連結</span></button>
-                </div>
-                <div class="product-batch-toolbar">
-                    <button class="btn btn-secondary" onclick="openPreorderBatchModal()"><i class="fa-solid fa-layer-group"></i> 批量新增商品</button>
-                    <button class="btn btn-secondary" onclick="batchSetProductActive('preorder', true)"><i class="fa-solid fa-eye"></i> 批量上架</button>
-                    <button class="btn btn-secondary" onclick="batchSetProductActive('preorder', false)"><i class="fa-solid fa-eye-slash"></i> 批量下架</button>
-                    <button class="btn btn-secondary" onclick="batchEditProducts('preorder')"><i class="fa-solid fa-pen-to-square"></i> 批量編輯</button>
-                    <button class="btn btn-danger" onclick="batchDeleteProducts('preorder')"><i class="fa-solid fa-trash"></i> 批量刪除</button>
-                    <label><input class="ck" type="checkbox" id="preorder-select-all" onchange="toggleAllProductRows('preorder', this)"> 全選</label>
-                    <span id="preorder-picked-count"></span>
+                    <button class="btn btn-primary" type="button" onclick="openSeriesModal()"><svg class="isvg"><use href="#i-plus"></use></svg><span class="btn-label"> 新增系列</span></button>
+                    <button class="btn btn-secondary" type="button" onclick="openSeriesBatchModal()"><svg class="isvg"><use href="#i-layers"></use></svg><span class="btn-label"> 批量新增系列</span></button>
+                    <button class="btn btn-secondary" type="button" onclick="openPreorderCatalogSort()"><svg class="isvg"><use href="#i-sort"></use></svg><span class="btn-label"> 調整系列順序</span></button>
+                    <span class="toolbar-divider" aria-hidden="true"></span>
+                    <button class="btn btn-secondary" type="button" onclick="openPreorderLinkSettingsModal()"><svg class="isvg"><use href="#i-gear"></use></svg><span class="btn-label"> 連結文案</span></button>
+                    <button class="btn btn-secondary" type="button" onclick="openPreorderLinkGeneratorModal()"><svg class="isvg"><use href="#i-link"></use></svg><span class="btn-label"> 產生連結</span></button>
+                    <div class="product-default-image-control">
+                        <button class="btn btn-secondary" type="button" onclick="openProductDefaultImageModal()"><svg class="isvg"><use href="#i-image"></use></svg><span class="btn-label"> 預設圖</span></button>
+                        <div class="product-default-image-preview" id="preorder-product-default-preview"><svg class="isvg"><use href="#i-image"></use></svg></div>
+                    </div>
                 </div>
                 <div class="filter-row">
                     <input type="text" class="ctl w-grow" id="preorder-product-search" placeholder="搜尋商品名稱" aria-label="商品名稱" onkeydown="if(event.key==='Enter')applyProductSearch('preorder')">
-                    <div class="tag-select-menu" id="preorder-product-tag-filter"></div>
-                    <select class="ctl w-m" id="preorder-product-status-filter" aria-label="狀態">
+                    <button class="ibtn search-go" onclick="applyProductSearch('preorder')" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                    <button class="ibtn clear" onclick="clearProductSearch('preorder')" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                    <select class="ctl w-m" id="preorder-product-tag-filter-select" aria-label="IP／類別" onchange="applyProductSearch('preorder')"></select>
+                    <select class="ctl w-m" id="preorder-series-type-filter" aria-label="預購類型" onchange="renderPreorderSeriesList()">
+                        <option value="">全部類型</option>
+                        <option value="short_term">近期預購</option>
+                        <option value="long_term">長期預購</option>
+                    </select>
+                    <select class="ctl w-m" id="preorder-product-status-filter" aria-label="狀態" onchange="applyProductSearch('preorder')">
                         <option value="">全部狀態</option>
                         <option value="active">上架</option>
                         <option value="inactive">下架</option>
                     </select>
-                    <button class="ibtn search-go" onclick="applyProductSearch('preorder')" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
-                    <button class="ibtn clear" onclick="clearProductSearch('preorder')" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
-                    <div class="product-default-image-control">
-                        <button class="btn btn-secondary" type="button" onclick="openProductDefaultImageModal()"><svg class="isvg"><use href="#i-image"></use></svg> 預設圖</button>
-                        <div class="product-default-image-preview" id="preorder-product-default-preview"><i class="fa-regular fa-image"></i></div>
-                    </div>
                 </div>
                 <template id="preorder-series-product-table">
-                <div class="table-wrapper">
+                <div class="preorder-series-product-wrapper">
                     <table class="product-table mobile-card-table std">
                         <colgroup>
                             <col class="col-chev"><col class="col-check"><col class="col-thumb"><col class="col-name">
-                            <col class="grow"><col class="grow"><col class="grow"><col class="grow"><col class="grow"><col class="grow">
+                            <col class="grow"><col class="grow"><col class="grow"><col class="col-switch">
                             <col class="col-action">
                         </colgroup>
                         <thead>
@@ -4140,12 +4191,10 @@
                                 <th><input class="ck" type="checkbox" onchange="toggleAllProductRows('preorder', this)"></th>
                                 <th>商品圖</th>
                                 <th>名稱</th>
-                                <th>系列</th>
                                 <th>初始價格</th>
                                 <th>定價（台幣）</th>
                                 <th>限購</th>
-                                <th>下單狀態</th>
-                                <th>貨運狀態</th>
+                                <th>上架</th>
                                 <th>操作</th>
                             </tr>
                         </thead>
@@ -4153,37 +4202,20 @@
                     </table>
                 </div>
                 </template>
-            <div id="section-preorder-series">
-                <div class="page-header">
-                    <h2 class="page-title">預購系列管理</h2>
-                    <div class="toolbar">
-                        <button class="btn btn-secondary" type="button" onclick="openSeriesBatchModal()"><i class="fa-solid fa-layer-group"></i><span class="btn-label"> 批量新增系列</span></button>
-                        <button class="btn btn-primary" type="button" onclick="openSeriesModal()"><i class="fa-solid fa-plus"></i><span class="btn-label"> 新增系列</span></button>
-                        <button class="btn btn-secondary" type="button" onclick="openPreorderCatalogSort()"><svg class="isvg"><use href="#i-sort"></use></svg> 調整系列順序</button>
-                    </div>
-                </div>
-                <div class="filter-row">
-                    <select class="ctl w-m" id="preorder-series-type-filter" aria-label="預購類型" onchange="renderPreorderSeriesList()">
-                        <option value="">全部類型</option>
-                        <option value="short_term">近期預購</option>
-                        <option value="long_term">長期預購</option>
-                    </select>
-                </div>
                 <div class="table-wrapper">
-                    <table class="mobile-card-table std">
+                    <table class="mobile-card-table std" id="preorder-series-table">
                         <colgroup>
                             <col class="col-thumb"><col class="col-name">
-                            <col class="grow"><col class="grow"><col class="grow"><col class="grow"><col class="grow"><col class="grow"><col class="grow">
-                            <col class="col-action">
+                            <col class="grow"><col class="grow"><col class="grow"><col class="grow"><col class="grow">
+                            <col class="col-count"><col class="col-switch"><col class="col-action">
                         </colgroup>
                         <thead>
-                            <tr><th>主圖</th><th>名稱</th><th>類型</th><th>收單時間</th><th>日本出貨</th><th>下單狀態</th><th>貨運狀態</th><th>底下商品數</th><th>排序</th><th>操作</th></tr>
+                            <tr><th>主圖</th><th>名稱</th><th>類型</th><th>收單時間</th><th>日本出貨</th><th>下單狀態</th><th>貨運狀態</th><th>底下商品數</th><th>上架</th><th>操作</th></tr>
                         </thead>
                         <tbody id="preorder-series-tbody"></tbody>
                     </table>
                 </div>
-            </div>
-            <div id="preorder-catalog-sort-root"></div>
+                <div id="preorder-catalog-sort-root"></div>
             </div>
 
             <!-- Product Tag Management Section -->
@@ -4741,7 +4773,7 @@
                     </div>
                     <div class="mobile-dashboard-kpis">
                         <button type="button" onclick="openTab('stock-products', '現貨商品管理')"><span>現貨商品</span><strong id="mobile-dashboard-stock-count">0</strong></button>
-                        <button type="button" onclick="openTab('preorder-products', '預購商品管理')"><span>預購商品</span><strong id="mobile-dashboard-preorder-count">0</strong></button>
+                        <button type="button" onclick="openTab('preorder-products', '預購系列與商品管理')"><span>預購商品</span><strong id="mobile-dashboard-preorder-count">0</strong></button>
                         <button type="button" onclick="openTab('product-tags', '商品標籤管理')"><span>商品標籤</span><strong id="mobile-dashboard-tag-count">0</strong></button>
                     </div>
                 </div>
@@ -4753,7 +4785,7 @@
                 <div class="mobile-dashboard-section-title"><h3>快速處理</h3><button type="button" onclick="openMobileModuleSheet()">全部功能</button></div>
                 <div class="mobile-dashboard-actions">
                     <button type="button" onclick="openTab('stock-products', '現貨商品管理')"><span><i class="fa-solid fa-box"></i></span>現貨商品</button>
-                    <button type="button" onclick="openTab('preorder-products', '預購商品管理')"><span><i class="fa-solid fa-clock"></i></span>預購商品</button>
+                    <button type="button" onclick="openTab('preorder-products', '預購系列與商品管理')"><span><i class="fa-solid fa-clock"></i></span>預購商品</button>
                     <button type="button" onclick="openTab('storefront-orders', '訂單管理')"><span><i class="fa-solid fa-receipt"></i></span>訂單處理</button>
                     <button type="button" onclick="openTab('brand-management', '品牌管理')"><span><i class="fa-solid fa-palette"></i></span>品牌外觀</button>
                 </div>
@@ -5530,7 +5562,7 @@
                     </div>
                 </div>
                 <div class="product-default-modal-preview" id="product-default-image-modal-preview">
-                    <i class="fa-regular fa-image"></i>
+                    <svg class="isvg"><use href="#i-image"></use></svg>
                 </div>
                 <p style="font-size:0.82rem;color: var(--muted);line-height:1.6;">
                     這張圖會用在前端網站的現貨、預購與首頁商品卡。商品本身有本地圖片時，仍會優先顯示商品自己的圖片。
@@ -5987,7 +6019,7 @@
     <div class="modal-overlay" id="seriesModal">
         <div class="modal-content" style="max-width:480px;">
             <div class="modal-header">
-                <h3><i class="fa-solid fa-layer-group"></i> <span id="series-modal-title">新增系列</span></h3>
+                <h3><svg class="isvg"><use href="#i-layers"></use></svg> <span id="series-modal-title">新增系列</span></h3>
                 <button class="close-btn" type="button" onclick="closeSeriesModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
@@ -5998,8 +6030,8 @@
                         <input type="file" id="series-image-file" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleSeriesImageFile(this.files); this.value='';">
                         <div id="series-image-preview" class="series-image-box series-image-dropzone" ondragover="handleSeriesImageDragOver(event, this)" ondragleave="handleSeriesImageDragLeave(event, this)" ondrop="handleSeriesImageDrop(event, this)"></div>
                         <div class="series-image-actions">
-                            <button class="btn btn-secondary btn-sm" type="button" onclick="document.getElementById('series-image-file')?.click()"><i class="fa-solid fa-cloud-arrow-up"></i> 上傳圖片</button>
-                            <button class="btn btn-sm btn-danger" type="button" id="series-image-remove" onclick="removeSeriesImage()" style="display:none;"><i class="fa-solid fa-trash"></i> 移除圖片</button>
+                            <button class="btn btn-secondary btn-sm" type="button" onclick="document.getElementById('series-image-file')?.click()"><svg class="isvg"><use href="#i-upload"></use></svg> 上傳圖片</button>
+                            <button class="btn btn-sm btn-danger" type="button" id="series-image-remove" onclick="removeSeriesImage()" style="display:none;"><svg class="isvg"><use href="#i-trash"></use></svg> 移除圖片</button>
                         </div>
                         <p style="margin:0.3rem 0 0;font-size:0.68rem;color:var(--muted);">可直接把圖片拖到上面方框</p>
                     </div>
@@ -6062,14 +6094,14 @@
     <div class="modal-overlay" id="seriesBatchModal">
         <div class="modal-content large">
             <div class="modal-header">
-                <h3><i class="fa-solid fa-layer-group"></i> 批量新增系列</h3>
+                <h3><svg class="isvg"><use href="#i-layers"></use></svg> 批量新增系列</h3>
                 <button class="close-btn" type="button" onclick="closeSeriesBatchModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
                 <p class="hint" style="margin:0 0 0.6rem;">新系列預設關閉上架，建立後請到系列列表逐一打開上架開關，客人才看得到。</p>
                 <input type="file" id="series-batch-dropzone-file" accept="image/jpeg,image/png,image/webp" multiple style="display:none;" onchange="handleSeriesBatchMultiFiles(this.files); this.value='';">
                 <div class="series-batch-dropzone" id="series-batch-dropzone" onclick="document.getElementById('series-batch-dropzone-file')?.click()" ondragover="handleSeriesBatchDropzoneDragOver(event)" ondragleave="handleSeriesBatchDropzoneDragLeave(event)" ondrop="handleSeriesBatchDropzoneDrop(event)">
-                    <i class="fa-solid fa-images"></i> 把圖片拖到這裡，一張圖片會建立一個系列（也可以點這裡選檔，一次最多 30 張）
+                    <svg class="isvg"><use href="#i-image"></use></svg> 把圖片拖到這裡，一張圖片會建立一個系列（也可以點這裡選檔，一次最多 30 張）
                 </div>
                 <div class="series-batch-apply-all">
                     <div class="field">
@@ -6112,7 +6144,7 @@
                 </div>
                 <div id="series-batch-container"></div>
                 <button class="btn btn-secondary" style="align-self: flex-start; margin-top: 0.5rem;" type="button" onclick="addSeriesBatchRow()">
-                    <i class="fa-solid fa-plus"></i> 增加行數
+                    <svg class="isvg"><use href="#i-plus"></use></svg> 增加行數
                 </button>
             </div>
             <div class="modal-footer">
@@ -6128,7 +6160,7 @@
     <div class="modal-overlay" id="preorderLinkSettingsModal">
         <div class="modal-content" style="max-width:560px;">
             <div class="modal-header">
-                <h3><i class="fa-solid fa-gear"></i> 預購連結文案設定</h3>
+                <h3><svg class="isvg"><use href="#i-gear"></use></svg> 預購連結文案設定</h3>
                 <button class="close-btn" type="button" onclick="closePreorderLinkSettingsModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
@@ -6152,11 +6184,11 @@
     <div class="modal-overlay" id="preorderLinkGeneratorModal">
         <div class="modal-content" style="max-width:560px;">
             <div class="modal-header">
-                <h3><i class="fa-solid fa-link"></i> 產生預購連結</h3>
+                <h3><svg class="isvg"><use href="#i-link"></use></svg> 產生預購連結</h3>
                 <button class="close-btn" type="button" onclick="closePreorderLinkGeneratorModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
-                <p style="margin:0 0 0.75rem;color:var(--text-muted);font-size:0.76rem;font-weight:500;">選一個預購系列，產生完整的 LINE 連結——客人點了連結會直接開啟跟官方帳號的對話，預先帶好這個系列的識別文字（系列名稱），只要補上暱稱送出就會自動完成綁定並看到這個系列的預購清單。系列請先到「預購系列管理」頁面建立。</p>
+                <p style="margin:0 0 0.75rem;color:var(--text-muted);font-size:0.76rem;font-weight:500;">選一個預購系列，產生完整的 LINE 連結——客人點了連結會直接開啟跟官方帳號的對話，預先帶好這個系列的識別文字（系列名稱），只要補上暱稱送出就會自動完成綁定並看到這個系列的預購清單。系列請先到「預購系列與商品管理」頁面建立。</p>
                 <div class="form-group">
                     <label>對應系列</label>
                     <select id="preorder-link-generator-series"></select>
@@ -6165,7 +6197,7 @@
                     <label>產生的連結</label>
                     <div style="display:flex;gap:0.5rem;">
                         <input type="text" id="preorder-link-generator-result" readonly style="flex:1;">
-                        <button class="btn btn-secondary" type="button" onclick="copyPreorderLinkGeneratorResult()"><i class="fa-solid fa-copy"></i> 複製</button>
+                        <button class="btn btn-secondary" type="button" onclick="copyPreorderLinkGeneratorResult()"><svg class="isvg"><use href="#i-copy"></use></svg> 複製</button>
                     </div>
                 </div>
             </div>
@@ -8715,8 +8747,28 @@
             return normalizeProductTags(productTags).find(tag => String(tag.id) === String(tagId)) || { name: '未分類', type: 'category', enabled: true, color: '#94a3b8' };
         }
 
+        // Part B：預購頁的 IP／類別篩選從自訂的勾選面板（.tag-select-menu）
+        // 換成標準 .ctl + <select>（AGENTS.md 規則13：不要另外做一套跟既有
+        // 元件不一樣的下拉），代價是只能單選一個 IP／類別，不像現貨頁還
+        // 保留多選勾選面板——現貨頁完全沒動，繼續用 renderTagFilterMenu。
         function renderProductTagOptions() {
-            ['stock', 'preorder'].forEach(type => renderTagFilterMenu(type));
+            renderTagFilterMenu('stock');
+            renderPreorderTagFilterSelect();
+        }
+
+        function renderPreorderTagFilterSelect() {
+            const select = document.getElementById('preorder-product-tag-filter-select');
+            if (!select) return;
+            const selected = appliedProductFilters.preorder?.tagIds || [];
+            const visibleTags = normalizeProductTags(productTags).filter(tag => tag.enabled !== false || selected.includes(String(tag.id)));
+            const optionsHtml = ['ip', 'category'].map(tagType => {
+                const title = tagType === 'ip' ? 'IP' : '商品類別';
+                const tags = visibleTags.filter(tag => tag.type === tagType);
+                if (!tags.length) return '';
+                return `<optgroup label="${title}">${tags.map(tag => `<option value="${tag.id}">${escapeHtml(tag.name)}${tag.enabled === false ? '（已停用）' : ''}</option>`).join('')}</optgroup>`;
+            }).join('');
+            select.innerHTML = `<option value="">全部 IP／類別</option>${optionsHtml}`;
+            select.value = selected[0] || '';
         }
 
         function renderTagFilterMenu(type) {
@@ -8761,7 +8813,7 @@
 
         function productImageCell(image, name, { preview = true } = {}) {
             const safeImage = normalizeStoredProductImageUrl(image);
-            if (!safeImage) return '<div class="product-thumb-cell-empty"><i class="fa-regular fa-image"></i></div>';
+            if (!safeImage) return '<div class="product-thumb-cell-empty"><svg class="isvg"><use href="#i-image"></use></svg></div>';
             const interaction = preview ? `onclick="openImagePreview(${quoteJs(safeImage)}, ${quoteJs(name)})"` : 'loading="lazy" decoding="async"';
             return `<img src="${escapeHtml(safeImage)}" alt="${escapeHtml(name)}" class="product-thumb-cell" ${interaction}>`;
         }
@@ -8978,6 +9030,10 @@
         }
 
         function selectedFilterValues(selectId) {
+            if (selectId === 'preorder-product-tag-filter') {
+                const select = document.getElementById('preorder-product-tag-filter-select');
+                return select && select.value ? [select.value] : [];
+            }
             const type = selectId.startsWith('preorder') ? 'preorder' : 'stock';
             return Array.from(document.querySelectorAll(`.${type}-tag-filter-check:checked`)).map(input => String(input.value));
         }
@@ -9018,8 +9074,15 @@
         function clearProductSearch(type) {
             const searchEl = document.getElementById(`${type}-product-search`);
             if (searchEl) searchEl.value = '';
-            document.querySelectorAll(`.${type}-tag-filter-check`).forEach((checkbox) => { checkbox.checked = false; });
-            updateTagFilterLabel(type);
+            if (type === 'preorder') {
+                const tagSelect = document.getElementById('preorder-product-tag-filter-select');
+                if (tagSelect) tagSelect.value = '';
+                const typeFilterEl = document.getElementById('preorder-series-type-filter');
+                if (typeFilterEl) typeFilterEl.value = '';
+            } else {
+                document.querySelectorAll(`.${type}-tag-filter-check`).forEach((checkbox) => { checkbox.checked = false; });
+                updateTagFilterLabel(type);
+            }
             const statusEl = document.getElementById(`${type}-product-status-filter`);
             if (statusEl) statusEl.value = '';
             applyProductSearch(type);
@@ -9492,37 +9555,28 @@
             </tr>`;
         }
 
-        // 預購商品列表主列：這輪「後台統一元件改版」把欄位改成商品圖/名稱/
-        // 系列/初始價格(日圓)/定價(台幣)/限購/下單狀態/貨運狀態/操作——
-        // IP/類別標籤跟說明不是拿掉，只是不再放主列（還是可以在編輯表單
-        // 裡改），上/下架改放進操作格裡的 pill（不獨立佔一欄，這份新規格
-        // 的主列欄位清單沒有列「狀態」這一欄）。下單/貨運狀態是系列層級的
-        // 唯讀顯示（真正可以點擊切換的地方在「預購系列管理」列表，這裡只
-        // 是跟著系列秀出目前狀態，避免兩個地方各自可以改、彼此不同步）。
+        // 預購商品子表格主列（Part B：這張子表格現在是展開某個系列才看得到
+        // 的表，系列欄、下單狀態、貨運狀態都已經秀在上面的系列列、不用在
+        // 商品這層重複一次，拿掉這三欄讓名稱/價格欄有空間；上/下架這次
+        // 改成獨立一欄的 .sw 開關，不是塞在操作格裡的按鈕）。
         function preorderProductDisplayRow(product) {
             const status = productStatusSelectHtml('preorder', product, 'display');
             const priceText = productPriceRange(product);
             const productId = quoteJs(product.id);
             const series = preorderSeriesList.find(item => String(item.id) === String(product.seriesId));
             const seriesName = series ? escapeHtml(series.name) : '<span style="color:var(--bad-fg);">未選系列</span>';
-            const orderStatus = series?.orderStatus || 'not_ordered';
-            const shippingStatus = series?.shippingStatus || 'not_shipped';
-            const orderPill = `<span class="pill ${SERIES_ORDER_STATUS_PILL[orderStatus] || 'gray'}">${escapeHtml(SERIES_ORDER_STATUS_LABELS[orderStatus] || orderStatus)}</span>`;
-            const shippingPill = `<span class="pill ${SERIES_SHIPPING_STATUS_PILL[shippingStatus] || 'gray'}">${escapeHtml(SERIES_SHIPPING_STATUS_LABELS[shippingStatus] || shippingStatus)}</span>`;
             const initialPriceText = product.originalPriceJpy ? `¥${Number(product.originalPriceJpy).toLocaleString()}` : '未填';
             const limitText = product.preorderLimitQuantity ? `${Number(product.preorderLimitQuantity).toLocaleString()} 件` : '不限';
-            const actionsHtml = `<div class="product-row-actions">${status}<button class="ibtn edit" title="編輯" aria-label="編輯" onclick="editProductRow('preorder', ${productId})"><svg class="isvg"><use href="#i-edit"></use></svg></button><button class="ibtn trash" title="刪除" aria-label="刪除" onclick="deleteProduct('preorder', ${productId})"><svg class="isvg"><use href="#i-trash"></use></svg></button></div>`;
+            const actionsHtml = `<div class="product-row-actions"><button class="ibtn edit" title="編輯" aria-label="編輯" onclick="editProductRow('preorder', ${productId})"><svg class="isvg"><use href="#i-edit"></use></svg></button><button class="ibtn trash" title="刪除" aria-label="刪除" onclick="deleteProduct('preorder', ${productId})"><svg class="isvg"><use href="#i-trash"></use></svg></button></div>`;
             return `<tr class="mobile-card-row">
                 <td data-mc="chevron" style="text-align:center;cursor:pointer;" onclick="toggleProductVariantRow('preorder', ${productId}, this)"><svg class="isvg chev-toggle"><use href="#i-chev"></use></svg></td>
                 <td data-mc="lead1" style="text-align:center;"><input type="checkbox" class="ck preorder-product-check" value="${escapeHtml(product.id)}" ${pickedPreorderProducts.has(String(product.id)) ? 'checked' : ''} onchange="pickPreorderProduct(this)"></td>
                 <td data-mc="lead2">${productImageCell(productMainImage(product), product.name)}</td>
                 <td data-mc="line1" title="${escapeHtml(product.name)}"><strong>${escapeHtml(product.name)}</strong><div class="product-line1-desc" style="color:var(--text-muted);font-size:0.78rem;margin-top:0.25rem;">${escapeHtml(product.description || '')}</div></td>
-                <td data-mc="detail" data-mc-label="系列：">${seriesName}</td>
                 <td data-mc="detail" data-mc-label="初始價格：">${initialPriceText}</td>
                 <td data-mc="detail" data-mc-label="定價（台幣）：">${priceText}</td>
                 <td data-mc="detail" data-mc-label="限購：">${limitText}</td>
-                <td data-mc="detail" data-mc-label="下單狀態：">${orderPill}</td>
-                <td data-mc="detail" data-mc-label="貨運狀態：">${shippingPill}</td>
+                <td data-mc="status">${status}</td>
                 <td data-mc="detail">${actionsHtml}</td>
                 <td data-mc="line2" class="mobile-only-cell">${seriesName}・${limitText}・${priceText}</td>
             </tr>`;
@@ -9752,8 +9806,30 @@
 
         async function deleteStockProduct(id) { await deleteProduct('stock', id); }
         async function deletePreorderProduct(id) { await deleteProduct('preorder', id); }
+        // Part B：批次操作（上架/下架/編輯/刪除）從頁面層級搬進每個系列
+        // 自己的展開區，一次只能動到「這個系列」勾選的商品，不會跨系列
+        // 誤觸。pickedPreorderProducts 這個 Set 本身還是全域的（展開多個
+        // 系列各自勾選互不影響），真正負責「這次只處理這個系列」的是
+        // preorderBatchScopeSeriesId 這個模組層級變數，由
+        // runPreorderSeriesBatch() 在呼叫 batchSetProductActive/
+        // batchEditProducts/batchDeleteProducts 前後設定/清掉——這幾支都是
+        // async function，裡面呼叫 selectedProductIds() 一定發生在第一個
+        // await 之前（JS async function 語意：同步段落會一次跑完才真正
+        // 讓出執行權），所以呼叫完就能馬上清掉這個變數，不用等它 resolve。
+        // 'stock' 那條分支完全沒變，繼續讀即時 DOM 勾選，跟這個變數無關。
+        let preorderBatchScopeSeriesId;
+        function runPreorderSeriesBatch(seriesId, action) {
+            preorderBatchScopeSeriesId = seriesId;
+            action();
+            preorderBatchScopeSeriesId = undefined;
+        }
         function selectedProductIds(type) {
-            if (type === 'preorder') return preorderProducts.filter(product => pickedPreorderProducts.has(String(product.id))).map(product => String(product.id));
+            if (type === 'preorder') {
+                const ids = preorderProducts.filter(product => pickedPreorderProducts.has(String(product.id))).map(product => String(product.id));
+                if (preorderBatchScopeSeriesId === undefined) return ids;
+                const scopedIds = new Set((preorderCatalogGroups().get(preorderBatchScopeSeriesId) || []).map(product => String(product.id)));
+                return ids.filter(id => scopedIds.has(id));
+            }
             return Array.from(document.querySelectorAll(`.${type}-product-check:checked`)).map(input => input.value);
         }
         function toggleAllProductRows(type, checkbox) {
@@ -10270,7 +10346,7 @@
         function openPreorderLinkGeneratorModal() {
             document.getElementById('preorderLinkGeneratorModal')?.classList.add('active');
             const select = document.getElementById('preorder-link-generator-series');
-            if (select) select.innerHTML = preorderLinkGeneratorSeriesOptionsHtml() || '<option value="">尚無可選系列，請先到「預購系列管理」新增</option>';
+            if (select) select.innerHTML = preorderLinkGeneratorSeriesOptionsHtml() || '<option value="">尚無可選系列，請先到「預購系列與商品管理」新增</option>';
             const resultRow = document.getElementById('preorder-link-generator-result-row');
             if (resultRow) resultRow.style.display = 'none';
         }
@@ -10356,24 +10432,22 @@
             return preorderProducts.filter(product => matchesProductSearch(product, 'preorder') && (!type || allowed.has(String(product.seriesId))));
         }
 
+        // Part B：已選計數跟批次按鈕的 disabled 狀態這次都改成「每個系列
+        // 自己展開區裡的那一份」，不再有一個全頁共用的計數/全選——每個
+        // [data-preorder-series-group] 列自己讀自己底下那張子表格勾了
+        // 幾個，彼此不互相影響。
         function syncPreorderPickedCount() {
-            const count = document.getElementById('preorder-picked-count');
-            const picked = selectedProductIds('preorder').length;
-            if (count) count.textContent = picked ? `已選 ${picked} 件` : '';
-            const all = document.getElementById('preorder-select-all');
-            const eligible = filteredPreorderCatalogProducts();
-            const eligibleCount = eligible.filter(product => pickedPreorderProducts.has(String(product.id))).length;
-            if (all) {
-                all.checked = eligible.length > 0 && eligibleCount === eligible.length;
-                all.indeterminate = eligibleCount > 0 && eligibleCount < eligible.length;
-            }
             document.querySelectorAll('[data-preorder-series-group]').forEach(row => {
                 const header = row.querySelector('thead input.ck');
-                if (!header) return;
                 const items = [...row.querySelectorAll('.preorder-product-check')];
                 const checked = items.filter(input => input.checked).length;
-                header.checked = items.length > 0 && checked === items.length;
-                header.indeterminate = checked > 0 && checked < items.length;
+                if (header) {
+                    header.checked = items.length > 0 && checked === items.length;
+                    header.indeterminate = checked > 0 && checked < items.length;
+                }
+                const countEl = row.querySelector('.preorder-series-picked-count');
+                if (countEl) countEl.textContent = checked ? `已選 ${checked} 件` : '';
+                row.querySelectorAll('.preorder-series-batch-btn').forEach(btn => { btn.disabled = checked === 0; });
             });
         }
 
@@ -10407,7 +10481,7 @@
             const editing = editingProductRows.preorder;
             body.innerHTML = sorted.length ? sorted.map(product =>
                 `${sameId(editing, product.id) ? productEditRow(product, 'preorder') : productDisplayRow(product, 'preorder')}${productVariantSubRow(product, 'preorder')}`
-            ).join('') : '<tr><td colspan="11" class="empty-state">此系列沒有符合條件的商品</td></tr>';
+            ).join('') : '<tr><td colspan="9" class="empty-state">此系列沒有符合條件的商品</td></tr>';
             slot.appendChild(table);
             const generatedEditor = editing && slot.querySelector('.product-edit-row');
             if (generatedEditor) {
@@ -10430,10 +10504,33 @@
             syncPreorderPickedCount();
         }
 
-        function preorderSeriesProductsRow(id, open) {
+        // Part B：批次上架/下架/編輯/刪除這組按鈕從頁面層級的工具列搬進
+        // 每個系列自己的展開區（每個系列各自一份，勾選不跨系列），右邊
+        // 固定放「調整商品順序」（只有真正的系列才有，未分類商品沒有
+        // 排序欄位可調）跟「新增商品」（未分類商品這排呼叫時不帶
+        // seriesId，開啟的批量新增視窗讓使用者自己選系列）。系列已下架
+        // 時額外顯示一個警示 pill，提醒這裡勾的商品即使上架客人也看不到
+        // （因為整個系列被關掉了）。
+        function preorderSeriesProductsRow(id, open, series = null) {
             const key = escapeHtml(id);
-            const toolbar = id ? `<div class="preorder-series-product-toolbar"><button type="button" class="btn btn-secondary"
-                onclick="openPreorderCatalogSort(${escapeHtml(quoteJs(id))})"><svg class="isvg"><use href="#i-sort"></use></svg> 調整商品順序</button></div>` : '';
+            const keyJs = escapeHtml(quoteJs(id));
+            const isSeries = Boolean(id);
+            const warnChip = isSeries && series && series.isActive === false
+                ? '<span class="pill warn">系列下架中，客人看不到這些商品</span>' : '';
+            const toolbar = `<div class="preorder-series-product-toolbar">
+                <span class="preorder-series-picked-count"></span>
+                <div class="preorder-series-batch-group">
+                    <button type="button" class="btn btn-secondary btn-sm preorder-series-batch-btn" disabled onclick="runPreorderSeriesBatch(${keyJs}, () => batchSetProductActive('preorder', true))">批量上架</button>
+                    <button type="button" class="btn btn-secondary btn-sm preorder-series-batch-btn" disabled onclick="runPreorderSeriesBatch(${keyJs}, () => batchSetProductActive('preorder', false))">批量下架</button>
+                    <button type="button" class="btn btn-secondary btn-sm preorder-series-batch-btn" disabled onclick="runPreorderSeriesBatch(${keyJs}, () => batchEditProducts('preorder'))"><svg class="isvg"><use href="#i-edit"></use></svg> 批量編輯</button>
+                    <button type="button" class="btn btn-danger btn-sm preorder-series-batch-btn" disabled onclick="runPreorderSeriesBatch(${keyJs}, () => batchDeleteProducts('preorder'))"><svg class="isvg"><use href="#i-trash"></use></svg> 批量刪除</button>
+                </div>
+                ${warnChip}
+                <div class="preorder-series-product-toolbar-right">
+                    ${isSeries ? `<button type="button" class="btn btn-secondary" onclick="openPreorderCatalogSort(${keyJs})"><svg class="isvg"><use href="#i-sort"></use></svg> 調整商品順序</button>` : ''}
+                    <button type="button" class="btn btn-secondary" onclick="openPreorderBatchModal(${isSeries ? keyJs : "''"})"><svg class="isvg"><use href="#i-plus"></use></svg> 新增商品</button>
+                </div>
+            </div>`;
             return `<tr class="preorder-series-products" id="preorder-series-products-${key}" data-preorder-series-group="${key}"${open ? '' : ' hidden'}>
                 <td colspan="10">${toolbar}<div class="preorder-series-product-slot"></div></td></tr>`;
         }
@@ -10442,6 +10539,38 @@
             return `<button type="button" class="ibtn expand${open ? ' open' : ''}" aria-expanded="${open}"
                 aria-controls="preorder-series-products-${escapeHtml(id)}" title="展開或收合系列商品" aria-label="展開或收合系列商品"
                 onclick="togglePreorderSeriesProducts(this, ${escapeHtml(quoteJs(id))})"><svg class="isvg"><use href="#i-chev"></use></svg></button>`;
+        }
+
+        // Part A 已經有 is_active 欄位跟後端 API，這裡只是後台畫面上的
+        // 開關——跟 productStatusSelectHtml() 那顆商品層級的開關是同一個
+        // .sw 元件，含意不同（這顆關掉時，底下商品即使自己是上架狀態，
+        // 客人也看不到整個系列），所以用獨立的 toast 文案，不跟商品那顆
+        // 共用 updateSeriesStatusField() 預設的「狀態已更新」文字。
+        function seriesActiveSwitchHtml(series) {
+            const active = series.isActive !== false;
+            const seriesId = quoteJs(series.id);
+            return `<button type="button" class="sw ${active ? 'on' : ''}" title="${active ? '已上架，點擊下架' : '已下架，點擊上架'}" aria-label="${active ? '已上架' : '已下架'}" onclick="event.preventDefault(); event.stopPropagation(); toggleSeriesActive(${seriesId}, ${!active})"></button>`;
+        }
+
+        async function toggleSeriesActive(seriesId, nextActive) {
+            try {
+                showLoading();
+                const response = await fetch('/api/backend/preorder-series/status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: seriesId, isActive: nextActive })
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '狀態更新失敗。');
+                const target = preorderSeriesList.find(item => String(item.id) === String(seriesId));
+                if (target) target.isActive = nextActive;
+                renderPreorderSeriesList();
+                showToast(nextActive ? '已上架，客人看得到（商品也要是上架）' : '已下架，客人看不到整個系列', 'success');
+            } catch (error) {
+                showToast(error.message || '狀態更新失敗', 'error');
+            } finally {
+                hideLoading();
+            }
         }
 
         function renderPreorderSeriesList() {
@@ -10453,7 +10582,8 @@
             const list = preorderSeriesList.filter(series =>
                 (!typeFilter || (series.preorderType || 'short_term') === typeFilter) &&
                 (!filterProducts || (groups.get(String(series.id)) || []).some(product => matchesProductSearch(product, 'preorder'))));
-            const orphans = !typeFilter && (groups.get('') || []).some(product => matchesProductSearch(product, 'preorder'));
+            const orphanProducts = !typeFilter ? (groups.get('') || []).filter(product => matchesProductSearch(product, 'preorder')) : [];
+            const orphans = orphanProducts.length > 0;
             const editing = editingProductRows.preorder;
             const existingEditor = editing ? document.getElementById(`preorder-edit-name-${editing}`)?.closest('tr') : null;
             if (!list.length && !orphans) {
@@ -10475,8 +10605,9 @@
                 const shippingStatus = series.shippingStatus || 'not_shipped';
                 const orderPill = `<button type="button" class="pill clickable ${SERIES_ORDER_STATUS_PILL[orderStatus] || 'gray'}" onclick="openSeriesOrderStatusMenu('${series.id}', this)">${escapeHtml(SERIES_ORDER_STATUS_LABELS[orderStatus] || orderStatus)}</button>`;
                 const shippingPill = `<button type="button" class="pill clickable ${SERIES_SHIPPING_STATUS_PILL[shippingStatus] || 'gray'}" onclick="openSeriesShippingStatusMenu('${series.id}', this)">${escapeHtml(SERIES_SHIPPING_STATUS_LABELS[shippingStatus] || shippingStatus)}</button>`;
+                const active = series.isActive !== false;
                 return `
-                <tr class="mobile-card-row">
+                <tr class="mobile-card-row${active ? '' : ' series-off'}">
                     <td data-mc="lead2" class="preorder-series-cover-cell"><div class="preorder-series-cover">${preorderSeriesExpandButton(id, open)}${productImageCell(series.coverImageUrl, series.name)}</div></td>
                     <td data-mc="line1" title="${escapeHtml(series.name)}"><strong>${escapeHtml(series.name)}</strong></td>
                     <td data-mc="detail" data-mc-label="類型：">${escapeHtml(typeLabel)}</td>
@@ -10485,20 +10616,21 @@
                     <td data-mc="detail" data-mc-label="下單狀態：">${orderPill}</td>
                     <td data-mc="detail" data-mc-label="貨運狀態：">${shippingPill}</td>
                     <td data-mc="detail" data-mc-label="底下商品數：">${Number(series.productCount || 0)}</td>
-                    <td data-mc="detail" data-mc-label="排序：">${Number(series.sortOrder || 0)}</td>
+                    <td data-mc="status">${seriesActiveSwitchHtml(series)}</td>
                     <td data-mc="detail" data-mc-label="">
                         <div class="product-row-actions">
+                            <button class="ibtn add" title="新增商品到這個系列" aria-label="新增商品到這個系列" onclick="openPreorderBatchModal('${series.id}')"><svg class="isvg"><use href="#i-plus"></use></svg></button>
                             <button class="ibtn edit" title="編輯" aria-label="編輯" onclick="openSeriesModal('${series.id}')"><svg class="isvg"><use href="#i-edit"></use></svg></button>
                             <button class="ibtn trash" title="刪除" aria-label="刪除" onclick="deleteSeries('${series.id}')"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                         </div>
                     </td>
                     <td data-mc="line2" class="mc-new">${escapeHtml(typeLabel)}・底下商品 ${Number(series.productCount || 0)} 項</td>
                     <td data-mc="chevron" class="mc-new"><button type="button" class="mc-chev-btn" onclick="toggleMobileCardRow(this)" aria-label="展開"></button></td>
-                </tr>${preorderSeriesProductsRow(id, open)}
+                </tr>${preorderSeriesProductsRow(id, open, series)}
             `;
             }).join('') + (orphans ? `<tr><td colspan="10"><div class="preorder-series-expand-label">
-                ${preorderSeriesExpandButton('', expandedPreorderSeries.has(''))}<strong>未歸類商品</strong>
-                </div></td></tr>${preorderSeriesProductsRow('', expandedPreorderSeries.has(''))}` : '');
+                ${preorderSeriesExpandButton('', expandedPreorderSeries.has(''))}<strong>未分類商品（${orphanProducts.length}）</strong>
+                </div></td></tr>${preorderSeriesProductsRow('', expandedPreorderSeries.has(''), null)}` : '');
             tbody.querySelectorAll('[data-preorder-series-group]:not([hidden])').forEach(row =>
                 fillPreorderSeriesProducts(row, groups.get(row.dataset.preorderSeriesGroup) || [], existingEditor));
             syncPreorderPickedCount();
@@ -10694,9 +10826,7 @@
                 image.alt = '系列主圖預覽';
                 preview.appendChild(image);
             } else {
-                const icon = document.createElement('i');
-                icon.className = 'fa-regular fa-image';
-                preview.appendChild(icon);
+                preview.innerHTML = '<svg class="isvg"><use href="#i-image"></use></svg>';
             }
             if (removeButton) removeButton.style.display = seriesImageEditState.currentUrl ? 'inline-flex' : 'none';
         }
@@ -10771,7 +10901,7 @@
             if (!tags.length) return '<span style="font-size:0.75rem;color:var(--muted);">尚無可選的 IP 標籤，請先到商品標籤管理新增</span>';
             return tags.map(tag => {
                 const isSelected = selected.includes(String(tag.id));
-                return `<label class="series-ip-chip${isSelected ? ' selected' : ''}"><input type="checkbox" class="series-ip-tag" ${rowId ? `data-row-id="${escapeHtml(rowId)}"` : ''} value="${tag.id}" ${isSelected ? 'checked' : ''} onchange="this.closest('label').classList.toggle('selected', this.checked)"><i class="fa-solid fa-check"></i>${escapeHtml(tag.name)}${tag.enabled === false ? '（已停用）' : ''}</label>`;
+                return `<label class="series-ip-chip${isSelected ? ' selected' : ''}"><input type="checkbox" class="series-ip-tag" ${rowId ? `data-row-id="${escapeHtml(rowId)}"` : ''} value="${tag.id}" ${isSelected ? 'checked' : ''} onchange="this.closest('label').classList.toggle('selected', this.checked)"><svg class="isvg"><use href="#i-check"></use></svg>${escapeHtml(tag.name)}${tag.enabled === false ? '（已停用）' : ''}</label>`;
             }).join('');
         }
 
@@ -11399,7 +11529,7 @@
             row.dataset.rowId = rowId;
             row.innerHTML = `
                 <input type="file" id="sb-image-file-${rowId}" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleSeriesBatchRowImageFile('${rowId}', this.files); this.value='';">
-                <div class="series-batch-thumb" id="sb-thumb-${rowId}" onclick="document.getElementById('sb-image-file-${rowId}')?.click()" ondragover="handleSeriesImageDragOver(event, this)" ondragleave="handleSeriesImageDragLeave(event, this)" ondrop="handleSeriesBatchRowThumbDrop(event, '${rowId}', this)" title="點擊或拖曳上傳主圖"><i class="fa-regular fa-image"></i></div>
+                <div class="series-batch-thumb" id="sb-thumb-${rowId}" onclick="document.getElementById('sb-image-file-${rowId}')?.click()" ondragover="handleSeriesImageDragOver(event, this)" ondragleave="handleSeriesImageDragLeave(event, this)" ondrop="handleSeriesBatchRowThumbDrop(event, '${rowId}', this)" title="點擊或拖曳上傳主圖"><svg class="isvg"><use href="#i-image"></use></svg></div>
                 <input type="text" class="ctl sb-name" placeholder="系列名稱" value="${escapeHtml(prefill?.name || '')}">
                 <div class="series-ip-chip-row">${seriesIpTagCheckboxesHtml([], rowId)}</div>
                 <input type="number" class="ctl sb-sort series-batch-sort" placeholder="排序" value="${sortOrder}">
@@ -11508,13 +11638,13 @@
             if (!thumb) return;
             const state = seriesBatchImageState[rowId];
             if (state?.uploading) {
-                thumb.innerHTML = '<div class="sb-thumb-status"><i class="fa-solid fa-spinner fa-spin"></i></div>';
+                thumb.innerHTML = '<div class="sb-thumb-status"><svg class="isvg isvg-spin"><use href="#i-refresh"></use></svg></div>';
             } else if (state?.error) {
-                thumb.innerHTML = `<div class="sb-thumb-status error" onclick="event.stopPropagation(); retrySeriesBatchRowUpload('${rowId}')" title="${escapeHtml(state.error)}，點擊重試"><i class="fa-solid fa-triangle-exclamation"></i> 重試</div>`;
+                thumb.innerHTML = `<div class="sb-thumb-status error" onclick="event.stopPropagation(); retrySeriesBatchRowUpload('${rowId}')" title="${escapeHtml(state.error)}，點擊重試"><svg class="isvg"><use href="#i-warn"></use></svg> 重試</div>`;
             } else if (state?.currentUrl) {
                 thumb.innerHTML = `<img src="${state.currentUrl}" alt="">`;
             } else {
-                thumb.innerHTML = '<i class="fa-regular fa-image"></i>';
+                thumb.innerHTML = '<svg class="isvg"><use href="#i-image"></use></svg>';
             }
         }
 
@@ -11730,11 +11860,19 @@
         let preorderBatchImageState = {};
         let preorderBatchBlockSeq = 0;
 
-        function openPreorderBatchModal() {
+        // seriesId 有帶值時（從系列列表的「新增商品到這個系列」或展開區的
+        // 「新增商品」按鈕點進來），第一個系列區塊直接預選這個系列，不用
+        // 使用者自己再選一次；未歸類商品那排的「新增商品」沒有系列可帶，
+        // 維持原本「請先選擇系列」的空白狀態。
+        function openPreorderBatchModal(seriesId = '') {
             document.getElementById('pb-blocks').innerHTML = '';
             preorderBatchImageState = {};
             preorderBatchBlockSeq = 0;
-            addPreorderBatchBlock();
+            const blockId = addPreorderBatchBlock();
+            if (seriesId) {
+                const select = document.querySelector(`.pb-block[data-block-id="${blockId}"] .pb-series-select`);
+                if (select) { select.value = String(seriesId); updatePreorderBatchSeriesInfo(blockId); }
+            }
             document.getElementById('preorderBatchModal').classList.add('active');
         }
 
@@ -11903,7 +12041,7 @@
             return `
                 <tr class="pb-row" data-row-id="${rowId}">
                     <td>
-                        <div class="pb-thumb-empty" id="pb-thumb-${rowId}" onclick="document.getElementById('pb-row-file-${rowId}')?.click()"><i class="fa-regular fa-image"></i></div>
+                        <div class="pb-thumb-empty" id="pb-thumb-${rowId}" onclick="document.getElementById('pb-row-file-${rowId}')?.click()"><svg class="isvg"><use href="#i-image"></use></svg></div>
                         <input type="file" id="pb-row-file-${rowId}" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handlePreorderBatchRowFile('${rowId}', this.files); this.value='';">
                         <div id="pb-thumb-error-${rowId}" style="display:none;color:var(--bad-fg);font-size:10px;font-weight:700;margin-top:0.2rem;max-width:56px;white-space:normal;word-break:break-word;"></div>
                     </td>
@@ -11967,14 +12105,14 @@
             // 純轉圈圈。
             if (state?.uploading) {
                 thumb.innerHTML = state.previewUrl
-                    ? `<div style="position:relative;width:100%;height:100%;"><img src="${state.previewUrl}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px;"><span style="position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:var(--surface-color);display:grid;place-items:center;box-shadow:0 0 0 1px var(--border-color);"><i class="fa-solid fa-spinner fa-spin" style="font-size:9px;"></i></span></div>`
-                    : '<i class="fa-solid fa-spinner fa-spin"></i>';
+                    ? `<div style="position:relative;width:100%;height:100%;"><img src="${state.previewUrl}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px;"><span style="position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:var(--surface-color);display:grid;place-items:center;box-shadow:0 0 0 1px var(--border-color);"><svg class="isvg isvg-spin" style="width:9px;height:9px;"><use href="#i-refresh"></use></svg></span></div>`
+                    : '<svg class="isvg isvg-spin"><use href="#i-refresh"></use></svg>';
             } else if (state?.error) {
-                thumb.innerHTML = `<span onclick="event.stopPropagation(); retryPreorderBatchRowUpload('${rowId}')" title="${escapeHtml(state.error)}，點擊重試" style="color:var(--bad-fg);"><i class="fa-solid fa-triangle-exclamation"></i></span>`;
+                thumb.innerHTML = `<span onclick="event.stopPropagation(); retryPreorderBatchRowUpload('${rowId}')" title="${escapeHtml(state.error)}，點擊重試" style="color:var(--bad-fg);"><svg class="isvg"><use href="#i-warn"></use></svg></span>`;
             } else if (state?.currentUrl) {
                 thumb.innerHTML = `<img src="${state.currentUrl}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">`;
             } else {
-                thumb.innerHTML = '<i class="fa-regular fa-image"></i>';
+                thumb.innerHTML = '<svg class="isvg"><use href="#i-image"></use></svg>';
             }
             // D 項：失敗時把實際的 HTTP 狀態碼/回應內容顯示在縮圖底下的
             // 小紅字，方便使用者截圖回報，不用再另外打開瀏覽器開發工具。
@@ -12382,7 +12520,7 @@
                 if (!preview) return;
                 preview.innerHTML = image
                     ? `<img src="${escapeHtml(image)}" alt="商品預設圖" style="object-fit:contain;transform:scale(${scale / 100});transform-origin:center;">`
-                    : '<i class="fa-regular fa-image"></i>';
+                    : '<svg class="isvg"><use href="#i-image"></use></svg>';
             });
             const input = document.getElementById('product-default-image-input');
             if (input) input.value = image;
@@ -12411,7 +12549,7 @@
             if (scaleValue) scaleValue.textContent = `${scale}%`;
             preview.innerHTML = image
                 ? `<img src="${escapeHtml(image)}" alt="商品預設圖預覽" style="transform:scale(${scale / 100});">`
-                : '<i class="fa-regular fa-image"></i>';
+                : '<svg class="isvg"><use href="#i-image"></use></svg>';
         }
 
         async function saveProductDefaultImage() {
