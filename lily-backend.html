@@ -10787,7 +10787,7 @@
         function preorderProductsInDisplayOrder(products) {
             return [...products].sort((a, b) =>
                 (a.preorderSortOrder ?? Infinity) - (b.preorderSortOrder ?? Infinity) ||
-                (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0) ||
+                (Date.parse(a.createdAt) || 0) - (Date.parse(b.createdAt) || 0) ||
                 String(a.catalogId || a.id).localeCompare(String(b.catalogId || b.id)));
         }
 
@@ -10986,9 +10986,14 @@
                     preorderCatalogSortLoading = false;
                 }
             }
+            // 第四輪：排序視窗一律依「目前畫面上的顯示順序」編成 1、2、
+            // 3...，不管資料庫原本存的是什麼數字（舊資料可能還是10、20、
+            // 30，或者根本是 null）——這裡的 index 本來就是按照
+            // preorderSeriesList／preorderProductsInDisplayOrder 已經排好
+            // 的順序在跑，不用再讀 row.sortOrder / row.preorderSortOrder。
             const rows = seriesId === null
-                ? preorderSeriesList.map(row => ({ id: row.id, name: row.name, image: row.coverImageUrl, position: row.sortOrder || 0 }))
-                : products.map((row, index) => ({ id: row.catalogId, name: row.name, image: productMainImage(row), position: row.preorderSortOrder ?? (index + 1) }));
+                ? preorderSeriesList.map((row, index) => ({ id: row.id, name: row.name, image: row.coverImageUrl, position: index + 1 }))
+                : products.map((row, index) => ({ id: row.catalogId, name: row.name, image: productMainImage(row), position: index + 1 }));
             if (!rows.length) return showToast('目前沒有可調整的項目', 'error');
             if (rows.some(row => !row.id)) return showToast('請重新整理後再調整排序', 'error');
             preorderCatalogSort = { seriesId, rows, saving: false };
@@ -11760,11 +11765,6 @@
             document.getElementById('series-type-long-btn')?.classList.toggle('on', normalized === 'long_term');
         }
 
-        function nextPreorderSeriesSortOrder(other = []) {
-            // Part D1：新系列預設排序改成接下一個流水號（+1），不再 +10。
-            return Math.min(2147483647, Math.max(0, ...preorderSeriesList.map(row => Number(row.sortOrder) || 0), ...other) + 1);
-        }
-
         function openSeriesModal(id = null) {
             const series = id ? preorderSeriesList.find(row => String(row.id) === String(id)) : null;
             document.getElementById('series-modal-title').innerText = id ? '編輯系列' : '新增系列';
@@ -11772,7 +11772,12 @@
             if (newHint) newHint.style.display = id ? 'none' : '';
             document.getElementById('series-id').value = series?.id || '';
             document.getElementById('series-name').value = series?.name || '';
-            document.getElementById('series-sort-order').value = series ? Number(series.sortOrder || 0) : nextPreorderSeriesSortOrder();
+            // 第四輪：新增系列一律排第1（其他系列資料庫端 trigger 會自動
+            // 往後推一號），這裡不再自己算 max+1——欄位還留著給「編輯既有
+            // 系列」手動調整用，新增當下不管填多少都會被資料庫那支
+            // prepend_preorder_series_sort trigger 蓋成 1（只有 INSERT 會
+            // 觸發，編輯/UPDATE 不受影響）。
+            document.getElementById('series-sort-order').value = series ? Number(series.sortOrder || 0) : 1;
             const ipTagsContainer = document.getElementById('series-ip-tags');
             if (ipTagsContainer) ipTagsContainer.innerHTML = seriesIpTagCheckboxesHtml(series?.ipTagIds || []);
             resetSeriesImageEditState(series?.coverImageUrl || '');
@@ -11868,7 +11873,8 @@
         // 這一列的上傳。
         function addSeriesBatchRow(prefill) {
             const rowId = `s${Date.now()}${Math.floor(Math.random() * 10000)}`;
-            const sortOrder = nextPreorderSeriesSortOrder([...document.querySelectorAll('#series-batch-container .sb-sort')].map(input => Number(input.value) || 0));
+            // 第四輪：不再自己算流水號——新系列一律由資料庫 trigger 排第1，
+            // 這裡填 1 只是如實反映存檔後會發生的事，不是給使用者挑位置用。
             const row = document.createElement('div');
             row.className = 'series-batch-row';
             row.dataset.rowId = rowId;
@@ -11877,7 +11883,7 @@
                 <div class="series-batch-thumb" id="sb-thumb-${rowId}" onclick="document.getElementById('sb-image-file-${rowId}')?.click()" ondragover="handleSeriesImageDragOver(event, this)" ondragleave="handleSeriesImageDragLeave(event, this)" ondrop="handleSeriesBatchRowThumbDrop(event, '${rowId}', this)" title="點擊或拖曳上傳主圖"><svg class="isvg"><use href="#i-image"></use></svg></div>
                 <input type="text" class="ctl sb-name" placeholder="系列名稱" value="${escapeHtml(prefill?.name || '')}">
                 <div class="series-ip-chip-row">${seriesIpTagCheckboxesHtml([], rowId)}</div>
-                <input type="number" class="ctl sb-sort series-batch-sort" placeholder="排序" value="${sortOrder}">
+                <input type="number" class="ctl sb-sort series-batch-sort" placeholder="排序" value="1">
                 <button class="ibtn trash" type="button" title="刪除這一列" aria-label="刪除" onclick="removeSeriesBatchRow(this)"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                 <div class="series-batch-extra-fields">
                     <div class="field">
@@ -12111,7 +12117,14 @@
             let successCount = 0;
             let failedCount = 0;
             try {
-                for (const row of rows) {
+                // 第四輪：資料庫那支 prepend_preorder_series_sort trigger
+                // 讓「每一筆新系列」一律插到最前面、其他系列全部往後推一
+                // 號——如果照表單由上到下送出，最後送出的（表單最下面那
+                // 列）會變成排最前面，整批順序會跟表單上排好的相反。這裡
+                // 故意反過來送出（最下面那列先送、最上面那列最後送），
+                // 送完之後畫面上第一列還是排在最前面，批次內的相對順序
+                // 才會跟表單排列一致。
+                for (const row of [...rows].reverse()) {
                     const rowId = row.dataset.rowId;
                     const existingError = row.querySelector('.series-batch-row-error');
                     if (existingError) existingError.remove();
