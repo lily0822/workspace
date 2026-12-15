@@ -1279,6 +1279,42 @@
         .product-variant-remove-btn:hover { background: #fef2f2; }
         .product-variant-add-btn { margin-top: 0.4rem; border: 1px dashed var(--border-color); border-radius: 0.375rem; background: var(--gray-bg); color: var(--text-muted); font-size: 0.78rem; font-weight: 500; padding: 0.4rem 0.9rem; cursor: pointer; }
         .product-variant-add-btn:hover { border-color: var(--primary-color); color: var(--primary-color); }
+        /* Part E：預購商品編輯表單整個重排，現貨商品編輯表單完全不動
+           （繼續用上面既有的 .product-name-desc-row/.product-inline-
+           tag-row/.product-variant-table 等 class，一個字都沒改）。 */
+        .preorder-edit-row1 { display: flex; gap: 0.9rem; align-items: flex-start; margin-bottom: 0.9rem; flex-wrap: wrap; }
+        .preorder-edit-row1-fields { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+        .preorder-edit-row1a { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+        .preorder-edit-name-input { width: 300px; max-width: 100%; flex: 0 0 auto; }
+        .preorder-edit-desc-input { flex: 1 1 200px; min-width: 0; resize: vertical; min-height: 2.6em; }
+        .preorder-edit-row1a .sw { margin-left: auto; flex-shrink: 0; }
+        .preorder-edit-row1b { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+        .preorder-edit-category-chips { display: inline-flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+        .preorder-edit-limit-input { width: 70px; flex: 0 0 auto; }
+        .preorder-edit-row1b-label { font-size: 0.8rem; color: var(--text); }
+        /* 預購編輯表單的商品圖換成緊湊版：縮圖＋小的＋號 dashed 方塊同一排，
+           不用下面那條「選擇或拖曳圖片」長條——現貨商品繼續用原本的
+           .product-image-editor/.product-image-dropzone，這裡只是加
+           .compact 修飾class，原本的規則一行都沒改。 */
+        .product-image-editor.compact { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: flex-start; border: none; background: transparent; padding: 0; max-width: none; width: auto; }
+        .product-image-editor.compact .product-image-list { margin-bottom: 0; }
+        .product-image-dropzone.compact { width: 72px; height: 72px; min-height: 0; border: 1px dashed #cbd5e1; border-radius: var(--r); background: #f8fafc; font-size: 1.1rem; }
+        .product-image-dropzone.compact span { display: none; }
+        .preorder-edit-pricing-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; background: var(--primary-soft); border-radius: 0.75rem; padding: 0.7rem 0.9rem; margin-bottom: 0.9rem; font-size: 0.85rem; color: var(--text-dark); }
+        .preorder-edit-pricing-row input.ctl { width: 90px; flex: 0 0 auto; }
+        .preorder-edit-rate-input { width: 80px !important; }
+        .preorder-edit-cost-value { font-weight: 800; color: var(--primary-color); }
+        .preorder-edit-op { color: var(--text-muted); font-weight: 700; }
+        .preorder-variant-hint { margin: 0 0 0.4rem; font-size: 0.72rem; color: var(--muted); line-height: 1.5; }
+        /* 預購規格表格改固定欄寬比例（圖92px｜規格名稱1.3｜名額90px｜
+           成本價0.9｜定價0.9｜連結1.6｜顯示70px｜刪除52px），跟現貨
+           的 .product-variant-table（auto 版面）完全分開一條規則，
+           不共用。規格縮圖這裡放大成跟主圖一樣 72px（.variant-thumb.lg）。 */
+        .preorder-edit-variant-table { table-layout: fixed; }
+        .preorder-edit-variant-table .variant-thumb.lg { width: 72px; height: 72px; }
+        .preorder-edit-row4 { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.4rem; }
+        .preorder-edit-row4-left { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+        .preorder-edit-row4 .product-variant-add-btn { margin-top: 0; }
         .brand-settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
         .brand-setting-card { background: var(--surface-color); border-radius: 0.75rem; box-shadow: none; padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; border: 1px solid var(--border-color); }
         .brand-setting-card h3 { font-size: 1rem; font-weight: 700; color: var(--text-dark); display: flex; align-items: center; gap: 0.5rem; }
@@ -8949,15 +8985,17 @@
             return key;
         }
 
-        function productImagesEditorHtml(type, product) {
+        function productImagesEditorHtml(type, product, compact = false) {
             const key = prepareProductImageEditor(type, product.id, product);
+            const dropzoneInner = compact
+                ? `<i class="fa-solid fa-plus"></i>`
+                : `<i class="fa-regular fa-images"></i><span>選擇或拖曳圖片</span>`;
             return `
-                <div class="product-image-editor" id="image-editor-${escapeHtml(key)}" ondragover="event.preventDefault(); this.style.borderColor='#e57ba0';" ondragleave="this.style.borderColor='#cbd5e1';" ondrop="handleProductImageDrop(event, '${type}', ${quoteJs(product.id)})">
+                <div class="product-image-editor${compact ? ' compact' : ''}" id="image-editor-${escapeHtml(key)}" ondragover="event.preventDefault(); this.style.borderColor='#e57ba0';" ondragleave="this.style.borderColor='#cbd5e1';" ondrop="handleProductImageDrop(event, '${type}', ${quoteJs(product.id)})">
                     <div class="product-image-list" id="image-list-${escapeHtml(key)}"></div>
-                    <label class="product-image-dropzone">
+                    <label class="product-image-dropzone${compact ? ' compact' : ''}" title="新增圖片">
                         <input type="file" accept="image/jpeg,image/png,image/webp" multiple onchange="handleProductImageFiles('${type}', ${quoteJs(product.id)}, this.files); this.value='';">
-                        <i class="fa-regular fa-images"></i>
-                        <span>選擇或拖曳圖片</span>
+                        ${dropzoneInner}
                     </label>
                 </div>
             `;
@@ -9159,7 +9197,7 @@
         }
 
         function editImageInputHtml(type, product) {
-            return productImagesEditorHtml(type, product);
+            return productImagesEditorHtml(type, product, type === 'preorder');
         }
 
         function productStatusSelectHtml(type, product, mode = 'display') {
@@ -9368,11 +9406,12 @@
             if (!additions.length) return showToast('已加入上一個商品的規格', 'success');
             const price = existing[0];
             const unlimited = document.getElementById(`preorder-edit-unlimited-quota-${id}`)?.checked;
+            const productActive = document.getElementById(`preorder-edit-active-${id}`)?.dataset.active !== 'false';
             if (isDefault) placeholder.remove();
             for (const spec of additions) {
                 const variant = { id: crypto.randomUUID(), spec, quantity: unlimited ? null : 0,
-                    price: price?.price || 0, costPrice: price?.costPrice || 0, originalPrice: price?.originalPrice };
-                tbody.insertAdjacentHTML('beforeend', productEditVariantRowHtml('preorder', id, variant, tbody.children.length));
+                    price: price?.price || 0, costPrice: price?.costPrice || 0, visible: true };
+                tbody.insertAdjacentHTML('beforeend', preorderEditVariantRowHtml(id, variant, tbody.children.length, false, productActive));
             }
             tbody.lastElementChild?.querySelector('.variant-edit-spec')?.focus();
         }
@@ -9383,15 +9422,23 @@
             return Array.from(tbody.querySelectorAll('.product-edit-variant-row')).map(row => {
                 const originalRaw = row.querySelector('.variant-edit-original')?.value;
                 const quantity = row.querySelector('.variant-edit-quantity')?.value || '';
-                return {
+                const variant = {
                     id: row.dataset.variantRowId,
                     spec: row.querySelector('.variant-edit-spec')?.value.trim() || '',
                     quantity: type === 'preorder' && quantity === '' ? null : Number(quantity || 0),
                     costPrice: Number(row.querySelector('.variant-edit-cost')?.value || 0),
                     price: Number(row.querySelector('.variant-edit-price')?.value || 0),
+                    // Part E3：預購規格表格拿掉了「原價」輸入框，這裡讀不到
+                    // .variant-edit-original 就自然是 undefined——預購規格
+                    // 一律不再有 originalPrice，現貨規格表完全不受影響。
                     originalPrice: originalRaw ? Number(originalRaw) : undefined,
                     link: row.querySelector('.variant-edit-link')?.value.trim() || '',
                 };
+                if (type === 'preorder') {
+                    const visibleBtn = row.querySelector('.variant-edit-visible');
+                    variant.visible = visibleBtn ? visibleBtn.dataset.active !== 'false' : true;
+                }
+                return variant;
             }).filter(variant => variant.spec);
         }
 
@@ -9409,7 +9456,7 @@
             return '';
         }
 
-        function variantThumbPickerHtml(type, id, rowId) {
+        function variantThumbPickerHtml(type, id, rowId, large = false) {
             const assignedUrl = findAssignedVariantImageUrl(type, id, rowId);
             // 這顆縮圖按鈕本身的點擊是開「指定代表圖」面板，放大預覽不能
             // 綁在同一個 onclick 上（會打架）——改疊一個小放大鏡 icon，
@@ -9421,7 +9468,7 @@
                 : '';
             return `
                 <div class="variant-thumb-picker" id="variant-thumb-picker-${type}-${id}-${escapeHtml(rowId)}" data-variant-row-id="${escapeHtml(rowId)}">
-                    <button type="button" class="variant-thumb" onclick="toggleVariantThumbPicker('${type}', ${quoteJs(id)}, ${quoteJs(rowId)})" title="點擊指定這個規格的代表圖">
+                    <button type="button" class="variant-thumb${large ? ' lg' : ''}" onclick="toggleVariantThumbPicker('${type}', ${quoteJs(id)}, ${quoteJs(rowId)})" title="點擊指定這個規格的代表圖">
                         ${assignedUrl ? `<img src="${escapeHtml(assignedUrl)}" alt="">` : '<i class="fa-solid fa-plus"></i>'}
                     </button>
                     ${previewButtonHtml}
@@ -9498,23 +9545,6 @@
             return `${type === 'preorder' ? '' : htmlForType('ip', 'IP')}${htmlForType('category', '商品類別')}`;
         }
 
-        // 商品編輯表單的「結單時間」這次改成唯讀，一律跟隨所屬系列——
-        // series.deadline 這輪改成共用日期時間元件要的 "YYYY/MM/DD HH:mm"
-        // 格式（本來就帶空格分隔日期/時間，不是舊的 datetime-local
-        // "YYYY-MM-DDTHH:mm"），這裡不需要再做任何字串轉換，直接顯示。
-        // 系列下拉選單 onchange 時即時更新，不用重新整理頁面。
-        function productSeriesDeadlineDisplayText(seriesId) {
-            const series = preorderSeriesList.find(row => String(row.id) === String(seriesId || ''));
-            if (!series) return '請先選擇系列';
-            if (!series.deadline) return '（這個系列還沒設定收單時間）';
-            return series.deadline;
-        }
-        function updateProductSeriesDeadlineDisplay(type, id) {
-            const seriesId = document.getElementById(`${type}-edit-series-${id}`)?.value || '';
-            const el = document.getElementById(`${type}-edit-deadline-display-${id}`);
-            if (el) el.textContent = productSeriesDeadlineDisplayText(seriesId);
-        }
-
         // 成本價＝初始價格(日圓) × 折數÷100 × 匯率（折數/discountRate 是系列
         // 層級欄位，202612050001 改名自 discount_percent，85＝×0.85，沒填
         // 就當 100＝原價不打折）。三個輸入缺一個就不算，回 null 讓呼叫端
@@ -9556,43 +9586,14 @@
             showToast('已套用到第一個規格的成本價', 'success');
         }
 
+        // Part E：預購商品編輯表單整個重排，獨立成自己的函式，現貨商品
+        // 編輯表單（下面這段）完全不動——不要在同一個函式裡再加分支，
+        // 兩邊版面已經差異太大，混在一起只會互相拖累、風險變高。
         function productEditRow(product, type) {
+            if (type === 'preorder') return preorderProductEditRowHtml(product);
             const statusCell = productStatusSelectHtml(type, product, 'edit');
             const productId = quoteJs(product.id);
             const colSpan = 11;
-            const series = type === 'preorder' ? preorderSeriesList.find(item => String(item.id) === String(product.seriesId)) : null;
-            const deadlineFieldHtml = type === 'preorder' ? `
-                <div class="tag-group-inline" style="margin-bottom:0.9rem;flex-wrap:wrap;">
-                    <span class="tag-group-inline-label">所屬系列：</span>
-                    <select class="ctl w-l" id="${type}-edit-series-${product.id}" onchange="updateProductSeriesDeadlineDisplay('${type}', ${productId})">
-                        <option value="">請選擇系列</option>
-                        ${preorderSeriesList.map(s => `<option value="${escapeHtml(s.id)}" ${String(product.seriesId || '') === String(s.id) ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('')}
-                    </select>
-                    <span class="tag-group-inline-label">結單時間：</span>
-                    <span id="${type}-edit-deadline-display-${product.id}" style="font-size:0.82rem;color:var(--text-muted);">${escapeHtml(productSeriesDeadlineDisplayText(product.seriesId))}</span>
-                    <span class="tag-group-inline-label">預計到貨日期：</span>
-                    <input type="text" class="w-m" id="${type}-edit-arrival-${product.id}" value="${escapeHtml(dashToSlashDate(product.estimatedArrivalDate))}">
-                </div>
-                <div class="tag-group-inline" style="margin-bottom:0.9rem;flex-wrap:wrap;align-items:center;">
-                    <label style="display:flex;align-items:center;gap:0.35rem;font-size:0.8rem;color:var(--text);">
-                        <input type="checkbox" class="ck" id="${type}-edit-unlimited-quota-${product.id}" ${product.unlimitedQuota ? 'checked' : ''}>
-                        不限名額（新增規格預設不限名額，也可填寫各規格的名額）
-                    </label>
-                    <span class="tag-group-inline-label">限購數量（每人最多幾件，留空＝不限）：</span>
-                    <input type="number" class="ctl w-s" min="1" step="1" id="${type}-edit-preorder-limit-${product.id}" value="${product.preorderLimitQuantity != null ? escapeHtml(String(product.preorderLimitQuantity)) : ''}">
-                </div>
-                <div class="tag-group-inline" style="margin-bottom:0.9rem;flex-wrap:wrap;">
-                    <span class="tag-group-inline-label">初始價格（日圓）：</span>
-                    <input class="ctl w-s" type="number" min="0" step="1" id="${type}-edit-original-jpy-${product.id}" value="${product.originalPriceJpy != null ? escapeHtml(String(product.originalPriceJpy)) : ''}" oninput="updatePreorderCostPreview('${product.id}')">
-                    <span class="tag-group-inline-label">匯率：</span>
-                    <input class="ctl w-s" type="number" min="0" step="0.0001" id="${type}-edit-exchange-rate-${product.id}" value="${product.exchangeRateAtSave != null ? escapeHtml(String(product.exchangeRateAtSave)) : ''}" oninput="updatePreorderCostPreview('${product.id}')">
-                    <span class="tag-group-inline-label">折數：</span>
-                    <span style="font-size:0.82rem;color:var(--text-muted);">${series?.discountRate != null ? escapeHtml(String(series.discountRate)) : '（系列未設定）'}</span>
-                    <span class="tag-group-inline-label">成本價預覽：</span>
-                    <span id="${type}-edit-cost-preview-${product.id}" style="font-size:0.82rem;font-weight:700;color:var(--primary-color);">${preorderCostPreviewText(product, series)}</span>
-                    <button class="btn btn-secondary btn-sm" type="button" onclick="applyPreorderCostPreview('${type}', ${quoteJs(product.id)})">套用到成本價</button>
-                </div>
-            ` : '';
             return `<tr class="product-edit-row"><td colspan="${colSpan}">
                 <div class="product-edit-card">
                     <div class="product-name-desc-row">
@@ -9604,7 +9605,6 @@
                     <div class="product-inline-tag-row">
                         ${tagCheckboxesInlineHtml(type, product.id, product.tagIds)}
                     </div>
-                    ${deadlineFieldHtml}
                     <hr class="product-edit-divider">
                     ${editImageInputHtml(type, product)}
                     <hr class="product-edit-divider">
@@ -9615,6 +9615,211 @@
                     </div>
                 </div>
             </td></tr>`;
+        }
+
+        // ---- Part E：預購商品編輯表單（現貨完全不碰，獨立一套函式）----
+        // Row1：左圖片（緊湊版 dropzone）／右上 名稱＋描述＋上架開關、
+        // 右下 類別選擇＋不限名額＋限購。Row2：粉底成本公式列。
+        // Row3：規格表格＋提示文字。Row4：新增規格（左）／取消·儲存（右）。
+        // 所屬系列／結單時間／預計到貨日期這次整個不渲染（E1）——不是
+        // 清空，是「保留原值、表單上沒有任何可以改到它的欄位」，實際保留
+        // 動作在 saveProductRow 裡直接讀 existing.seriesId/
+        // existing.estimatedArrivalDate，不再讀這裡已經拿掉的輸入框。
+        function preorderProductEditRowHtml(product) {
+            const statusCell = productStatusSelectHtml('preorder', product, 'edit');
+            const productId = quoteJs(product.id);
+            const series = preorderSeriesList.find(item => String(item.id) === String(product.seriesId));
+            const limitValue = product.preorderLimitQuantity != null ? escapeHtml(String(product.preorderLimitQuantity)) : '';
+            return `<tr class="product-edit-row"><td colspan="11">
+                <div class="product-edit-card">
+                    <div class="preorder-edit-row1">
+                        ${editImageInputHtml('preorder', product)}
+                        <div class="preorder-edit-row1-fields">
+                            <div class="preorder-edit-row1a">
+                                <input class="ctl preorder-edit-name-input" type="text" id="preorder-edit-name-${product.id}" value="${escapeHtml(product.name)}" placeholder="商品名稱">
+                                <textarea class="ctl preorder-edit-desc-input" id="preorder-edit-description-${product.id}" placeholder="商品描述" rows="2">${escapeHtml(product.description || '')}</textarea>
+                                ${statusCell}
+                            </div>
+                            <div class="preorder-edit-row1b">
+                                ${preorderEditCategoryMselHtml(product)}
+                                <span class="toolbar-divider"></span>
+                                <label style="display:flex;align-items:center;gap:0.35rem;font-size:0.8rem;color:var(--text);">
+                                    <input type="checkbox" class="ck" id="preorder-edit-unlimited-quota-${product.id}" ${product.unlimitedQuota ? 'checked' : ''}>
+                                    不限名額
+                                </label>
+                                <span class="toolbar-divider"></span>
+                                <input type="number" class="ctl preorder-edit-limit-input" min="1" step="1" id="preorder-edit-preorder-limit-${product.id}" placeholder="不限" value="${limitValue}">
+                                <span class="preorder-edit-row1b-label">件／人</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="preorder-edit-pricing-row">
+                        <span>初始價格</span><span>¥</span>
+                        <input class="ctl" type="number" min="0" step="1" id="preorder-edit-original-jpy-${product.id}" value="${product.originalPriceJpy != null ? escapeHtml(String(product.originalPriceJpy)) : ''}" oninput="updatePreorderCostPreview('${product.id}')">
+                        <span class="preorder-edit-op">×</span>
+                        <span>匯率</span>
+                        <input class="ctl preorder-edit-rate-input" type="number" min="0" step="0.0001" id="preorder-edit-exchange-rate-${product.id}" value="${product.exchangeRateAtSave != null ? escapeHtml(String(product.exchangeRateAtSave)) : ''}" oninput="updatePreorderCostPreview('${product.id}')">
+                        <span class="preorder-edit-op">×</span>
+                        <span>折數</span>
+                        <span>${series?.discountRate != null ? escapeHtml(String(series.discountRate)) : '系列未設定'}</span>
+                        <span class="preorder-edit-op">＝</span>
+                        <span>成本價</span>
+                        <span class="preorder-edit-cost-value" id="preorder-edit-cost-preview-${product.id}">${preorderCostPreviewText(product, series)}</span>
+                        <button class="btn btn-secondary btn-sm" type="button" onclick="applyPreorderCostPreview('preorder', ${quoteJs(product.id)})">套用到成本價</button>
+                    </div>
+                    <p class="preorder-variant-hint">商品上架關閉時，全部規格自動關閉；商品開啟時，用「顯示」決定哪些規格出現在前台。</p>
+                    ${preorderEditVariantTableHtml(product)}
+                    <div class="preorder-edit-row4">
+                        <div class="preorder-edit-row4-left">
+                            <button type="button" class="product-variant-add-btn" onclick="addProductEditVariantRow('preorder', ${quoteJs(product.id)})"><i class="fa-solid fa-plus"></i> 新增規格</button>
+                            ${preorderCopySpecsButtonHtml(product)}
+                        </div>
+                        <div class="product-edit-actions" style="position:static;border-top:none;padding-top:0;margin-top:0;">
+                            <button class="btn btn-secondary" type="button" onclick="cancelProductRowEdit('preorder')"><svg class="isvg"><use href="#i-x"></use></svg> 取消</button>
+                            <button class="btn btn-primary" type="button" title="保存" aria-label="保存" onclick="saveProductRow('preorder', ${productId})"><svg class="isvg"><use href="#i-save"></use></svg></button>
+                        </div>
+                    </div>
+                </div>
+            </td></tr>`;
+        }
+
+        function preorderCopySpecsButtonHtml(product) {
+            const previous = previousPreorderProduct(product.id);
+            if (!previous || !productHasExplicitVariants(previous)) return '';
+            return `<button type="button" class="btn btn-secondary btn-sm"
+                onclick="copyPreviousPreorderProductSpecs(${escapeHtml(quoteJs(product.id))})" title="${escapeHtml(previous.name)}">複製上一個商品的規格</button>`;
+        }
+
+        // 類別選擇：沿用 Part A 的 .msel 共用元件外觀（AGENTS規則13：缺的
+        // 共用元件先補、不要另外做一個一次性元件），checkbox 本身還是用
+        // 既有的 data-product-type/data-product-id 屬性，存檔時
+        // getCheckedRowTagIds('preorder', id) 完全不用改。選到的類別
+        // 顯示成按鈕旁邊可以點 × 移除的小標籤（這點是跟使用者確認過的
+        // 設計決定，不是用「文字改成已選N個」那個方案）。
+        function preorderEditCategoryMselHtml(product) {
+            const selectedIds = (product.tagIds || []).map(String);
+            const tags = normalizeProductTags(productTags).filter(tag => tag.type === 'category' && (tag.enabled !== false || selectedIds.includes(String(tag.id))));
+            const optionsHtml = tags.map(tag =>
+                `<label class="msel-option"><input type="checkbox" class="ck" data-product-type="preorder" data-product-id="${escapeHtml(product.id)}" value="${tag.id}" ${selectedIds.includes(String(tag.id)) ? 'checked' : ''} onchange="refreshPreorderEditCategoryChips(${escapeHtml(quoteJs(product.id))})"><span>${escapeHtml(tag.name)}${tag.enabled === false ? '（已停用）' : ''}</span></label>`
+            ).join('') || '<span style="display:block;padding:0.35rem 0.5rem;font-size:0.75rem;color:var(--muted);">尚無可選項目</span>';
+            return `
+                <div class="msel" id="preorder-edit-category-msel-${escapeHtml(product.id)}">
+                    <button type="button" class="pill clickable gray msel-toggle" onclick="togglePreorderEditCategoryMsel(${escapeHtml(quoteJs(product.id))})" aria-haspopup="listbox" aria-expanded="false">＋選擇IP/類別</button>
+                    <div class="msel-panel" role="listbox" aria-label="IP／類別">${optionsHtml}</div>
+                </div>
+                <span class="preorder-edit-category-chips" id="preorder-edit-category-chips-${escapeHtml(product.id)}">${preorderEditCategoryChipsHtml(product.id, selectedIds)}</span>
+            `;
+        }
+
+        function preorderEditCategoryChipsHtml(id, selectedIds) {
+            const tags = normalizeProductTags(productTags).filter(tag => selectedIds.includes(String(tag.id)));
+            return tags.map(tag => `<span class="tag" style="${tagStyleVars(tag.color)}">${escapeHtml(tag.name)}<span class="x" role="button" tabindex="0" title="移除" onclick="removePreorderEditCategoryTag(${escapeHtml(quoteJs(id))}, ${escapeHtml(quoteJs(String(tag.id)))})"><svg class="isvg"><use href="#i-x"></use></svg></span></span>`).join('');
+        }
+
+        function refreshPreorderEditCategoryChips(id) {
+            const selectedIds = getCheckedRowTagIds('preorder', id);
+            const chips = document.getElementById(`preorder-edit-category-chips-${id}`);
+            if (chips) chips.innerHTML = preorderEditCategoryChipsHtml(id, selectedIds);
+        }
+
+        function removePreorderEditCategoryTag(id, tagId) {
+            const input = document.querySelector(`input[data-product-type="preorder"][data-product-id="${CSS.escape(String(id))}"][value="${CSS.escape(String(tagId))}"]`);
+            if (input) input.checked = false;
+            refreshPreorderEditCategoryChips(id);
+        }
+
+        let preorderEditCategoryMselOpenId = null;
+        function togglePreorderEditCategoryMsel(id) {
+            const willOpen = preorderEditCategoryMselOpenId !== id;
+            closePreorderEditCategoryMsel();
+            if (!willOpen) return;
+            const root = document.getElementById(`preorder-edit-category-msel-${id}`);
+            if (!root) return;
+            root.classList.add('open');
+            root.querySelector('.msel-toggle')?.setAttribute('aria-expanded', 'true');
+            preorderEditCategoryMselOpenId = id;
+            setTimeout(() => document.addEventListener('mousedown', closePreorderEditCategoryMselOutside, true), 0);
+        }
+        function closePreorderEditCategoryMsel() {
+            if (preorderEditCategoryMselOpenId != null) {
+                const root = document.getElementById(`preorder-edit-category-msel-${preorderEditCategoryMselOpenId}`);
+                if (root) {
+                    root.classList.remove('open');
+                    root.querySelector('.msel-toggle')?.setAttribute('aria-expanded', 'false');
+                }
+            }
+            preorderEditCategoryMselOpenId = null;
+            document.removeEventListener('mousedown', closePreorderEditCategoryMselOutside, true);
+        }
+        function closePreorderEditCategoryMselOutside(event) {
+            const root = preorderEditCategoryMselOpenId != null ? document.getElementById(`preorder-edit-category-msel-${preorderEditCategoryMselOpenId}`) : null;
+            if (root && !root.contains(event.target)) closePreorderEditCategoryMsel();
+        }
+
+        // ---- Part E3：預購規格編輯表格，跟現貨的 productEditVariantTableHtml/
+        // productEditVariantRowHtml 完全分開一套，不共用——欄位組已經差
+        // 太多（拿掉特價/原價兩欄合併成一欄定價、新增顯示欄、固定欄寬
+        // 比例），硬要塞進同一個函式只會兩邊互相拖累。collectProductEditVariants
+        // 存檔時讀的 class 名稱（variant-edit-spec/cost/price/link...）
+        // 刻意沿用同一組，所以完全不用改存檔邏輯。 ----
+        function preorderEditVariantTableHtml(product) {
+            const variants = normalizeProductVariants(product, 'preorder');
+            const placeholder = !productHasExplicitVariants(product) && !product.spec && variants.length === 1;
+            const productActive = isProductActive(product, 'preorder');
+            const rows = variants.map((variant, index) => preorderEditVariantRowHtml(product.id, variant, index, placeholder, productActive)).join('');
+            return `
+                <div class="std-wrap">
+                <table class="product-variant-table preorder-edit-variant-table" id="preorder-edit-variant-table-${product.id}">
+                    <colgroup>
+                        <col style="width:92px"><col style="width:27.7%"><col style="width:90px">
+                        <col style="width:19.1%"><col style="width:19.1%"><col style="width:34%">
+                        <col style="width:70px"><col style="width:52px">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>規格名稱</th>
+                            <th>名額</th>
+                            <th>成本價</th>
+                            <th>定價</th>
+                            <th>連結</th>
+                            <th>顯示</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="preorder-edit-variant-tbody-${product.id}">${rows}</tbody>
+                </table>
+                </div>
+            `;
+        }
+
+        function preorderEditVariantRowHtml(productId, variant, index, placeholder = false, productActive = true) {
+            const rowId = String(variant.id || `${productId}-${Date.now()}-${index}`);
+            const quantity = variant.quantity === null ? '' : Number(variant.quantity || 0);
+            const visible = variant.visible !== false;
+            return `
+                <tr class="product-edit-variant-row" data-variant-row-id="${escapeHtml(rowId)}"${placeholder ? ' data-variant-placeholder' : ''}>
+                    <td>${variantThumbPickerHtml('preorder', productId, rowId, true)}</td>
+                    <td><input class="ctl variant-edit-spec" type="text" value="${escapeHtml(variant.spec || '')}" placeholder="規格名稱"></td>
+                    <td><input class="ctl variant-edit-quantity" type="number" min="0" value="${quantity}" aria-label="規格名額" placeholder="不限名額"></td>
+                    <td><input class="ctl variant-edit-cost" type="number" min="0" value="${Number(variant.costPrice || 0)}"></td>
+                    <td><input class="ctl variant-edit-price" type="number" min="0" value="${Number(variant.price || 0)}"></td>
+                    <td><input class="ctl variant-edit-link" type="url" value="${escapeHtml(variant.link || '')}" placeholder="商品連結（選填）"></td>
+                    <td style="text-align:center;"><button type="button" class="sw variant-edit-visible${visible ? ' on' : ''}" data-active="${visible}"${productActive ? '' : ' disabled'} title="${visible ? '顯示中，點擊隱藏' : '隱藏中，點擊顯示'}" onclick="toggleVariantEditVisible(this)"></button></td>
+                    <td><button type="button" class="ibtn trash" title="刪除這個規格" aria-label="刪除" onclick="this.closest('tr').remove()"><svg class="isvg"><use href="#i-trash"></use></svg></button></td>
+                </tr>
+            `;
+        }
+
+        // Part F2：商品上架關閉時，規格顯示開關要變暗不能點，但不能清掉
+        // 底下記的狀態——這裡只動 disabled，不動 dataset.active/.on，
+        // 商品重新打開時狀態原封不動露出來。
+        function toggleVariantEditVisible(btn) {
+            if (btn.disabled) return;
+            const next = btn.dataset.active !== 'true';
+            btn.dataset.active = String(next);
+            btn.classList.toggle('on', next);
+            btn.title = next ? '顯示中，點擊隱藏' : '隱藏中，點擊顯示';
         }
 
         // 手機版摘要列＋▼展開：只有一個展開互動（既有的 toggleProductVariantRow，
@@ -9712,8 +9917,9 @@
 
         function renderPreorderProducts() { renderPreorderSeriesList(); }
 
-        function editProductRow(type, id) { editingProductRows[type] = String(id); renderProductRows(type); }
+        function editProductRow(type, id) { closePreorderEditCategoryMsel(); editingProductRows[type] = String(id); renderProductRows(type); }
         function cancelProductRowEdit(type) {
+            closePreorderEditCategoryMsel();
             if (editingProductRows[type]) delete productImageEditStores[productImageStoreKey(type, editingProductRows[type])];
             editingProductRows[type] = null;
             renderProductRows(type);
@@ -9727,6 +9933,11 @@
             btn.classList.toggle('on', next);
             btn.title = next ? '已上架，點擊下架' : '已下架，點擊上架';
             btn.setAttribute('aria-label', next ? '已上架' : '已下架');
+            // Part F2：商品關閉時規格顯示開關變暗不能點，但底下狀態
+            // （dataset.active/.on）不動，重新打開時自動恢復原狀。
+            if (type === 'preorder') {
+                document.querySelectorAll(`#preorder-edit-variant-tbody-${id} .variant-edit-visible`).forEach(sw => { sw.disabled = !next; });
+            }
         }
 
         function getCheckedRowTagIds(type, id) {
@@ -9794,17 +10005,12 @@
                     // （伺服器端 saveBackendProduct 會自己查系列目前的
                     // deadline 寫入，不信任這裡傳的任何值），所以這裡故意
                     // 不設 updated.deadline。
-                    updated.seriesId = document.getElementById(`${type}-edit-series-${id}`)?.value || '';
-                    // 預計到貨日期輸入框這輪換成共用日期時間元件（日期版），
-                    // 畫面上/送出表單前都是 "YYYY/MM/DD" 這個新格式，但存進
-                    // Supabase 的 estimated_arrival_date 欄位本身是 date型，
-                    // API送出的值要維持原本 "YYYY-MM-DD" 格式不變，所以這裡
-                    // 轉一次格式，不是直接把畫面上的字串原樣送出。
-                    const arrivalRaw = document.getElementById(`${type}-edit-arrival-${id}`)?.value || '';
-                    const arrivalParsed = arrivalRaw.trim() ? parseD(arrivalRaw) : null;
-                    updated.estimatedArrivalDate = arrivalParsed
-                        ? `${arrivalParsed.y}-${String(arrivalParsed.m).padStart(2, '0')}-${String(arrivalParsed.d).padStart(2, '0')}`
-                        : '';
+                    // Part E1：所屬系列／預計到貨日期這兩個欄位已經從編輯
+                    // 表單拿掉，不再提供任何可以改到它們的 UI——這裡直接
+                    // 保留 existing 的原值送出，不讀（也讀不到）已經不存在
+                    // 的輸入框，避免被 `?.value || ''` 誤判成清空。
+                    updated.seriesId = existing.seriesId;
+                    updated.estimatedArrivalDate = existing.estimatedArrivalDate;
                     const limitRaw = document.getElementById(`${type}-edit-preorder-limit-${id}`)?.value || '';
                     updated.preorderLimitQuantity = limitRaw.trim() ? Math.max(1, Math.floor(Number(limitRaw))) : null;
                     const jpyRaw = document.getElementById(`${type}-edit-original-jpy-${id}`)?.value || '';
@@ -9818,6 +10024,7 @@
                 if (type === 'stock') stockProducts = stockProducts.map(product => sameId(product.id, id) ? updated : product);
                 else preorderProducts = preorderProducts.map(product => sameId(product.id, id) ? updated : product);
                 delete productImageEditStores[productImageStoreKey(type, id)];
+                closePreorderEditCategoryMsel();
                 editingProductRows[type] = null;
                 persistProductManagement();
                 renderProductRows(type);
@@ -10566,8 +10773,6 @@
         function setUpPreorderProductEditor(id) {
             if (!id || !document.getElementById(`preorder-edit-name-${id}`)) return;
             renderProductImageEditor('preorder', id);
-            const arrival = document.getElementById(`preorder-edit-arrival-${id}`);
-            if (arrival) initDatetimeField(arrival, { mode: 'date' });
         }
 
         function fillPreorderSeriesProducts(row, products, existingEditor = null) {
