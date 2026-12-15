@@ -10761,7 +10761,7 @@
             }
             const rows = seriesId === null
                 ? preorderSeriesList.map(row => ({ id: row.id, name: row.name, image: row.coverImageUrl, position: row.sortOrder || 0 }))
-                : products.map((row, index) => ({ id: row.catalogId, name: row.name, image: productMainImage(row), position: row.preorderSortOrder ?? (index + 1) * 10 }));
+                : products.map((row, index) => ({ id: row.catalogId, name: row.name, image: productMainImage(row), position: row.preorderSortOrder ?? (index + 1) }));
             if (!rows.length) return showToast('目前沒有可調整的項目', 'error');
             if (rows.some(row => !row.id)) return showToast('請重新整理後再調整排序', 'error');
             preorderCatalogSort = { seriesId, rows, saving: false };
@@ -10777,7 +10777,8 @@
                                 inputmode="numeric" class="ctl w-s preorder-sort-input" aria-label="${escapeHtml(row.name)}的排序" value="${row.position}"></td></tr>`).join('')}
                         </tbody></table></div>
                     </div>
-                    <div class="modal-footer"><button class="btn btn-secondary" type="button" onclick="closePreorderCatalogSort()">取消</button>
+                    <div class="modal-footer"><button class="btn btn-secondary" type="button" onclick="clearPreorderCatalogSortInputs()">全部清除</button>
+                        <button class="btn btn-secondary" type="button" onclick="closePreorderCatalogSort()">取消</button>
                         <button class="btn btn-primary" type="button" onclick="savePreorderCatalogSort(this)">儲存</button></div>
                 </div></div>`;
             document.querySelector('#preorder-catalog-sort-root .modal-body')?.focus({ preventScroll: true });
@@ -10789,16 +10790,33 @@
             document.getElementById('preorder-catalog-sort-root').innerHTML = '';
         }
 
+        // Part D2：全部清除不用二次確認——使用者反悔可以直接按「取消」
+        // 整個關掉視窗（draft.rows 都還沒變），不需要另外做復原機制。
+        function clearPreorderCatalogSortInputs() {
+            document.querySelectorAll('#preorder-catalog-sort-root .preorder-sort-input').forEach(input => { input.value = ''; });
+        }
+
         async function savePreorderCatalogSort(button) {
             const draft = preorderCatalogSort;
             if (!draft || draft.saving) return;
             const inputs = [...document.querySelectorAll('#preorder-catalog-sort-root .preorder-sort-input')];
+            const blank = inputs.find(input => input.value.trim() === '');
+            if (blank) {
+                blank.focus();
+                return showToast('請先填完所有排序欄位再儲存', 'error');
+            }
             const invalid = inputs.find(input => !/^\d+$/.test(input.value) || Number(input.value) > 2147483647);
             if (invalid) {
                 invalid.focus();
                 return showToast('請填入有效的非負整數排序', 'error');
             }
-            const rows = draft.rows.map((row, index) => ({ id: row.id, position: Number(inputs[index].value) }));
+            // Part D1：儲存時不直接套用使用者輸入的數字，而是依照輸入數字
+            // 排序後，重新編成乾淨的 1,2,3...流水號，避免空隙或重複數字
+            // 留到資料庫裡（同票數時維持原本列順序，穩定排序）。
+            const rows = draft.rows
+                .map((row, index) => ({ id: row.id, typed: Number(inputs[index].value), index }))
+                .sort((a, b) => a.typed - b.typed || a.index - b.index)
+                .map((row, index) => ({ id: row.id, position: index + 1 }));
             draft.saving = true;
             setSavingButton(button, true);
             try {
@@ -11516,7 +11534,8 @@
         }
 
         function nextPreorderSeriesSortOrder(other = []) {
-            return Math.min(2147483647, Math.max(0, ...preorderSeriesList.map(row => Number(row.sortOrder) || 0), ...other) + 10);
+            // Part D1：新系列預設排序改成接下一個流水號（+1），不再 +10。
+            return Math.min(2147483647, Math.max(0, ...preorderSeriesList.map(row => Number(row.sortOrder) || 0), ...other) + 1);
         }
 
         function openSeriesModal(id = null) {
