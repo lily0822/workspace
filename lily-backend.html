@@ -7755,7 +7755,9 @@
                 link: String(variant.link || '').trim(),
                 // Part F：規格顯示開關，SQL 欄位還沒加之前／既有資料都沒有
                 // 這個欄位，一律當作顯示中——只有明確存 false 才算關閉。
-                visible: !(variant.visible === false || variant.is_visible === false)
+                visible: !(variant.visible === false || variant.is_visible === false),
+                // 規格自己的初始價格（日圓，202612170005）；沒有就是 null
+                originalPriceJpy: positiveNumberOrNull(variant.originalPriceJpy ?? variant.original_price_jpy)
             })).filter(variant => variant.spec);
             if (variants.length) return variants;
             const specText = String(product.spec || '').trim();
@@ -7768,8 +7770,15 @@
                 originalPrice: product.originalPrice ?? undefined,
                 quantity: qty,
                 link: '',
-                visible: true
+                visible: true,
+                originalPriceJpy: null
             }));
+        }
+
+        function positiveNumberOrNull(value) {
+            if (value === null || value === undefined || value === '') return null;
+            const amount = Number(value);
+            return Number.isFinite(amount) && amount > 0 ? amount : null;
         }
 
         function productPriceRange(product) {
@@ -9364,6 +9373,7 @@
                             <th class="col-thumb"></th>
                             <th>規格名稱</th>
                             <th>${type === 'preorder' ? '名額' : '庫存'}</th>
+                            <th>初始價格（日圓）</th>
                             <th>成本價</th>
                             <th>特價</th>
                             <th>原價</th>
@@ -9386,6 +9396,7 @@
                     <td>${variantThumbPickerHtml(type, productId, rowId)}</td>
                     <td><input class="ctl variant-edit-spec" type="text" value="${escapeHtml(variant.spec || '')}" placeholder="規格名稱"></td>
                     <td><input class="ctl variant-edit-quantity" type="number" min="0" value="${quantity}" aria-label="${type === 'preorder' ? '規格名額' : '規格庫存'}"${type === 'preorder' ? ' placeholder="不限名額"' : ''}></td>
+                    <td>${variantJpyInputHtml(type, productId, variant)}</td>
                     <td><input class="ctl variant-edit-cost" type="number" min="0" value="${Number(variant.costPrice || 0)}"></td>
                     <td><input class="ctl variant-edit-price" type="number" min="0" value="${Number(variant.price || 0)}"></td>
                     <td><input class="ctl variant-edit-original" type="number" min="0" value="${variant.originalPrice ? Number(variant.originalPrice) : ''}" placeholder="不填則不顯示特價"></td>
@@ -9455,6 +9466,7 @@
                     // 一律不再有 originalPrice，現貨規格表完全不受影響。
                     originalPrice: originalRaw ? Number(originalRaw) : undefined,
                     link: row.querySelector('.variant-edit-link')?.value.trim() || '',
+                    originalPriceJpy: positiveNumberOrNull(row.querySelector('.variant-edit-jpy')?.value)
                 };
                 if (type === 'preorder') {
                     const visibleBtn = row.querySelector('.variant-edit-visible');
@@ -9792,8 +9804,8 @@
                 <div class="std-wrap">
                 <table class="product-variant-table preorder-edit-variant-table" id="preorder-edit-variant-table-${product.id}">
                     <colgroup>
-                        <col style="width:92px"><col style="width:27.7%"><col style="width:90px">
-                        <col style="width:19.1%"><col style="width:19.1%"><col style="width:34%">
+                        <col style="width:92px"><col style="width:25%"><col style="width:90px"><col style="width:128px">
+                        <col style="width:17%"><col style="width:17%"><col style="width:30%">
                         <col style="width:70px"><col style="width:52px">
                     </colgroup>
                     <thead>
@@ -9801,6 +9813,7 @@
                             <th></th>
                             <th>規格名稱</th>
                             <th>名額</th>
+                            <th>初始價格（日圓）</th>
                             <th>成本價</th>
                             <th>定價</th>
                             <th>連結</th>
@@ -9823,6 +9836,7 @@
                     <td>${variantThumbPickerHtml('preorder', productId, rowId, true)}</td>
                     <td><input class="ctl variant-edit-spec" type="text" value="${escapeHtml(variant.spec || '')}" placeholder="規格名稱"></td>
                     <td><input class="ctl variant-edit-quantity" type="number" min="0" value="${quantity}" aria-label="規格名額" placeholder="不限名額"></td>
+                    <td>${variantJpyInputHtml('preorder', productId, variant)}</td>
                     <td><input class="ctl variant-edit-cost" type="number" min="0" value="${Number(variant.costPrice || 0)}"></td>
                     <td><input class="ctl variant-edit-price" type="number" min="0" value="${Number(variant.price || 0)}"></td>
                     <td><input class="ctl variant-edit-link" type="url" value="${escapeHtml(variant.link || '')}" placeholder="商品連結（選填）"></td>
@@ -9830,6 +9844,24 @@
                     <td><button type="button" class="ibtn trash" title="刪除這個規格" aria-label="刪除" onclick="this.closest('tr').remove()"><svg class="isvg"><use href="#i-trash"></use></svg></button></td>
                 </tr>
             `;
+        }
+
+        // 規格的初始價格（日圓）：預購比照商品層級，填了日圓就自動帶出成本價
+        // （日幣 × 系列折數 × 匯率，匯率讀這個商品編輯表單上的匯率欄），
+        // 成本價之後還是可以手動改；現貨只存日圓，不自動算。
+        function variantJpyInputHtml(type, productId, variant) {
+            const value = variant.originalPriceJpy != null ? escapeHtml(String(variant.originalPriceJpy)) : '';
+            const auto = type === 'preorder' ? ` oninput="applyVariantJpyCost(this, ${escapeHtml(quoteJs(productId))})"` : '';
+            return `<input class="ctl variant-edit-jpy" type="number" min="0" step="1" value="${value}" placeholder="¥" aria-label="規格初始價格（日圓）"${auto}>`;
+        }
+
+        function applyVariantJpyCost(input, productId) {
+            const rate = document.getElementById(`preorder-edit-exchange-rate-${productId}`)?.value;
+            const product = preorderProducts.find(item => sameId(item.id, productId));
+            const series = product ? preorderSeriesList.find(item => String(item.id) === String(product.seriesId)) : null;
+            const cost = computePreorderCost(input.value, rate || product?.exchangeRateAtSave, series?.discountRate);
+            const costInput = input.closest('tr')?.querySelector('.variant-edit-cost');
+            if (cost != null && costInput) costInput.value = Math.round(cost);
         }
 
         // Part F2：商品上架關閉時，規格顯示開關要變暗不能點，但不能清掉
