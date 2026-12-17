@@ -2768,6 +2768,25 @@
         @media (max-width: 720px) {
             #preorder-series-tbody > .preorder-series-products,
             #preorder-series-tbody > .preorder-series-products > td { display: block; }
+            /* 手機版跑版修正：系列表跟展開後的商品子表都帶電腦版 colgroup
+               固定欄寬（加起來約 800px／620px），table-layout:fixed 下手機
+               的卡片列會被擠成一條窄欄、名稱跟主圖都看不到。手機版把
+               table/tbody 改成 block、colgroup 隱藏，讓 mobile-card-row
+               卡片自己撐滿寬度。電腦版不受影響（只在這個 media 內）。 */
+            #preorder-series-table, #preorder-series-table > tbody,
+            #preorder-series-table .preorder-series-product-wrapper > table,
+            #preorder-series-table .preorder-series-product-wrapper > table > tbody { display: block; width: 100%; }
+            #preorder-series-table > colgroup,
+            #preorder-series-table .preorder-series-product-wrapper > table > colgroup { display: none; }
+            #preorder-series-tbody > tr.mobile-card-row {
+                grid-template-columns: auto minmax(0, 1fr) auto;
+                grid-template-areas: "lead2 line1 status" "lead2 line2 chev";
+            }
+            #preorder-series-tbody .preorder-series-cover { grid-template-columns: auto 56px; }
+            #preorder-series-tbody .preorder-series-cover :is(.product-thumb-cell, .product-thumb-cell-empty) { width: 56px; height: 56px; }
+            #preorder-series-table .preorder-series-product-wrapper { border-left: 0; overflow-x: visible; }
+            #preorder-series-tbody > .preorder-series-products > td { padding: 0 0 0.4rem 0.6rem !important; border-left: 2px solid var(--primary); margin-bottom: 0.6rem; }
+            #preorder-series-table .preorder-series-product-toolbar { padding: 0.4rem 0; }
         }
         #section-community-preorder-window :is(.preorder-order-table, .preorder-series-table) { min-width: 780px; }
         #section-community-preorder-window [hidden] { display: none !important; }
