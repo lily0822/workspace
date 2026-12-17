@@ -19468,11 +19468,15 @@
                     el.innerHTML = '<div class="empty-state">目前沒有待核對的匯款申報</div>';
                     return;
                 }
-                el.innerHTML = remittances.map(r => `
+                el.innerHTML = remittances.map(r => {
+                    // C3：申報金額跟應匯金額不一樣時，用紅字標出來，方便
+                    // 老闆娘核對時一眼看出有沒有匯錯金額。
+                    const amountMismatch = Number(r.reportedAmount) !== Number(r.expectedAmount);
+                    return `
                     <div class="preorder-remittance">
                         <div class="preorder-remittance-heading">
                             <span>${escapeHtml(r.customerName)}</span>
-                            <span class="preorder-number">${storefrontMoney(r.reportedAmount)}</span>
+                            <span class="preorder-number"${amountMismatch ? ' style="color:var(--danger-hover);"' : ''}>${storefrontMoney(r.reportedAmount)}</span>
                         </div>
                         <div class="preorder-meta preorder-number">
                             ${escapeHtml(r.bankName)}　末五碼 ${escapeHtml(r.accountLast5)}　${preorderWindowFormatTime(r.createdAt)}
@@ -19480,28 +19484,31 @@
                         <div>
                             ${r.items.map(it => `${escapeHtml(it.productName)} × ${it.quantity}`).join('、')}
                         </div>
-                        <div class="preorder-meta preorder-number">應匯 ${storefrontMoney(r.expectedAmount)}</div>
-                        <div style="margin-top:0.5rem;text-align:right;">
-                            <button class="btn btn-sm btn-primary" type="button" onclick="reviewPreorderWindowRemittance('${r.id}')">核對完成</button>
+                        <div class="preorder-meta preorder-number"${amountMismatch ? ' style="color:var(--danger-hover);"' : ''}>應匯 ${storefrontMoney(r.expectedAmount)}</div>
+                        <div style="margin-top:0.5rem;text-align:right;display:flex;gap:0.5rem;justify-content:flex-end;">
+                            <button class="btn btn-sm btn-secondary" type="button" onclick="reviewPreorderWindowRemittance('${r.id}', 'reject')">退回</button>
+                            <button class="btn btn-sm btn-primary" type="button" onclick="reviewPreorderWindowRemittance('${r.id}', 'approve')">核對完成</button>
                         </div>
                     </div>
-                `).join('');
+                `;
+                }).join('');
             } catch (error) {
                 console.error(error);
                 el.innerHTML = '<div class="empty-state">讀取失敗，請稍後再試</div>';
             }
         }
 
-        async function reviewPreorderWindowRemittance(id) {
+        async function reviewPreorderWindowRemittance(id, action) {
+            if (action === 'reject' && !confirm('確定退回？客人需要重新申報匯款。')) return;
             try {
                 const response = await fetch('/api/backend/community/preorder-window-remittances', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ id })
+                    body: JSON.stringify({ id, action })
                 });
                 const result = await response.json().catch(() => null);
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '操作失敗');
-                showToast('已標為已匯款', 'success');
+                showToast(action === 'approve' ? '已標為核對完成' : '已退回，客人可以重新申報', 'success');
                 await loadPreorderWindowRemittances();
             } catch (error) {
                 console.error(error);
