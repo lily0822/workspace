@@ -1545,37 +1545,32 @@
         .series-ip-chip.selected { border-color: var(--primary-color); background: #fdf2f8; color: var(--primary-color); }
         .series-ip-chip.selected i { display: inline; }
 
-        /* 批量新增系列：仿 .product-batch-row 同一套多列表單模式，欄位
-           比商品單純（縮圖/名稱/IP/排序/刪除五欄），改用自己的 grid 比例
-           （IP 那欄要能讓 chip 自由換行，跟商品批次那種固定窄欄不同）。 */
-        .series-batch-row { display: grid; grid-template-columns: 64px 1.4fr 1.6fr 90px 36px; gap: 0.75rem; align-items: center; border: 1px solid var(--border-color); border-radius: 0.8rem; background: var(--surface-color); padding: 0.7rem; margin-bottom: 0.6rem; }
-        .series-batch-row > div, .series-batch-row > label { min-width: 0; }
-        .series-batch-thumb { width: 56px; height: 56px; border-radius: 0.6rem; border: 2px dashed #f3a8d0; display: grid; place-items: center; color: #f3a8d0; overflow: hidden; cursor: pointer; background: #fdf2f8; font-size: 1.1rem; }
-        .series-batch-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .series-batch-row .series-ip-chip-row { gap: 0.3rem; }
-        .series-batch-row .series-ip-chip { padding: 0.25rem 0.6rem; font-size: 0.72rem; }
-        .series-batch-row-error { grid-column: 1 / -1; font-size: 0.74rem; font-weight: 800; color: var(--danger-hover); }
-        @media (max-width: 920px) {
-            .series-batch-row { grid-template-columns: 56px 1fr 80px 36px; }
-            .series-batch-row .series-ip-chip-row { grid-column: 1 / -1; }
-        }
-        @media (max-width: 640px) {
-            .series-batch-row { grid-template-columns: 56px 1fr 36px; }
-            .series-batch-row .series-ip-chip-row, .series-batch-row .series-batch-sort { grid-column: 1 / -1; }
-        }
+        /* 批量新增系列：手機版改版重做——每一列改成左側圖片框（跟單筆
+           新增系列視窗共用 .img-picker/.thumb 這組共用元件，不是另外
+           刻一套縮圖樣式）+ 右側兩個子行（系列名稱/排序一行，對應 IP
+           msel/刪除鈕一行），不再是桌機 5 欄 grid 擠爆手機版那種版面，
+           也不用另外寫斷點把 grid 欄位拆成好幾段。 */
+        .series-image-dropzone.drag-over { outline: 2px dashed var(--primary-color); outline-offset: 2px; }
+        .series-batch-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-start; border: 1px solid var(--border-color); border-radius: 0.8rem; background: var(--surface-color); padding: 0.7rem; margin-bottom: 0.6rem; }
+        .series-batch-row > .thumb-wrap { flex: 0 0 72px; }
+        .series-batch-row-fields { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+        .series-batch-row-top-line { display: flex; gap: 0.5rem; }
+        .series-batch-row-top-line .sb-name { flex: 1 1 auto; min-width: 0; }
+        .series-batch-row-top-line .sb-sort { flex: 0 0 70px; }
+        .series-batch-row-ip-line { display: flex; gap: 0.5rem; align-items: flex-start; }
+        .series-batch-row-ip-line .msel { flex: 1 1 auto; min-width: 0; }
+        .series-batch-row-error { flex: 1 1 100%; font-size: 0.74rem; font-weight: 800; color: var(--danger-hover); }
         /* 預購系列管理新增欄位（收單時間/日本出貨/預購類型/折扣）這輪
            加的樣式——預購類型用跟許願清單「一般/簡約」切換同一套扁平
-           膠囊按鈕視覺；批次新增每一列的額外欄位放在原本 5 欄 grid 下方
-           獨立一行，一律 flex-wrap，不佔用既有的欄位配置。 */
-        .series-image-dropzone.drag-over { outline: 2px dashed var(--primary-color); outline-offset: 2px; }
-        .series-batch-row { flex-wrap: wrap; }
-        .series-batch-extra-fields { grid-column: 1 / -1; display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: flex-end; border-top: 1px dashed var(--border-color); padding-top: 0.6rem; margin-top: 0.3rem; }
-        .series-batch-apply-all { border: 1px dashed var(--border-color); border-radius: 0.7rem; padding: 0.7rem; margin-bottom: 0.75rem; display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: flex-end; background: var(--surface-color); }
+           膠囊按鈕視覺；批次新增每一列的額外欄位改成跟上面「套用到全部」
+           同一種兩行各半排版（收單時間/日本出貨一行，類型/折數一行），
+           不再是一整排 flex-wrap 擠在一起。 */
+        .series-batch-extra-fields { display: flex; flex-direction: column; gap: 0.6rem; border-top: 1px dashed var(--border-color); padding-top: 0.6rem; margin-top: 0.3rem; }
+        .series-batch-apply-all { border: 1px dashed var(--border-color); border-radius: 0.7rem; padding: 0.7rem; margin-bottom: 0.75rem; display: flex; flex-direction: column; gap: 0.6rem; background: var(--surface-color); }
         .series-batch-dropzone { border: 2px dashed #f3a8d0; border-radius: 0.8rem; padding: 1.1rem; text-align: center; color: #d6549a; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.75rem; cursor: pointer; background: #fdf2f8; }
         .series-batch-dropzone.drag-over { background: #fbd9ec; outline: 2px solid #d6549a; outline-offset: 2px; }
-        .series-batch-thumb { position: relative; }
-        .series-batch-thumb .sb-thumb-status { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(255,255,255,0.85); font-size: 0.65rem; color: var(--text-muted); }
-        .series-batch-thumb .sb-thumb-status.error { color: var(--danger-hover); cursor: pointer; }
+        .sb-thumb-status { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: rgba(255,255,255,0.85); font-size: 0.65rem; color: var(--text-muted); }
+        .sb-thumb-status.error { color: var(--danger-hover); cursor: pointer; }
 
         /* 後台輸入框/按鈕/膠囊按鈕形狀統一——標準樣板是「新增系列」視窗
            目前實際用的 .form-group input（border 1px #cbd5e1、radius
@@ -2884,7 +2879,7 @@
            方框，沒有圖片時只顯示一個 + 號置中，點擊或拖放都能選圖；
            選好圖後外觀換成既有的 .thumb（連帶 .thumb-wrap 的 .x 圓形
            移除鈕），不是另外刻一套「已選圖」樣式。 ---- */
-        .img-picker { width: 72px; height: 72px; border-radius: var(--r); border: 2px dashed var(--border-color); background: var(--gray-bg); display: flex; align-items: center; justify-content: center; color: var(--muted); cursor: pointer; }
+        .img-picker { width: 72px; height: 72px; border-radius: var(--r); border: 2px dashed var(--border-color); background: var(--gray-bg); display: flex; align-items: center; justify-content: center; color: var(--muted); cursor: pointer; position: relative; overflow: hidden; }
         .img-picker svg { width: 22px; height: 22px; }
         .img-picker.drag-over { outline: 2px dashed var(--primary); outline-offset: 2px; }
 
@@ -6244,46 +6239,42 @@
                 <button class="close-btn" type="button" onclick="closeSeriesBatchModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
-                <p class="hint" style="margin:0 0 0.6rem;">新系列預設關閉上架，建立後請到系列列表逐一打開上架開關，客人才看得到。</p>
                 <input type="file" id="series-batch-dropzone-file" accept="image/jpeg,image/png,image/webp" multiple style="display:none;" onchange="handleSeriesBatchMultiFiles(this.files); this.value='';">
                 <div class="series-batch-dropzone" id="series-batch-dropzone" onclick="document.getElementById('series-batch-dropzone-file')?.click()" ondragover="handleSeriesBatchDropzoneDragOver(event)" ondragleave="handleSeriesBatchDropzoneDragLeave(event)" ondrop="handleSeriesBatchDropzoneDrop(event)">
-                    <svg class="isvg"><use href="#i-image"></use></svg> 把圖片拖到這裡，一張圖片會建立一個系列（也可以點這裡選檔，一次最多 30 張）
+                    <svg class="isvg"><use href="#i-image"></use></svg> 把圖片拖到這裡，一次最多 30 張
                 </div>
                 <div class="series-batch-apply-all">
-                    <div class="field">
-                        <label class="lbl">收單時間</label>
-                        <input type="text" class="w-m" id="series-batch-apply-deadline">
-                    </div>
-                    <div class="field">
-                        <label class="lbl">日本出貨</label>
-                        <div class="jaship">
-                            <input type="hidden" id="series-batch-apply-japan-year" class="jaship-year" value="">
-                            <input type="hidden" id="series-batch-apply-japan-month" class="jaship-month" value="">
-                            <input type="hidden" id="series-batch-apply-japan-period" class="jaship-period" value="">
-                            <div class="jaship-field" onclick="toggleJashipPanel(this)">未定（點選）</div>
-                            <div class="jaship-panel" hidden></div>
+                    <div class="series-form-row-half">
+                        <div class="field">
+                            <label class="lbl">收單時間</label>
+                            <input type="text" class="ctl" id="series-batch-apply-deadline">
+                        </div>
+                        <div class="field">
+                            <label class="lbl">日本出貨</label>
+                            <div class="jaship">
+                                <input type="hidden" id="series-batch-apply-japan-year" class="jaship-year" value="">
+                                <input type="hidden" id="series-batch-apply-japan-month" class="jaship-month" value="">
+                                <input type="hidden" id="series-batch-apply-japan-period" class="jaship-period" value="">
+                                <div class="jaship-field" onclick="toggleJashipPanel(this)">未定（點選）</div>
+                                <div class="jaship-panel" hidden></div>
+                            </div>
                         </div>
                     </div>
-                    <div class="field">
-                        <label class="lbl">預購類型</label>
-                        <div class="seg" role="group" aria-label="套用到全部的預購類型">
-                            <button type="button" id="series-batch-apply-type-short-btn" class="on" onclick="setSeriesBatchApplyType('short_term')">近期</button>
-                            <button type="button" id="series-batch-apply-type-long-btn" onclick="setSeriesBatchApplyType('long_term')">長期</button>
+                    <div class="series-form-row-half">
+                        <div class="field">
+                            <label class="lbl">預購類型</label>
+                            <div class="seg" role="group" aria-label="套用到全部的預購類型">
+                                <button type="button" id="series-batch-apply-type-short-btn" class="on" onclick="setSeriesBatchApplyType('short_term')">近期</button>
+                                <button type="button" id="series-batch-apply-type-long-btn" onclick="setSeriesBatchApplyType('long_term')">長期</button>
+                            </div>
+                            <input type="hidden" id="series-batch-apply-type" value="short_term">
                         </div>
-                        <input type="hidden" id="series-batch-apply-type" value="short_term">
+                        <div class="field">
+                            <label class="lbl">折數</label>
+                            <input type="number" class="ctl" id="series-batch-apply-discount" min="0" max="100" step="1" placeholder="85">
+                        </div>
                     </div>
-                    <div class="field" style="max-width:100px;">
-                        <label class="lbl">折數</label>
-                        <input type="number" class="ctl" id="series-batch-apply-discount" min="0" max="100" step="1" placeholder="85">
-                    </div>
-                    <button class="btn btn-secondary btn-sm" type="button" onclick="applySeriesBatchFieldsToAllRows()">套用到全部列</button>
-                </div>
-                <div class="dynamic-header" style="grid-template-columns:64px 1.4fr 1.6fr 90px 36px;">
-                    <span>主圖</span>
-                    <span>系列名稱</span>
-                    <span>對應 IP</span>
-                    <span>排序</span>
-                    <span></span>
+                    <button class="btn btn-secondary btn-sm" type="button" onclick="applySeriesBatchFieldsToAllRows()" style="align-self:flex-start;">套用到全部列</button>
                 </div>
                 <div id="series-batch-container"></div>
                 <button class="btn btn-secondary" style="align-self: flex-start; margin-top: 0.5rem;" type="button" onclick="addSeriesBatchRow()">
@@ -11371,6 +11362,59 @@
             return Array.from(document.querySelectorAll(selector)).map(input => String(input.value));
         }
 
+        // 批量新增系列每一列的「對應 IP」改用 .msel 下拉（規格第三節：
+        // 未選顯示「對應 IP（可多選）」、已選用「、」串名稱），跟單筆
+        // 新增系列視窗維持 .chip-f 扁平多選 chip 是刻意的兩種呈現——
+        // checkbox 本身還是同一組 class="series-ip-tag" + data-row-id，
+        // getCheckedSeriesIpTagIds(rowId)/saveSeriesBatchRows() 讀值完全
+        // 不用改。
+        function seriesBatchRowIpMselHtml(rowId) {
+            const tags = normalizeProductTags(productTags).filter(tag => tag.type === 'ip' && tag.enabled !== false);
+            const optionsHtml = tags.length
+                ? tags.map(tag => `<label class="msel-option"><input type="checkbox" class="ck series-ip-tag" data-row-id="${escapeHtml(rowId)}" value="${tag.id}" onchange="refreshSeriesBatchRowIpLabel('${rowId}')"><span>${escapeHtml(tag.name)}</span></label>`).join('')
+                : '<span style="display:block;padding:0.35rem 0.5rem;font-size:0.75rem;color:var(--muted);">尚無可選的 IP 標籤，請先到商品標籤管理新增</span>';
+            return `
+                <div class="msel" id="sb-ip-msel-${rowId}">
+                    <button type="button" class="ctl msel-toggle" onclick="toggleSeriesBatchRowIpMsel('${rowId}')" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="sb-ip-label-${rowId}">對應 IP（可多選）</span>
+                        <svg class="isvg"><use href="#i-chev"></use></svg>
+                    </button>
+                    <div class="msel-panel" role="listbox" aria-label="對應 IP">${optionsHtml}</div>
+                </div>`;
+        }
+
+        function refreshSeriesBatchRowIpLabel(rowId) {
+            const selected = getCheckedSeriesIpTagIds(rowId);
+            const names = normalizeProductTags(productTags).filter(tag => selected.includes(String(tag.id))).map(tag => tag.name);
+            const label = document.getElementById(`sb-ip-label-${rowId}`);
+            if (label) label.textContent = names.length ? names.join('、') : '對應 IP（可多選）';
+        }
+
+        let seriesBatchRowIpMselOpenId = null;
+        function toggleSeriesBatchRowIpMsel(rowId) {
+            const willOpen = seriesBatchRowIpMselOpenId !== rowId;
+            closeSeriesBatchRowIpMsel();
+            if (!willOpen) return;
+            const root = document.getElementById(`sb-ip-msel-${rowId}`);
+            if (!root) return;
+            root.classList.add('open');
+            root.querySelector('.msel-toggle')?.setAttribute('aria-expanded', 'true');
+            seriesBatchRowIpMselOpenId = rowId;
+            setTimeout(() => document.addEventListener('mousedown', closeSeriesBatchRowIpMselOutside, true), 0);
+        }
+        function closeSeriesBatchRowIpMsel() {
+            if (seriesBatchRowIpMselOpenId != null) {
+                const root = document.getElementById(`sb-ip-msel-${seriesBatchRowIpMselOpenId}`);
+                if (root) { root.classList.remove('open'); root.querySelector('.msel-toggle')?.setAttribute('aria-expanded', 'false'); }
+            }
+            seriesBatchRowIpMselOpenId = null;
+            document.removeEventListener('mousedown', closeSeriesBatchRowIpMselOutside, true);
+        }
+        function closeSeriesBatchRowIpMselOutside(event) {
+            const root = seriesBatchRowIpMselOpenId != null ? document.getElementById(`sb-ip-msel-${seriesBatchRowIpMselOpenId}`) : null;
+            if (root && !root.contains(event.target)) closeSeriesBatchRowIpMsel();
+        }
+
         // ===================================================================
         // 後台統一元件：日期時間元件（遮罩/驗證/月曆彈窗）。手機版改版
         // 重做後拿掉底部抽屜，手機/桌機共用同一個 #dt-pop-global，只靠
@@ -12094,37 +12138,49 @@
             row.dataset.rowId = rowId;
             row.innerHTML = `
                 <input type="file" id="sb-image-file-${rowId}" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleSeriesBatchRowImageFile('${rowId}', this.files); this.value='';">
-                <div class="series-batch-thumb" id="sb-thumb-${rowId}" onclick="document.getElementById('sb-image-file-${rowId}')?.click()" ondragover="handleSeriesImageDragOver(event, this)" ondragleave="handleSeriesImageDragLeave(event, this)" ondrop="handleSeriesBatchRowThumbDrop(event, '${rowId}', this)" title="點擊或拖曳上傳主圖"><svg class="isvg"><use href="#i-image"></use></svg></div>
-                <input type="text" class="ctl sb-name" placeholder="系列名稱" value="${escapeHtml(prefill?.name || '')}">
-                <div class="series-ip-chip-row">${seriesIpTagCheckboxesHtml([], rowId)}</div>
-                <input type="number" class="ctl sb-sort series-batch-sort" placeholder="排序" value="1">
-                <button class="ibtn trash" type="button" title="刪除這一列" aria-label="刪除" onclick="removeSeriesBatchRow(this)"><svg class="isvg"><use href="#i-trash"></use></svg></button>
-                <div class="series-batch-extra-fields">
-                    <div class="field">
-                        <label class="lbl">收單時間</label>
-                        <input type="text" class="sb-deadline" id="sb-deadline-${rowId}">
+                <div class="thumb-wrap">
+                    <div class="img-picker" id="sb-thumb-${rowId}" onclick="document.getElementById('sb-image-file-${rowId}')?.click()" ondragover="handleSeriesImageDragOver(event, this)" ondragleave="handleSeriesImageDragLeave(event, this)" ondrop="handleSeriesBatchRowThumbDrop(event, '${rowId}', this)" title="點擊或拖曳上傳主圖"><svg class="isvg"><use href="#i-plus"></use></svg></div>
+                </div>
+                <div class="series-batch-row-fields">
+                    <div class="series-batch-row-top-line">
+                        <input type="text" class="ctl sb-name" placeholder="系列名稱" value="${escapeHtml(prefill?.name || '')}">
+                        <input type="number" class="ctl sb-sort series-batch-sort" placeholder="排序" value="1">
                     </div>
-                    <div class="field">
-                        <label class="lbl">日本出貨</label>
-                        <div class="jaship">
-                            <input type="hidden" class="sb-japan-year jaship-year" value="">
-                            <input type="hidden" class="sb-japan-month jaship-month" value="">
-                            <input type="hidden" class="sb-japan-period jaship-period" value="">
-                            <div class="jaship-field" onclick="toggleJashipPanel(this)">未定（點選）</div>
-                            <div class="jaship-panel" hidden></div>
+                    <div class="series-batch-row-ip-line">
+                        ${seriesBatchRowIpMselHtml(rowId)}
+                        <button class="ibtn trash" type="button" title="刪除這一列" aria-label="刪除" onclick="removeSeriesBatchRow(this)"><svg class="isvg"><use href="#i-trash"></use></svg></button>
+                    </div>
+                    <div class="series-batch-extra-fields">
+                        <div class="series-form-row-half">
+                            <div class="field">
+                                <label class="lbl">收單時間</label>
+                                <input type="text" class="sb-deadline" id="sb-deadline-${rowId}">
+                            </div>
+                            <div class="field">
+                                <label class="lbl">日本出貨</label>
+                                <div class="jaship">
+                                    <input type="hidden" class="sb-japan-year jaship-year" value="">
+                                    <input type="hidden" class="sb-japan-month jaship-month" value="">
+                                    <input type="hidden" class="sb-japan-period jaship-period" value="">
+                                    <div class="jaship-field" onclick="toggleJashipPanel(this)">未定（點選）</div>
+                                    <div class="jaship-panel" hidden></div>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="field">
-                        <label class="lbl">預購類型</label>
-                        <div class="seg" role="group">
-                            <button type="button" class="sb-type-short-btn on" onclick="setSeriesBatchRowType(this, 'short_term')">近期</button>
-                            <button type="button" class="sb-type-long-btn" onclick="setSeriesBatchRowType(this, 'long_term')">長期</button>
+                        <div class="series-form-row-half">
+                            <div class="field">
+                                <label class="lbl">預購類型</label>
+                                <div class="seg" role="group">
+                                    <button type="button" class="sb-type-short-btn on" onclick="setSeriesBatchRowType(this, 'short_term')">近期</button>
+                                    <button type="button" class="sb-type-long-btn" onclick="setSeriesBatchRowType(this, 'long_term')">長期</button>
+                                </div>
+                                <input type="hidden" class="sb-preorder-type" value="short_term">
+                            </div>
+                            <div class="field">
+                                <label class="lbl">折數</label>
+                                <input type="number" class="sb-discount ctl" min="0" max="100" step="1" placeholder="85">
+                            </div>
                         </div>
-                        <input type="hidden" class="sb-preorder-type" value="short_term">
-                    </div>
-                    <div class="field" style="max-width:90px;">
-                        <label class="lbl">折數</label>
-                        <input type="number" class="sb-discount ctl" min="0" max="100" step="1" placeholder="85">
                     </div>
                 </div>
             `;
@@ -12191,14 +12247,16 @@
             const thumb = document.getElementById(`sb-thumb-${rowId}`);
             if (!thumb) return;
             const state = seriesBatchImageState[rowId];
+            thumb.classList.toggle('thumb', !!state?.currentUrl);
+            thumb.classList.toggle('img-picker', !state?.currentUrl);
             if (state?.uploading) {
                 thumb.innerHTML = '<div class="sb-thumb-status"><svg class="isvg isvg-spin"><use href="#i-refresh"></use></svg></div>';
             } else if (state?.error) {
                 thumb.innerHTML = `<div class="sb-thumb-status error" onclick="event.stopPropagation(); retrySeriesBatchRowUpload('${rowId}')" title="${escapeHtml(state.error)}，點擊重試"><svg class="isvg"><use href="#i-warn"></use></svg> 重試</div>`;
             } else if (state?.currentUrl) {
-                thumb.innerHTML = `<img src="${state.currentUrl}" alt="">`;
+                thumb.innerHTML = `<img src="${state.currentUrl}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;">`;
             } else {
-                thumb.innerHTML = '<svg class="isvg"><use href="#i-image"></use></svg>';
+                thumb.innerHTML = '<svg class="isvg"><use href="#i-plus"></use></svg>';
             }
         }
 
