@@ -9629,7 +9629,11 @@
         }
 
         function preorderCostPreviewText(product, series) {
-            const cost = computePreorderCost(product?.originalPriceJpy, product?.exchangeRateAtSave, series?.discountRate);
+            // 匯率欄位從未存過值時輸入框會預填 0.21（見 initDatetimeField 以外
+            // 的 preorder-edit-exchange-rate-* 渲染處），這裡的預覽文字同步
+            // 用同一個預設值算，不讓「輸入框顯示 0.21」但「預覽顯示—」兜不起來。
+            const rate = product?.exchangeRateAtSave != null ? product.exchangeRateAtSave : 0.21;
+            const cost = computePreorderCost(product?.originalPriceJpy, rate, series?.discountRate);
             return cost != null ? `$${Math.round(cost).toLocaleString()}` : '—';
         }
 
@@ -9729,7 +9733,7 @@
                         <input class="ctl" type="number" min="0" step="1" id="preorder-edit-original-jpy-${product.id}" value="${product.originalPriceJpy != null ? escapeHtml(String(product.originalPriceJpy)) : ''}" oninput="updatePreorderCostPreview('${product.id}')">
                         <span class="preorder-edit-op">×</span>
                         <span>匯率</span>
-                        <input class="ctl preorder-edit-rate-input" type="number" min="0" step="0.0001" id="preorder-edit-exchange-rate-${product.id}" value="${product.exchangeRateAtSave != null ? escapeHtml(String(product.exchangeRateAtSave)) : ''}" oninput="updatePreorderCostPreview('${product.id}')">
+                        <input class="ctl preorder-edit-rate-input" type="number" min="0" step="0.0001" id="preorder-edit-exchange-rate-${product.id}" value="${product.exchangeRateAtSave != null ? escapeHtml(String(product.exchangeRateAtSave)) : '0.21'}" oninput="updatePreorderCostPreview('${product.id}')">
                         <span class="preorder-edit-op">×</span>
                         <span>折數</span>
                         <span>${series?.discountRate != null ? escapeHtml(String(series.discountRate)) : '系列未設定'}</span>
@@ -12342,7 +12346,7 @@
                         <div class="pb-series-info" id="pb-series-info-${blockId}">請先選擇系列</div>
                         <div class="field">
                             <label class="lbl">匯率</label>
-                            <input type="number" class="ctl w-s pb-exchange-rate" min="0" step="0.0001" oninput="updatePreorderBatchCostPreview('${blockId}')">
+                            <input type="number" class="ctl w-s pb-exchange-rate" min="0" step="0.0001" value="0.21" oninput="updatePreorderBatchCostPreview('${blockId}')">
                         </div>
                     </div>
                     <div class="pb-col-mid">
