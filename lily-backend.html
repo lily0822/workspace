@@ -3020,6 +3020,40 @@
         @media (max-width: 920px) {
             .pb-block-grid { grid-template-columns: 1fr; }
             .pb-col-actions { flex-direction: row; }
+            /* 第九輪：手機版欄位順序照模板——系列/系列資訊/匯率（左欄）
+               →初始價格+定價（右欄）→拖放區（中欄），DOM 原本順序是
+               左/中/右，這裡只調整視覺順序，不動 DOM/資料邏輯。 */
+            .pb-col-left { order: 1; }
+            .pb-col-right { order: 2; }
+            .pb-col-mid { order: 3; }
+            .pb-col-actions { order: 4; }
+        }
+        @media (max-width: 720px) {
+            /* 批量新增預購商品：商品列原本是固定欄寬的表格（8 欄加起來
+               超過 700px），手機版改成每個商品一張小卡——縮圖＋商品名稱
+               ＋初始價格/定價同一行＋刪除鈕在主要位置；成本價/限購/描述
+               這三個模板沒特別列出、但刪了會少功能的欄位改放下面一行，
+               不是藏起來。欄位加 .mc-cell-label 小標籤（跟系列/商品卡
+               共用同一個 class），不然 thead 隱藏後看不出每個數字欄位
+               是什麼意思。 */
+            table.pb-rows-table, table.pb-rows-table tbody { display: block; width: 100%; }
+            table.pb-rows-table thead, table.pb-rows-table colgroup { display: none; }
+            table.pb-rows-table .pb-row {
+                display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-end;
+                border: 1px solid var(--border-color); border-radius: 0.8rem; background: var(--surface-color);
+                padding: 0.6rem; margin-bottom: 0.5rem;
+            }
+            table.pb-rows-table .pb-row > td { display: block; padding: 0 !important; text-align: left !important; }
+            table.pb-rows-table .pb-row > td:nth-child(1) { order: 1; flex: 0 0 auto; }
+            table.pb-rows-table .pb-row > td:nth-child(2) { order: 2; flex: 1 1 140px; min-width: 0; }
+            table.pb-rows-table .pb-row > td:nth-child(3) { order: 3; flex: 1 1 90px; min-width: 0; }
+            table.pb-rows-table .pb-row > td:nth-child(5) { order: 4; flex: 1 1 90px; min-width: 0; }
+            table.pb-rows-table .pb-row > td:nth-child(8) { order: 5; flex: 0 0 auto; }
+            table.pb-rows-table .pb-row > td:nth-child(4) { order: 6; flex: 1 1 calc(33.33% - 0.4rem); min-width: 0; }
+            table.pb-rows-table .pb-row > td:nth-child(6) { order: 7; flex: 1 1 calc(33.33% - 0.4rem); min-width: 0; }
+            table.pb-rows-table .pb-row > td:nth-child(7) { order: 8; flex: 1 1 calc(33.33% - 0.4rem); min-width: 0; }
+            table.pb-rows-table .pb-row input.ctl { width: 100%; }
+            table.pb-rows-table .mc-cell-label { display: block; font-size: 0.66rem; color: var(--text-muted); margin-bottom: 0.15rem; }
         }
 
         /* ---- 提示條 ---- */
@@ -12772,12 +12806,12 @@
                         <input type="file" id="pb-row-file-${rowId}" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handlePreorderBatchRowFile('${rowId}', this.files); this.value='';">
                         <div id="pb-thumb-error-${rowId}" style="display:none;color:var(--bad-fg);font-size:10px;font-weight:700;margin-top:0.2rem;max-width:56px;white-space:normal;word-break:break-word;"></div>
                     </td>
-                    <td><input type="text" class="ctl pb-row-name" placeholder="商品名稱"></td>
-                    <td><input type="number" class="ctl pb-row-jpy" min="0" oninput="updatePreorderBatchRowCost('${rowId}')"></td>
-                    <td><input type="number" class="ctl pb-row-cost" min="0" placeholder="自動算"></td>
-                    <td><input type="number" class="ctl pb-row-price" min="0"></td>
-                    <td><input type="number" class="ctl pb-row-limit" min="1" step="1" placeholder="不限"></td>
-                    <td><input type="text" class="ctl pb-row-desc" placeholder="描述（選填）"></td>
+                    <td><span class="mc-cell-label">商品名稱</span><input type="text" class="ctl pb-row-name" placeholder="商品名稱"></td>
+                    <td><span class="mc-cell-label">初始價格（日圓）</span><input type="number" class="ctl pb-row-jpy" min="0" oninput="updatePreorderBatchRowCost('${rowId}')"></td>
+                    <td><span class="mc-cell-label">成本價</span><input type="number" class="ctl pb-row-cost" min="0" placeholder="自動算"></td>
+                    <td><span class="mc-cell-label">定價</span><input type="number" class="ctl pb-row-price" min="0"></td>
+                    <td><span class="mc-cell-label">限購</span><input type="number" class="ctl pb-row-limit" min="1" step="1" placeholder="不限"></td>
+                    <td><span class="mc-cell-label">描述</span><input type="text" class="ctl pb-row-desc" placeholder="描述（選填）"></td>
                     <td><button type="button" class="ibtn trash" title="刪除這個商品" aria-label="刪除" onclick="removePreorderBatchRow('${rowId}')"><svg class="isvg"><use href="#i-trash"></use></svg></button></td>
                 </tr>
             `;
