@@ -3009,11 +3009,28 @@
         .dt-pop .foot .clear-btn { color: var(--muted); }
         .dt-pop .foot .done-btn { color: var(--primary); }
 
-        /* ---- 日本出貨元件（年/月 select + 上中下旬 chip，不用月曆） ---- */
-        .jaship { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
-        .jaship .chip3 { display: inline-flex; gap: 0.3rem; }
-        .jaship .chip3 button { border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text); font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 0.3rem 0.65rem; cursor: pointer; font-family: inherit; }
-        .jaship .chip3 button.on { background: var(--primary-soft); color: var(--primary-hover); border-color: var(--primary-soft); }
+        /* ---- 日本出貨選擇器（第二輪手機版改版重做）：欄位本身是一個
+           可點擊的方塊，點了在正下方展開面板——一律撐開同一個 .jaship
+           容器往下推內容，不用絕對定位浮動，不會超出畫面或被 modal
+           蓋住（對應全後台的面板不可超出螢幕硬性規則）。手機/桌機
+           共用同一份 markup 跟 CSS，沒有另外切版。 ---- */
+        .jaship { display: block; }
+        .jaship-field { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.55rem 0.75rem; border: 1px solid var(--border-color); border-radius: 0.6rem; background: var(--surface-color); font-size: 0.85rem; font-weight: 600; color: var(--muted); cursor: pointer; user-select: none; }
+        .jaship-field.has-value { color: var(--text); }
+        .jaship-field::after { content: "▾"; font-size: 0.7rem; color: var(--muted); margin-left: 0.5rem; }
+        .jaship-panel { margin-top: 0.5rem; border: 1px solid var(--border-color); border-radius: 0.75rem; background: var(--gray-bg); padding: 0.75rem; }
+        .jaship-panel[hidden] { display: none; }
+        .jaship-panel-nav { display: flex; align-items: center; justify-content: center; gap: 1rem; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.6rem; }
+        .jaship-panel-nav button { border: 0; background: var(--surface-color); border-radius: 0.5rem; width: 28px; height: 28px; cursor: pointer; font-size: 0.95rem; font-family: inherit; }
+        .jaship-month-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-bottom: 0.6rem; }
+        .jaship-month-grid button { border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text); border-radius: 0.5rem; padding: 0.4rem 0; font-size: 0.78rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+        .jaship-month-grid button.on { background: var(--primary-soft); color: var(--primary-hover); border-color: var(--primary-soft); }
+        .jaship-period-hint { margin: 0 0 0.4rem; font-size: 0.72rem; color: var(--muted); }
+        .jaship-period-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+        .jaship-period-row button { flex: 1 1 auto; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text); border-radius: 999px; padding: 0.35rem 0.6rem; font-size: 0.76rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .jaship-period-row button:disabled { opacity: 0.4; cursor: not-allowed; }
+        .jaship-panel-footer { display: flex; justify-content: flex-end; border-top: 1px dashed var(--border-color); padding-top: 0.5rem; }
+        .jaship-clear-btn { border: 0; background: none; color: var(--muted); font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: inherit; }
 
         /* ---- 手機版（≤768px）日期時間元件改用底部抽屜，不是 .dt-pop
            定位方式；其餘手機版版面規則這一段完全不動。 ---- */
@@ -6176,14 +6193,11 @@
                 <div class="field">
                     <label class="lbl">日本出貨時間（可留空）</label>
                     <div class="jaship">
-                        <select class="ctl w-s" id="series-japan-year"><option value="">年</option></select>
-                        <select class="ctl w-s" id="series-japan-month"><option value="">月</option></select>
-                        <div class="chip3" id="series-japan-period-chip3">
-                            <button type="button" data-value="early" onclick="setSeriesJapanPeriod(this)">上旬</button>
-                            <button type="button" data-value="mid" onclick="setSeriesJapanPeriod(this)">中旬</button>
-                            <button type="button" data-value="late" onclick="setSeriesJapanPeriod(this)">下旬</button>
-                        </div>
-                        <input type="hidden" id="series-japan-period" value="">
+                        <input type="hidden" id="series-japan-year" class="jaship-year" value="">
+                        <input type="hidden" id="series-japan-month" class="jaship-month" value="">
+                        <input type="hidden" id="series-japan-period" class="jaship-period" value="">
+                        <div class="jaship-field" onclick="toggleJashipPanel(this)">未定（點選）</div>
+                        <div class="jaship-panel" hidden></div>
                     </div>
                 </div>
                 <div class="field">
@@ -6228,14 +6242,11 @@
                     <div class="field">
                         <label class="lbl">日本出貨</label>
                         <div class="jaship">
-                            <select class="ctl w-s" id="series-batch-apply-japan-year"><option value="">年</option></select>
-                            <select class="ctl w-s" id="series-batch-apply-japan-month"><option value="">月</option></select>
-                            <div class="chip3" id="series-batch-apply-japan-period-chip3">
-                                <button type="button" data-value="early" onclick="syncChip3Value('series-batch-apply-japan-period-chip3','series-batch-apply-japan-period',this.dataset.value)">上旬</button>
-                                <button type="button" data-value="mid" onclick="syncChip3Value('series-batch-apply-japan-period-chip3','series-batch-apply-japan-period',this.dataset.value)">中旬</button>
-                                <button type="button" data-value="late" onclick="syncChip3Value('series-batch-apply-japan-period-chip3','series-batch-apply-japan-period',this.dataset.value)">下旬</button>
-                            </div>
-                            <input type="hidden" id="series-batch-apply-japan-period" value="">
+                            <input type="hidden" id="series-batch-apply-japan-year" class="jaship-year" value="">
+                            <input type="hidden" id="series-batch-apply-japan-month" class="jaship-month" value="">
+                            <input type="hidden" id="series-batch-apply-japan-period" class="jaship-period" value="">
+                            <div class="jaship-field" onclick="toggleJashipPanel(this)">未定（點選）</div>
+                            <div class="jaship-panel" hidden></div>
                         </div>
                     </div>
                     <div class="field">
@@ -11780,54 +11791,121 @@
             inputEl.addEventListener('blur', () => setTimeout(() => validateDatetimeField(inputEl.id), 0));
         }
 
-        // 通用「單選 chip 按鈕群」——點了一個只留這個 .on，其餘拿掉，呼叫
-        // onPick(value) 讓呼叫端自己決定存去哪裡。日本出貨「上旬/中旬/
-        // 下旬」三選一用這支，不是每個頁面各自寫一份切換邏輯（跟既有
-        // setSeriesPreorderType()/setSeriesBatchRowType() 這種「近期/
-        // 長期」二選一按鈕是同一個概念，但那兩支是第③段才會改接這個
-        // 共用邏輯，這一段先不動它們）。
-        function pickChip3(button, onPick) {
-            const group = button.closest('.chip3');
-            if (!group) return;
-            group.querySelectorAll('button').forEach(btn => btn.classList.toggle('on', btn === button));
-            if (onPick) onPick(button.dataset.value || '');
+        // ============================================================
+        // 日本出貨選擇器（手機版改版重做）：欄位本身是一個可點擊的方塊
+        // （沒選是「未定（點選）」），點了在正下方展開面板——‹年›導覽、
+        // 12個月份按鈕(4×3)、「先選月份，再選旬」之後的整個月/上旬/
+        // 中旬/下旬/清除。挑了旬（含「整個月」）面板自動收合。資料
+        // 仍然存成 year/month/period 三個值，格式完全不變，只是换了
+        // 一種挑法。.jaship 容器裡三個 value holder 統一多掛
+        // jaship-year/jaship-month/jaship-period 這三個 class，不管
+        // 單筆模式用 id 定址、批量每列用 class 定址，picker 本體一律
+        // 用 closest('.jaship') 再找這三個 class，不用另外分流。
+        // ============================================================
+        const JASHIP_PERIOD_LABELS = { early: '上旬', mid: '中旬', late: '下旬' };
+
+        function jashipFieldText(year, month, period) {
+            if (!year || !month) return '未定（點選）';
+            return `${year}年${month}月${period ? (JASHIP_PERIOD_LABELS[period] || '') : ''}`;
         }
 
-        // 不透過使用者點擊，直接把 .chip3 群組同步成某個值（例如開啟編輯
-        // 視窗、帶入既有資料時）——跟 pickChip3() 分開，那支是「使用者
-        // 點了按鈕」的互動路徑，這支是「程式帶值」的路徑，不會互相呼叫。
-        function syncChip3Value(containerId, hiddenInputId, value) {
-            const container = document.getElementById(containerId);
-            if (container) container.querySelectorAll('button').forEach(btn => btn.classList.toggle('on', btn.dataset.value === value));
-            const hidden = document.getElementById(hiddenInputId);
-            if (hidden) hidden.value = value || '';
+        function refreshJashipFieldDisplay(wrapper) {
+            if (!wrapper) return;
+            const year = wrapper.querySelector('.jaship-year')?.value || '';
+            const month = wrapper.querySelector('.jaship-month')?.value || '';
+            const period = wrapper.querySelector('.jaship-period')?.value || '';
+            const field = wrapper.querySelector('.jaship-field');
+            if (!field) return;
+            field.textContent = jashipFieldText(year, month, period);
+            field.classList.toggle('has-value', !!(year && month));
         }
 
-        function setSeriesJapanPeriod(button) {
-            pickChip3(button, value => { document.getElementById('series-japan-period').value = value; });
+        function closeAllJashipPanels() {
+            document.querySelectorAll('.jaship-panel:not([hidden])').forEach(panel => {
+                panel.hidden = true;
+                panel.innerHTML = '';
+                const wrapper = panel.closest('.jaship');
+                if (wrapper) delete wrapper._jashipView;
+            });
         }
 
-        // 日本出貨年/月/旬下拉選項——年份動態算（今年到今年+3年），不要
-        // 寫死在 HTML 裡（不然每年都要手動改）。單筆跟批量新增都共用
-        // 這三支產生選項 HTML 的函式。
-        function seriesYearOptionsHtml(selected) {
-            const currentYear = new Date().getFullYear();
-            let html = '<option value="">年</option>';
-            for (let y = currentYear; y <= currentYear + 3; y++) {
-                html += `<option value="${y}" ${String(selected || '') === String(y) ? 'selected' : ''}>${y}</option>`;
-            }
-            return html;
+        function toggleJashipPanel(fieldEl) {
+            const wrapper = fieldEl.closest('.jaship');
+            const panel = wrapper?.querySelector('.jaship-panel');
+            if (!wrapper || !panel) return;
+            const wasOpen = !panel.hidden;
+            closeAllJashipPanels();
+            if (wasOpen) return;
+            const year = Number(wrapper.querySelector('.jaship-year')?.value || '') || null;
+            const month = Number(wrapper.querySelector('.jaship-month')?.value || '') || null;
+            wrapper._jashipView = { year: year || new Date().getFullYear(), month: month || null };
+            panel.hidden = false;
+            renderJashipPanel(wrapper);
         }
-        function seriesMonthOptionsHtml(selected) {
-            let html = '<option value="">月</option>';
-            for (let m = 1; m <= 12; m++) {
-                html += `<option value="${m}" ${String(selected || '') === String(m) ? 'selected' : ''}>${m}</option>`;
-            }
-            return html;
+
+        function renderJashipPanel(wrapper) {
+            const panel = wrapper.querySelector('.jaship-panel');
+            const view = wrapper._jashipView;
+            if (!panel || !view) return;
+            const monthsHtml = Array.from({ length: 12 }, (_, i) => i + 1)
+                .map(m => `<button type="button" class="${m === view.month ? 'on' : ''}" onclick="jashipPickMonth(this, ${m})">${m}月</button>`).join('');
+            const periodDisabled = view.month ? '' : 'disabled';
+            panel.innerHTML = `
+                <div class="jaship-panel-nav">
+                    <button type="button" onclick="jashipNavYear(this, -1)" aria-label="上一年">‹</button>
+                    <span>${view.year} 年</span>
+                    <button type="button" onclick="jashipNavYear(this, 1)" aria-label="下一年">›</button>
+                </div>
+                <div class="jaship-month-grid">${monthsHtml}</div>
+                <p class="jaship-period-hint">先選月份，再選旬</p>
+                <div class="jaship-period-row">
+                    <button type="button" ${periodDisabled} onclick="jashipPickPeriod(this, '')">整個月</button>
+                    <button type="button" ${periodDisabled} onclick="jashipPickPeriod(this, 'early')">上旬</button>
+                    <button type="button" ${periodDisabled} onclick="jashipPickPeriod(this, 'mid')">中旬</button>
+                    <button type="button" ${periodDisabled} onclick="jashipPickPeriod(this, 'late')">下旬</button>
+                </div>
+                <div class="jaship-panel-footer"><button type="button" class="jaship-clear-btn" onclick="jashipClear(this)">清除</button></div>`;
         }
-        function seriesPeriodOptionsHtml(selected) {
-            const periods = [['early', '上旬'], ['mid', '中旬'], ['late', '下旬']];
-            return '<option value="">旬</option>' + periods.map(([value, label]) => `<option value="${value}" ${selected === value ? 'selected' : ''}>${label}</option>`).join('');
+
+        function jashipNavYear(button, delta) {
+            const wrapper = button.closest('.jaship');
+            if (!wrapper?._jashipView) return;
+            wrapper._jashipView.year += delta;
+            renderJashipPanel(wrapper);
+        }
+
+        function jashipPickMonth(button, month) {
+            const wrapper = button.closest('.jaship');
+            if (!wrapper?._jashipView) return;
+            wrapper._jashipView.month = month;
+            renderJashipPanel(wrapper);
+        }
+
+        function jashipPickPeriod(button, period) {
+            const wrapper = button.closest('.jaship');
+            const view = wrapper?._jashipView;
+            if (!wrapper || !view || !view.month) return;
+            const yearInput = wrapper.querySelector('.jaship-year');
+            const monthInput = wrapper.querySelector('.jaship-month');
+            const periodInput = wrapper.querySelector('.jaship-period');
+            if (yearInput) yearInput.value = view.year;
+            if (monthInput) monthInput.value = view.month;
+            if (periodInput) periodInput.value = period;
+            refreshJashipFieldDisplay(wrapper);
+            closeAllJashipPanels();
+        }
+
+        function jashipClear(button) {
+            const wrapper = button.closest('.jaship');
+            if (!wrapper) return;
+            const yearInput = wrapper.querySelector('.jaship-year');
+            const monthInput = wrapper.querySelector('.jaship-month');
+            const periodInput = wrapper.querySelector('.jaship-period');
+            if (yearInput) yearInput.value = '';
+            if (monthInput) monthInput.value = '';
+            if (periodInput) periodInput.value = '';
+            refreshJashipFieldDisplay(wrapper);
+            closeAllJashipPanels();
         }
 
         function setSeriesPreorderType(type) {
@@ -11856,15 +11934,17 @@
             resetSeriesImageEditState(series?.coverImageUrl || '');
             initDatetimeField(document.getElementById('series-deadline'), {});
             document.getElementById('series-deadline').value = series?.deadline || '';
-            document.getElementById('series-japan-year').innerHTML = seriesYearOptionsHtml(series?.japanShipYear);
-            document.getElementById('series-japan-month').innerHTML = seriesMonthOptionsHtml(series?.japanShipMonth);
-            syncChip3Value('series-japan-period-chip3', 'series-japan-period', series?.japanShipPeriod || '');
+            document.getElementById('series-japan-year').value = series?.japanShipYear || '';
+            document.getElementById('series-japan-month').value = series?.japanShipMonth || '';
+            document.getElementById('series-japan-period').value = series?.japanShipPeriod || '';
+            refreshJashipFieldDisplay(document.getElementById('series-japan-year')?.closest('.jaship'));
             setSeriesPreorderType(series?.preorderType);
             document.getElementById('series-discount-rate').value = series?.discountRate != null ? series.discountRate : '';
             document.getElementById('seriesModal').classList.add('active');
         }
 
         async function closeSeriesModal() {
+            closeAllJashipPanels();
             document.getElementById('seriesModal').classList.remove('active');
             const pendingPublicId = seriesImageEditState.pendingPublicId;
             seriesImageEditState = { originalUrl: '', originalPublicId: '', currentUrl: '', currentPublicId: '', pendingPublicId: '' };
@@ -11925,9 +12005,10 @@
             seriesBatchImageState = {};
             initDatetimeField(document.getElementById('series-batch-apply-deadline'), {});
             document.getElementById('series-batch-apply-deadline').value = '';
-            document.getElementById('series-batch-apply-japan-year').innerHTML = seriesYearOptionsHtml('');
-            document.getElementById('series-batch-apply-japan-month').innerHTML = seriesMonthOptionsHtml('');
-            syncChip3Value('series-batch-apply-japan-period-chip3', 'series-batch-apply-japan-period', '');
+            document.getElementById('series-batch-apply-japan-year').value = '';
+            document.getElementById('series-batch-apply-japan-month').value = '';
+            document.getElementById('series-batch-apply-japan-period').value = '';
+            refreshJashipFieldDisplay(document.getElementById('series-batch-apply-japan-year')?.closest('.jaship'));
             setSeriesBatchApplyType('short_term');
             document.getElementById('series-batch-apply-discount').value = '';
             addSeriesBatchRow();
@@ -11935,6 +12016,7 @@
         }
 
         async function closeSeriesBatchModal() {
+            closeAllJashipPanels();
             document.getElementById('seriesBatchModal').classList.remove('active');
             const pendingPublicIds = Object.values(seriesBatchImageState).map(state => state.pendingPublicId).filter(Boolean);
             seriesBatchImageState = {};
@@ -11966,14 +12048,11 @@
                     <div class="field">
                         <label class="lbl">日本出貨</label>
                         <div class="jaship">
-                            <select class="ctl w-s sb-japan-year">${seriesYearOptionsHtml('')}</select>
-                            <select class="ctl w-s sb-japan-month">${seriesMonthOptionsHtml('')}</select>
-                            <div class="chip3 sb-japan-period-chip3">
-                                <button type="button" data-value="early" onclick="syncSeriesBatchRowJapanPeriod(this)">上旬</button>
-                                <button type="button" data-value="mid" onclick="syncSeriesBatchRowJapanPeriod(this)">中旬</button>
-                                <button type="button" data-value="late" onclick="syncSeriesBatchRowJapanPeriod(this)">下旬</button>
-                            </div>
-                            <input type="hidden" class="sb-japan-period" value="">
+                            <input type="hidden" class="sb-japan-year jaship-year" value="">
+                            <input type="hidden" class="sb-japan-month jaship-month" value="">
+                            <input type="hidden" class="sb-japan-period jaship-period" value="">
+                            <div class="jaship-field" onclick="toggleJashipPanel(this)">未定（點選）</div>
+                            <div class="jaship-panel" hidden></div>
                         </div>
                     </div>
                     <div class="field">
@@ -11993,14 +12072,6 @@
             document.getElementById('series-batch-container').appendChild(row);
             initDatetimeField(document.getElementById(`sb-deadline-${rowId}`), {});
             return rowId;
-        }
-
-        function syncSeriesBatchRowJapanPeriod(button) {
-            const group = button.closest('.sb-japan-period-chip3');
-            if (!group) return;
-            group.querySelectorAll('button').forEach(btn => btn.classList.toggle('on', btn === button));
-            const hidden = group.parentElement.querySelector('.sb-japan-period');
-            if (hidden) hidden.value = button.dataset.value || '';
         }
 
         function setSeriesBatchRowType(button, type) {
@@ -12037,7 +12108,7 @@
                 if (row.querySelector('.sb-japan-year')) row.querySelector('.sb-japan-year').value = japanYear;
                 if (row.querySelector('.sb-japan-month')) row.querySelector('.sb-japan-month').value = japanMonth;
                 if (row.querySelector('.sb-japan-period')) row.querySelector('.sb-japan-period').value = japanPeriod;
-                row.querySelectorAll('.sb-japan-period-chip3 button').forEach(btn => btn.classList.toggle('on', btn.dataset.value === japanPeriod));
+                refreshJashipFieldDisplay(row.querySelector('.jaship'));
                 setSeriesBatchRowType(row.querySelector(preorderType === 'long_term' ? '.sb-type-long-btn' : '.sb-type-short-btn'), preorderType);
                 if (row.querySelector('.sb-discount')) row.querySelector('.sb-discount').value = discount;
             });
