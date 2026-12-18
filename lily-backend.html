@@ -1221,6 +1221,10 @@
            手機摘要文字、表頭跟內容格數對不起來。這裡補電腦版的隱藏
            規則，手機版既有的 display:inline 覆寫不變。 */
         .product-table .mobile-only-cell { display: none; }
+        /* 第九輪：預購系列展開區商品卡的初始價格/定價/限購三格手機版要
+           「灰色小標＋粗體數值」上下排版，桌機版已經有同名 <th> 表頭，
+           這個小標簽只在手機版顯示，不然桌機會變成標籤+數值重複兩次。 */
+        .mc-cell-label { display: none; }
         /* B1 連帶發現：現貨商品管理主列還多一個單獨的「說明」
            data-mc="detail" 欄位——原本設計意圖是手機展開區專用（見
            @media 裡的既有註解：「不在桌機版那個 name+desc 合併儲存格裡
@@ -1912,6 +1916,10 @@
             .modal-body { padding: 1rem; gap: 0.85rem; overflow-x: hidden; }
             .modal-footer { position: sticky; bottom: 0; padding: 0.8rem 1rem calc(0.8rem + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); border-radius: 0; }
             .modal-footer .btn { width: 100%; }
+            /* 系列順序/商品順序：三顆按鈕「全部清除/取消/儲存」固定
+               三等分一行，不要套用上面 2 欄 grid 讓第三顆自己掉到下一
+               行、只佔半寬。 */
+            .modal-footer.sort-modal-footer { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0.5rem; }
             .form-row { flex-direction: column; gap: 0.75rem; }
             .form-row > *, .form-group { width: 100%; min-width: 0; }
             /* 彈窗裡的短欄位（例如總帳表的金額/支出收入、叫貨單的日期/
@@ -2390,6 +2398,21 @@
                桌機版預設隱藏的 data-mc="line2" 專用欄位（.mobile-only-cell），
                不是把桌機原本的 IP／類別／庫存／價格欄位合併或改掉，那些
                欄位原封不動搬進展開區（data-mc="detail"）。 */
+            /* 第九輪：預購系列與商品管理手機版頂部四顆按鈕（＋ 系列／
+               批量新增系列／系列順序／預設圖）——不換行，平均撐滿一行，
+               字不截斷；只套這一頁，不動現貨商品那邊共用的
+               .product-batch-toolbar。「預設圖」那顆外面還包著一個
+               32px 縮圖（.product-default-image-control），縮圖也要
+               縮小才塞得下，不然這一格會比其他三格寬很多。 */
+            #section-preorder-products .product-batch-toolbar { flex-wrap: nowrap; gap: 0.25rem; }
+            #section-preorder-products .product-batch-toolbar > .btn,
+            #section-preorder-products .product-batch-toolbar > .product-default-image-control { flex: 1 1 0; min-width: 0; margin-left: 0; }
+            #section-preorder-products .product-batch-toolbar > .btn { justify-content: center; padding: 0.3rem 0.2rem; white-space: nowrap; }
+            #section-preorder-products .product-batch-toolbar .btn-label { font-size: 0.66rem; }
+            #section-preorder-products .product-batch-toolbar .product-default-image-control { justify-content: center; gap: 0.25rem; }
+            #section-preorder-products .product-batch-toolbar .product-default-image-control .btn { flex: 1 1 auto; min-width: 0; padding: 0.3rem 0.2rem; }
+            #section-preorder-products .product-batch-toolbar .product-default-image-preview { width: 22px; height: 22px; flex: 0 0 22px; }
+
             #section-stock-products .product-table,
             #section-preorder-products .product-table { border-collapse: separate; border-spacing: 0; }
             /* 摘要列的商品名稱只留單行省略，說明文字手機版改放進展開區
@@ -2443,6 +2466,16 @@
             #section-preorder-products .product-filter-card .form-group:nth-child(3) { flex: 1 1 calc(50% - 0.25rem); }
             #section-stock-products .product-filter-card .form-group:nth-child(3)::before,
             #section-preorder-products .product-filter-card .form-group:nth-child(3)::before { content: "狀態"; display: block; font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.2rem; }
+
+            /* 第九輪：預購系列與商品管理手機版——搜尋列（輸入框+搜尋+
+               清除）自己一行，下面三個篩選（IP/類別、類型、狀態）另起
+               一行三等分，不要讓 6 個元件擠在同一行自然換行（那樣會
+               換成不等分、位置亂跳）。 */
+            .preorder-products-filter-row { flex-direction: column; align-items: stretch; }
+            .preorder-search-group, .preorder-filter-group { width: 100%; }
+            .preorder-search-group .ctl.w-grow { flex: 1 1 auto; min-width: 0; }
+            .preorder-filter-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .preorder-filter-group > .msel, .preorder-filter-group > select.ctl { width: 100% !important; min-width: 0; }
 
             /* 規格明細（展開列裡的巢狀表格）欄位較多，390px 塞不下會擠成
                逐字換行。試過硬蓋回原生 table-cell 排版但有其他規則一直
@@ -2674,6 +2707,12 @@
            固定順序：搜尋框(吃剩餘寬度)→下拉→主按鈕搜尋→次按鈕清除。 */
         .filter-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
         .filter-row .ctl.w-grow { min-width: 160px; }
+        /* 預購系列與商品管理：手機版把搜尋列（輸入框+搜尋+清除）跟三個
+           篩選（IP/類別、類型、狀態）各自包一層，桌機這兩層都是
+           display:flex 跟以前一樣接在同一行；手機版才各自換行、各自
+           撐滿寬度（見下面 max-width:768px）。 */
+        .preorder-products-filter-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+        .preorder-search-group, .preorder-filter-group { display: flex; align-items: center; gap: 0.6rem; }
         /* 必填欄位標籤後面的紅色星號。 */
         .req { color: var(--bad-fg); margin-left: 0.15rem; }
         /* 殘留項目 B：連結／可點文字統一樣式（粉紅、底線、半粗）。 */
@@ -2775,33 +2814,73 @@
             #preorder-series-tbody .preorder-series-cover { grid-template-columns: auto 56px; }
             #preorder-series-tbody .preorder-series-cover :is(.product-thumb-cell, .product-thumb-cell-empty) { width: 56px; height: 56px; }
             #preorder-series-table .preorder-series-product-wrapper { border-left: 0; overflow-x: visible; }
-            #preorder-series-tbody > .preorder-series-products > td { padding: 0 0 0.4rem 0.6rem !important; border-left: 2px solid var(--primary); margin-bottom: 0.6rem; }
             #preorder-series-table .preorder-series-product-toolbar { padding: 0.4rem 0; }
-            /* 展開系列商品的箭頭手機版太不明顯：改成粉紅底＋外框的方形
-               按鈕，展開時實心粉紅。 */
-            #preorder-series-tbody .preorder-series-cover .ibtn.expand {
-                width: 30px; height: 30px; padding: 0; border: 1.5px solid var(--primary); border-radius: 9px;
-                background: var(--primary-soft); color: var(--primary);
+            /* 第九輪重做：桌機那顆「展開系列商品」圖示鈕（圖片格旁邊）
+               手機版改用卡片最下方整寬長條（.preorder-series-product-bar，
+               data-mc="line2b"）取代，兩顆控制同一個展開區、同一套
+               togglePreorderSeriesProducts()，手機/桌機互斥顯示，所以
+               這裡手機版把桌機那顆藏起來，不要兩顆都看得到。 */
+            #preorder-series-tbody .preorder-series-cover .ibtn.expand { display: none; }
+            /* 系列卡最下方「商品 N 項／展開收合」長條。 */
+            .preorder-series-product-bar { display: flex; align-items: center; justify-content: space-between; width: 100%; background: none; border: none; padding: 0; font: inherit; color: var(--text); cursor: pointer; }
+            .preorder-series-product-bar-toggle { display: inline-flex; align-items: center; gap: 0.2rem; color: var(--primary); font-weight: 700; }
+            .preorder-series-product-bar-toggle svg { font-size: 0.8rem; transition: transform 0.15s ease; }
+            .preorder-series-product-bar.open .preorder-series-product-bar-toggle svg { transform: rotate(180deg); }
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="line2b"] {
+                grid-column: 1 / -1; margin-top: 0.5rem; padding-top: 0.5rem !important; border-top: 1px solid var(--border-color);
             }
-            #preorder-series-tbody .preorder-series-cover .ibtn.expand.open { background: var(--primary); color: #fff; }
-            /* 系列 ▼ 展開的詳細資料分左右兩欄：左＝類型／收單時間／日本出貨，
-               右＝下單狀態／貨運狀態／底下商品數，中間一條直線；操作按鈕
-               整行放最下面。卡片改 4 欄（主圖｜左半｜右半｜開關），dense
-               讓右欄三格回填到跟左欄同樣的列。td 順序：1 主圖 2 名稱
-               3 類型 4 收單 5 日本出貨 6 下單 7 貨運 8 商品數 9 開關
-               10 操作 11 摘要 12 ▼。 */
+            /* 「看系列詳細」用共用 .ibtn.expand（i-chev 旋轉），放卡片右下角，
+               點了展開 data-mc="detail" 那些欄位（類型/收單時間/日本出貨/
+               下單狀態/貨運狀態/底下商品數/編輯刪除），對照模板分三欄：
+               左＝類型/收單時間/日本出貨，中＝下單狀態/貨運狀態/底下商品數，
+               右＝編輯/刪除直排小按鈕，三欄之間直線分隔。6 欄版面
+               （主圖｜中間3欄平分｜狀態/收合共用窄欄｜編輯刪除專用窄欄），
+               td 順序：1 主圖 2 名稱 3 類型 4 收單 5 日本出貨 6 下單
+               7 貨運 8 商品數 9 開關 10 編輯刪除 11 摘要 12 ▼ 13 商品長條。 */
             #preorder-series-tbody > tr.mobile-card-row {
-                grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
-                grid-template-areas: "lead2 line1 line1 status" "lead2 line2 line2 chev";
-                grid-auto-flow: row dense;
+                grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto auto;
+                grid-template-areas: "lead2 line1 line1 line1 status status" "lead2 line2 line2 line2 chev chev";
                 row-gap: 0;
             }
             #preorder-series-tbody > tr.mobile-card-row > td[data-mc="line2"] { padding-top: 0.2rem !important; }
-            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"] { margin-top: 0; padding: 0.2rem 0 !important; }
-            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(-n+5) { grid-column: 1 / 3; padding-right: 0.5rem !important; }
-            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(n+6):nth-child(-n+8) { grid-column: 3 / 5; border-left: 1px solid var(--border-color) !important; padding-left: 0.6rem !important; }
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"] { margin-top: 0; padding: 0.3rem 0 !important; }
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(-n+5) { grid-column: 1 / 4; padding-right: 0.5rem !important; }
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(n+6):nth-child(-n+8) { grid-column: 4 / 6; border-left: 1px solid var(--border-color) !important; padding-left: 0.6rem !important; }
             #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:is(:nth-child(3), :nth-child(6)) { border-top: 1px dashed var(--border-color) !important; margin-top: 0.5rem; padding-top: 0.5rem !important; }
-            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(10) { grid-column: 1 / -1; padding-top: 0.5rem !important; }
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(10) {
+                grid-column: 6 / 7; grid-row: 3 / 6; border-left: 1px solid var(--border-color) !important; padding-left: 0.5rem !important; margin-top: 0.5rem;
+            }
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(10) .series-detail-actions { flex-direction: column; height: 100%; justify-content: center; }
+            /* 展開的商品表格放進同一張卡片裡（淡底延伸，不要卡片外面
+               再掛一條粉線）：主卡展開時拿掉下緣圓角跟下框線，商品區塊
+               補上同樣的左右框線＋下緣圓角銜接，看起來是同一張卡片往下
+               延伸，不是另外浮一塊貼在旁邊。 */
+            #preorder-series-tbody > tr.mobile-card-row { margin-bottom: 0.6rem; }
+            #preorder-series-tbody > tr.mobile-card-row:has(+ tr.preorder-series-products:not([hidden])) {
+                margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: none; padding-bottom: 0.5rem;
+            }
+            #preorder-series-tbody > .preorder-series-products { margin-bottom: 0.6rem; }
+            #preorder-series-tbody > .preorder-series-products > td {
+                padding: 0.5rem 0.7rem calc(0.5rem + env(safe-area-inset-bottom)) !important; margin: 0 !important;
+                border: 1px solid var(--border-color); border-top: 1px dashed var(--border-color);
+                border-radius: 0 0 0.85rem 0.85rem; background: var(--gray-bg);
+            }
+            /* 展開區裡的商品卡：詳細展開後初始價格/定價/限購/編輯刪除排
+               成一行四格，格子之間直線分隔，按鈕在最右——跟系列詳細卡
+               同一個做法：欄數加寬（7 欄：▽/勾選/縮圖 + 3 個平分欄 +
+               開關/編輯共用窄欄），讓這三個數值格＋操作格各自佔一欄
+               自然排成同一行，不用再疊欄位。td 順序：1▽ 2勾選 3縮圖
+               4名稱 5初始價格 6定價 7限購 8上架 9編輯刪除 10摘要。 */
+            .mc-cell-label { display: block; font-size: 0.66rem; color: var(--text-muted); margin-bottom: 0.15rem; }
+            .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row {
+                grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto auto;
+                grid-template-areas: "lead1 lead2 line1 line1 line1 status status" "lead1 lead2 line2 line2 line2 chev chev";
+            }
+            .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="detail"] { margin-top: 0; padding: 0.3rem 0 !important; border-top: none !important; }
+            .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(5) { grid-column: 3 / 4; }
+            .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(6) { grid-column: 4 / 5; border-left: 1px solid var(--border-color) !important; padding-left: 0.5rem !important; }
+            .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(7) { grid-column: 5 / 6; border-left: 1px solid var(--border-color) !important; padding-left: 0.5rem !important; }
+            .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(9) { grid-column: 7 / 8; border-left: 1px solid var(--border-color) !important; padding-left: 0.5rem !important; display: flex !important; align-items: center; }
         }
         #section-community-preorder-window :is(.preorder-order-table, .preorder-series-table) { min-width: 780px; }
         #section-community-preorder-window [hidden] { display: none !important; }
@@ -4302,27 +4381,31 @@
                         <div class="product-default-image-preview" id="preorder-product-default-preview"><svg class="isvg"><use href="#i-image"></use></svg></div>
                     </div>
                 </div>
-                <div class="filter-row">
-                    <input type="text" class="ctl w-grow" id="preorder-product-search" placeholder="搜尋商品名稱" aria-label="商品名稱" onkeydown="if(event.key==='Enter')applyProductSearch('preorder')">
-                    <button class="ibtn search-go" onclick="applyProductSearch('preorder')" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
-                    <button class="ibtn clear" onclick="clearProductSearch('preorder')" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
-                    <div class="msel w-m" id="preorder-tag-msel">
-                        <button type="button" class="ctl msel-toggle" onclick="togglePreorderTagMsel()" aria-haspopup="listbox" aria-expanded="false">
-                            <span id="preorder-tag-msel-label">全部 IP／類別</span>
-                            <svg class="isvg"><use href="#i-chev"></use></svg>
-                        </button>
-                        <div class="msel-panel" id="preorder-tag-msel-panel" role="listbox" aria-label="IP／類別"></div>
+                <div class="filter-row preorder-products-filter-row">
+                    <div class="preorder-search-group">
+                        <input type="text" class="ctl w-grow" id="preorder-product-search" placeholder="搜尋商品名稱" aria-label="商品名稱" onkeydown="if(event.key==='Enter')applyProductSearch('preorder')">
+                        <button class="ibtn search-go" onclick="applyProductSearch('preorder')" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                        <button class="ibtn clear" onclick="clearProductSearch('preorder')" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
-                    <select class="ctl w-m" id="preorder-series-type-filter" aria-label="預購類型" onchange="renderPreorderSeriesList()">
-                        <option value="">全部類型</option>
-                        <option value="short_term">近期預購</option>
-                        <option value="long_term">長期預購</option>
-                    </select>
-                    <select class="ctl w-m" id="preorder-product-status-filter" aria-label="狀態" onchange="applyProductSearch('preorder')">
-                        <option value="">全部狀態</option>
-                        <option value="active">上架</option>
-                        <option value="inactive">下架</option>
-                    </select>
+                    <div class="preorder-filter-group">
+                        <div class="msel w-m" id="preorder-tag-msel">
+                            <button type="button" class="ctl msel-toggle" onclick="togglePreorderTagMsel()" aria-haspopup="listbox" aria-expanded="false">
+                                <span id="preorder-tag-msel-label">全部 IP／類別</span>
+                                <svg class="isvg"><use href="#i-chev"></use></svg>
+                            </button>
+                            <div class="msel-panel" id="preorder-tag-msel-panel" role="listbox" aria-label="IP／類別"></div>
+                        </div>
+                        <select class="ctl w-m" id="preorder-series-type-filter" aria-label="預購類型" onchange="renderPreorderSeriesList()">
+                            <option value="">全部類型</option>
+                            <option value="short_term">近期預購</option>
+                            <option value="long_term">長期預購</option>
+                        </select>
+                        <select class="ctl w-m" id="preorder-product-status-filter" aria-label="狀態" onchange="applyProductSearch('preorder')">
+                            <option value="">全部狀態</option>
+                            <option value="active">上架</option>
+                            <option value="inactive">下架</option>
+                        </select>
+                    </div>
                 </div>
                 <template id="preorder-series-product-table">
                 <div class="preorder-series-product-wrapper">
@@ -8292,6 +8375,12 @@
         function toggleMobileCardRow(button) {
             const row = button.closest('tr');
             if (row) row.classList.toggle('mc-open');
+            // 有些頁面（預購系列卡）這顆展開鈕改用共用 .ibtn.expand
+            // 元件（靠按鈕自己的 .open class 轉 i-chev，不是靠 ancestor
+            // 選取器），這裡順手切一下，不影響原本靠 .mc-open 祖先選取器
+            // 畫▼/▲的頁面（那些頁面的按鈕沒有 .ibtn.expand class，多切
+            // 一個用不到的 class 不會有視覺差異）。
+            button.classList.toggle('open');
         }
 
         // 社群綁定：三個既有顯示客人名稱的地方（社群連線訂單卡片／依客人
@@ -9979,8 +10068,6 @@
             const status = productStatusSelectHtml('preorder', product, 'display');
             const priceText = productPriceRange(product);
             const productId = quoteJs(product.id);
-            const series = preorderSeriesList.find(item => String(item.id) === String(product.seriesId));
-            const seriesName = series ? escapeHtml(series.name) : '<span style="color:var(--bad-fg);">未選系列</span>';
             const initialPriceText = product.originalPriceJpy ? `¥${Number(product.originalPriceJpy).toLocaleString()}` : '未填';
             const limitText = product.preorderLimitQuantity ? `${Number(product.preorderLimitQuantity).toLocaleString()} 件` : '不限';
             const actionsHtml = `<div class="product-row-actions"><button class="ibtn edit" title="編輯" aria-label="編輯" onclick="editProductRow('preorder', ${productId})"><svg class="isvg"><use href="#i-edit"></use></svg></button><button class="ibtn trash" title="刪除" aria-label="刪除" onclick="deleteProduct('preorder', ${productId})"><svg class="isvg"><use href="#i-trash"></use></svg></button></div>`;
@@ -9989,12 +10076,12 @@
                 <td data-mc="lead1" style="text-align:center;"><input type="checkbox" class="ck preorder-product-check" value="${escapeHtml(product.id)}" ${pickedPreorderProducts.has(String(product.id)) ? 'checked' : ''} onchange="pickPreorderProduct(this)"></td>
                 <td data-mc="lead2">${productImageCell(productMainImage(product), product.name)}</td>
                 <td data-mc="line1" title="${escapeHtml(product.name)}"><strong>${escapeHtml(product.name)}</strong><div class="product-line1-desc" style="color:var(--text-muted);font-size:0.78rem;margin-top:0.25rem;">${escapeHtml(product.description || '')}</div></td>
-                <td data-mc="detail" data-mc-label="初始價格：">${initialPriceText}</td>
-                <td data-mc="detail" data-mc-label="定價（台幣）：">${priceText}</td>
-                <td data-mc="detail" data-mc-label="限購：">${limitText}</td>
+                <td data-mc="detail"><span class="mc-cell-label">初始價格</span><strong>${initialPriceText}</strong></td>
+                <td data-mc="detail"><span class="mc-cell-label">定價（台幣）</span><strong>${priceText}</strong></td>
+                <td data-mc="detail"><span class="mc-cell-label">限購</span><strong>${limitText}</strong></td>
                 <td data-mc="status">${status}</td>
                 <td data-mc="detail">${actionsHtml}</td>
-                <td data-mc="line2" class="mobile-only-cell">${seriesName}・${limitText}・${priceText}</td>
+                <td data-mc="line2" class="mobile-only-cell">${limitText === '不限' ? '不限購' : limitText}・${priceText}</td>
             </tr>`;
         }
 
@@ -10864,7 +10951,7 @@
                     header.indeterminate = checked > 0 && checked < items.length;
                 }
                 const countEl = row.querySelector('.preorder-series-picked-count');
-                if (countEl) countEl.textContent = checked ? `已選 ${checked} 件` : '';
+                if (countEl) countEl.textContent = checked ? `已選 ${checked} 項` : '';
             });
         }
 
@@ -10912,6 +10999,12 @@
             row.hidden = !open;
             button.setAttribute('aria-expanded', String(open));
             button.classList.toggle('open', open);
+            // 手機版卡片最下方那條「商品 N 項／展開收合」長條（跟桌機
+            // 圖片格旁邊那顆圖示按鈕是同一個 aria-controls、同一套開關
+            // 邏輯，只是手機/桌機各自 CSS 顯示其中一顆）——文字標籤要
+            // 額外手動換字，不像圖示按鈕單純靠 CSS 轉向就好。
+            const label = button.querySelector('.preorder-series-product-bar-toggle-label');
+            if (label) label.textContent = open ? '收合' : '展開';
             if (open) {
                 expandedPreorderSeries.add(id);
                 fillPreorderSeriesProducts(row, preorderCatalogGroups().get(id) || []);
@@ -10955,6 +11048,20 @@
             return `<button type="button" class="ibtn expand${open ? ' open' : ''}" aria-expanded="${open}"
                 aria-controls="preorder-series-products-${escapeHtml(id)}" title="展開或收合系列商品" aria-label="展開或收合系列商品"
                 onclick="togglePreorderSeriesProducts(this, ${escapeHtml(quoteJs(id))})"><svg class="isvg"><use href="#i-chev"></use></svg></button>`;
+        }
+
+        // 手機版系列卡最下方整寬長條：左邊商品數、右邊「展開/收合」+
+        // 箭頭，跟桌機版圖片格旁邊那顆圖示按鈕（preorderSeriesExpandButton）
+        // 控制同一個展開商品區塊，只是手機版改用文字長條、桌機版維持
+        // 圖示小按鈕——兩顆視覺上互斥顯示（CSS 依螢幕寬度二選一），
+        // 不會同時出現。只用在有真正系列的卡片，未分類商品那排不用。
+        function preorderSeriesProductBarHtml(id, open, productCount) {
+            return `<button type="button" class="preorder-series-product-bar${open ? ' open' : ''}" aria-expanded="${open}"
+                aria-controls="preorder-series-products-${escapeHtml(id)}"
+                onclick="togglePreorderSeriesProducts(this, ${escapeHtml(quoteJs(id))})">
+                <span>商品 ${productCount} 項</span>
+                <span class="preorder-series-product-bar-toggle"><span class="preorder-series-product-bar-toggle-label">${open ? '收合' : '展開'}</span><svg class="isvg"><use href="#i-chev"></use></svg></span>
+            </button>`;
         }
 
         // Part A 已經有 is_active 欄位跟後端 API，這裡只是後台畫面上的
@@ -11022,6 +11129,7 @@
                 const orderPill = `<button type="button" class="pill clickable ${SERIES_ORDER_STATUS_PILL[orderStatus] || 'gray'}" onclick="openSeriesOrderStatusMenu('${series.id}', this)">${escapeHtml(SERIES_ORDER_STATUS_LABELS[orderStatus] || orderStatus)}</button>`;
                 const shippingPill = `<button type="button" class="pill clickable ${SERIES_SHIPPING_STATUS_PILL[shippingStatus] || 'gray'}" onclick="openSeriesShippingStatusMenu('${series.id}', this)">${escapeHtml(SERIES_SHIPPING_STATUS_LABELS[shippingStatus] || shippingStatus)}</button>`;
                 const active = series.isActive !== false;
+                const productCount = Number(series.productCount || 0);
                 return `
                 <tr class="mobile-card-row${active ? '' : ' series-off'}">
                     <td data-mc="lead2" class="preorder-series-cover-cell"><div class="preorder-series-cover">${preorderSeriesExpandButton(id, open)}${productImageCell(series.coverImageUrl, series.name)}</div></td>
@@ -11031,17 +11139,17 @@
                     <td data-mc="detail" data-mc-label="日本出貨：">${escapeHtml(japanShipLabel)}</td>
                     <td data-mc="detail" data-mc-label="下單狀態：">${orderPill}</td>
                     <td data-mc="detail" data-mc-label="貨運狀態：">${shippingPill}</td>
-                    <td data-mc="detail" data-mc-label="底下商品數：">${Number(series.productCount || 0)}</td>
+                    <td data-mc="detail" data-mc-label="底下商品數：">${productCount}</td>
                     <td data-mc="status">${seriesActiveSwitchHtml(series)}</td>
                     <td data-mc="detail" data-mc-label="">
-                        <div class="product-row-actions">
-                            <button class="ibtn add" title="新增商品到這個系列" aria-label="新增商品到這個系列" onclick="openPreorderBatchModal('${series.id}')"><svg class="isvg"><use href="#i-plus"></use></svg></button>
+                        <div class="product-row-actions series-detail-actions">
                             <button class="ibtn edit" title="編輯" aria-label="編輯" onclick="openSeriesModal('${series.id}')"><svg class="isvg"><use href="#i-edit"></use></svg></button>
                             <button class="ibtn trash" title="刪除" aria-label="刪除" onclick="deleteSeries('${series.id}')"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                         </div>
                     </td>
-                    <td data-mc="line2" class="mc-new">${escapeHtml(typeLabel)}・底下商品 ${Number(series.productCount || 0)} 項</td>
-                    <td data-mc="chevron" class="mc-new"><button type="button" class="mc-chev-btn" onclick="toggleMobileCardRow(this)" aria-label="展開"></button></td>
+                    <td data-mc="line2" class="mc-new">${escapeHtml(typeLabel)}・收單 ${escapeHtml(deadlineLabel)}</td>
+                    <td data-mc="chevron" class="mc-new"><button type="button" class="ibtn expand" onclick="toggleMobileCardRow(this)" aria-label="看系列詳細"><svg class="isvg"><use href="#i-chev"></use></svg></button></td>
+                    <td data-mc="line2b" class="mc-new">${preorderSeriesProductBarHtml(id, open, productCount)}</td>
                 </tr>${preorderSeriesProductsRow(id, open, series)}
             `;
             }).join('') + (orphans ? `<tr><td colspan="10"><div class="preorder-series-expand-label">
@@ -11099,7 +11207,7 @@
                                 inputmode="numeric" class="ctl w-s preorder-sort-input" aria-label="${escapeHtml(row.name)}的排序" value="${row.position}"></td></tr>`).join('')}
                         </tbody></table></div>
                     </div>
-                    <div class="modal-footer"><button class="btn btn-secondary" type="button" onclick="clearPreorderCatalogSortInputs()">全部清除</button>
+                    <div class="modal-footer sort-modal-footer"><button class="btn btn-secondary" type="button" onclick="clearPreorderCatalogSortInputs()">全部清除</button>
                         <button class="btn btn-secondary" type="button" onclick="closePreorderCatalogSort()">取消</button>
                         <button class="btn btn-primary" type="button" onclick="savePreorderCatalogSort(this)">儲存</button></div>
                 </div></div>`;
