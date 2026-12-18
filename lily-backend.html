@@ -3052,13 +3052,18 @@
            的硬性規則；同時修掉原本抽屜版月曆格線「一天一行」的 bug——
            那是因為舊的 .dt-drawer .cal-grid 選擇器沒有繼承桌機版
            .dt-pop .cal-grid 的 display:grid，現在兩種版面共用同一條
-           CSS 規則，不會再分歧）。其餘手機版版面規則這一段完全不動。 ---- */
+           CSS 規則，不會再分歧）。這個斷點同時也是「全後台下拉/彈窗
+           手機版不可超出螢幕」硬性規則的落地位置之一——.msel-panel
+           在這裡一起從絕對定位浮動改成撐滿寬度、接在欄位下方的內嵌
+           區塊，不會跑出螢幕或被裁切。其餘手機版版面規則這一段完全
+           不動。 ---- */
         @media (max-width: 768px) {
             .dt-wrap { display: block; width: 100%; }
             .dt-pop { position: static; width: 100%; max-width: none; margin-top: 0.5rem; box-shadow: none; }
             .dt-pop .cal { width: 100%; }
             .dt-pop .col { flex: 1; width: auto; height: 160px; }
             input.dt-input { font-size: 16px; }
+            .msel-panel { position: static; width: 100%; min-width: 0; margin-top: 0.3rem; box-shadow: none; }
         }
 
         /* ---- SVG 圖示 sprite 共用外觀：預設線條風格，單個 symbol 想要
@@ -11206,8 +11211,16 @@
             menu.innerHTML = options.map(opt => `<button type="button" data-value="${escapeHtml(opt.value)}">${opt.value === currentValue ? '✓ ' : ''}${escapeHtml(opt.label)}</button>`).join('');
             document.body.appendChild(menu);
             const rect = anchorEl.getBoundingClientRect();
-            menu.style.left = Math.round(rect.left + window.scrollX) + 'px';
-            menu.style.top = Math.round(rect.bottom + window.scrollY + 4) + 'px';
+            // 全後台不可超出螢幕的硬性規則：.menu2 本身還是用絕對定位
+            // （不是這次改版的內嵌面板，使用範圍太廣不適合這輪整個換
+            // 掉），但位置要夾在視窗範圍內，不能讓選單在手機版窄螢幕上
+            // 從右邊/下面跑出去——menu 要先掛進 DOM 才量得到實際寬高。
+            const menuW = menu.offsetWidth || 140;
+            const menuH = menu.offsetHeight || 0;
+            const left = Math.min(Math.round(rect.left + window.scrollX), window.scrollX + window.innerWidth - menuW - 8);
+            const top = Math.min(Math.round(rect.bottom + window.scrollY + 4), window.scrollY + window.innerHeight - menuH - 8);
+            menu.style.left = Math.max(window.scrollX + 8, left) + 'px';
+            menu.style.top = Math.max(window.scrollY + 8, top) + 'px';
             menu.querySelectorAll('button').forEach(btn => {
                 btn.addEventListener('click', () => { closeStatusMenu2(); onPick(btn.dataset.value); });
             });
