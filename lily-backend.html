@@ -2778,15 +2778,36 @@
             #preorder-series-table .preorder-series-product-wrapper > table > tbody { display: block; width: 100%; }
             #preorder-series-table > colgroup,
             #preorder-series-table .preorder-series-product-wrapper > table > colgroup { display: none; }
-            #preorder-series-tbody > tr.mobile-card-row {
-                grid-template-columns: auto minmax(0, 1fr) auto;
-                grid-template-areas: "lead2 line1 status" "lead2 line2 chev";
-            }
             #preorder-series-tbody .preorder-series-cover { grid-template-columns: auto 56px; }
             #preorder-series-tbody .preorder-series-cover :is(.product-thumb-cell, .product-thumb-cell-empty) { width: 56px; height: 56px; }
             #preorder-series-table .preorder-series-product-wrapper { border-left: 0; overflow-x: visible; }
             #preorder-series-tbody > .preorder-series-products > td { padding: 0 0 0.4rem 0.6rem !important; border-left: 2px solid var(--primary); margin-bottom: 0.6rem; }
             #preorder-series-table .preorder-series-product-toolbar { padding: 0.4rem 0; }
+            /* 展開系列商品的箭頭手機版太不明顯：改成粉紅底＋外框的方形
+               按鈕，展開時實心粉紅。 */
+            #preorder-series-tbody .preorder-series-cover .ibtn.expand {
+                width: 30px; height: 30px; padding: 0; border: 1.5px solid var(--primary); border-radius: 9px;
+                background: var(--primary-soft); color: var(--primary);
+            }
+            #preorder-series-tbody .preorder-series-cover .ibtn.expand.open { background: var(--primary); color: #fff; }
+            /* 系列 ▼ 展開的詳細資料分左右兩欄：左＝類型／收單時間／日本出貨，
+               右＝下單狀態／貨運狀態／底下商品數，中間一條直線；操作按鈕
+               整行放最下面。卡片改 4 欄（主圖｜左半｜右半｜開關），dense
+               讓右欄三格回填到跟左欄同樣的列。td 順序：1 主圖 2 名稱
+               3 類型 4 收單 5 日本出貨 6 下單 7 貨運 8 商品數 9 開關
+               10 操作 11 摘要 12 ▼。 */
+            #preorder-series-tbody > tr.mobile-card-row {
+                grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+                grid-template-areas: "lead2 line1 line1 status" "lead2 line2 line2 chev";
+                grid-auto-flow: row dense;
+                row-gap: 0;
+            }
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="line2"] { padding-top: 0.2rem !important; }
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"] { margin-top: 0; padding: 0.2rem 0 !important; }
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(-n+5) { grid-column: 1 / 3; padding-right: 0.5rem !important; }
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(n+6):nth-child(-n+8) { grid-column: 3 / 5; border-left: 1px solid var(--border-color) !important; padding-left: 0.6rem !important; }
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:is(:nth-child(3), :nth-child(6)) { border-top: 1px dashed var(--border-color) !important; margin-top: 0.5rem; padding-top: 0.5rem !important; }
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(10) { grid-column: 1 / -1; padding-top: 0.5rem !important; }
         }
         #section-community-preorder-window :is(.preorder-order-table, .preorder-series-table) { min-width: 780px; }
         #section-community-preorder-window [hidden] { display: none !important; }
