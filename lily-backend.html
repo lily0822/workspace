@@ -1530,15 +1530,14 @@
         .product-tag-check-chip { display: inline-flex; align-items: center; gap: 0.25rem; border: 1.5px solid var(--tag-border, var(--border-color)); border-radius: 999px; background: var(--tag-bg, var(--gray-bg)); color: var(--tag-fg, var(--text-dark)); padding: 0.4rem 0.85rem; font-size: 0.75rem; font-weight: 500; line-height: 1.1; }
         .product-tag-check-chip input { margin: 0; accent-color: var(--tag-fg, var(--primary-color)); }
 
-        /* 預購系列管理：新增/編輯系列視窗重排版（左圖右欄位）+ 扁平 IP
-           選擇鈕，取代原本大顆 checkbox+色塊底色、容易換行的樣式。
-           IP chip 這個樣式同時給單筆新增視窗跟下面的批量新增系列用。 */
-        .series-form-row { display: flex; gap: 1.1rem; }
-        .series-image-col { flex: 0 0 140px; }
-        .series-image-box { width: 140px; height: 140px; border-radius: 0.9rem; border: 2px dashed #f3a8d0; background: #fdf2f8; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #f3a8d0; font-size: 1.8rem; }
-        .series-image-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .series-image-actions { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.6rem; }
-        .series-fields-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.9rem; }
+        /* 預購系列管理：新增/編輯系列視窗手機版改版重排——第一行圖片+
+           名稱+排序，IP 用扁平 chip（取代原本大顆 checkbox+色塊底色、
+           容易換行的樣式），收單時間/日本出貨一行各半、預購類型/折數
+           一行各半。IP chip 這個樣式同時給單筆新增視窗跟下面的批量
+           新增系列用。 */
+        .series-form-row-top { display: flex; gap: 0.75rem; align-items: flex-end; margin-bottom: 0.9rem; }
+        .series-form-row-half { display: flex; gap: 0.75rem; }
+        .series-form-row-half > .field { flex: 1; min-width: 0; }
         .series-ip-chip-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
         .series-ip-chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.85rem; border-radius: 999px; border: 1.5px solid #e2e8f0; background: #fff; color: var(--muted); font-size: 0.8rem; font-weight: 800; cursor: pointer; user-select: none; transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease; }
         .series-ip-chip input { display: none; }
@@ -2880,6 +2879,14 @@
         .thumb-wrap .main-badge { position: absolute; left: 2px; bottom: 2px; background: var(--primary); color: #fff; font-size: 9px; font-weight: 700; border-radius: 4px; padding: 0 0.25rem; line-height: 1.4; }
         .thumb-wrap .x { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: var(--bad-fg); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid var(--surface-color); }
         .thumb-wrap .x svg { width: 11px; height: 11px; }
+
+        /* ---- 圖片「+」選取框（手機版改版新增的共用元件）：72×72 虛線
+           方框，沒有圖片時只顯示一個 + 號置中，點擊或拖放都能選圖；
+           選好圖後外觀換成既有的 .thumb（連帶 .thumb-wrap 的 .x 圓形
+           移除鈕），不是另外刻一套「已選圖」樣式。 ---- */
+        .img-picker { width: 72px; height: 72px; border-radius: var(--r); border: 2px dashed var(--border-color); background: var(--gray-bg); display: flex; align-items: center; justify-content: center; color: var(--muted); cursor: pointer; }
+        .img-picker svg { width: 22px; height: 22px; }
+        .img-picker.drag-over { outline: 2px dashed var(--primary); outline-offset: 2px; }
 
         /* ---- 批量新增預購商品：多系列區塊（後台統一元件改版 第③段之四）---- */
         /* A1：視窗電腦版放寬到螢幕寬度 90%、上限 1400px，手機版（見下面
@@ -6164,59 +6171,56 @@
             </div>
             <div class="modal-body">
                 <input type="hidden" id="series-id">
-                <p id="series-new-hint" class="hint" style="margin:0 0 0.6rem;">新系列預設關閉上架，建立後請到系列列表打開上架開關，客人才看得到。</p>
-                <div class="series-form-row">
-                    <div class="series-image-col">
+                <div class="series-form-row-top">
+                    <div class="thumb-wrap">
                         <input type="file" id="series-image-file" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleSeriesImageFile(this.files); this.value='';">
-                        <div id="series-image-preview" class="series-image-box series-image-dropzone" ondragover="handleSeriesImageDragOver(event, this)" ondragleave="handleSeriesImageDragLeave(event, this)" ondrop="handleSeriesImageDrop(event, this)"></div>
-                        <div class="series-image-actions">
-                            <button class="btn btn-secondary btn-sm" type="button" onclick="document.getElementById('series-image-file')?.click()"><svg class="isvg"><use href="#i-upload"></use></svg> 上傳圖片</button>
-                            <button class="btn btn-sm btn-danger" type="button" id="series-image-remove" onclick="removeSeriesImage()" style="display:none;"><svg class="isvg"><use href="#i-trash"></use></svg> 移除圖片</button>
-                        </div>
-                        <p style="margin:0.3rem 0 0;font-size:0.68rem;color:var(--muted);">可直接把圖片拖到上面方框</p>
+                        <div id="series-image-preview" class="img-picker series-image-dropzone" onclick="document.getElementById('series-image-file')?.click()" ondragover="handleSeriesImageDragOver(event, this)" ondragleave="handleSeriesImageDragLeave(event, this)" ondrop="handleSeriesImageDrop(event, this)"><svg class="isvg"><use href="#i-plus"></use></svg></div>
+                        <span class="x" id="series-image-remove" onclick="event.stopPropagation(); removeSeriesImage();" style="display:none;" title="移除圖片" aria-label="移除圖片"><svg class="isvg"><use href="#i-trash"></use></svg></span>
                     </div>
-                    <div class="series-fields-col">
-                        <div class="field">
-                            <label class="lbl">系列名稱<span class="req">*</span></label>
-                            <input type="text" class="ctl" id="series-name" placeholder="例如：2027年2月 大耳狗">
-                        </div>
-                        <div class="field">
-                            <label class="lbl">對應 IP</label>
-                            <div id="series-ip-tags" class="series-ip-chip-row"></div>
-                        </div>
-                        <div class="field" style="max-width:150px;">
-                            <label class="lbl">排序（數字越小越前面）</label>
-                            <input type="number" class="ctl w-m" id="series-sort-order" value="0">
-                        </div>
+                    <div class="field" style="flex:1 1 auto;min-width:0;">
+                        <label class="lbl">系列名稱<span class="req">*</span></label>
+                        <input type="text" class="ctl" id="series-name" placeholder="例如：2027年2月 大耳狗">
                     </div>
+                    <div class="field" style="flex:0 0 84px;">
+                        <label class="lbl">排序</label>
+                        <input type="number" class="ctl w-m" id="series-sort-order" value="0">
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="lbl">對應 IP</label>
+                    <div id="series-ip-tags" class="series-ip-chip-row"></div>
                 </div>
                 <hr class="product-edit-divider">
-                <div class="field">
-                    <label class="lbl">收單時間（台北時間）<span class="req">*</span></label>
-                    <input type="text" class="ctl" id="series-deadline">
-                    <div class="hint"></div>
-                </div>
-                <div class="field">
-                    <label class="lbl">日本出貨時間（可留空）</label>
-                    <div class="jaship">
-                        <input type="hidden" id="series-japan-year" class="jaship-year" value="">
-                        <input type="hidden" id="series-japan-month" class="jaship-month" value="">
-                        <input type="hidden" id="series-japan-period" class="jaship-period" value="">
-                        <div class="jaship-field" onclick="toggleJashipPanel(this)">未定（點選）</div>
-                        <div class="jaship-panel" hidden></div>
+                <div class="series-form-row-half">
+                    <div class="field">
+                        <label class="lbl">收單時間（台北）<span class="req">*</span></label>
+                        <input type="text" class="ctl" id="series-deadline">
+                        <div class="hint"></div>
+                    </div>
+                    <div class="field">
+                        <label class="lbl">日本出貨（可留空）</label>
+                        <div class="jaship">
+                            <input type="hidden" id="series-japan-year" class="jaship-year" value="">
+                            <input type="hidden" id="series-japan-month" class="jaship-month" value="">
+                            <input type="hidden" id="series-japan-period" class="jaship-period" value="">
+                            <div class="jaship-field" onclick="toggleJashipPanel(this)">未定（點選）</div>
+                            <div class="jaship-panel" hidden></div>
+                        </div>
                     </div>
                 </div>
-                <div class="field">
-                    <label class="lbl">預購類型</label>
-                    <div class="seg" role="group" aria-label="預購類型">
-                        <button type="button" id="series-type-short-btn" class="on" onclick="setSeriesPreorderType('short_term')">近期預購</button>
-                        <button type="button" id="series-type-long-btn" onclick="setSeriesPreorderType('long_term')">長期預購</button>
+                <div class="series-form-row-half">
+                    <div class="field">
+                        <label class="lbl">預購類型</label>
+                        <div class="seg" role="group" aria-label="預購類型">
+                            <button type="button" id="series-type-short-btn" class="on" onclick="setSeriesPreorderType('short_term')">近期預購</button>
+                            <button type="button" id="series-type-long-btn" onclick="setSeriesPreorderType('long_term')">長期預購</button>
+                        </div>
+                        <input type="hidden" id="series-preorder-type" value="short_term">
                     </div>
-                    <input type="hidden" id="series-preorder-type" value="short_term">
-                </div>
-                <div class="field" style="max-width:150px;">
-                    <label class="lbl">折數（只有後台看得到，85＝×0.85，留空＝無折扣）</label>
-                    <input type="number" class="ctl w-s" id="series-discount-rate" min="0" max="100" step="1" placeholder="例如 85">
+                    <div class="field">
+                        <label class="lbl">折數</label>
+                        <input type="number" class="ctl w-s" id="series-discount-rate" min="0" max="100" step="1" placeholder="85">
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -11260,12 +11264,17 @@
             if (!preview) return;
             preview.innerHTML = '';
             if (seriesImageEditState.currentUrl) {
+                preview.classList.remove('img-picker');
+                preview.classList.add('thumb');
                 const image = document.createElement('img');
                 image.src = seriesImageEditState.currentUrl;
                 image.alt = '系列主圖預覽';
+                image.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;';
                 preview.appendChild(image);
             } else {
-                preview.innerHTML = '<svg class="isvg"><use href="#i-image"></use></svg>';
+                preview.classList.remove('thumb');
+                preview.classList.add('img-picker');
+                preview.innerHTML = '<svg class="isvg"><use href="#i-plus"></use></svg>';
             }
             if (removeButton) removeButton.style.display = seriesImageEditState.currentUrl ? 'inline-flex' : 'none';
         }
@@ -11695,6 +11704,7 @@
         // （因為 state.picked 被清成 null，又沒有可以 parse 的值）。
         function openDatetimeField(id) {
             ensureDtGlobalDom();
+            if (typeof closeAllJashipPanels === 'function') closeAllJashipPanels();
             const state = dtFieldInstances[id];
             const inputEl = document.getElementById(id);
             if (!state || !inputEl) return;
@@ -11871,6 +11881,9 @@
             const wasOpen = !panel.hidden;
             closeAllJashipPanels();
             if (wasOpen) return;
+            // 收單時間（共用日期時間元件）跟日本出貨同一列、各佔一半，
+            // 規格要求同時只能開一個面板，兩邊互相知道怎麼關掉對方。
+            if (typeof closeDatetimeField === 'function') closeDatetimeField();
             const year = Number(wrapper.querySelector('.jaship-year')?.value || '') || null;
             const month = Number(wrapper.querySelector('.jaship-month')?.value || '') || null;
             wrapper._jashipView = { year: year || new Date().getFullYear(), month: month || null };
@@ -11954,8 +11967,6 @@
         function openSeriesModal(id = null) {
             const series = id ? preorderSeriesList.find(row => String(row.id) === String(id)) : null;
             document.getElementById('series-modal-title').innerText = id ? '編輯系列' : '新增系列';
-            const newHint = document.getElementById('series-new-hint');
-            if (newHint) newHint.style.display = id ? 'none' : '';
             document.getElementById('series-id').value = series?.id || '';
             document.getElementById('series-name').value = series?.name || '';
             // 第四輪：新增系列一律排第1（其他系列資料庫端 trigger 會自動
