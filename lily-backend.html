@@ -2971,8 +2971,12 @@
         /* ---- 卡片 ---- */
         .card2 { border-radius: 14px; border: 1px solid var(--border-color); background: var(--surface-color); }
 
-        /* ---- 日期時間元件（電腦版彈窗；手機版底部抽屜樣式在下面
-           max-width:768px 區塊） ---- */
+        /* ---- 日期時間元件（手機版改版重做：拿掉底部抽屜，手機版跟
+           電腦版共用同一個 .dt-pop，差別只在 max-width:768px 那段把它
+           從絕對定位彈窗改成撐滿寬度、接在欄位正下方的內嵌區塊——這樣
+           picker 一定是觸發欄位所在 DOM 子樹底下的節點，不會再被
+           .modal-overlay 蓋住，也不會跑出螢幕。手機版版面規則在下面
+           max-width:768px 區塊。 ---- */
         .dt-wrap { position: relative; display: inline-block; }
         /* B2 連帶發現：.dt-wrap 預設是 inline-block、沒有設寬度，裝進
            .form-group（彈窗欄位）或任何本頁專用「對 input 設 width:100%」
@@ -2983,15 +2987,13 @@
            這個模式，這裡用 .form-group 這個共用容器一次性修正，不用每個
            彈窗各自補一條。 */
         .form-group .dt-wrap { display: block; width: 100%; }
-        .dt-pop { position: absolute; z-index: 60; top: calc(100% + 6px); left: 0; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.16); padding: 0.75rem; display: none; }
+        .dt-pop { position: absolute; z-index: 60; top: calc(100% + 6px); left: 0; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.16); padding: 0.75rem; display: none; max-width: calc(100vw - 2rem); }
         .dt-pop.open { display: block; }
         .dt-pop .row { display: flex; gap: 0.75rem; }
-        .dt-pop .quick { display: flex; flex-direction: column; gap: 0.3rem; min-width: 84px; border-right: 1px solid var(--border-color); padding-right: 0.6rem; }
-        .dt-pop .quick button { border: none; background: var(--gray-bg); color: var(--text); font-size: 12px; font-weight: 700; border-radius: 8px; padding: 0.4rem 0.3rem; cursor: pointer; font-family: inherit; }
-        .dt-pop .quick button:hover { background: var(--primary-soft); color: var(--primary-hover); }
         .dt-pop .cal { width: 224px; }
         .dt-pop .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
-        .dt-pop .cal-head button { border: none; background: none; cursor: pointer; color: var(--primary); width: 24px; height: 24px; }
+        .dt-pop .cal-head button { border: none; background: none; cursor: pointer; color: var(--primary); width: 24px; height: 24px; flex: 0 0 auto; }
+        .dt-pop .cal-head-ym { flex: 1 1 auto; width: auto; font-weight: 700; font-size: 13px; color: var(--text); font-family: inherit; }
         .dt-pop .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
         .dt-pop .cal-grid .dow { font-size: 10.5px; color: var(--muted); text-align: center; padding: 0.2rem 0; }
         .dt-pop .cal-grid .day { font-size: 12.5px; text-align: center; padding: 0.4rem 0; border-radius: 8px; cursor: pointer; color: var(--text); }
@@ -3004,6 +3006,11 @@
         .dt-pop .col .choice { text-align: center; font-size: 12.5px; padding: 0.4rem 0; cursor: pointer; color: var(--text); }
         .dt-pop .col .choice:hover { background: var(--gray-bg); }
         .dt-pop .col .choice.sel { background: var(--primary); color: #fff; font-weight: 700; }
+        .dt-pop .dt-time-now { margin: 0.5rem 0; }
+        .dt-pop .dt-time-now button { border: none; background: var(--gray-bg); color: var(--text); font-size: 12px; font-weight: 700; border-radius: 8px; padding: 0.35rem 0.6rem; cursor: pointer; font-family: inherit; }
+        .dt-pop .dt-quick-time { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-top: 0.5rem; }
+        .dt-pop .dt-quick-time button { flex: 1 1 auto; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text); border-radius: 999px; padding: 0.3rem 0.4rem; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .dt-pop .dt-quick-time button.on { background: var(--primary-soft); color: var(--primary-hover); border-color: var(--primary-soft); }
         .dt-pop .foot { display: flex; justify-content: space-between; margin-top: 0.6rem; border-top: 1px solid var(--border-color); padding-top: 0.6rem; }
         .dt-pop .foot button { border: none; background: none; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
         .dt-pop .foot .clear-btn { color: var(--muted); }
@@ -3032,19 +3039,18 @@
         .jaship-panel-footer { display: flex; justify-content: flex-end; border-top: 1px dashed var(--border-color); padding-top: 0.5rem; }
         .jaship-clear-btn { border: 0; background: none; color: var(--muted); font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: inherit; }
 
-        /* ---- 手機版（≤768px）日期時間元件改用底部抽屜，不是 .dt-pop
-           定位方式；其餘手機版版面規則這一段完全不動。 ---- */
+        /* ---- 手機版（≤768px）日期時間元件：拿掉底部抽屜，改成跟桌機
+           共用同一個 .dt-pop，只是這裡把絕對定位彈窗蓋成撐滿寬度、接在
+           欄位正下方往下推版面的內嵌區塊（對應全後台面板不可超出螢幕
+           的硬性規則；同時修掉原本抽屜版月曆格線「一天一行」的 bug——
+           那是因為舊的 .dt-drawer .cal-grid 選擇器沒有繼承桌機版
+           .dt-pop .cal-grid 的 display:grid，現在兩種版面共用同一條
+           CSS 規則，不會再分歧）。其餘手機版版面規則這一段完全不動。 ---- */
         @media (max-width: 768px) {
-            .dt-drawer-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 70; display: none; }
-            .dt-drawer-mask.open { display: block; }
-            .dt-drawer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; background: var(--surface-color); border-radius: 16px 16px 0 0; max-height: 80vh; overflow-y: auto; padding: 0.9rem 0.9rem calc(0.9rem + env(safe-area-inset-bottom)); display: none; }
-            .dt-drawer.open { display: block; }
-            .dt-drawer .quick { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.3rem; }
-            .dt-drawer .quick button { flex-shrink: 0; border: none; background: var(--gray-bg); color: var(--text); font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 0.4rem 0.8rem; font-family: inherit; }
-            .dt-drawer .cal-grid .day { padding: 0.6rem 0; height: 40px; }
-            .dt-drawer .cols { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
-            .dt-drawer .col { flex: 1; height: 160px; }
-            .dt-drawer .done-fixed { position: sticky; bottom: 0; margin-top: 0.7rem; width: 100%; height: 44px; border: none; border-radius: 999px; background: var(--primary); color: #fff; font-size: 14px; font-weight: 800; font-family: inherit; }
+            .dt-wrap { display: block; width: 100%; }
+            .dt-pop { position: static; width: 100%; max-width: none; margin-top: 0.5rem; box-shadow: none; }
+            .dt-pop .cal { width: 100%; }
+            .dt-pop .col { flex: 1; width: auto; height: 160px; }
             input.dt-input { font-size: 16px; }
         }
 
@@ -11344,27 +11350,19 @@
         }
 
         // ===================================================================
-        // 後台統一元件改版 第②段：日期時間元件（遮罩/驗證/月曆彈窗＋手機
-        // 底部抽屜）。這一段只建立可重用的元件本身，還沒有接到任何實際
-        // 頁面欄位——預購系列管理的「收單時間」要換成這個元件是下一段
-        // （第③段）的事。
+        // 後台統一元件：日期時間元件（遮罩/驗證/月曆彈窗）。手機版改版
+        // 重做後拿掉底部抽屜，手機/桌機共用同一個 #dt-pop-global，只靠
+        // CSS 的 max-width:768px 決定顯示成絕對定位彈窗還是撐滿寬度、
+        // 接在欄位正下方的內嵌區塊。
         //
-        // 核心設計：全站只有一份彈窗 DOM（#dt-pop-global 電腦版、
-        // #dt-drawer-global 手機版，第一次用到才動態建立），哪個輸入框
-        // 觸發就重新畫內容/搬過去定位，不是每個輸入框各自維護一份彈窗
-        // DOM——這樣批量新增系列那種「同一頁可能同時有好幾個收單時間
-        // 欄位」才不會疊出一堆閒置的彈窗節點。每個輸入框自己的狀態
-        // （目前月曆顯示到哪一年哪一月、目前選到的日期時間、存檔時要
-        // 呼叫誰）存在 dtFieldInstances[輸入框id] 這個物件裡。
+        // 核心設計：全站只有一份彈窗 DOM（#dt-pop-global，第一次用到才
+        // 動態建立），哪個輸入框觸發就重新畫內容/搬過去定位，不是每個
+        // 輸入框各自維護一份彈窗 DOM——這樣批量新增系列那種「同一頁
+        // 可能同時有好幾個收單時間欄位」才不會疊出一堆閒置的彈窗節點。
+        // 每個輸入框自己的狀態（目前月曆顯示到哪一年哪一月、目前選到
+        // 的日期時間、存檔時要呼叫誰）存在 dtFieldInstances[輸入框id]
+        // 這個物件裡。
         // ===================================================================
-
-        const DT_QUICK_OPTIONS = [
-            { label: '今天', days: 0 },
-            { label: '明天', days: 1 },
-            { label: '一週後', days: 7 },
-            { label: '兩週後', days: 14 },
-            { label: '本月底', endOfMonth: true }
-        ];
 
         // maskD()：8 位數字自動插入「/」變成 YYYY/MM/DD；maskT()：4 位數字
         // 插入「:」變成 HH:MM；maskDT()：合併處理最多 12 位數字，第 8 位
@@ -11469,53 +11467,27 @@
         const dtFieldInstances = {};
         let currentDtFieldId = null;
 
+        // 手機/桌機共用同一個 #dt-pop-global，不再另外建底部抽屜/遮罩
+        // ——開啟時一律把這個節點搬進觸發欄位的 .dt-wrap（見
+        // openDatetimeField()），本來就在 modal 的 DOM 子樹底下，不會
+        // 再被 .modal-overlay 蓋住，CSS 層只靠 max-width:768px 那段把
+        // 它從絕對定位彈窗換成撐滿寬度的內嵌區塊。
         function ensureDtGlobalDom() {
             if (document.getElementById('dt-pop-global')) return;
             const pop = document.createElement('div');
             pop.id = 'dt-pop-global';
             pop.className = 'dt-pop';
             document.body.appendChild(pop);
-            const mask = document.createElement('div');
-            mask.id = 'dt-drawer-mask-global';
-            mask.className = 'dt-drawer-mask';
-            mask.onclick = closeDatetimeField;
-            document.body.appendChild(mask);
-            const drawer = document.createElement('div');
-            drawer.id = 'dt-drawer-global';
-            drawer.className = 'dt-drawer';
-            document.body.appendChild(drawer);
-            // 點彈窗/抽屜以外的地方關閉——不用每個輸入框各自綁一份，
-            // 全域一個 document click 判斷「目前有沒有開著、點的地方
-            // 是不是彈窗本身或正在編輯的那個輸入框」就夠。
+            // 點彈窗以外的地方關閉——不用每個輸入框各自綁一份，全域一個
+            // document click 判斷「目前有沒有開著、點的地方是不是彈窗
+            // 本身或正在編輯的那個輸入框」就夠。
             document.addEventListener('mousedown', (event) => {
                 if (!currentDtFieldId) return;
                 const activeInput = document.getElementById(currentDtFieldId);
-                if (pop.contains(event.target) || drawer.contains(event.target)) return;
+                if (pop.contains(event.target)) return;
                 if (activeInput && activeInput.contains(event.target)) return;
                 closeDatetimeField();
             });
-        }
-
-        function dtQuickButtonsHtml() {
-            return DT_QUICK_OPTIONS.map((q, i) => `<button type="button" onclick="applyDtQuick(${i})">${q.label}</button>`).join('');
-        }
-
-        function applyDtQuick(index) {
-            const q = DT_QUICK_OPTIONS[index];
-            const now = new Date();
-            const target = q.endOfMonth
-                ? new Date(now.getFullYear(), now.getMonth() + 1, 0)
-                : new Date(now.getFullYear(), now.getMonth(), now.getDate() + q.days);
-            const state = dtFieldInstances[currentDtFieldId];
-            if (!state) return;
-            state.viewY = target.getFullYear();
-            state.viewM = target.getMonth() + 1;
-            // 快捷鈕只改日期，不動時間——還沒選過時間才給預設 23:59。
-            state.picked = {
-                y: target.getFullYear(), m: target.getMonth() + 1, d: target.getDate(),
-                h: state.picked ? state.picked.h : 23, mi: state.picked ? state.picked.mi : 59
-            };
-            refreshDtContent();
         }
 
         function shiftDtMonth(delta) {
@@ -11556,8 +11528,53 @@
             refreshDtContent();
         }
 
+        // 點月曆標題中間「年年年年年月月」文字會跳出年份導覽＋12個月
+        // 按鈕的小面板，直接選月份跳過去，不用一個月一個月按‹›翻——
+        // 月份按鈕重用日本出貨選擇器同一份 .jaship-month-grid 外觀，
+        // 不是另外刻一套。跳轉面板本身也是「同一個 .cal 容器裡切換內容」
+        // 不是疊加的浮動彈窗，不會超出 .dt-pop 本身的邊界。
+        function dtToggleMonthPopup() {
+            const state = dtFieldInstances[currentDtFieldId];
+            if (!state) return;
+            state.monthPopupOpen = !state.monthPopupOpen;
+            if (state.monthPopupOpen) state.monthPopupYear = state.viewY;
+            refreshDtContent();
+        }
+
+        function dtMonthPopupShiftYear(delta) {
+            const state = dtFieldInstances[currentDtFieldId];
+            if (!state) return;
+            state.monthPopupYear += delta;
+            refreshDtContent();
+        }
+
+        function dtPickPopupMonth(month) {
+            const state = dtFieldInstances[currentDtFieldId];
+            if (!state) return;
+            state.viewY = state.monthPopupYear;
+            state.viewM = month;
+            state.monthPopupOpen = false;
+            refreshDtContent();
+        }
+
+        function dtMonthPopupHtml(id) {
+            const state = dtFieldInstances[id];
+            const year = state.monthPopupYear;
+            const monthsHtml = Array.from({ length: 12 }, (_, i) => i + 1)
+                .map(mo => `<button type="button" class="${mo === state.viewM && year === state.viewY ? 'on' : ''}" onclick="dtPickPopupMonth(${mo})">${mo}月</button>`).join('');
+            return `
+                <div class="cal-head">
+                    <button type="button" onclick="dtMonthPopupShiftYear(-1)" aria-label="上一年">‹</button>
+                    <button type="button" class="cal-head-ym" onclick="dtToggleMonthPopup()">${year} 年 ▴</button>
+                    <button type="button" onclick="dtMonthPopupShiftYear(1)" aria-label="下一年">›</button>
+                </div>
+                <div class="jaship-month-grid">${monthsHtml}</div>
+            `;
+        }
+
         function dtCalendarHtml(id) {
             const state = dtFieldInstances[id];
+            if (state.monthPopupOpen) return dtMonthPopupHtml(id);
             const y = state.viewY, m = state.viewM;
             const startDow = new Date(y, m - 1, 1).getDay();
             const daysInMonth = new Date(y, m, 0).getDate();
@@ -11581,7 +11598,7 @@
             return `
                 <div class="cal-head">
                     <button type="button" onclick="shiftDtMonth(-1)" aria-label="上一月"><svg class="isvg"><use href="#i-back"></use></svg></button>
-                    <strong>${y}年${m}月</strong>
+                    <button type="button" class="cal-head-ym" onclick="dtToggleMonthPopup()">${y}年${m}月 ▾</button>
                     <button type="button" onclick="shiftDtMonth(1)" aria-label="下一月"><svg class="isvg"><use href="#i-chev-r"></use></svg></button>
                 </div>
                 <div class="cal-grid">${dow.map(x => `<div class="dow">${x}</div>`).join('')}${cellsHtml}</div>
@@ -11599,30 +11616,50 @@
             return `<div class="cols"><div class="col" id="dt-col-h">${hours.join('')}</div><div class="col" id="dt-col-m">${mins.join('')}</div></div>`;
         }
 
+        // 快捷時間 chip（23:59/21:00/8:00/9:00）——取代原本只有捲動欄位
+        // 的做法，目前選中的那顆要醒目標示；點了跟直接在捲動欄位裡選
+        // 時/分是同一套 state，彼此同步。
+        const DT_QUICK_TIMES = [[23, 59], [21, 0], [8, 0], [9, 0]];
+        function dtQuickTimeChipsHtml(id) {
+            const state = dtFieldInstances[id];
+            const h = state.picked ? state.picked.h : null;
+            const mi = state.picked ? state.picked.mi : null;
+            return `<div class="dt-quick-time">${DT_QUICK_TIMES.map(([qh, qm]) =>
+                `<button type="button" class="${h === qh && mi === qm ? 'on' : ''}" onclick="pickDtQuickTime(${qh}, ${qm})">${String(qh).padStart(2, '0')}:${String(qm).padStart(2, '0')}</button>`).join('')}</div>`;
+        }
+
+        function pickDtQuickTime(h, mi) {
+            const state = dtFieldInstances[currentDtFieldId];
+            if (!state) return;
+            if (!state.picked) state.picked = { y: state.viewY, m: state.viewM, d: new Date().getDate(), h, mi };
+            else { state.picked.h = h; state.picked.mi = mi; }
+            refreshDtContent();
+            requestAnimationFrame(scrollDtTimeColsIntoView);
+        }
+
         function dtContentHtml(id) {
             const state = dtFieldInstances[id];
             const mode = state ? state.mode : 'datetime';
             if (mode === 'time') {
                 return `
-                    <div class="row">
-                        <div class="quick"><button type="button" onclick="applyDtNow()">現在</button></div>
-                        ${dtTimeColsHtml(id)}
-                    </div>
+                    <div class="row">${dtTimeColsHtml(id)}</div>
+                    <div class="dt-time-now"><button type="button" onclick="applyDtNow()">現在</button></div>
+                    ${dtQuickTimeChipsHtml(id)}
                     <div class="foot">
                         <button type="button" class="clear-btn" onclick="clearDtField()">清除</button>
-                        <button type="button" class="done-btn" onclick="commitDtField()">完成</button>
+                        <button type="button" class="done-btn" onclick="commitDtField()">確定</button>
                     </div>
                 `;
             }
             return `
                 <div class="row">
-                    <div class="quick">${dtQuickButtonsHtml()}</div>
                     <div class="cal">${dtCalendarHtml(id)}</div>
                     ${mode === 'date' ? '' : dtTimeColsHtml(id)}
                 </div>
+                ${mode === 'date' ? '' : dtQuickTimeChipsHtml(id)}
                 <div class="foot">
                     <button type="button" class="clear-btn" onclick="clearDtField()">清除</button>
-                    <button type="button" class="done-btn" onclick="commitDtField()">完成</button>
+                    <button type="button" class="done-btn" onclick="commitDtField()">確定</button>
                 </div>
             `;
         }
@@ -11638,14 +11675,12 @@
 
         function refreshDtContent() {
             if (!currentDtFieldId) return;
-            const isMobile = window.innerWidth <= 768;
-            const container = document.getElementById(isMobile ? 'dt-drawer-global' : 'dt-pop-global');
+            const container = document.getElementById('dt-pop-global');
             if (container) container.innerHTML = dtContentHtml(currentDtFieldId);
         }
 
         function scrollDtTimeColsIntoView() {
-            const isMobile = window.innerWidth <= 768;
-            const container = document.getElementById(isMobile ? 'dt-drawer-global' : 'dt-pop-global');
+            const container = document.getElementById('dt-pop-global');
             if (!container) return;
             const selH = container.querySelector('#dt-col-h .choice.sel');
             const selM = container.querySelector('#dt-col-m .choice.sel');
@@ -11653,39 +11688,39 @@
             if (selM) selM.parentElement.scrollTop = Math.max(0, selM.offsetTop - selM.parentElement.clientHeight / 2 + selM.clientHeight / 2);
         }
 
-        // 開啟：電腦版把全域 .dt-pop 搬到目前這個輸入框的 .dt-wrap 裡面
-        // 定位（position:absolute 相對 .dt-wrap），手機版改顯示底部抽屜
-        // ＋遮罩，是兩種完全不同的定位方式，不是同一份 DOM 換個 class。
+        // 開啟：手機/桌機共用同一個 .dt-pop，一律搬到目前這個輸入框的
+        // .dt-wrap 裡面（CSS 層用 max-width:768px 決定要顯示成絕對定位
+        // 彈窗還是撐滿寬度的內嵌區塊，JS 不用分流）。欄位原本沒有值時
+        // 預設選今天、月曆停在當月；清除之後下次打開一樣會回到今天
+        // （因為 state.picked 被清成 null，又沒有可以 parse 的值）。
         function openDatetimeField(id) {
             ensureDtGlobalDom();
             const state = dtFieldInstances[id];
             const inputEl = document.getElementById(id);
             if (!state || !inputEl) return;
             currentDtFieldId = id;
+            state.monthPopupOpen = false;
             const parsed = parseForDtMode(state.mode, inputEl.value);
             if (parsed) {
                 state.picked = { y: state.viewY, m: state.viewM, d: state.picked?.d, h: 23, mi: 59, ...parsed };
                 if (parsed.y) state.viewY = parsed.y;
                 if (parsed.m) state.viewM = parsed.m;
+            } else if (!state.picked) {
+                const today = new Date();
+                state.viewY = today.getFullYear();
+                state.viewM = today.getMonth() + 1;
+                state.picked = { y: state.viewY, m: state.viewM, d: today.getDate(), h: 23, mi: 59 };
             }
-            const isMobile = window.innerWidth <= 768;
-            if (isMobile) {
-                document.getElementById('dt-drawer-mask-global').classList.add('open');
-                document.getElementById('dt-drawer-global').classList.add('open');
-            } else {
-                const pop = document.getElementById('dt-pop-global');
-                const wrap = inputEl.closest('.dt-wrap');
-                if (wrap) wrap.appendChild(pop);
-                pop.classList.add('open');
-            }
+            const pop = document.getElementById('dt-pop-global');
+            const wrap = inputEl.closest('.dt-wrap');
+            if (wrap) wrap.appendChild(pop);
+            pop.classList.add('open');
             refreshDtContent();
             requestAnimationFrame(scrollDtTimeColsIntoView);
         }
 
         function closeDatetimeField() {
             document.getElementById('dt-pop-global')?.classList.remove('open');
-            document.getElementById('dt-drawer-global')?.classList.remove('open');
-            document.getElementById('dt-drawer-mask-global')?.classList.remove('open');
             currentDtFieldId = null;
         }
 
