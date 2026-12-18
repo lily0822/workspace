@@ -4253,23 +4253,20 @@
                 <div class="page-header">
                     <h2 class="page-title">預購系列與商品管理</h2>
                 </div>
-                <!-- 連結文案／產生連結／預設圖這三顆從「商品標籤管理」搬過來
-                     （電腦版同步搬，不是複製）——功能/行為完全不變，只是
-                     入口換了位置，見 openPreorderLinkSettingsModal()/
-                     openPreorderLinkGeneratorModal() 跟 #preorderLinkSettingsModal/
-                     #preorderLinkGeneratorModal 本身都沒有動，只搬了觸發
-                     按鈕。批量新增商品／批量上架／下架／編輯／刪除這組
-                     原本在這裡的頁面層級工具列，Part B 改成搬進下面每個
-                     系列自己的展開區（preorderSeriesProductsRow），避免
-                     跨系列一起勾選誤觸批次操作；全選/已選計數也跟著搬過去
-                     ，不再是一個全頁共用的計數。 -->
+                <!-- 2026-12-18 手機版改版：頂部按鈕改成四顆「＋ 系列／批量新增
+                     系列／系列順序／預設圖」，拿掉「連結文案」「產生連結」這兩顆
+                     入口（按鈕＋對應 modal 的開啟動線）；openPreorderLinkSettingsModal()/
+                     openPreorderLinkGeneratorModal() 本體、#preorderLinkSettingsModal/
+                     #preorderLinkGeneratorModal、/api/backend/preorder-link、
+                     /api/backend/preorder-link-settings、LINE 機器人邏輯完全不動，
+                     舊連結照常能用，只是後台沒有按鈕可以再開這兩個設定視窗了。
+                     批量新增商品／批量上架／下架／編輯／刪除這組原本在這裡的
+                     頁面層級工具列，Part B 已經搬進下面每個系列自己的展開區
+                     （preorderSeriesProductsRow），這裡維持不動。 -->
                 <div class="product-batch-toolbar">
-                    <button class="btn btn-primary" type="button" onclick="openSeriesModal()"><svg class="isvg"><use href="#i-plus"></use></svg><span class="btn-label"> 新增系列</span></button>
+                    <button class="btn btn-primary" type="button" onclick="openSeriesModal()"><svg class="isvg"><use href="#i-plus"></use></svg><span class="btn-label"> ＋ 系列</span></button>
                     <button class="btn btn-secondary" type="button" onclick="openSeriesBatchModal()"><svg class="isvg"><use href="#i-layers"></use></svg><span class="btn-label"> 批量新增系列</span></button>
-                    <button class="btn btn-secondary" type="button" onclick="openPreorderCatalogSort()"><svg class="isvg"><use href="#i-sort"></use></svg><span class="btn-label"> 調整系列順序</span></button>
-                    <span class="toolbar-divider" aria-hidden="true"></span>
-                    <button class="btn btn-secondary" type="button" onclick="openPreorderLinkSettingsModal()"><svg class="isvg"><use href="#i-gear"></use></svg><span class="btn-label"> 連結文案</span></button>
-                    <button class="btn btn-secondary" type="button" onclick="openPreorderLinkGeneratorModal()"><svg class="isvg"><use href="#i-link"></use></svg><span class="btn-label"> 產生連結</span></button>
+                    <button class="btn btn-secondary" type="button" onclick="openPreorderCatalogSort()"><svg class="isvg"><use href="#i-sort"></use></svg><span class="btn-label"> 系列順序</span></button>
                     <div class="product-default-image-control">
                         <button class="btn btn-secondary" type="button" onclick="openProductDefaultImageModal()"><svg class="isvg"><use href="#i-image"></use></svg><span class="btn-label"> 預設圖</span></button>
                         <div class="product-default-image-preview" id="preorder-product-default-preview"><svg class="isvg"><use href="#i-image"></use></svg></div>
@@ -4997,9 +4994,9 @@
                 </div>
                 <div class="ledger-search-panel">
                     <div class="ledger-summary" aria-label="總帳統計">
-                        <div class="ledger-summary-item expense"><span>總支出</span><strong id="ledger-total-expense">NT$ 0</strong></div>
-                        <div class="ledger-summary-item income"><span>總收入</span><strong id="ledger-total-income">NT$ 0</strong></div>
-                        <div class="ledger-summary-item"><span>總營利</span><strong id="ledger-total-profit">NT$ 0</strong></div>
+                        <div class="ledger-summary-item expense"><span>總支出</span><strong id="ledger-total-expense">$0</strong></div>
+                        <div class="ledger-summary-item income"><span>總收入</span><strong id="ledger-total-income">$0</strong></div>
+                        <div class="ledger-summary-item"><span>總營利</span><strong id="ledger-total-profit">$0</strong></div>
                     </div>
                     <div class="ledger-filter-card">
                         <div>
@@ -7504,11 +7501,11 @@
 
         function formatLedgerAmount(entry) {
             const amount = Number(entry.amount || 0).toLocaleString();
-            return entry.type === 'income' ? `+NT$ ${amount}` : `-NT$ ${amount}`;
+            return entry.type === 'income' ? `+$${amount}` : `-$${amount}`;
         }
 
         function formatLedgerSummaryAmount(value) {
-            return `NT$ ${Number(value || 0).toLocaleString()}`;
+            return `$${Number(value || 0).toLocaleString()}`;
         }
 
         function ledgerMatchesAppliedFilters(entry) {
@@ -7823,10 +7820,10 @@
 
         function productPriceRange(product) {
             const prices = normalizeProductVariants(product, 'stock').map(variant => Number(variant.price || 0)).filter(price => price > 0);
-            if (!prices.length) return `NT$ ${Number(product.listPrice || 0).toLocaleString()}`;
+            if (!prices.length) return `$${Number(product.listPrice || 0).toLocaleString()}`;
             const min = Math.min(...prices);
             const max = Math.max(...prices);
-            return min === max ? `NT$ ${min.toLocaleString()}` : `NT$ ${min.toLocaleString()} ~ ${max.toLocaleString()}`;
+            return min === max ? `$${min.toLocaleString()}` : `$${min.toLocaleString()} ~ ${max.toLocaleString()}`;
         }
 
         function safeProductQuantity(value) {
@@ -9319,7 +9316,7 @@
                     ? `<img class="product-variant-view-thumb" src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(variant.spec)}" style="cursor:zoom-in;" onclick="openImagePreview(${quoteJs(thumbUrl)}, ${quoteJs(variant.spec)})">`
                     : `<span class="product-variant-view-thumb-empty"></span>`;
                 const originalHtml = variant.originalPrice
-                    ? `<span class="v-original">NT$${Number(variant.originalPrice).toLocaleString()}</span>`
+                    ? `<span class="v-original">$${Number(variant.originalPrice).toLocaleString()}</span>`
                     : `<span class="v-empty">—</span>`;
                 const linkHtml = variant.link
                     ? `<a href="${escapeHtml(variant.link)}" target="_blank" rel="noopener">查看連結</a>`
@@ -9336,8 +9333,8 @@
                             <td>${thumbHtml}</td>
                             <td class="v-spec">${escapeHtml(variant.spec)}</td>
                             <td>${variant.quantity === null ? '不限名額' : Number(variant.quantity || 0)}</td>
-                            <td>NT$${Number(variant.costPrice || 0).toLocaleString()}</td>
-                            <td>NT$${Number(variant.price || 0).toLocaleString()}</td>
+                            <td>$${Number(variant.costPrice || 0).toLocaleString()}</td>
+                            <td>$${Number(variant.price || 0).toLocaleString()}</td>
                             <td>${linkHtml}</td>
                             <td style="text-align:center;">${visibleHtml}</td>
                         </tr>
@@ -9348,8 +9345,8 @@
                         <td>${thumbHtml}</td>
                         <td class="v-spec">${escapeHtml(variant.spec)}</td>
                         <td>${Number(variant.quantity || 0)}</td>
-                        <td>NT$${Number(variant.costPrice || 0).toLocaleString()}</td>
-                        <td class="v-sale">NT$${Number(variant.price || 0).toLocaleString()}</td>
+                        <td>$${Number(variant.costPrice || 0).toLocaleString()}</td>
+                        <td class="v-sale">$${Number(variant.price || 0).toLocaleString()}</td>
                         <td>${originalHtml}</td>
                         <td>${linkHtml}</td>
                     </tr>
@@ -9633,7 +9630,7 @@
 
         function preorderCostPreviewText(product, series) {
             const cost = computePreorderCost(product?.originalPriceJpy, product?.exchangeRateAtSave, series?.discountRate);
-            return cost != null ? `NT$ ${Math.round(cost).toLocaleString()}` : '—';
+            return cost != null ? `$${Math.round(cost).toLocaleString()}` : '—';
         }
 
         function updatePreorderCostPreview(productId) {
@@ -9644,7 +9641,7 @@
             const product = preorderProducts.find(item => sameId(item.id, productId));
             const series = product ? preorderSeriesList.find(item => String(item.id) === String(product.seriesId)) : null;
             const cost = computePreorderCost(jpy, rate, series?.discountRate);
-            el.textContent = cost != null ? `NT$ ${Math.round(cost).toLocaleString()}` : '—';
+            el.textContent = cost != null ? `$${Math.round(cost).toLocaleString()}` : '—';
         }
 
         function applyPreorderCostPreview(type, productId) {
@@ -9945,7 +9942,7 @@
                 <td data-mc="detail" data-mc-label="IP：">${ipPills}</td>
                 <td data-mc="detail" data-mc-label="類別：">${categoryPills}</td>
                 <td data-mc="detail" data-mc-label="庫存：">${qty}</td>
-                <td data-mc="detail" data-mc-label="成本：">NT$ ${Number(product.costPrice || 0).toLocaleString()}</td>
+                <td data-mc="detail" data-mc-label="成本：">$${Number(product.costPrice || 0).toLocaleString()}</td>
                 <td data-mc="detail" data-mc-label="定價：">${priceText}</td>
                 <td data-mc="status">${status}</td>
                 <td data-mc="detail">${actionsHtml}</td>
@@ -12446,9 +12443,9 @@
 
             const discountValue = discount != null && discount !== '' ? Number(discount) : 100;
             const discountDisplay = Number((discountValue / 100).toFixed(2));
-            const formula = `¥${Number(jpyRaw).toLocaleString()} × ${discountDisplay} × ${Number(rateRaw)} ＝ NT$ ${Math.round(cost).toLocaleString()}`;
+            const formula = `¥${Number(jpyRaw).toLocaleString()} × ${discountDisplay} × ${Number(rateRaw)} ＝ $${Math.round(cost).toLocaleString()}`;
             const hint = discount == null ? '<div class="pb-cost-hint">系列尚未設定折數，以原價計算</div>' : '';
-            previewEl.innerHTML = `<div>成本價預覽：NT$ ${Math.round(cost).toLocaleString()}</div><div class="pb-cost-formula">${formula}</div>${hint}`;
+            previewEl.innerHTML = `<div>成本價預覽：$${Math.round(cost).toLocaleString()}</div><div class="pb-cost-formula">${formula}</div>${hint}`;
         }
 
         function applyPreorderBatchBlockFields(blockId) {
@@ -14176,8 +14173,8 @@
             }
             tbody.innerHTML = rows.map(item => {
                 const feeCells = type === 'stall'
-                    ? `<td data-mc="detail" data-mc-label="場地費：">NT$ ${Number(item.stallFee || 0).toLocaleString()}</td>`
-                    : `<td data-mc="detail" data-mc-label="機票費：">NT$ ${Number(item.flightFee || 0).toLocaleString()}</td><td data-mc="detail" data-mc-label="住宿費：">NT$ ${Number(item.hotelFee || 0).toLocaleString()}</td>`;
+                    ? `<td data-mc="detail" data-mc-label="場地費：">$${Number(item.stallFee || 0).toLocaleString()}</td>`
+                    : `<td data-mc="detail" data-mc-label="機票費：">$${Number(item.flightFee || 0).toLocaleString()}</td><td data-mc="detail" data-mc-label="住宿費：">$${Number(item.hotelFee || 0).toLocaleString()}</td>`;
                 const timeCells = type === 'connection'
                     ? `<td>${escapeHtml(scheduleDateWithWeekday(item.startDate || item.time || ''))}</td><td>${escapeHtml(scheduleDateWithWeekday(item.endDate || ''))}</td>`
                     : `<td data-mc="line2">${scheduleTimeHtml(item, type)}</td>`;
@@ -14401,7 +14398,7 @@
 
         function storefrontMoney(value) {
             const amount = Number(value || 0);
-            return `NT$ ${Math.round(Number.isFinite(amount) ? amount : 0).toLocaleString('zh-TW')}`;
+            return `$${Math.round(Number.isFinite(amount) ? amount : 0).toLocaleString('zh-TW')}`;
         }
 
         function storefrontDateTime(value) {
@@ -22369,7 +22366,7 @@
                         <button class="ibtn trash" onclick="deleteOrder(${o.id})" title="刪除" aria-label="刪除"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                     </td>
                     <td data-mc="line1" class="mc-new">${o.date}　<span style="color:var(--text-muted);font-weight:500;">前台客戶訂單</span></td>
-                    <td data-mc="line2" class="mc-new">TWD・${totalItems} 件・NT$ ${totalPrice.toLocaleString()}</td>
+                    <td data-mc="line2" class="mc-new">TWD・${totalItems} 件・$${totalPrice.toLocaleString()}</td>
                 `;
                 tbody.appendChild(tr);
 
