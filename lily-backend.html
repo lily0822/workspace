@@ -2462,8 +2462,14 @@
             #section-preorder-products .product-table .mobile-only-cell { display: inline; }
             #section-stock-products .product-table > tbody > tr > td[data-mc="chevron"] svg,
             #section-preorder-products .product-table > tbody > tr > td[data-mc="chevron"] svg { font-size: 0.75rem; color: var(--text-muted); transition: transform 0.15s ease; }
-            #section-stock-products .product-table > tbody > tr.mc-open > td[data-mc="chevron"] svg,
-            #section-preorder-products .product-table > tbody > tr.mc-open > td[data-mc="chevron"] svg { transform: rotate(90deg); }
+            /* 老闆娘驗收發現：這條舊規則（給還沒統一成 .chev-toggle
+               共用元件前的舊圖示用，ID+多個標籤選擇器）比 .chev-toggle
+               .open{rotate(180deg)} 多一級特異度，會贏過它，把展開後的
+               箭頭轉成 90度（朝左）而不是 180度（朝上），跟系列卡展開
+               箭頭的轉法不一致。排除 .chev-toggle，讓它回去吃共用的
+               180度轉法；非 .chev-toggle 的舊圖示維持原樣不受影響。 */
+            #section-stock-products .product-table > tbody > tr.mc-open > td[data-mc="chevron"] svg:not(.chev-toggle),
+            #section-preorder-products .product-table > tbody > tr.mc-open > td[data-mc="chevron"] svg:not(.chev-toggle) { transform: rotate(90deg); }
             #section-stock-products .product-table > tbody > tr > td[data-mc="detail"] .product-row-actions,
             #section-preorder-products .product-table > tbody > tr > td[data-mc="detail"] .product-row-actions { justify-content: flex-start; }
             /* 規格明細展開列（跟上面摘要卡片是「同一個商品」但不同一個
@@ -2525,6 +2531,12 @@
                不是三等分的 grid 欄——補 !important 搶回來。 */
             .preorder-filter-group { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); }
             .preorder-filter-group > .msel, .preorder-filter-group > select.ctl { width: 100% !important; min-width: 0; }
+            /* 補修正：「全部 IP／類別」比另外兩個 <select> 長，三等分
+               後塞不下會整句換行，把這格撐成兩行高，跟旁邊兩格對不齊。
+               跟 <select> 的原生文字裁切行為看齊：不換行、超出用省略號，
+               三格高度就都是 .ctl 原本的單行高度。 */
+            .preorder-filter-group .msel-toggle.ctl { min-width: 0; }
+            .preorder-filter-group .msel-toggle span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
             /* 規格明細（展開列裡的巢狀表格）欄位較多，390px 塞不下會擠成
                逐字換行。試過硬蓋回原生 table-cell 排版但有其他規則一直
@@ -2991,7 +3003,15 @@
             #section-preorder-products .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(5) { grid-column: 3 / 4; }
             #section-preorder-products .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(6) { grid-column: 4 / 5; border-left: 1px solid var(--border-color) !important; padding-left: 0.5rem !important; }
             #section-preorder-products .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(7) { grid-column: 5 / 6; border-left: 1px solid var(--border-color) !important; padding-left: 0.5rem !important; }
-            #section-preorder-products .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(9) { grid-column: 6 / 8; border-left: 1px solid var(--border-color) !important; padding-left: 0.5rem !important; display: flex !important; align-items: center; }
+            #section-preorder-products .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row.mc-open > td[data-mc="detail"]:nth-child(9) { grid-column: 6 / 8; border-left: 1px solid var(--border-color) !important; padding-left: 0.5rem !important; display: flex !important; align-items: center; }
+            /* 老闆娘驗收發現：上面這條原本沒有限定 .mc-open，collapsed
+               時也會被 display:flex!important 蓋掉「收合要隱藏」的規則，
+               導致編輯/刪除按鈕一直顯示、卡片下半部空一大塊。補上
+               .mc-open 條件，收合時就乖乖吃回 catch-all 的 display:none。
+               同一輪：手機版商品卡展開區不要出現規格明細表（跟模板不符，
+               她要求展開只留「初始價格｜定價｜限購｜✎🗑」一行），桌機
+               版維持原樣不動。 */
+            #section-preorder-products .preorder-series-product-wrapper .product-table tbody tr.sub-row.mc-open { display: none !important; }
         }
         #section-community-preorder-window :is(.preorder-order-table, .preorder-series-table) { min-width: 780px; }
         #section-community-preorder-window [hidden] { display: none !important; }
@@ -10252,7 +10272,7 @@
                 <td data-mc="lead2">${productImageCell(productMainImage(product), product.name)}</td>
                 <td data-mc="line1" title="${escapeHtml(product.name)}"><strong>${escapeHtml(product.name)}</strong><div class="product-line1-desc" style="color:var(--text-muted);font-size:0.78rem;margin-top:0.25rem;">${escapeHtml(product.description || '')}</div></td>
                 <td data-mc="detail"><span class="mc-cell-label">初始價格</span><strong>${initialPriceText}</strong></td>
-                <td data-mc="detail"><span class="mc-cell-label">定價（台幣）</span><strong>${priceText}</strong></td>
+                <td data-mc="detail"><span class="mc-cell-label">定價</span><strong>${priceText}</strong></td>
                 <td data-mc="detail"><span class="mc-cell-label">限購</span><strong>${limitText}</strong></td>
                 <td data-mc="status">${status}</td>
                 <td data-mc="detail">${actionsHtml}</td>
