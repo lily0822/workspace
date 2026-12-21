@@ -1508,6 +1508,22 @@
         .msel-clear { display: block; width: 100%; text-align: left; padding: 0.4rem 0.5rem; margin-bottom: 0.2rem; border: none; border-bottom: 1px solid var(--border-color); border-radius: 0; background: transparent; color: var(--text-link); font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
         .msel-clear:hover { color: var(--primary-hover); }
         .msel-group-title { padding: 0.35rem 0.5rem 0.15rem; font-size: 0.74rem; font-weight: 900; color: var(--muted); }
+        /* 第10輪新增：.msel 單選版（給「類型」「狀態」這種原生 <select>
+           篩選改成跟 IP 篩選同一套外觀用）——選一項就直接收起來，不用
+           「完成」按鈕；底下真正的 <select> 留著不拿掉（display:none），
+           既有的 onchange/.value 讀取邏輯完全不用改，這顆只是外觀殼。 */
+        .msel-opt-single { display: block; width: 100%; text-align: left; padding: 0.35rem 0.5rem; border: none; border-radius: 0.4rem; background: transparent; font-size: 13px; font-weight: 700; color: var(--text); cursor: pointer; font-family: inherit; }
+        .msel-opt-single:hover { background: var(--gray-bg); }
+        .msel-opt-single.active { background: var(--primary-soft); color: var(--primary); }
+        /* 第10輪：批量新增系列每一列的「對應IP」下拉，模板底部有一顆
+           「完成」按鈕可以直接收起面板（跟上面單選版的「選了就自動收」
+           不同，這顆是多選，選完要自己按完成）。 */
+        .btn.sb-ip-msel-done { display: flex; width: 100%; justify-content: center; height: 32px; min-height: 32px; margin-top: 0.35rem; }
+        /* 模板這裡量到選項列內距7px 6px、字13px/700——只在批量新增
+           系列這個情境套用，不動主畫面IP篩選／商品編輯分類那兩個共用
+           同一個 .msel-option 的地方。 */
+        .series-batch-row-fields .msel-option { padding: 7px 6px; font-size: 13px; font-weight: 700; }
+        .series-batch-row-fields .msel-option input[type="checkbox"] { width: 16px; height: 16px; }
         .msel-option { display: flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.5rem; border-radius: 0.4rem; font-size: 13px; cursor: pointer; }
         .msel-option:hover { background: var(--gray-bg); }
         .product-tag-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
@@ -1572,7 +1588,13 @@
            也不用另外寫斷點把 grid 欄位拆成好幾段。 */
         .series-image-dropzone.drag-over { outline: 2px dashed var(--primary-color); outline-offset: 2px; }
         .series-batch-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-start; border: 1px solid var(--border-color); border-radius: 0.8rem; background: var(--surface-color); padding: 0.7rem; margin-bottom: 0.6rem; }
-        .series-batch-row > .thumb-wrap { flex: 0 0 72px; }
+        /* 第10輪：批量新增系列每一列的圖片框，模板量出來跟右邊兩行
+           輸入框疊起來一樣高（38＋6＋38＝82px），不是跟單一新增系列
+           視窗共用的72×72——這裡只在這個批量列的情境內把 .img-picker
+           放大成82×82，不改共用 .img-picker 本身，單一新增系列視窗
+           維持72×72不受影響。 */
+        .series-batch-row > .thumb-wrap { flex: 0 0 82px; }
+        .series-batch-row > .thumb-wrap .img-picker { width: 82px; height: 82px; }
         .series-batch-row-fields { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; }
         .series-batch-row-top-line { display: flex; gap: 0.5rem; }
         .series-batch-row-top-line .sb-name { flex: 1 1 auto; min-width: 0; }
@@ -2017,8 +2039,24 @@
             .page-title { font-size: 1.08rem; }
             .page-header .toolbar { gap: 0.4rem; }
             .page-header .toolbar > .btn { min-height: 32px; padding: 0.3rem 0.45rem; font-size: 0.74rem; }
-            .btn { min-height: 32px; padding: 0.36rem 0.6rem; border-radius: 0.65rem; }
-            .btn-sm { min-height: 30px; padding: 0.28rem 0.5rem; }
+            /* 第10輪：手機版全後台共用尺寸定案——.btn 字12px/700、
+               內距8px 11px、圓角10px（--r），不強制固定高度，讓 padding
+               自己撐出高度（跟桌機版 height:var(--h) 固定高度的做法不同，
+               這是使用者這輪明確要的手機版獨立規格）。
+               ↓ 這幾條原本只是單一 class 選擇器，跟後面 2690 行左右那組
+               「全站共用 .ctl/.btn/.ibtn/.sw」unscoped（沒包媒體查詢、
+               一定套用）base 規則選擇器完全相同、優先權打平，結果因為
+               base 規則寫在檔案更後面、比對時間晚，反而是它贏，害這組
+               手機定案尺寸完全沒生效（量出來還是桌機的34px）。這裡全部
+               加一個 html 當前綴，用一個型別選擇器的優先權把 base 規則
+               比下去，不靠檔案順序。 */
+            html .btn { min-height: 32px; padding: 8px 11px; border-radius: var(--r); font-size: 12px; }
+            html .btn-sm { min-height: 30px; padding: 0.28rem 0.5rem; }
+            html .ctl { height: 38px; border-radius: var(--r); font-size: 13px; padding: 0 10px; }
+            html .ibtn.search-go, html .ibtn.clear { width: 38px; height: 38px; }
+            html .sw { width: 40px; }
+            html .sw.on::after { transform: translateX(18px); }
+            .modal-footer .btn { height: 42px; font-size: 14px; }
             .filter-bar,
             .customer-order-filterbar,
             .backend-member-filter-row,
@@ -2439,13 +2477,15 @@
                擠成「四顆按鈕寬度不平均、右邊多一小塊凸出來」，不是四顆
                平均分寬。只套這一頁，不動現貨商品那邊共用的
                .product-batch-toolbar。 */
-            #section-preorder-products .product-batch-toolbar { flex-wrap: nowrap; gap: 0.25rem; }
+            #section-preorder-products .product-batch-toolbar { flex-wrap: nowrap; gap: 5px; }
             #section-preorder-products .product-batch-toolbar > .btn,
             #section-preorder-products .product-batch-toolbar > .product-default-image-control { flex: 1 1 0; min-width: 0; margin-left: 0; }
-            #section-preorder-products .product-batch-toolbar > .btn { justify-content: center; padding: 0.3rem 0.2rem; white-space: nowrap; }
-            #section-preorder-products .product-batch-toolbar .btn-label { font-size: 0.66rem; }
+            /* 第10輪：模板量出來頂部四顆按鈕是字12px、內距8px 6px——比
+               一般 .btn 的 8px 11px 窄，四顆才塞得下同一行。 */
+            #section-preorder-products .product-batch-toolbar > .btn { justify-content: center; padding: 8px 6px; font-size: 12px; white-space: nowrap; }
+            #section-preorder-products .product-batch-toolbar .btn-label { font-size: 12px; }
             #section-preorder-products .product-batch-toolbar .product-default-image-control { justify-content: center; }
-            #section-preorder-products .product-batch-toolbar .product-default-image-control .btn { flex: 1 1 auto; min-width: 0; padding: 0.3rem 0.2rem; width: 100%; }
+            #section-preorder-products .product-batch-toolbar .product-default-image-control .btn { flex: 1 1 auto; min-width: 0; padding: 8px 6px; font-size: 12px; width: 100%; }
             #section-preorder-products .product-batch-toolbar .product-default-image-preview { display: none; }
 
             #section-stock-products .product-table,
@@ -2634,6 +2674,18 @@
                --primary-hover: #cf5d88，這組新變數直接沿用那個既有名稱，
                不是另外取一個同名但循環參照自己的假值。 */
             --primary-soft: #fde6ef;
+            /* 第10輪手機版模板新增的兩個淺粉色階：展開中卡片的邊框色，
+               跟搭配的極淺陰影色——都是模板裡新量出來、既有變數裡沒有
+               相近色階，照使用者指示補成變數，不要在規則裡散寫色碼。 */
+            --primary-border-soft: #f4c6d6;
+            --primary-shadow-soft: rgba(229, 115, 155, 0.10);
+            /* 模板裡「商品N項/展開」長條收合底色、展開商品區塊底色都是
+               這個極淺粉——跟 --gray-bg（偏紫灰 #f0eaf1）色相不同，不能
+               借用，所以另外補一個變數。 */
+            --surface-pink: #fdf7f9;
+            /* 模板日曆/日本出貨面板的陰影色階（rgba(229,115,155,.12)）
+               跟展開卡片的陰影（.10）數值不一樣，不能共用，另外補一個。 */
+            --picker-shadow: rgba(229, 115, 155, 0.12);
             --trash-bg: #fde3e3;
             --trash-fg: #d9444f;
             --text: #2b2330;
@@ -2803,6 +2855,16 @@
         table.std col.col-thumb { width: 72px; }
         table.std col.col-name { width: 220px; }
         table.std col.col-action { width: 140px; }
+        /* 第10輪：排序視窗借用共用 table.std 的 col-action（原本給
+           編輯/刪除兩顆圖示按鈕用的140px）放排序數字輸入框，模板量
+           到排序欄只要64px，這裡只在排序視窗這張表裡縮窄，不影響
+           其他真的放編輯/刪除按鈕的表格。 */
+        #preorder-catalog-sort-root col.col-action { width: 64px; }
+        #preorder-catalog-sort-root table.std td { padding: 8px 10px; }
+        #preorder-catalog-sort-root table.std td[title] { font-size: 13px; font-weight: 700; }
+        /* col-action縮到64px後，排序輸入框原本的.w-s固定90px寬會比
+           欄位本身還寬、撐出去超出螢幕——這裡讓它改用100%貼合欄寬。 */
+        #preorder-catalog-sort-root .preorder-sort-input.w-s { width: 100%; max-width: 100%; min-width: 0; }
         .std-wrap { border: 1px solid var(--border-color); border-radius: 14px; overflow-x: auto; overflow-y: hidden; }
         #preorder-catalog-sort-root .modal-body { min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; }
         #preorder-catalog-sort-root .modal-body > * { flex-shrink: 0; }
@@ -2886,20 +2948,33 @@
                手機版只剩圖片一個看得到的 grid item，欄位定義直接改成
                單欄。 */
             #preorder-series-tbody .preorder-series-cover { grid-template-columns: 56px; }
-            #preorder-series-tbody .preorder-series-cover :is(.product-thumb-cell, .product-thumb-cell-empty) { width: 56px; height: 56px; }
+            /* 第10輪：模板系列縮圖圓角10px，原本漏寫，量到是0px直角。 */
+            #preorder-series-tbody .preorder-series-cover :is(.product-thumb-cell, .product-thumb-cell-empty) { width: 56px; height: 56px; border-radius: 10px; }
+            /* 第10輪：系列卡頭的「看系列詳細」箭頭鈕跟共用 .ibtn（32×32，
+               給 ✎🗑 用）不是同一個規格——模板量到是26×26、灰底
+               （不是透明底+主色字），這裡只在系列卡頭這個位置縮小、
+               不影響其他地方重用的 .ibtn.expand（例如批量視窗的收合鈕）。 */
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="chevron"] .ibtn.expand {
+                width: 26px; height: 26px; background: var(--gray-bg); color: var(--text-muted);
+            }
             #preorder-series-table .preorder-series-product-wrapper { border-left: 0; overflow-x: visible; }
             /* 第九輪驗收修正：手機版「調整商品順序／新增商品／批量刪除」
                三顆原本用通用 .btn-secondary（灰底、沒框），字+圖示在
                342px 卡寬塞不下會換成兩行，而且灰底在淡灰卡片背景上
                幾乎看不出按鈕邊界、像純文字連結。改成照模板：白底、
-               細框、縮小字級與間距，三顆擠同一行、整組靠右。 */
-            #preorder-series-table .preorder-series-product-toolbar { padding: 0.4rem 0; flex-wrap: nowrap; }
-            #preorder-series-table .preorder-series-product-toolbar-right { flex-wrap: nowrap; gap: 0.2rem; min-width: 0; }
+               細框。
+               第10輪：按鈕字級/內距改回模板量到的12px/6px 9px（不再用
+               第9輪為了塞下而縮小的0.66rem）；改用「容器可以換行、
+               按鈕群組本身不能換行」的做法——系列下架警示 pill 跟按鈕群
+               放不下同一行時，整個按鈕群組（三顆一起）掉到下一行、
+               仍然靠右，不要三顆擠在同一行各自被壓扁。 */
+            #preorder-series-table .preorder-series-product-toolbar { padding: 8px 0; flex-wrap: wrap; row-gap: 0.3rem; }
+            #preorder-series-table .preorder-series-product-toolbar-right { flex-wrap: nowrap; flex-shrink: 0; gap: 6px; min-width: 0; }
             #preorder-series-table .preorder-series-product-toolbar-right .btn {
                 background: var(--surface-color); border: 1px solid var(--border-color); color: var(--text-dark);
-                padding: 0.3rem 0.4rem; font-size: 0.66rem; gap: 0.2rem; white-space: nowrap; min-width: 0;
+                padding: 6px 9px; font-size: 12px; gap: 0.3rem; white-space: nowrap; min-width: 0;
             }
-            #preorder-series-table .preorder-series-product-toolbar-right .btn .isvg { font-size: 0.78rem; }
+            #preorder-series-table .preorder-series-product-toolbar-right .btn .isvg { font-size: 0.85rem; }
             /* 第九輪驗收修正：③批量新增系列每一列（圖片+欄位同一行）
                手機版可用寬度只剩約 250px（390px 卡寬扣掉縮圖欄＋間距），
                收單時間／日本出貨兩欄再對半分只剩約 119px，塞不下
@@ -2914,8 +2989,17 @@
                togglePreorderSeriesProducts()，手機/桌機互斥顯示，所以
                這裡手機版把桌機那顆藏起來，不要兩顆都看得到。 */
             #preorder-series-tbody .preorder-series-cover .ibtn.expand { display: none; }
+            /* 第10輪：模板量出來標題是18px/900，比共用 .page-title 手機版
+               的 17.28px/700 粗一點——.page-title 是全後台共用元件，怕
+               改到其他頁，這裡只在這頁用 ID 選擇器加權覆蓋。 */
+            #section-preorder-products > .page-header > .page-title { font-size: 18px; font-weight: 900; }
             /* 系列卡最下方「商品 N 項／展開收合」長條。 */
-            .preorder-series-product-bar { display: flex; align-items: center; justify-content: space-between; width: 100%; background: none; border: none; padding: 0; font: inherit; color: var(--text); cursor: pointer; }
+            /* 第10輪：長條改成有底色的膠囊，往左右／下蓋過卡片自己的
+               0.7rem/0.75rem 內距，貼齊卡片邊框（跟模板 .pbar 是卡片
+               內「獨立一條」而非卡片內距裡縮排的做法一致）；收合時沿用
+               卡片下緣圓角，展開時改方角接續下面商品區塊。 */
+            .preorder-series-product-bar { display: flex; align-items: center; justify-content: space-between; width: auto; background: var(--surface-pink); border: none; margin: 0 -10px -10px -10px; padding: 8px 12px; font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; border-radius: 0 0 13px 13px; }
+            .preorder-series-product-bar.open { background: var(--primary-soft); border-radius: 0; margin-bottom: -0.5rem; }
             .preorder-series-product-bar-toggle { display: inline-flex; align-items: center; gap: 0.2rem; color: var(--primary); font-weight: 700; }
             .preorder-series-product-bar-toggle svg { font-size: 0.8rem; transition: transform 0.15s ease; }
             .preorder-series-product-bar.open .preorder-series-product-bar-toggle svg { transform: rotate(180deg); }
@@ -2940,8 +3024,18 @@
                 grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto auto;
                 grid-template-areas: "lead2 line1 line1 status status" "lead2 line2 line2 chev chev";
                 row-gap: 0;
+                /* 第10輪：系列卡內距量出來是模板的10px，圓角14px——這張卡
+                   專用規則蓋掉共用 .mobile-card-row 的 0.75rem/0.7rem、
+                   0.85rem（其他後台頁面的卡片維持共用值不動，只有系列卡
+                   改）。 */
+                padding: 10px; border-radius: 14px;
             }
-            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="line2"] { padding-top: 0.2rem !important; }
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="line2"] { padding-top: 0.2rem !important; font-size: 12px; }
+            /* 第10輪：名稱/detail 幾個字級量出來模板是13px/12px整數，
+               原本沿用共用 .mobile-card-row 的 0.8rem(12.8px)，這裡
+               改成系列卡專用的精確px值。 */
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="line1"] strong { font-size: 13px; }
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"] { font-size: 12px; }
             /* 標題（如「收單時間：」）跟值分成兩行顯示（標題自己一行、
                靠 ::before 改 display:block 逼換行），不要逼在同一行用
                nowrap+ellipsis，不然欄位變窄時值會被截斷看不到。 */
@@ -2971,22 +3065,39 @@
                補上同樣的左右框線＋下緣圓角銜接，看起來是同一張卡片往下
                延伸，不是另外浮一塊貼在旁邊。 */
             #preorder-series-tbody > tr.mobile-card-row { margin-bottom: 0.6rem; }
+            /* 第10輪：展開時整張卡（含下面延伸的商品區塊）邊框改淡粉、
+               加淡粉陰影——跟模板 .sbox.open 一致，兩段都要套同一色，
+               才會看起來是同一張卡片整體變色，不是名稱格／箭頭格／長條
+               各自分開變粉紅。 */
             #preorder-series-tbody > tr.mobile-card-row:has(+ tr.preorder-series-products:not([hidden])) {
                 margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: none; padding-bottom: 0.5rem;
+                border-color: var(--primary-border-soft); box-shadow: 0 2px 10px var(--primary-shadow-soft);
             }
             #preorder-series-tbody > .preorder-series-products { margin-bottom: 0.6rem; }
             #preorder-series-tbody > .preorder-series-products > td {
                 padding: 0.5rem 0.7rem calc(0.5rem + env(safe-area-inset-bottom)) !important; margin: 0 !important;
-                border: 1px solid var(--border-color); border-top: 1px dashed var(--border-color);
-                border-radius: 0 0 0.85rem 0.85rem; background: var(--gray-bg);
+                border: 1px solid var(--primary-border-soft); border-top: none;
+                border-radius: 0 0 0.85rem 0.85rem; background: var(--surface-pink);
+                box-shadow: 0 2px 10px var(--primary-shadow-soft);
             }
+            /* 手機版用模擬 :hover 點卡片會觸發這條舊規則，但手機版一張
+               卡拆成好幾個獨立 grid-area 的 td，各自變色就變成「一格一格
+               各自變粉紅」；整張卡該有的粉紅已經由上面兩條 border/
+               box-shadow 負責，這裡手機版一律關掉逐格的 hover/active
+               底色。 */
+            .mobile-card-table > tbody > tr.mobile-card-row:hover td,
+            .mobile-card-table > tbody > tr.mobile-card-row:active td { background: transparent !important; }
             /* 展開區裡的商品卡：詳細展開後初始價格/定價/限購/編輯刪除排
                成一行四格，格子之間直線分隔，按鈕在最右——跟系列詳細卡
                同一個做法：欄數加寬（7 欄：▽/勾選/縮圖 + 3 個平分欄 +
                開關/編輯共用窄欄），讓這三個數值格＋操作格各自佔一欄
                自然排成同一行，不用再疊欄位。td 順序：1▽ 2勾選 3縮圖
                4名稱 5初始價格 6定價 7限購 8上架 9編輯刪除 10摘要。 */
-            .mc-cell-label { display: block; font-size: 0.66rem; color: var(--text-muted); margin-bottom: 0.15rem; }
+            /* 第10輪：模板這顆灰色小標量到是11px（原本0.66rem≈10.56px，
+               肉眼幾乎分不出來但量測要對上）；pb-rows-table（批量新增
+               商品視窗）有自己獨立的 table.pb-rows-table .mc-cell-label
+               覆蓋規則（見下面），不受這裡改動影響。 */
+            .mc-cell-label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 0.15rem; }
             /* 第九輪驗收修正：這張表其實包在 #section-preorder-products
                裡面，line 2443 那條舊規則（#section-preorder-products
                .product-table > tbody > tr.mobile-card-row，4 欄版）也會
@@ -2998,7 +3109,20 @@
             #section-preorder-products .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row {
                 grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto auto;
                 grid-template-areas: "lead1 lead2 line1 line1 line1 status status" "lead1 lead2 line2 line2 line2 chev chev";
+                /* 第10輪：展開區裡的商品卡跟外層系列卡不是同一組尺寸——
+                   模板量出來商品卡是白底/圓角10px/內距8px/卡距6px，
+                   這裡蓋掉共用 .mobile-card-row 的 0.85rem/0.75rem。 */
+                padding: 8px; border-radius: 10px; margin-bottom: 6px;
             }
+            #section-preorder-products .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="line1"] strong { font-size: 13px; }
+            #section-preorder-products .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="line2"] { font-size: 12px; }
+            /* 第10輪：初始價格/定價/限購數值（<strong>）模板量到是
+               13px粗體——.mc-cell-label 小標籤自己有獨立11px規則不受
+               影響，這裡只是把 td 本身字級從共用的0.8rem調整為13px，
+               <strong> 繼承這個字級、瀏覽器預設就是粗體。 */
+            #section-preorder-products .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="detail"] { font-size: 13px; }
+            #section-preorder-products .preorder-series-product-wrapper .product-table .product-thumb-cell,
+            #section-preorder-products .preorder-series-product-wrapper .product-table .product-thumb-cell-empty { width: 40px; height: 40px; }
             #section-preorder-products .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="detail"] { margin-top: 0; padding: 0.3rem 0 !important; border-top: none !important; }
             #section-preorder-products .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(5) { grid-column: 3 / 4; }
             #section-preorder-products .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(6) { grid-column: 4 / 5; border-left: 1px solid var(--border-color) !important; padding-left: 0.5rem !important; }
@@ -3100,7 +3224,9 @@
             #preorderBatchModal .modal-content.large { width: 90vw; max-width: 1400px; }
         }
         .pb-block { border: 1px solid var(--border-color); border-radius: 14px; background: var(--surface-color); padding: 0.9rem; margin-bottom: 0.9rem; }
-        .pb-block-grid { display: grid; grid-template-columns: 1fr 1.3fr 1fr auto; gap: 0.9rem; align-items: start; }
+        /* 第10輪：拿掉批量新增預購商品只剩一個區塊，區塊自己的刪除/收合
+           控制（.pb-col-actions）跟著拿掉，grid 從4欄縮成3欄。 */
+        .pb-block-grid { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 0.9rem; align-items: start; }
         .pb-col-left, .pb-col-right { display: flex; flex-direction: column; gap: 0.5rem; }
         .pb-col-actions { display: flex; flex-direction: column; gap: 0.4rem; }
         /* A3：右側欄改成兩行——第一行初始價格/定價各半寬並排，第二行
@@ -3320,7 +3446,49 @@
            不動。 ---- */
         @media (max-width: 768px) {
             .dt-wrap { display: block; width: 100%; }
-            .dt-pop { position: static; width: 100%; max-width: none; margin-top: 0.5rem; box-shadow: none; }
+            /* 第10輪：日曆面板外觀照模板量到的值重新定案——1.5px淡粉邊、
+               圓角12px、內距10px、淡粉陰影（手機版雖然是內嵌撐版面，
+               模板本身還是有陰影，不要因為改成inline就拿掉）。這是
+               全後台共用的 .dt-pop 元件，手機版（≤768px）統一套用，
+               桌機版維持原樣不動。 */
+            .dt-pop { position: static; width: 100%; max-width: none; margin-top: 0.5rem; border: 1.5px solid var(--primary-border-soft); border-radius: 12px; padding: 10px; box-shadow: 0 4px 12px var(--picker-shadow); }
+            .dt-pop .row { gap: 8px; }
+            .dt-pop .cal-head button:not(.cal-head-ym) { width: 30px; height: 30px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); }
+            /* 第10輪：日本出貨面板比照日曆同一個外框（1.5px淡粉邊、圓角
+               12px、內距10px、淡粉陰影），年份←→鈕比照日曆的30×30/
+               圓角8px/淡粉底；月份鈕圓角9px/字13px/700，選中改實心主色
+               （模板 .pk-m.on）；整個月/上旬/中旬/下旬沒選月份時要變灰
+               不能按（模板 .pk-p:disabled）；清除改灰色底線文字。桌機
+               版這個面板維持原樣不動，只在手機寬度套用。 */
+            .jaship-panel { border: 1.5px solid var(--primary-border-soft); border-radius: 12px; padding: 10px; box-shadow: 0 4px 12px var(--picker-shadow); background: #fff; }
+            .jaship-panel-nav button { width: 30px; height: 30px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); }
+            .jaship-month-grid button { height: 34px; border-radius: 9px; font-size: 13px; font-weight: 700; padding: 0; }
+            .jaship-month-grid button.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+            .jaship-period-row button { height: 34px; border: none; border-radius: 9px; background: var(--primary-soft); color: var(--primary); font-size: 13px; }
+            .jaship-period-row button:disabled { background: var(--gray-bg); color: var(--text-disabled); opacity: 1; }
+            .jaship-clear-btn { text-decoration: underline; }
+            /* 第10輪§5-B：商品卡「✎編輯」展開的是一整列桌機版表單
+               （tr.product-edit-row，colspan=11），完全沒有手機版規則，
+               量到整列寬度772px、大幅超出390px螢幕——根因是這個
+               <tr>/<td> 還是走表格版型（table-row/table-cell），
+               table-layout:fixed 只固定欄寬比例，擋不住 colspan 整列
+               內容把格子撐寬。改用跟 .mobile-card-table 同一招：手機版
+               直接把這一列/格子強制改成 display:block，脫離表格版型
+               算法，寬度才會乖乖跟著390px走。只在預購商品管理這頁套用，
+               不影響現貨商品管理那邊共用同一個 class 的編輯列。 */
+            #section-preorder-products tr.product-edit-row,
+            #section-preorder-products tr.product-edit-row > td {
+                display: block !important; width: 100%; max-width: 100%; box-sizing: border-box;
+            }
+            #section-preorder-products .product-edit-card { max-width: 100%; box-sizing: border-box; }
+            #section-preorder-products .preorder-edit-row1,
+            #section-preorder-products .preorder-edit-row1-fields,
+            #section-preorder-products .preorder-edit-row1a,
+            #section-preorder-products .preorder-edit-row1b,
+            #section-preorder-products .preorder-edit-pricing-row,
+            #section-preorder-products .preorder-edit-row4 { max-width: 100%; }
+            #section-preorder-products .preorder-edit-name-input { width: 100%; flex: 1 1 100%; }
+            #section-preorder-products .preorder-edit-desc-input { flex: 1 1 100%; }
             /* 第9輪驗收發現：.dt-pop .row 手機版沒有改成直排，.cal
                （月曆）跟 .cols（時/分捲動欄）一直是同一行左右排，
                .cal 的 width:100% 只是撐滿「分到的那一份」，不是撐滿
@@ -3333,6 +3501,23 @@
             .dt-pop .col { flex: 1; width: auto; height: 160px; }
             input.dt-input { font-size: 16px; }
             .msel-panel { position: static; width: 100%; min-width: 0; margin-top: 0.3rem; box-shadow: none; }
+            /* 第10輪：老闆娘這次明確要「主畫面篩選列的IP／類別下拉」
+               例外——改回浮在表格上面，不要把下面整張表往下推；其他
+               表單欄位內的 .msel（例如批量新增系列每列的IP下拉）維持
+               上面那條「撐滿寬度、接在欄位下方」的規則不動。用 ID 選擇器
+               把優先權拉高，只蓋過這一個特定 .msel，寬度夾在螢幕內、
+               不會被裁切。 */
+            #preorder-tag-msel .msel-panel,
+            #preorder-type-msel .msel-panel,
+            #preorder-status-msel .msel-panel {
+                position: absolute; top: calc(100% + 0.25rem); left: 0; right: auto;
+                width: max-content; min-width: 100%; max-width: calc(100vw - 32px);
+                margin-top: 0; box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12);
+            }
+            /* 「狀態」是篩選列最右邊那一格，面板若還是靠左展開容易貼到
+               螢幕右緣甚至被裁掉——改成靠右收（往左展開），跟左邊兩個
+               靠左展開的方向相反，對應使用者說的「靠右對齊要往左收」。 */
+            #preorder-status-msel .msel-panel { left: auto; right: 0; }
         }
 
         /* ---- SVG 圖示 sprite 共用外觀：預設線條風格，單個 symbol 想要
@@ -4590,16 +4775,30 @@
                             </button>
                             <div class="msel-panel" id="preorder-tag-msel-panel" role="listbox" aria-label="IP／類別"></div>
                         </div>
-                        <select class="ctl w-m" id="preorder-series-type-filter" aria-label="預購類型" onchange="renderPreorderSeriesList()">
+                        <select class="ctl w-m" id="preorder-series-type-filter" aria-label="預購類型" onchange="renderPreorderSeriesList(); renderSingleMsel('preorder-type-msel')" style="display:none" aria-hidden="true" tabindex="-1">
                             <option value="">全部類型</option>
                             <option value="short_term">近期預購</option>
                             <option value="long_term">長期預購</option>
                         </select>
-                        <select class="ctl w-m" id="preorder-product-status-filter" aria-label="狀態" onchange="applyProductSearch('preorder')">
+                        <div class="msel msel-single w-m" id="preorder-type-msel" data-select="preorder-series-type-filter">
+                            <button type="button" class="ctl msel-toggle" onclick="toggleSingleMsel('preorder-type-msel')" aria-haspopup="listbox" aria-expanded="false">
+                                <span id="preorder-type-msel-label">全部類型</span>
+                                <svg class="isvg"><use href="#i-chev"></use></svg>
+                            </button>
+                            <div class="msel-panel" id="preorder-type-msel-panel" role="listbox" aria-label="預購類型"></div>
+                        </div>
+                        <select class="ctl w-m" id="preorder-product-status-filter" aria-label="狀態" onchange="applyProductSearch('preorder'); renderSingleMsel('preorder-status-msel')" style="display:none" aria-hidden="true" tabindex="-1">
                             <option value="">全部狀態</option>
                             <option value="active">上架</option>
                             <option value="inactive">下架</option>
                         </select>
+                        <div class="msel msel-single w-m" id="preorder-status-msel" data-select="preorder-product-status-filter">
+                            <button type="button" class="ctl msel-toggle" onclick="toggleSingleMsel('preorder-status-msel')" aria-haspopup="listbox" aria-expanded="false">
+                                <span id="preorder-status-msel-label">全部狀態</span>
+                                <svg class="isvg"><use href="#i-chev"></use></svg>
+                            </button>
+                            <div class="msel-panel" id="preorder-status-msel-panel" role="listbox" aria-label="狀態"></div>
+                        </div>
                     </div>
                 </div>
                 <template id="preorder-series-product-table">
@@ -5802,7 +6001,6 @@
             <div class="modal-body" id="pb-modal-body">
                 <div id="pb-blocks"></div>
                 <div class="pb-foot-bar">
-                    <button class="btn btn-secondary btn-sm" type="button" onclick="addPreorderBatchBlock()"><svg class="isvg"><use href="#i-plus"></use></svg> 新增系列</button>
                     <span class="pb-stat" id="pb-stat"></span>
                 </div>
             </div>
@@ -6490,8 +6688,8 @@
                     <div class="field">
                         <label class="lbl">預購類型</label>
                         <div class="seg" role="group" aria-label="預購類型">
-                            <button type="button" id="series-type-short-btn" class="on" onclick="setSeriesPreorderType('short_term')">近期預購</button>
-                            <button type="button" id="series-type-long-btn" onclick="setSeriesPreorderType('long_term')">長期預購</button>
+                            <button type="button" id="series-type-short-btn" class="on" onclick="setSeriesPreorderType('short_term')">近期</button>
+                            <button type="button" id="series-type-long-btn" onclick="setSeriesPreorderType('long_term')">長期</button>
                         </div>
                         <input type="hidden" id="series-preorder-type" value="short_term">
                     </div>
@@ -9186,6 +9384,8 @@
         function renderProductTagOptions() {
             renderTagFilterMenu('stock');
             renderPreorderTagMsel();
+            renderSingleMsel('preorder-type-msel');
+            renderSingleMsel('preorder-status-msel');
         }
 
         function renderPreorderTagMsel() {
@@ -9247,6 +9447,61 @@
             updatePreorderTagMselLabel();
         }
 
+        // 第10輪新增共用元件：.msel 單選版。給「類型」「狀態」這種本來是
+        // 原生 <select> 的篩選改用跟 IP 篩選同一套外觀，選了就自動收起。
+        // 底下真正的 <select> 留著（display:none），這組函式只負責畫
+        // 選項、點了之後把值寫回那顆 <select> 並觸發它原本的 onchange，
+        // 真正的篩選邏輯完全不用動。
+        function renderSingleMsel(mselId) {
+            const root = document.getElementById(mselId);
+            if (!root) return;
+            const selectId = root.dataset.select;
+            const select = document.getElementById(selectId);
+            const panel = document.getElementById(`${mselId}-panel`);
+            const label = document.getElementById(`${mselId}-label`);
+            if (!select || !panel || !label) return;
+            const opts = Array.from(select.options);
+            panel.innerHTML = opts.map(opt => `<button type="button" class="msel-opt-single${opt.value === select.value ? ' active' : ''}" onclick="pickSingleMselOption(${escapeHtml(quoteJs(mselId))}, ${escapeHtml(quoteJs(opt.value))})">${escapeHtml(opt.textContent)}</button>`).join('');
+            const current = opts.find(opt => opt.value === select.value) || opts[0];
+            label.textContent = current ? current.textContent : '';
+        }
+
+        function pickSingleMselOption(mselId, value) {
+            const root = document.getElementById(mselId);
+            const select = document.getElementById(root?.dataset.select);
+            if (!select) return;
+            select.value = value;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+            closeSingleMsel(mselId);
+        }
+
+        function toggleSingleMsel(mselId) {
+            const root = document.getElementById(mselId);
+            if (!root) return;
+            const willOpen = !root.classList.contains('open');
+            closeTagFilterMenus();
+            if (willOpen) {
+                root.classList.add('open');
+                root.querySelector('.msel-toggle')?.setAttribute('aria-expanded', 'true');
+                setTimeout(() => document.addEventListener('mousedown', closeSingleMselOutside, true), 0);
+            }
+        }
+
+        function closeSingleMsel(mselId) {
+            const root = document.getElementById(mselId);
+            if (root) {
+                root.classList.remove('open');
+                root.querySelector('.msel-toggle')?.setAttribute('aria-expanded', 'false');
+            }
+            document.removeEventListener('mousedown', closeSingleMselOutside, true);
+        }
+
+        function closeSingleMselOutside(event) {
+            document.querySelectorAll('.msel.msel-single.open').forEach(root => {
+                if (!root.contains(event.target)) closeSingleMsel(root.id);
+            });
+        }
+
         function renderTagFilterMenu(type) {
             const container = document.getElementById(`${type}-product-tag-filter`);
             if (!container) return;
@@ -9280,6 +9535,7 @@
         function closeTagFilterMenus() {
             document.querySelectorAll('.tag-select-menu.open').forEach(menu => menu.classList.remove('open'));
             closePreorderTagMsel();
+            document.querySelectorAll('.msel.msel-single.open').forEach(root => closeSingleMsel(root.id));
         }
 
         function updateTagFilterLabel(type) {
@@ -11225,7 +11481,7 @@
             const keyJs = escapeHtml(quoteJs(id));
             const isSeries = Boolean(id);
             const warnChip = isSeries && series && series.isActive === false
-                ? '<span class="pill warn">系列下架中，客人看不到這些商品</span>' : '';
+                ? '<span class="pill warn">系列下架中</span>' : '';
             const toolbar = `<div class="preorder-series-product-toolbar">
                 <span class="preorder-series-picked-count"></span>
                 ${warnChip}
@@ -11682,7 +11938,7 @@
                         <span id="sb-ip-label-${rowId}">對應 IP（可多選）</span>
                         <svg class="isvg"><use href="#i-chev"></use></svg>
                     </button>
-                    <div class="msel-panel" role="listbox" aria-label="對應 IP">${optionsHtml}</div>
+                    <div class="msel-panel" role="listbox" aria-label="對應 IP">${optionsHtml}<button type="button" class="btn btn-primary sb-ip-msel-done" onclick="closeSeriesBatchRowIpMsel()">完成</button></div>
                 </div>`;
         }
 
@@ -12793,7 +13049,9 @@
             const blockId = addPreorderBatchBlock();
             if (seriesId) {
                 const select = document.querySelector(`.pb-block[data-block-id="${blockId}"] .pb-series-select`);
-                if (select) { select.value = String(seriesId); updatePreorderBatchSeriesInfo(blockId); }
+                // 第10輪：從某個系列自己的「＋新增商品」進來時，系列要
+                // 鎖死成那個系列，不能再改選別的系列。
+                if (select) { select.value = String(seriesId); select.disabled = true; updatePreorderBatchSeriesInfo(blockId); }
             }
             document.getElementById('preorderBatchModal').classList.add('active');
         }
@@ -12856,10 +13114,6 @@
                             <div class="pb-cost-preview" id="pb-cost-preview-${blockId}">請先選系列並填入匯率與初始價格</div>
                             <button class="btn btn-secondary btn-sm" type="button" onclick="applyPreorderBatchBlockFields('${blockId}')">套用全部</button>
                         </div>
-                    </div>
-                    <div class="pb-col-actions">
-                        <button class="ibtn trash" type="button" title="刪除這個系列區塊" aria-label="刪除" onclick="removePreorderBatchBlock('${blockId}')"><svg class="isvg"><use href="#i-trash"></use></svg></button>
-                        <button class="ibtn expand open" type="button" title="收合/展開" aria-label="展開" onclick="togglePreorderBatchBlockExpand('${blockId}')"><svg class="isvg"><use href="#i-chev"></use></svg></button>
                     </div>
                 </div>
                 <div class="pb-rows-wrap" id="pb-rows-wrap-${blockId}">
@@ -12932,7 +13186,13 @@
             const cost = computePreorderCost(jpyRaw, rateRaw, discount);
 
             if (!seriesId || !rateRaw || !jpyRaw || cost == null) {
-                previewEl.textContent = '請先選系列並填入匯率與初始價格';
+                // 第10輪：系列／匯率已經有值時，只提示還缺的那項，不要
+                // 系列明明選好了還叫人「請先選系列」。
+                const missing = [];
+                if (!seriesId) missing.push('系列');
+                if (!rateRaw) missing.push('匯率');
+                if (!jpyRaw) missing.push('初始價格');
+                previewEl.textContent = missing.length ? `請先填入${missing.join('、')}` : '請先選系列並填入匯率與初始價格';
                 return;
             }
 
@@ -13167,9 +13427,11 @@
         function updatePreorderBatchStat() {
             const el = document.getElementById('pb-stat');
             if (!el) return;
-            const blockCount = document.querySelectorAll('.pb-block').length;
+            // 第10輪：拿掉「+新增系列」之後這個視窗永遠只有一個區塊，
+            // 「共N個系列、N個商品」這種系列計數沒有意義了，改成只顯示
+            // 商品數。
             const rowCount = document.querySelectorAll('.pb-row').length;
-            el.textContent = `共 ${blockCount} 個系列、${rowCount} 個商品`;
+            el.textContent = `共 ${rowCount} 個商品`;
         }
 
         // 全部新增：沿用既有「批量新增商品」(saveProductBatchRows) 同一套
