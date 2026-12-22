@@ -5258,6 +5258,15 @@
                             </div>
                         </div>
                     </div>
+                    <div class="form-group" style="margin-top:0.75rem;border-top:1px solid var(--border-color);padding-top:0.75rem;">
+                        <label>賣貨便預留金額（每個系列，整數）</label>
+                        <p style="margin:0 0 0.5rem;font-size:0.8rem;color:var(--text-muted);">客人在 LINE 預購視窗勾一個系列申報匯款時，會從這個系列的商品小計扣除這筆金額（預設 20）；已經申報過的紀錄不會因為改這裡而回溯變動。</p>
+                        <div style="display:flex;align-items:center;gap:0.5rem;">
+                            <input type="number" class="ctl w-s" id="preorder-remittance-deduction-amount" min="0" step="1" placeholder="20">
+                            <button class="btn btn-primary" type="button" title="儲存" aria-label="儲存" onclick="savePreorderRemittanceSettings(this)"><i class="fa-solid fa-floppy-disk"></i></button>
+                            <span id="preorder-remittance-settings-save-state" class="appearance-save-state"></span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -7129,7 +7138,7 @@
             if(name === 'general-ledger') renderGeneralLedger();
             if(name === 'exchange-rates') initExchangeRates();
             if(name === 'brand-management') renderBrandManagement();
-            if(name === 'site-feature-flags') { loadSiteFeatureFlags(); initAdminPush(); loadCommunityPushSettings(); loadPreorderPushSettings(); }
+            if(name === 'site-feature-flags') { loadSiteFeatureFlags(); initAdminPush(); loadCommunityPushSettings(); loadPreorderPushSettings(); loadPreorderRemittanceSettings(); }
             if(name === 'shipping-settings') loadShippingSettings();
             if(name === 'blacklist') loadBlacklist();
             if(name === 'data-overview') renderMobileDashboard();
@@ -20230,6 +20239,51 @@
                 console.error(error);
                 showToast(error.message || '設定儲存失敗，請稍後再試', 'error');
                 applyPreorderPushSettingUi(key, !checked);
+            }
+        }
+
+        // 賣貨便預留金額（每個系列）——LINE 預購視窗匯款分頁改成以系列
+        // 為單位後，客人每勾一個系列申報匯款就扣一次這筆金額，設定值走
+        // 獨立的 preorder-remittance-settings 這個 schedule_settings type。
+        async function loadPreorderRemittanceSettings() {
+            const input = document.getElementById('preorder-remittance-deduction-amount');
+            try {
+                const response = await fetch('/api/backend/community/preorder-remittance-settings', { cache: 'no-store' });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '讀取失敗');
+                if (input) input.value = result.settings?.deductionAmount ?? 20;
+            } catch (error) {
+                console.error(error);
+                if (input) input.value = 20;
+            }
+        }
+        async function savePreorderRemittanceSettings(button) {
+            const input = document.getElementById('preorder-remittance-deduction-amount');
+            const state = document.getElementById('preorder-remittance-settings-save-state');
+            const deductionAmount = Number(input?.value);
+            if (input?.value === '' || !Number.isInteger(deductionAmount) || deductionAmount < 0) {
+                showToast('賣貨便預留金額必須是不小於 0 的整數。', 'error');
+                return;
+            }
+            if (button) button.disabled = true;
+            if (state) state.textContent = '儲存中...';
+            try {
+                const response = await fetch('/api/backend/community/preorder-remittance-settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ deductionAmount })
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '儲存失敗。');
+                if (input) input.value = result.settings?.deductionAmount ?? deductionAmount;
+                if (state) state.textContent = '已儲存';
+                showToast('已儲存賣貨便預留金額', 'success');
+            } catch (error) {
+                console.error(error);
+                if (state) state.textContent = '';
+                showToast(error.message || '儲存失敗，請稍後再試', 'error');
+            } finally {
+                if (button) button.disabled = false;
             }
         }
 
