@@ -10280,11 +10280,27 @@
         // 動作在 saveProductRow 裡直接讀 existing.seriesId/
         // existing.estimatedArrivalDate，不再讀這裡已經拿掉的輸入框。
         function preorderProductEditRowHtml(product) {
+            return `<tr class="product-edit-row"><td colspan="11">${preorderProductEditCardHtml(product)}</td></tr>`;
+        }
+
+        // 第13輪項目12：手機版商品編輯視窗跟電腦版共用這張卡片的 HTML
+        // （欄位 id/name 完全相同，saveProductRow/collectProductEditVariants
+        // 等既有函式不用改），只差 opts.mobile 為 true 時不渲染卡片自己的
+        // 取消/保存（改由 pmProductEditModalHtml 的 .modal-footer 提供，
+        // 對應模板 .sheet 的「底部按鈕」區）——桌機版呼叫時不帶 opts，
+        // 行為、輸出 HTML 完全不變。
+        function preorderProductEditCardHtml(product, opts = {}) {
+            const mobile = opts.mobile === true;
             const statusCell = productStatusSelectHtml('preorder', product, 'edit');
             const productId = quoteJs(product.id);
             const series = preorderSeriesList.find(item => String(item.id) === String(product.seriesId));
             const limitValue = product.preorderLimitQuantity != null ? escapeHtml(String(product.preorderLimitQuantity)) : '';
-            return `<tr class="product-edit-row"><td colspan="11">
+            const actionsHtml = mobile ? '' : `
+                        <div class="product-edit-actions" style="position:static;border-top:none;padding-top:0;margin-top:0;">
+                            <button class="btn btn-secondary" type="button" onclick="cancelProductRowEdit('preorder')"><svg class="isvg"><use href="#i-x"></use></svg> 取消</button>
+                            <button class="btn btn-primary" type="button" title="保存" aria-label="保存" onclick="saveProductRow('preorder', ${productId})"><svg class="isvg"><use href="#i-save"></use></svg></button>
+                        </div>`;
+            return `
                 <div class="product-edit-card">
                     <div class="preorder-edit-row1">
                         ${editImageInputHtml('preorder', product)}
@@ -10326,14 +10342,9 @@
                         <div class="preorder-edit-row4-left">
                             <button type="button" class="product-variant-add-btn" onclick="addProductEditVariantRow('preorder', ${quoteJs(product.id)})"><i class="fa-solid fa-plus"></i> 新增規格</button>
                             ${preorderCopySpecsButtonHtml(product)}
-                        </div>
-                        <div class="product-edit-actions" style="position:static;border-top:none;padding-top:0;margin-top:0;">
-                            <button class="btn btn-secondary" type="button" onclick="cancelProductRowEdit('preorder')"><svg class="isvg"><use href="#i-x"></use></svg> 取消</button>
-                            <button class="btn btn-primary" type="button" title="保存" aria-label="保存" onclick="saveProductRow('preorder', ${productId})"><svg class="isvg"><use href="#i-save"></use></svg></button>
-                        </div>
+                        </div>${actionsHtml}
                     </div>
-                </div>
-            </td></tr>`;
+                </div>`;
         }
 
         function preorderCopySpecsButtonHtml(product) {
@@ -10596,6 +10607,56 @@
             renderProductRows(type);
         }
 
+        // 第13輪項目12：手機版商品編輯視窗——外框照模板 .sheet/.sh-head/
+        // .sh-body/.sh-foot 的版面（共用 .modal-overlay/-content/-header/
+        // -body/-footer 在 max-width:720px 已經是由下滑上的底部面板，
+        // header/body/footer 尺寸也已經照第一節共用數值調過，這裡不用
+        // 再重複定義）。卡片本身用 preorderProductEditCardHtml(product,
+        // {mobile:true}) 跟電腦版同一份函式（欄位 id/name 相同），存檔
+        // 按鈕呼叫既有 saveProductRow 本尊，不另寫存檔邏輯。刻意不呼叫
+        // editProductRow()／不設 editingProductRows[type]，避免桌機版
+        // 隱藏的 <tr> 同時渲染出同一組 id 造成重複 id 衝突——桌機版的
+        // 編輯狀態維持完全不受這個視窗影響。
+        function pmProductEditModalHtml(product) {
+            const productId = quoteJs(product.id);
+            return `<div class="modal-overlay active" id="pmProductEditOverlay" onclick="if (event.target === this) pmCancelProductEdit('preorder', ${productId})">
+                <div class="modal-content" role="dialog" aria-modal="true" aria-label="編輯商品">
+                    <div class="modal-header">
+                        <h3>編輯商品</h3>
+                        <button class="close-btn" type="button" title="關閉" aria-label="關閉" onclick="pmCancelProductEdit('preorder', ${productId})"><svg class="isvg"><use href="#i-x"></use></svg></button>
+                    </div>
+                    <div class="modal-body">${preorderProductEditCardHtml(product, { mobile: true })}</div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="pmCancelProductEdit('preorder', ${productId})"><svg class="isvg"><use href="#i-x"></use></svg> 取消</button>
+                        <button type="button" class="btn btn-primary" id="pm-product-edit-save-${escapeHtml(product.id)}" onclick="pmSaveProductRow('preorder', ${productId})"><svg class="isvg"><use href="#i-save"></use></svg> 保存</button>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function openPmProductEditModal(id) {
+            const product = preorderProducts.find(item => sameId(item.id, id));
+            if (!product) return showToast('找不到這個商品，請重新整理後再試。', 'error');
+            closePreorderEditCategoryMsel();
+            document.getElementById('pmProductEditOverlay')?.remove();
+            document.body.insertAdjacentHTML('beforeend', pmProductEditModalHtml(product));
+            renderProductImageEditor('preorder', product.id);
+        }
+
+        function closePmProductEditModal() {
+            document.getElementById('pmProductEditOverlay')?.remove();
+        }
+
+        function pmCancelProductEdit(type, id) {
+            delete productImageEditStores[productImageStoreKey(type, id)];
+            closePmProductEditModal();
+        }
+
+        async function pmSaveProductRow(type, id) {
+            const saved = await saveProductRow(type, id);
+            if (saved) closePmProductEditModal();
+        }
+
         function toggleEditingProductActive(type, id) {
             const btn = document.getElementById(`${type}-edit-active-${id}`);
             if (!btn) return;
@@ -10633,7 +10694,7 @@
             const saveKey = `edit-${type}-${id}`;
             if (productSaveInProgress[saveKey]) return;
             productSaveInProgress[saveKey] = true;
-            const saveButton = document.getElementById(`${type}-edit-name-${id}`)?.closest('tr')?.querySelector('.btn-primary[onclick^="saveProductRow"]');
+            const saveButton = document.getElementById(`pm-product-edit-save-${id}`) || document.getElementById(`${type}-edit-name-${id}`)?.closest('tr')?.querySelector('.btn-primary[onclick^="saveProductRow"]');
             setSavingButton(saveButton, true);
             const uploadedPublicIds = [];
             const previousProducts = type === 'stock' ? [...stockProducts] : [...preorderProducts];
@@ -10641,17 +10702,17 @@
             try {
                 const products = type === 'stock' ? stockProducts : preorderProducts;
                 const existing = products.find(product => sameId(product.id, id));
-                if (!existing) return showToast('找不到這個商品，請重新整理後再試。', 'error')
+                if (!existing) { showToast('找不到這個商品，請重新整理後再試。', 'error'); return false; }
                 const nameEl = document.getElementById(`${type}-edit-name-${id}`);
                 const descEl = document.getElementById(`${type}-edit-description-${id}`);
                 const activeEl = document.getElementById(`${type}-edit-active-${id}`);
-                if (!nameEl || !descEl || !activeEl) return showToast('編輯欄位載入不完整，請重新整理後再試。', 'error')
+                if (!nameEl || !descEl || !activeEl) { showToast('編輯欄位載入不完整，請重新整理後再試。', 'error'); return false; }
                 // 成本價/定價/特價/原價/庫存這次全部從規格表格一次收集，
                 // 不再有獨立的商品層級輸入框。
                 const variants = collectProductEditVariants(type, id);
-                if (!variants.length) return showToast('請至少填寫一個規格', 'error')
+                if (!variants.length) { showToast('請至少填寫一個規格', 'error'); return false; }
                 const unlimited = type === 'preorder' && Boolean(document.getElementById(`${type}-edit-unlimited-quota-${id}`)?.checked);
-                if (!unlimited && variants.some(variant => variant.quantity === null)) return showToast('請填寫每個規格的名額', 'error');
+                if (!unlimited && variants.some(variant => variant.quantity === null)) { showToast('請填寫每個規格的名額', 'error'); return false; }
                 const uploadedImages = await uploadPendingProductImages(type, id, String(existing.id));
                 const store = productImageEditStores[productImageStoreKey(type, id)];
                 uploadedPublicIds.push(...(store?.lastUploadedPublicIds || []));
@@ -10690,8 +10751,8 @@
                     updated.exchangeRateAtSave = rateRaw.trim() ? Number(rateRaw) : null;
                     updated.unlimitedQuota = unlimited;
                 }
-                if (!updated.name) return showToast('請填寫商品名稱', 'error')
-                if (type === 'preorder' && !updated.seriesId) return showToast('請選擇所屬系列', 'error')
+                if (!updated.name) { showToast('請填寫商品名稱', 'error'); return false; }
+                if (type === 'preorder' && !updated.seriesId) { showToast('請選擇所屬系列', 'error'); return false; }
                 if (type === 'stock') stockProducts = stockProducts.map(product => sameId(product.id, id) ? updated : product);
                 else preorderProducts = preorderProducts.map(product => sameId(product.id, id) ? updated : product);
                 delete productImageEditStores[productImageStoreKey(type, id)];
@@ -10711,6 +10772,7 @@
                     showToast('商品已儲存，但舊圖片清理失敗', 'error')
                 }
                 if (!cleanupFailed) showToast('商品已保存', 'success')
+                return true;
             } catch (error) {
                 console.error(error);
                 if (type === 'stock') stockProducts = previousProducts;
@@ -10725,6 +10787,7 @@
                 // 資料已經存成功、但規格或圖片沒有）——這裡原封不動顯示，
                 // 不要整個蓋成通用訊息讓使用者誤以為完全沒存到任何東西。
                 showToast(error?.message || '商品儲存失敗，請稍後再試', 'error')
+                return false;
             } finally {
                 productSaveInProgress[saveKey] = false;
                 setSavingButton(saveButton, false);
@@ -11799,7 +11862,7 @@
                     <div><span>定價</span><b>${priceText}</b></div>
                     <div><span>限購</span><b>${limitText}</b></div>
                     <div class="pm-pacts">
-                        <button class="ibtn edit" title="編輯" aria-label="編輯" onclick="editProductRow('preorder', ${productId})"><svg class="isvg"><use href="#i-edit"></use></svg></button>
+                        <button class="ibtn edit" title="編輯" aria-label="編輯" onclick="openPmProductEditModal(${productId})"><svg class="isvg"><use href="#i-edit"></use></svg></button>
                         <button class="ibtn trash" title="刪除" aria-label="刪除" onclick="deleteProduct('preorder', ${productId})"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                     </div>
                 </div>
