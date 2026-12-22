@@ -1621,7 +1621,12 @@
            同一種兩行各半排版（收單時間/日本出貨一行，類型/折數一行），
            不再是一整排 flex-wrap 擠在一起。 */
         .series-batch-extra-fields { display: flex; flex-direction: column; gap: 0.6rem; border-top: 1px dashed var(--border-color); padding-top: 0.6rem; margin-top: 0.3rem; }
-        .series-batch-apply-all { border: 1px dashed var(--border-color); border-radius: 0.7rem; padding: 0.7rem; margin-bottom: 0.75rem; display: flex; flex-direction: column; gap: 0.6rem; background: var(--surface-color); }
+        /* 第11輪驗收修正：模板這個「套用到全部」外框是淡粉底＋實線細框
+           （不是灰色虛線），加一行標題說明用途，底下的「套用到全部列」
+           按鈕改整寬。 */
+        .series-batch-apply-all { border: 1px solid var(--primary-border-soft); border-radius: 0.7rem; padding: 0.7rem; margin-bottom: 0.75rem; display: flex; flex-direction: column; gap: 0.6rem; background: var(--surface-pink); }
+        .series-batch-apply-all-title { font-size: 0.8rem; font-weight: 700; color: var(--text); }
+        .series-batch-apply-all-btn { width: 100%; }
         .series-batch-dropzone { border: 2px dashed #f3a8d0; border-radius: 0.8rem; padding: 1.1rem; text-align: center; color: #d6549a; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.75rem; cursor: pointer; background: #fdf2f8; }
         .series-batch-dropzone.drag-over { background: #fbd9ec; outline: 2px solid #d6549a; outline-offset: 2px; }
         .sb-thumb-status { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: rgba(255,255,255,0.85); font-size: 0.65rem; color: var(--text-muted); }
@@ -2515,6 +2520,16 @@
             #section-preorder-products .product-table .mobile-only-cell { display: inline; }
             #section-stock-products .product-table > tbody > tr > td[data-mc="chevron"] svg,
             #section-preorder-products .product-table > tbody > tr > td[data-mc="chevron"] svg { font-size: 0.75rem; color: var(--text-muted); transition: transform 0.15s ease; }
+            /* 第11輪驗收修正：商品卡的展開箭頭之前只有一條裸的細箭頭、
+               沒有底，模板是跟系列卡同一款 26×26 灰底圓角方鈕——這裡只
+               新增一個沒有預設樣式的 .mc-chev-wrap 包住既有 svg（標記本身
+               桌機版不受影響，因為這個 class 在 media query 外沒有任何
+               規則），實際的灰底方鈕樣式只在這個 720px 手機版區塊套用。 */
+            #section-stock-products .product-table > tbody > tr > td[data-mc="chevron"] .mc-chev-wrap,
+            #section-preorder-products .product-table > tbody > tr > td[data-mc="chevron"] .mc-chev-wrap {
+                display: inline-flex; align-items: center; justify-content: center;
+                width: 26px; height: 26px; border-radius: 8px; background: var(--gray-bg);
+            }
             /* 老闆娘驗收發現：這條舊規則（給還沒統一成 .chev-toggle
                共用元件前的舊圖示用，ID+多個標籤選擇器）比 .chev-toggle
                .open{rotate(180deg)} 多一級特異度，會贏過它，把展開後的
@@ -2573,7 +2588,11 @@
                命中這裡，把搜尋列跟篩選列硬塞成 2 欄並排，兩塊內容各自
                擠進半欄寬——這裡要用 !important 蓋掉，而且要連 display
                一起蓋，只改 flex-direction 蓋不掉已經是 grid 的事實。 */
-            .preorder-products-filter-row { display: flex !important; flex-direction: column !important; align-items: stretch !important; grid-template-columns: none !important; }
+            /* 第11輪驗收發現：上面這條通用規則連 padding:0.8rem !important
+               也一起命中這裡，把搜尋列／篩選列整圈往內縮了約13px，跟
+               頂部按鈕、系列卡（都是貼齊頁面邊的）對不齊——模板沒有這圈
+               內距，搜尋列/篩選列直接跟按鈕、卡片同樣左右對齊。 */
+            .preorder-products-filter-row { display: flex !important; flex-direction: column !important; align-items: stretch !important; grid-template-columns: none !important; padding: 0 !important; border-radius: 0 !important; }
             .preorder-search-group, .preorder-filter-group { width: 100% !important; }
             .preorder-search-group .ctl.w-grow { flex: 1 1 auto; min-width: 0; }
             /* 第九輪驗收修正：.preorder-filter-group 在非手機版的共用
@@ -2941,6 +2960,14 @@
         /* 頂部按鈕列：調整系列順序／連結文案之間的細分隔線。 */
         .toolbar-divider { width: 1px; align-self: stretch; margin: 0 0.3rem; background: var(--border-color); }
         @media (max-width: 720px) {
+            /* 第11輪驗收發現：系列清單外面還包著全後台共用的
+               .table-wrapper（白底＋1px邊框＋1rem圓角，給一般
+               table.std清單用），手機版卡片本來就各自獨立成卡，這層
+               共用外框在系列清單這裡變成「所有卡片外面又多包一張大卡」
+               ——模板沒有這層外框，卡片直接貼頁面底色排列。.table-wrapper
+               在很多其他頁面共用，不能整個拿掉，只在「裡面是系列表」這
+               個情境用 :has() 精準去殼。 */
+            .table-wrapper:has(> #preorder-series-table) { background: none; border: none; border-radius: 0; box-shadow: none; overflow: visible; }
             #preorder-series-tbody > .preorder-series-products,
             #preorder-series-tbody > .preorder-series-products > td { display: block; }
             /* 手機版跑版修正：系列表跟展開後的商品子表都帶電腦版 colgroup
@@ -2988,14 +3015,30 @@
                 padding: 6px 9px; font-size: 12px; gap: 0.3rem; white-space: nowrap; min-width: 0;
             }
             #preorder-series-table .preorder-series-product-toolbar-right .btn .isvg { font-size: 0.85rem; }
-            /* 第九輪驗收修正：③批量新增系列每一列（圖片+欄位同一行）
-               手機版可用寬度只剩約 250px（390px 卡寬扣掉縮圖欄＋間距），
-               收單時間／日本出貨兩欄再對半分只剩約 119px，塞不下
-               YYYY/MM/DD HH:mm 這種長度的 placeholder，也會把「未定
-               （點選）」擠到中文斷行。手機版這裡改成兩欄各自整行，
-               不跟彼此對半分；最上面「套用到全部列」那一行寬度還夠
-               （整個 modal 寬度，沒有縮圖欄搶位置），不受影響。 */
-            .series-batch-row-fields .series-form-row-half { flex-direction: column; }
+            /* 第11輪驗收退回第九輪這條：她這輪明確要「收單時間/日本出貨/
+               預購類型/折數」照模板兩兩同一行，不要兩欄各自整行。第九輪
+               會改成整行是因為可用寬度只剩約119px、長版
+               YYYY/MM/DD HH:mm placeholder塞不下——這輪已經把收單時間
+               欄位的 placeholder 縮短成「點選日期」（4字，比原本短很多），
+               119px 足夠放下，所以拿掉這條強制直排，改回共用
+               .series-form-row-half 預設的左右並排。
+               改回並排後量到「日本出貨」欄位的 .jaship-field（「未定
+               （點選）」）用共用字級 0.85rem+padding 0.75rem 還是放不下
+               119px，文字被擠到換行、「點選」兩字還斷成兩半——這裡縮小
+               字級/內距，只在批量新增系列這個欄位情境套用，不影響單筆
+               新增系列視窗（那邊欄位寬裕，維持原字級）。 */
+            .series-batch-row-fields .jaship-field { font-size: 12px; padding: 0.4rem 0.5rem; gap: 0.3rem; white-space: nowrap; }
+            /* 第11輪驗收修正：模板的＋號圖片框是粉色虛線＋粉色底＋粉色＋號
+               （不是灰色）。.img-picker/.seg 的共用（桌機）規則定義在這個
+               media query「後面」（檔案裡更後面的行），光靠相同特異度在
+               這裡覆寫會被後面那條贏回去（CSS cascade 同特異度比檔案
+               順序，後面贏）——這是這整輪一再出現的根因模式，比照同一招
+               加 html 前綴補一級特異度，不受後面出現的共用規則影響，
+               而且仍然包在這個 720px 斷點內，桌機版不受影響。 */
+            html .img-picker { border-color: var(--primary-border-soft); background: var(--surface-pink); color: var(--primary); }
+            html .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: none; border-radius: 10px; padding: 3px; background: var(--gray-bg); }
+            html .seg button { border-radius: 8px; }
+            html .seg button.on { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
             /* 第九輪重做：桌機那顆「展開系列商品」圖示鈕（圖片格旁邊）
                手機版改用卡片最下方整寬長條（.preorder-series-product-bar，
                data-mc="line2b"）取代，兩顆控制同一個展開區、同一套
@@ -3006,18 +3049,37 @@
                的 17.28px/700 粗一點——.page-title 是全後台共用元件，怕
                改到其他頁，這裡只在這頁用 ID 選擇器加權覆蓋。 */
             #section-preorder-products > .page-header > .page-title { font-size: 18px; font-weight: 900; }
+            /* 第11輪驗收發現：這頁的 .section-container 上下間距跟全後台
+               共用值（0.75rem=12px）一樣，但她量到模板的按鈕列/搜尋列
+               間距是10px，比共用值小——只在這頁用 ID 選擇器蓋，不影響
+               其他頁面的 section-container 間距。 */
+            #section-preorder-products.section-container { gap: 10px; }
             /* 系列卡最下方「商品 N 項／展開收合」長條。 */
             /* 第10輪：長條改成有底色的膠囊，往左右／下蓋過卡片自己的
                0.7rem/0.75rem 內距，貼齊卡片邊框（跟模板 .pbar 是卡片
                內「獨立一條」而非卡片內距裡縮排的做法一致）；收合時沿用
                卡片下緣圓角，展開時改方角接續下面商品區塊。 */
-            .preorder-series-product-bar { display: flex; align-items: center; justify-content: space-between; width: auto; background: var(--surface-pink); border: none; margin: 0 -10px -10px -10px; padding: 8px 12px; font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; border-radius: 0 0 13px 13px; }
+            /* 第11輪驗收發現根因：<button> 元素即使設 display:flex/block，
+               width:auto 在 Chrome 不會像一般 <div> 一樣撐滿容器寬度
+               （表單控制項的固有寬度行為跟一般 block 元素不一樣），實際
+               只會縮到內容寬度——這就是為什麼長條之前「只是左下角一小
+               塊粉色」：負margin想做滿版出血，但 width 根本沒有真的撐
+               到跟負margin對應的寬度。改成明確 width: calc(100% + 20px)
+               （100% 容器寬 + 左右各 10px 負margin出血的量）才會真的撐滿；
+               上方細線也從外層 td 搬到這顆按鈕自己身上（跟背景色一起到
+               邊緣，不要留在縮排的 td 裡只蓋到內距範圍）。 */
+            .preorder-series-product-bar { display: flex; align-items: center; justify-content: space-between; width: calc(100% + 20px); background: var(--surface-pink); border: none; border-top: 1px solid var(--border-color); margin: 0 -10px -10px -10px; padding: 8px 12px; font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; border-radius: 0 0 13px 13px; }
             .preorder-series-product-bar.open { background: var(--primary-soft); border-radius: 0; margin-bottom: -0.5rem; }
             .preorder-series-product-bar-toggle { display: inline-flex; align-items: center; gap: 0.2rem; color: var(--primary); font-weight: 700; }
             .preorder-series-product-bar-toggle svg { font-size: 0.8rem; transition: transform 0.15s ease; }
             .preorder-series-product-bar.open .preorder-series-product-bar-toggle svg { transform: rotate(180deg); }
+            /* 第11輪驗收發現：這裡原本 margin-top:0.5rem +
+               padding-top:0.5rem 疊加起來跟模板量到的「長條緊接著卡片，
+               只留1px分隔線」差了一大截空白（她量到約16px）——分隔線已
+               搬到 .preorder-series-product-bar 自己的 border-top 上，
+               這裡歸零，不要再留縫隙。 */
             #preorder-series-tbody > tr.mobile-card-row > td[data-mc="line2b"] {
-                grid-column: 1 / -1; margin-top: 0.5rem; padding-top: 0.5rem !important; border-top: 1px solid var(--border-color);
+                grid-column: 1 / -1; margin-top: 0; padding-top: 0 !important;
             }
             /* 「看系列詳細」用共用 .ibtn.expand（i-chev 旋轉），放卡片右下角，
                點了展開 data-mc="detail" 那些欄位（類型/收單時間/日本出貨/
@@ -3049,11 +3111,12 @@
                改成系列卡專用的精確px值。 */
             #preorder-series-tbody > tr.mobile-card-row > td[data-mc="line1"] strong { font-size: 13px; }
             #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"] { font-size: 12px; }
-            /* 標題（如「收單時間：」）跟值分成兩行顯示（標題自己一行、
-               靠 ::before 改 display:block 逼換行），不要逼在同一行用
-               nowrap+ellipsis，不然欄位變窄時值會被截斷看不到。 */
-            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"] { margin-top: 0; padding: 0.3rem 0 !important; }
-            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"][data-mc-label]::before { display: block; white-space: nowrap; margin-right: 0; margin-bottom: 0.1rem; }
+            /* 第11輪驗收修正：模板標題跟值是同一行（<span class="k">標題：
+               </span>值），之前改成 ::before display:block 逼換行反而跟
+               模板不一樣，這裡改回同一行；欄位一行塞不下時交給外層
+               grid-column（見下方）給足寬度，不再需要強制換行。 */
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"] { margin-top: 0; padding: 3px 0 !important; }
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"][data-mc-label]::before { margin-right: 4px; }
             /* 第九輪驗收修正：左欄（類型/收單/日本出貨）跟中欄（下單狀態/
                貨運狀態/商品數）之前共用同一組 nth-child 範圍去撐
                grid-column，兩邊欄寬不對稱（左欄不小心吃到主圖那欄的
@@ -3063,14 +3126,23 @@
                col2、中欄固定用col3，每一格都手動指定 grid-row，
                確保兩欄「每一行」都對齊在同一條水平線上，不要交給
                瀏覽器自動排。 */
-            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(3) { grid-column: 2 / 3; grid-row: 3; border-top: 1px dashed var(--border-color) !important; margin-top: 0.5rem; padding-top: 0.5rem !important; }
-            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(4) { grid-column: 2 / 3; grid-row: 4; }
-            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(5) { grid-column: 2 / 3; grid-row: 5; }
+            /* 第11輪驗收修正：左欄原本從欄2開始（跳過主圖那欄1），
+               主圖下方留一大塊空白跟模板不一樣——模板 .detail 是
+               grid-column:1/-1 整寬，從卡片最左邊開始。這裡左欄改成
+               1/3（把主圖欄1也吃進來，因為這幾列是獨立的 grid-row，
+               不會跟上面主圖格打架）。上方虛線分成三段（左欄/中欄/
+               右欄各自一段 border-top），三段欄寬加起來剛好等於整張卡
+               寬度（1/3 + 3/4 + 4/6 = 1~6，全部欄位），視覺上拼成一條
+               連續整寬的線，不是模板那種單一 div 的做法，但畫面結果
+               一致。 */
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(3) { grid-column: 1 / 3; grid-row: 3; border-top: 1px dashed var(--border-color) !important; margin-top: 0.5rem; padding-top: 0.5rem !important; }
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(4) { grid-column: 1 / 3; grid-row: 4; }
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(5) { grid-column: 1 / 3; grid-row: 5; }
             #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(6) { grid-column: 3 / 4; grid-row: 3; border-top: 1px dashed var(--border-color) !important; border-left: 1px solid var(--border-color) !important; margin-top: 0.5rem; padding-top: 0.5rem !important; padding-left: 0.6rem !important; }
             #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(7) { grid-column: 3 / 4; grid-row: 4; border-left: 1px solid var(--border-color) !important; padding-left: 0.6rem !important; }
             #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(8) { grid-column: 3 / 4; grid-row: 5; border-left: 1px solid var(--border-color) !important; padding-left: 0.6rem !important; }
             #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(10) {
-                grid-column: 4 / 6; grid-row: 3 / 6; border-left: 1px solid var(--border-color) !important; padding-left: 0.5rem !important; margin-top: 0.5rem;
+                grid-column: 4 / 6; grid-row: 3 / 6; border-left: 1px solid var(--border-color) !important; border-top: 1px dashed var(--border-color) !important; padding-left: 0.5rem !important; padding-top: 0.5rem !important; margin-top: 0.5rem;
             }
             #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(10) .series-detail-actions { flex-direction: column; height: 100%; justify-content: center; }
             /* 展開的商品表格放進同一張卡片裡（淡底延伸，不要卡片外面
@@ -3136,8 +3208,13 @@
             #section-preorder-products .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="detail"] { font-size: 13px; }
             #section-preorder-products .preorder-series-product-wrapper .product-table .product-thumb-cell,
             #section-preorder-products .preorder-series-product-wrapper .product-table .product-thumb-cell-empty { width: 40px; height: 40px; }
-            #section-preorder-products .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="detail"] { margin-top: 0; padding: 0.3rem 0 !important; border-top: none !important; }
-            #section-preorder-products .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(5) { grid-column: 3 / 4; }
+            /* 第11輪驗收修正：商品詳細展開區原本故意關掉上框線（border-top:
+               none），模板這裡其實跟系列卡一樣有一條整寬虛線——改回
+               1px虛線；四格原本從欄3（勾選框+縮圖後面）才開始，欄1~2
+               (勾選框/縮圖欄) 下面留白跟模板不一樣，這裡把第一格（初始
+               價格）併入欄1~3，讓整排從卡片最左邊開始撐滿。 */
+            #section-preorder-products .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="detail"] { margin-top: 0.4rem; padding: 0.3rem 0 !important; border-top: 1px dashed var(--border-color) !important; padding-top: 0.4rem !important; }
+            #section-preorder-products .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(5) { grid-column: 1 / 4; }
             #section-preorder-products .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(6) { grid-column: 4 / 5; border-left: 1px solid var(--border-color) !important; padding-left: 0.5rem !important; }
             #section-preorder-products .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(7) { grid-column: 5 / 6; border-left: 1px solid var(--border-color) !important; padding-left: 0.5rem !important; }
             #section-preorder-products .preorder-series-product-wrapper .product-table > tbody > tr.mobile-card-row.mc-open > td[data-mc="detail"]:nth-child(9) { grid-column: 6 / 8; border-left: 1px solid var(--border-color) !important; padding-left: 0.5rem !important; display: flex !important; align-items: center; }
@@ -3511,9 +3588,33 @@
             .dt-pop .row { flex-direction: column; }
             .dt-pop .cal { width: 100%; }
             .dt-pop .dt-time-row { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text); flex-wrap: wrap; margin-top: 0.5rem; }
-            .dt-pop .dt-time-select { width: 64px; height: 34px; padding: 0 4px; text-align: center; flex: 0 0 auto; }
+            /* 第11輪驗收修正：原生 <select> 的下拉箭頭固定佔在右側，
+               text-align:center 沒辦法真的讓數字置中（視覺上會被箭頭推
+               偏右）——拿掉原生箭頭（appearance:none），換成固定寬度的
+               自畫箭頭圖示，剩下的空間才能讓數字真正置中。只在這個
+               mobile 斷點套用，桌機版 .cols 捲動清單不受影響。 */
+            .dt-pop .dt-time-select {
+                width: 64px; height: 34px; padding: 0 14px 0 4px; text-align: center; flex: 0 0 auto;
+                appearance: none; -webkit-appearance: none;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e57ba0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+                background-repeat: no-repeat; background-position: right 2px center; background-size: 12px 12px;
+            }
             .dt-pop .dt-time-colon { flex: 0 0 auto; }
             input.dt-input { font-size: 16px; }
+            /* 第11輪驗收修正：「2026年12月▾」模板是淡粉底／主色字的圓角
+               小按鈕，現在是純黑字——這裡只在手機斷點加底色/圓角，不動
+               桌機版純文字外觀。 */
+            .dt-pop .cal-head-ym { background: var(--primary-soft); color: var(--primary); border-radius: 8px; padding: 4px 10px; font-weight: 900; }
+            /* 同一輪：日本出貨面板的「2026年▾」比照日曆標題同樣的淡粉
+               底／主色字圓角小按鈕外觀。 */
+            .jaship-year-label { background: var(--primary-soft); color: var(--primary); border-radius: 8px; padding: 4px 10px; font-weight: 900; }
+            /* 第11輪驗收修正：底部「清除/確定」模板是左右兩等分按鈕
+               （清除灰底、確定主色實底），現在是純文字連結——手機斷點
+               改成 grid 兩等分，桌機版維持原本的文字連結排版不動。 */
+            .dt-pop .foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border-top: none; margin-top: 0.6rem; padding-top: 0; }
+            .dt-pop .foot button { border-radius: 10px; padding: 8px 0; font-size: 13px; }
+            .dt-pop .foot .clear-btn { background: var(--gray-bg); color: var(--text); }
+            .dt-pop .foot .done-btn { background: var(--primary); color: #fff; }
             .msel-panel { position: static; width: 100%; min-width: 0; margin-top: 0.3rem; box-shadow: none; }
             /* 第10輪：老闆娘這次明確要「主畫面篩選列的IP／類別下拉」
                例外——改回浮在表格上面，不要把下面整張表往下推；其他
@@ -3532,6 +3633,14 @@
                螢幕右緣甚至被裁掉——改成靠右收（往左展開），跟左邊兩個
                靠左展開的方向相反，對應使用者說的「靠右對齊要往左收」。 */
             #preorder-status-msel .msel-panel { left: auto; right: 0; }
+            /* 第11輪驗收修正：系列「收單時間」欄位右邊加日曆小圖示（照
+               模板），只用 ID 選擇器限定這一個欄位，不影響其他頁面共用
+               的 .dt-input。 */
+            #series-deadline {
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e57ba0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4'/%3E%3Cpath d='M8 2v4'/%3E%3Cpath d='M3 10h18'/%3E%3C/svg%3E");
+                background-repeat: no-repeat; background-position: right 10px center; background-size: 16px 16px;
+                padding-right: 2.2rem;
+            }
         }
 
         /* ---- SVG 圖示 sprite 共用外觀：預設線條風格，單個 symbol 想要
@@ -6684,7 +6793,7 @@
                 <div class="series-form-row-half">
                     <div class="field">
                         <label class="lbl">收單時間（台北）<span class="req">*</span></label>
-                        <input type="text" class="ctl" id="series-deadline">
+                        <input type="text" class="ctl" id="series-deadline" placeholder="點選日期">
                         <div class="hint"></div>
                     </div>
                     <div class="field">
@@ -6734,10 +6843,11 @@
                     <svg class="isvg"><use href="#i-image"></use></svg> 把圖片拖到這裡，一次最多 30 張
                 </div>
                 <div class="series-batch-apply-all">
+                    <div class="series-batch-apply-all-title">先填一次，套用到下面全部</div>
                     <div class="series-form-row-half">
                         <div class="field">
                             <label class="lbl">收單時間</label>
-                            <input type="text" class="ctl" id="series-batch-apply-deadline">
+                            <input type="text" class="ctl" id="series-batch-apply-deadline" placeholder="點選日期">
                         </div>
                         <div class="field">
                             <label class="lbl">日本出貨</label>
@@ -6764,7 +6874,7 @@
                             <input type="number" class="ctl" id="series-batch-apply-discount" min="0" max="100" step="1" placeholder="85">
                         </div>
                     </div>
-                    <button class="btn btn-secondary btn-sm" type="button" onclick="applySeriesBatchFieldsToAllRows()" style="align-self:flex-start;">套用到全部列</button>
+                    <button class="btn btn-secondary btn-sm series-batch-apply-all-btn" type="button" onclick="applySeriesBatchFieldsToAllRows()">套用到全部列</button>
                 </div>
                 <div id="series-batch-container"></div>
                 <button class="btn btn-secondary" style="align-self: flex-start; margin-top: 0.5rem;" type="button" onclick="addSeriesBatchRow()">
@@ -10509,7 +10619,7 @@
             const qtyPlain = type === 'preorder' && product.unlimitedQuota ? '不限名額' : Number(productDisplayQuantity(product, type).quantity || 0).toLocaleString();
             const actionsHtml = `<div class="product-row-actions"><button class="ibtn edit" onclick="editProductRow('${type}', ${productId})" title="編輯" aria-label="編輯"><svg class="isvg"><use href="#i-edit"></use></svg></button><button class="ibtn trash" onclick="deleteProduct('${type}', ${productId})" title="刪除" aria-label="刪除"><svg class="isvg"><use href="#i-trash"></use></svg></button></div>`;
             return `<tr class="mobile-card-row">
-                <td data-mc="chevron" style="text-align:center;cursor:pointer;" onclick="toggleProductVariantRow('${type}', ${productId}, this)"><svg class="isvg chev-toggle"><use href="#i-chev"></use></svg></td>
+                <td data-mc="chevron" style="text-align:center;cursor:pointer;" onclick="toggleProductVariantRow('${type}', ${productId}, this)"><span class="mc-chev-wrap"><svg class="isvg chev-toggle"><use href="#i-chev"></use></svg></span></td>
                 <td data-mc="lead1" style="text-align:center;"><input type="checkbox" class="ck ${type}-product-check" value="${escapeHtml(product.id)}"></td>
                 <td data-mc="lead2">${productImageCell(productMainImage(product), product.name)}</td>
                 <td data-mc="line1"><strong>${escapeHtml(product.name)}</strong><div class="product-line1-desc" style="color:var(--text-muted);font-size:0.78rem;margin-top:0.25rem;">${escapeHtml(product.description || '')}</div></td>
@@ -10537,7 +10647,7 @@
             const limitText = product.preorderLimitQuantity ? `${Number(product.preorderLimitQuantity).toLocaleString()} 件` : '不限';
             const actionsHtml = `<div class="product-row-actions"><button class="ibtn edit" title="編輯" aria-label="編輯" onclick="editProductRow('preorder', ${productId})"><svg class="isvg"><use href="#i-edit"></use></svg></button><button class="ibtn trash" title="刪除" aria-label="刪除" onclick="deleteProduct('preorder', ${productId})"><svg class="isvg"><use href="#i-trash"></use></svg></button></div>`;
             return `<tr class="mobile-card-row">
-                <td data-mc="chevron" style="text-align:center;cursor:pointer;" onclick="toggleProductVariantRow('preorder', ${productId}, this)"><svg class="isvg chev-toggle"><use href="#i-chev"></use></svg></td>
+                <td data-mc="chevron" style="text-align:center;cursor:pointer;" onclick="toggleProductVariantRow('preorder', ${productId}, this)"><span class="mc-chev-wrap"><svg class="isvg chev-toggle"><use href="#i-chev"></use></svg></span></td>
                 <td data-mc="lead1" style="text-align:center;"><input type="checkbox" class="ck preorder-product-check" value="${escapeHtml(product.id)}" ${pickedPreorderProducts.has(String(product.id)) ? 'checked' : ''} onchange="pickPreorderProduct(this)"></td>
                 <td data-mc="lead2">${productImageCell(productMainImage(product), product.name)}</td>
                 <td data-mc="line1" title="${escapeHtml(product.name)}"><strong>${escapeHtml(product.name)}</strong><div class="product-line1-desc" style="color:var(--text-muted);font-size:0.78rem;margin-top:0.25rem;">${escapeHtml(product.description || '')}</div></td>
@@ -12544,7 +12654,7 @@
             panel.innerHTML = `
                 <div class="jaship-panel-nav">
                     <button type="button" onclick="jashipNavYear(this, -1)" aria-label="上一年">‹</button>
-                    <span>${view.year} 年</span>
+                    <span class="jaship-year-label">${view.year} 年</span>
                     <button type="button" onclick="jashipNavYear(this, 1)" aria-label="下一年">›</button>
                 </div>
                 <div class="jaship-month-grid">${monthsHtml}</div>
@@ -12740,7 +12850,7 @@
                         <div class="series-form-row-half">
                             <div class="field">
                                 <label class="lbl">收單時間</label>
-                                <input type="text" class="ctl sb-deadline" id="sb-deadline-${rowId}">
+                                <input type="text" class="ctl sb-deadline" id="sb-deadline-${rowId}" placeholder="點選日期">
                             </div>
                             <div class="field">
                                 <label class="lbl">日本出貨</label>
