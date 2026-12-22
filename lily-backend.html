@@ -3011,6 +3011,11 @@
                只在這個視窗裡讓折數欄位變成跟類型欄位一樣的彈性半欄。 */
             html #seriesModal .series-form-row-half > .field { flex: 1 1 0; min-width: 0; }
             html #seriesModal .series-form-row-half > .field .ctl.w-s { width: auto; }
+            /* 標題列／欄位間距照模板 .sh-head(padding:14px 16px)／
+               .sh-body(gap:12px) 的數值收斂，不動共用 .modal-header／
+               .modal-body（其他視窗的手機版間距不受影響）。 */
+            html #seriesModal .modal-header { padding: 14px 16px; }
+            html #seriesModal .modal-body { gap: 12px; }
         }
         /* ============================================================
            第13輪：預購系列與商品管理 手機版主畫面，整頁改照
