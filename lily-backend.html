@@ -3020,6 +3020,26 @@
                欄位剩餘寬度比單筆新增系列視窗窄很多，原本的padding/
                字級會讓「未定（點選）」擠不下而斷字換行。 */
             html .series-batch-row .jaship-field { padding: 0.45rem 0.5rem; font-size: 0.78rem; gap: 0.3rem; }
+            /* 第13輪項目12驗收修正：商品編輯視窗的規格改直向卡片，不再
+               沿用桌機那張七欄寬表格（會整個超出視窗右邊，初始價格之後
+               的欄位看不到）。規格縮圖放大版(.lg)只在
+               .preorder-edit-variant-table底下才有72px尺寸，這裡沒有那層
+               父層，維持基礎.variant-thumb的44px即可，不用額外處理。 */
+            #pmProductEditOverlay .pm-variant-list { display: flex; flex-direction: column; gap: 10px; }
+            #pmProductEditOverlay .pm-variant-card { border: 1px solid var(--border-color); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+            #pmProductEditOverlay .pm-variant-card-head { display: flex; align-items: center; gap: 8px; }
+            #pmProductEditOverlay .pm-variant-card-head .variant-edit-spec { flex: 1 1 0; min-width: 0; }
+            #pmProductEditOverlay .pm-variant-card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
+            #pmProductEditOverlay .pm-variant-card-grid > label { min-width: 0; }
+            #pmProductEditOverlay .pm-variant-card-grid label,
+            #pmProductEditOverlay .pm-variant-card > label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--text); }
+            #pmProductEditOverlay .pm-variant-card-grid label .ctl,
+            #pmProductEditOverlay .pm-variant-card > label .ctl { width: 100%; min-width: 0; box-sizing: border-box; }
+            #pmProductEditOverlay .pm-variant-card-foot { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text); }
+            /* 規格縮圖的挑圖面板跟 .msel-panel 一樣，原本是絕對定位浮動，
+               寬度固定220px，在手機版窄卡片裡容易超出視窗右邊——改成跟
+               欄位下方一樣撐滿寬度的靜態區塊，不會超框。 */
+            #pmProductEditOverlay .variant-thumb-picker-panel { position: static; width: 100%; max-width: none; margin-top: 6px; box-shadow: none; }
         }
         /* ============================================================
            第13輪：預購系列與商品管理 手機版主畫面，整頁改照
@@ -10337,7 +10357,7 @@
                         <span class="preorder-edit-cost-value" id="preorder-edit-cost-preview-${product.id}">${preorderCostPreviewText(product, series)}</span>
                         <button class="btn btn-secondary btn-sm" type="button" onclick="applyPreorderCostPreview('preorder', ${quoteJs(product.id)})">套用到成本價</button>
                     </div>
-                    ${preorderEditVariantTableHtml(product)}
+                    ${preorderEditVariantTableHtml(product, mobile)}
                     <div class="preorder-edit-row4">
                         <div class="preorder-edit-row4-left">
                             <button type="button" class="product-variant-add-btn" onclick="addProductEditVariantRow('preorder', ${quoteJs(product.id)})"><i class="fa-solid fa-plus"></i> 新增規格</button>
@@ -10426,11 +10446,14 @@
         // 比例），硬要塞進同一個函式只會兩邊互相拖累。collectProductEditVariants
         // 存檔時讀的 class 名稱（variant-edit-spec/cost/price/link...）
         // 刻意沿用同一組，所以完全不用改存檔邏輯。 ----
-        function preorderEditVariantTableHtml(product) {
+        function preorderEditVariantTableHtml(product, mobile = false) {
             const variants = normalizeProductVariants(product, 'preorder');
             const placeholder = !productHasExplicitVariants(product) && !product.spec && variants.length === 1;
             const productActive = isProductActive(product, 'preorder');
-            const rows = variants.map((variant, index) => preorderEditVariantRowHtml(product.id, variant, index, placeholder, productActive)).join('');
+            const rows = variants.map((variant, index) => preorderEditVariantRowHtml(product.id, variant, index, placeholder, productActive, mobile)).join('');
+            if (mobile) {
+                return `<div class="pm-variant-list" id="preorder-edit-variant-tbody-${product.id}">${rows}</div>`;
+            }
             return `
                 <div class="std-wrap">
                 <table class="product-variant-table preorder-edit-variant-table" id="preorder-edit-variant-table-${product.id}">
@@ -10458,10 +10481,40 @@
             `;
         }
 
-        function preorderEditVariantRowHtml(productId, variant, index, placeholder = false, productActive = true) {
+        // 第13輪項目12驗收修正：手機版規格改直向卡片（縮圖+規格名稱／
+        // 名額·初始價格·成本價·定價 2x2／連結／顯示＋刪除），不再沿用
+        // 桌機那張七欄寬表格硬塞進手機視窗（會整個超出視窗右邊）。
+        // mobile 未明確傳入時（例如之後用「新增規格」/「複製上一個商品
+        // 規格」動態插入新列）用 #pmProductEditOverlay 是否存在自動判斷，
+        // 不用改那幾支共用函式的參數——欄位用到的 class/id 跟桌機版完全
+        // 相同，collectProductEditVariants 等既有存檔邏輯不用改。
+        function preorderEditVariantRowHtml(productId, variant, index, placeholder = false, productActive = true, mobile = null) {
+            const isMobile = mobile === null ? !!document.getElementById('pmProductEditOverlay') : mobile;
             const rowId = String(variant.id || `${productId}-${Date.now()}-${index}`);
             const quantity = variant.quantity === null ? '' : Number(variant.quantity || 0);
             const visible = variant.visible !== false;
+            if (isMobile) {
+                return `
+                    <div class="product-edit-variant-row pm-variant-card" data-variant-row-id="${escapeHtml(rowId)}"${placeholder ? ' data-variant-placeholder' : ''}>
+                        <div class="pm-variant-card-head">
+                            ${variantThumbPickerHtml('preorder', productId, rowId, true)}
+                            <input class="ctl variant-edit-spec" type="text" value="${escapeHtml(variant.spec || '')}" placeholder="規格名稱">
+                            <button type="button" class="ibtn trash" title="刪除這個規格" aria-label="刪除" onclick="this.closest('.pm-variant-card').remove()"><svg class="isvg"><use href="#i-trash"></use></svg></button>
+                        </div>
+                        <div class="pm-variant-card-grid">
+                            <label>名額<input class="ctl variant-edit-quantity" type="number" min="0" value="${quantity}" aria-label="規格名額" placeholder="不限名額"></label>
+                            <label>初始價格（日圓）${variantJpyInputHtml('preorder', productId, variant)}</label>
+                            <label>成本價<input class="ctl variant-edit-cost" type="number" min="0" value="${Number(variant.costPrice || 0)}"></label>
+                            <label>定價<input class="ctl variant-edit-price" type="number" min="0" value="${Number(variant.price || 0)}"></label>
+                        </div>
+                        <label>連結<input class="ctl variant-edit-link" type="url" value="${escapeHtml(variant.link || '')}" placeholder="商品連結（選填）"></label>
+                        <div class="pm-variant-card-foot">
+                            <span>顯示</span>
+                            <button type="button" class="sw variant-edit-visible${visible ? ' on' : ''}" data-active="${visible}"${productActive ? '' : ' disabled'} title="${visible ? '顯示中，點擊隱藏' : '隱藏中，點擊顯示'}" onclick="toggleVariantEditVisible(this)"></button>
+                        </div>
+                    </div>
+                `;
+            }
             return `
                 <tr class="product-edit-variant-row" data-variant-row-id="${escapeHtml(rowId)}"${placeholder ? ' data-variant-placeholder' : ''}>
                     <td>${variantThumbPickerHtml('preorder', productId, rowId, true)}</td>
@@ -10491,7 +10544,7 @@
             const product = preorderProducts.find(item => sameId(item.id, productId));
             const series = product ? preorderSeriesList.find(item => String(item.id) === String(product.seriesId)) : null;
             const cost = computePreorderCost(input.value, rate || product?.exchangeRateAtSave, series?.discountRate);
-            const costInput = input.closest('tr')?.querySelector('.variant-edit-cost');
+            const costInput = input.closest('tr, .pm-variant-card')?.querySelector('.variant-edit-cost');
             if (cost != null && costInput) costInput.value = Math.round(cost);
         }
 
