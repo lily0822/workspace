@@ -3313,9 +3313,164 @@
         .stat { border-radius: 12px; border: 1px solid var(--border-color); background: var(--surface-color); padding: 0.75rem 0.9rem; }
         .stat .lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
         .stat .num { font-size: 20px; color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 0.15rem; }
+        /* 規則13新增：可點擊篩選＋第三行補充文字的版本（匯款頁 6 個
+           篩選框第一個用到），其餘頁面的 .stat 維持純顯示不受影響。 */
+        .stat .sub { font-size: 11px; color: var(--muted); margin-top: 0.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        button.stat { display: block; width: 100%; text-align: left; cursor: pointer; font-family: inherit; }
+        button.stat.on { border: 2px solid var(--primary); background: var(--primary-soft); padding: calc(0.75rem - 1px) calc(0.9rem - 1px); }
 
         /* ---- 卡片 ---- */
         .card2 { border-radius: 14px; border: 1px solid var(--border-color); background: var(--surface-color); }
+
+        /* ---- 小紅點計數徽章（規則13新增共用元件，之前沒有）：掛在按鈕
+           文字後面標示待處理筆數，跟 .ibtn 等既有元件一樣全站共用同一份
+           CSS，不要每個用到的地方各自寫一份。 ---- */
+        .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px; background: var(--bad-fg); color: #fff; font-size: 11px; font-weight: 800; line-height: 1; margin-left: 4px; }
+
+        /* ---- 預購訂單→匯款頁：按訂購者／按系列樹狀表（電腦版）＋小視窗。
+           class 一律 .rmt- 開頭，避免跟既有頁面同名 class 撞到；基礎元件
+           （.btn/.ctl/.pill/.seg/.ck/.ibtn/.modal-*）直接沿用現有共用樣式，
+           這裡只補版面結構沒有的部分。 ---- */
+        .rmt-cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
+        .rmt-tree { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; }
+        .rmt-g { display: grid; grid-template-columns: 34px minmax(190px,1.3fr) minmax(230px,1.3fr) 52px 88px 88px 88px 88px 88px 88px 112px 160px; align-items: center; }
+        .rmt-th { background: var(--primary-soft); border-bottom: 1px solid var(--border-color); font-size: 12px; font-weight: 900; color: var(--muted); height: 38px; }
+        .rmt-th > div, .rmt-r > div { padding: 0 8px; text-align: center; white-space: nowrap; }
+        .rmt-th > div:nth-child(2) { text-align: left; }
+        .rmt-r { border-bottom: 1px solid var(--border-color); min-height: 46px; cursor: pointer; }
+        .rmt-r > div:nth-child(2) { text-align: left; overflow: hidden; line-height: 1.35; padding-top: 5px; padding-bottom: 5px; }
+        .rmt-r .nm { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+        .rmt-r .sub { display: block; font-size: 11.5px; color: var(--muted); font-weight: 400; }
+        .rmt-num { font-variant-numeric: tabular-nums; font-weight: 700; }
+        .rmt-num.mu { color: var(--muted); font-weight: 400; }
+        .rmt-num.ded { color: var(--warn-fg); }
+        .rmt-num.pay { color: var(--primary); font-weight: 900; }
+        .rmt-l1 { background: var(--surface-color); font-weight: 900; }
+        .rmt-l1.open { background: var(--primary-soft); }
+        .rmt-l2 { background: #fdf7f9; }
+        .rmt-l2.open { background: #fbeef3; }
+        .rmt-l2 > div:nth-child(2) { padding-left: 26px; }
+        .rmt-l2 .nm { font-weight: 700; font-size: 13px; }
+        .rmt-ps { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
+        .rmt-ps .pill { height: auto; padding: 1px 6px; font-size: 11px; }
+        .rmt-acts { display: flex; gap: 4px; justify-content: center; }
+        .rmt-exp { width: 24px; height: 24px; border: 0; border-radius: 7px; background: var(--gray-bg); color: var(--muted); cursor: pointer; font-size: 11px; }
+        .rmt-l3wrap { background: var(--surface-color); border-bottom: 1px solid var(--border-color); padding: 8px 12px 10px 60px; cursor: default; }
+        .rmt-rem { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; background: #fdf7f9; border: 1px solid var(--border-color); border-radius: 10px; padding: 7px 10px; margin-bottom: 8px; font-size: 12px; }
+        .rmt-rem .h { font-weight: 900; color: var(--muted); }
+        .rmt-it { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        .rmt-it th { font-size: 11.5px; color: var(--muted); font-weight: 900; text-align: center; padding: 5px 8px; border-bottom: 1px solid var(--border-color); white-space: nowrap; }
+        .rmt-it td { padding: 6px 8px; text-align: center; border-bottom: 1px dashed var(--border-color); white-space: nowrap; }
+        .rmt-it tr:last-child td { border-bottom: 0; }
+        .rmt-it td.l, .rmt-it th.l { text-align: left; }
+        .rmt-it .im { width: 32px; height: 32px; border-radius: 7px; display: inline-block; vertical-align: middle; margin-right: 8px; background-size: cover; background-position: center; background-color: var(--gray-bg); }
+        .rmt-it tr.dim td { color: #b3aab7; }
+        .rmt-it tr.dim .pn { text-decoration: line-through; }
+        .rmt-it tfoot td { border-top: 1px solid var(--border-color); border-bottom: 0; font-weight: 900; padding-top: 7px; }
+        .rmt-note { font-size: 12px; color: var(--muted); padding: 8px 2px; }
+        .rmt-lnk { border: 0; background: none; color: var(--primary); font-weight: 700; cursor: pointer; font-size: 12px; padding: 0; }
+        .rmt-placeholder { background: var(--surface-color); border: 1px dashed var(--border-color); border-radius: 14px; padding: 40px; text-align: center; color: var(--muted); font-weight: 700; }
+
+        /* 匯款申報／付款名單小視窗——沿用 .modal-overlay/.modal-content/
+           .modal-header/.modal-body/.modal-footer（手機版會自動變成由下
+           往上滑出的 bottom sheet，見既有 @media max-width:720px 規則），
+           這裡只補視窗內容的版面。 */
+        .rmt-modal-wide .modal-content { max-width: 860px; }
+        .rmt-rc { border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
+        .rmt-rc:last-child { margin-bottom: 0; }
+        .rmt-rc.hl { border: 2px solid var(--rv-fg); }
+        .rmt-rc-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; background: var(--rv-bg); padding: 9px 12px; font-size: 12.5px; }
+        .rmt-rc-h .big { font-size: 16px; font-weight: 900; margin-left: auto; }
+        .rmt-rt { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        .rmt-rt th { font-size: 11.5px; color: var(--muted); font-weight: 900; padding: 6px 10px; border-bottom: 1px solid var(--border-color); text-align: right; white-space: nowrap; }
+        .rmt-rt td { padding: 7px 10px; border-bottom: 1px dashed var(--border-color); text-align: right; white-space: nowrap; }
+        .rmt-rt th:first-child, .rmt-rt td:first-child { text-align: left; }
+        .rmt-rt tfoot td { border-bottom: 0; border-top: 1px solid var(--border-color); font-weight: 900; }
+        .rmt-rt .det td { background: #fdf7f9; font-size: 12px; color: var(--muted); text-align: left; padding: 6px 10px 6px 24px; }
+        .rmt-rc-a { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border-color); flex-wrap: wrap; }
+        .rmt-rc-a .ctl { flex: 1; min-width: 160px; height: 30px; }
+        .rmt-hist summary { cursor: pointer; font-weight: 700; color: var(--muted); font-size: 13px; }
+        .rmt-ht { margin-top: 8px; border: 1px solid var(--border-color); border-radius: 10px; border-collapse: separate; border-spacing: 0; overflow: hidden; width: 100%; }
+        .rmt-ht th { background: #fdf7f9; text-align: center; font-size: 11.5px; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--border-color); white-space: nowrap; }
+        .rmt-ht td { text-align: center; vertical-align: middle; border-bottom: 1px solid var(--border-color); padding: 6px 8px; font-size: 12.5px; white-space: nowrap; }
+        .rmt-ht tr:not(.rmt-last) td:not([rowspan]) { border-bottom: 1px dashed var(--border-color); }
+        .rmt-ht tbody tr:last-child td { border-bottom: 0; }
+        .rmt-pl { border: 1px solid var(--border-color); border-radius: 10px; border-collapse: separate; border-spacing: 0; overflow: hidden; width: 100%; }
+        .rmt-pl th { background: #fdf7f9; text-align: center; font-size: 11.5px; color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--border-color); }
+        .rmt-pl td { text-align: center; vertical-align: middle; border-bottom: 1px solid var(--border-color); padding: 7px 10px; font-size: 12.5px; }
+        .rmt-pl tr.rmt-gh td { background: #fbf7f9; text-align: left; border-bottom: 1px solid var(--border-color); }
+        .rmt-pl tbody tr:last-child td { border-bottom: 0; }
+
+        /* 手機版（≤720px）用卡片樹狀表＋行列式小視窗內容，取代電腦版的
+           格狀表格／<table>，JS 用 preorderRemitIsMobile() 判斷走哪一條
+           render 路徑，不是同時輸出兩份 DOM。 */
+        @media (max-width: 720px) {
+            .rmt-cards { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+            .rmt-c1 { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+            .rmt-c1.open { border-color: var(--bd2, #f4c6d6); box-shadow: 0 2px 10px rgba(229,115,155,.10); }
+            .rmt-c1-h { padding: 10px; display: grid; gap: 8px; cursor: pointer; }
+            .rmt-c1-t { display: flex; align-items: center; gap: 8px; }
+            .rmt-c1-t .nm { font-size: 14px; font-weight: 900; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .rmt-c1-t .nm small { font-size: 11.5px; color: var(--muted); font-weight: 400; margin-left: 4px; }
+            .rmt-money { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; }
+            .rmt-money div { padding: 5px 4px; text-align: center; border-left: 1px solid var(--border-color); min-width: 0; }
+            .rmt-money div:first-child { border-left: 0; }
+            .rmt-money .k { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+            .rmt-money .v { font-size: 13px; font-weight: 900; white-space: nowrap; }
+            .rmt-c1-f { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+            .rmt-c1-f .meta { flex: 1; min-width: 0; font-size: 12px; color: var(--muted); }
+            .rmt-bar { width: 100%; border: 0; border-top: 1px solid var(--border-color); background: #fdf7f9; padding: 8px 12px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; }
+            .rmt-bar span:last-child { color: var(--primary); }
+            .rmt-c1.open .rmt-bar { background: var(--primary-soft); }
+            .rmt-c2wrap { background: #fdf7f9; padding: 8px 10px 10px; display: grid; gap: 6px; }
+            .rmt-c2 { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; }
+            .rmt-c2.open { border-color: var(--bd2, #f4c6d6); }
+            .rmt-c2-h { padding: 8px; display: grid; gap: 6px; }
+            .rmt-c2-t { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+            .rmt-c2-t .nm { font-size: 13px; font-weight: 900; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .rmt-calc { display: flex; align-items: baseline; gap: 6px; font-size: 12px; flex-wrap: wrap; }
+            .rmt-calc .ded { color: var(--warn-fg); font-weight: 700; }
+            .rmt-calc .pay { color: var(--primary); font-weight: 900; font-size: 14px; margin-left: auto; }
+            .rmt-c2-a { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+            .rmt-c2-a .sp { flex: 1; }
+            .rmt-c3 { border-top: 1px dashed var(--border-color); padding: 8px; display: grid; gap: 6px; background: #fffdfe; }
+            .rmt-m-it { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 4px 0; border-bottom: 1px dashed var(--border-color); }
+            .rmt-m-it:last-of-type { border-bottom: 0; }
+            .rmt-m-it .im { width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0; background-size: cover; background-position: center; background-color: var(--gray-bg); }
+            .rmt-m-it .b { flex: 1; min-width: 0; }
+            .rmt-m-it .n { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .rmt-m-it .o { font-size: 10.5px; color: var(--muted); }
+            .rmt-m-it .r { text-align: right; flex-shrink: 0; }
+            .rmt-m-it .r b { display: block; font-size: 12.5px; }
+            .rmt-m-it.dim { color: #b3aab7; }
+            .rmt-m-it.dim .n { text-decoration: line-through; }
+            .rmt-sumline { display: flex; justify-content: space-between; font-size: 12px; font-weight: 900; border-top: 1px solid var(--border-color); padding-top: 6px; }
+            /* 小視窗（匯款申報／付款名單）手機版內容——沿用 .rmt-rc/.rmt-rc-h，
+               內部明細改成行列卡片（.rmt-rs）取代電腦版的 <table class="rmt-rt">。 */
+            .rmt-rs { padding: 7px 10px; border-bottom: 1px dashed var(--border-color); font-size: 12px; display: grid; gap: 2px; }
+            .rmt-rs .t { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+            .rmt-rs .t b { font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .rmt-rs .c { display: flex; gap: 6px; color: var(--muted); }
+            .rmt-rs .c .ded { color: var(--warn-fg); font-weight: 700; }
+            .rmt-rs .c .pay { margin-left: auto; color: var(--primary); font-weight: 900; }
+            .rmt-rs .det { background: #fdf7f9; border-radius: 6px; padding: 5px 7px; font-size: 11.5px; color: var(--muted); line-height: 1.7; margin-top: 3px; }
+            .rmt-m-rtot { padding: 7px 10px; font-size: 12.5px; display: grid; gap: 3px; border-bottom: 1px solid var(--border-color); }
+            .rmt-m-rtot .r { display: flex; justify-content: space-between; align-items: center; font-weight: 900; }
+            .rmt-m-rc-a { padding: 8px 10px; display: grid; gap: 6px; }
+            .rmt-m-rc-a .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+            .rmt-hc { border: 1px solid var(--border-color); border-radius: 10px; margin-top: 6px; overflow: hidden; font-size: 12px; }
+            .rmt-hc-h { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: #fdf7f9; border-bottom: 1px solid var(--border-color); }
+            .rmt-hc-h b { margin-left: auto; }
+            .rmt-hc-s { display: flex; justify-content: space-between; padding: 5px 8px; border-bottom: 1px dashed var(--border-color); }
+            .rmt-hc-m { padding: 5px 8px; color: var(--muted); font-size: 11.5px; line-height: 1.6; }
+            .rmt-pg { border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; margin-bottom: 8px; }
+            .rmt-pg-h { background: #fbf7f9; padding: 7px 10px; display: flex; align-items: center; gap: 6px; font-size: 12.5px; border-bottom: 1px solid var(--border-color); }
+            .rmt-pr { padding: 7px 10px; border-bottom: 1px dashed var(--border-color); font-size: 12px; display: grid; gap: 3px; }
+            .rmt-pr:last-child { border-bottom: 0; }
+            .rmt-pr .t { display: flex; align-items: center; gap: 6px; }
+            .rmt-pr .t b { flex: 1; }
+            .rmt-pr .t .pay { color: var(--primary); font-weight: 900; font-size: 13px; }
+        }
 
         /* ---- 日期時間元件（手機版改版重做：拿掉底部抽屜，手機版跟
            電腦版共用同一個 .dt-pop，差別只在 max-width:768px 那段把它
@@ -4438,8 +4593,8 @@
                 <div class="page-header">
                     <h2 class="page-title">預購訂單</h2>
                     <div class="toolbar">
-                        <button class="btn btn-secondary" type="button" onclick="openPreorderWindowRemittanceModal()"><i class="fa-solid fa-money-check-dollar"></i><span class="btn-label"> 匯款核對</span></button>
-                        <button class="btn btn-secondary" type="button" onclick="loadPreorderWindowOrders()"><i class="fa-solid fa-rotate"></i><span class="btn-label"> 刷新</span></button>
+                        <button class="btn btn-secondary" id="preorder-remit-review-btn" type="button" onclick="openPreorderRemitReviewShortcut()"><i class="fa-solid fa-money-check-dollar"></i><span class="btn-label"> 匯款核對</span><span class="badge" id="preorder-remit-pending-badge" style="display:none;"></span></button>
+                        <button class="btn btn-secondary" type="button" onclick="refreshPreorderWindow()"><i class="fa-solid fa-rotate"></i><span class="btn-label"> 刷新</span></button>
                     </div>
                 </div>
                 <div class="filter-row">
@@ -4452,6 +4607,14 @@
                         <option value="unavailable">未買到</option>
                         <option value="cancelled">已取消</option>
                     </select>
+                    <select class="ctl w-m" id="preorder-remit-status-filter" aria-label="付款狀態" onchange="applyPreorderWindowFilters()" style="display:none;">
+                        <option value="all">全部付款狀態</option>
+                        <option value="wait">還不能匯款</option>
+                        <option value="unpaid">尚未匯款</option>
+                        <option value="review">核對中</option>
+                        <option value="paid">已匯款</option>
+                        <option value="none">不用付款</option>
+                    </select>
                     <button class="ibtn search-go" type="button" title="搜尋" aria-label="搜尋" onclick="applyPreorderWindowFilters()"><svg class="isvg"><use href="#i-search"></use></svg></button>
                     <button class="ibtn clear" type="button" title="清除" aria-label="清除" onclick="clearPreorderWindowFilters()"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                 </div>
@@ -4459,7 +4622,14 @@
                     <div class="seg" role="group" aria-label="預購訂單顯示方式">
                         <button id="preorder-view-series" class="on" aria-pressed="true" type="button" onclick="setPreorderWindowView('series')">按系列</button>
                         <button id="preorder-view-orders" aria-pressed="false" type="button" onclick="setPreorderWindowView('orders')">按訂單</button>
+                        <button id="preorder-view-remit" aria-pressed="false" type="button" onclick="setPreorderWindowView('remit')">匯款</button>
                     </div>
+                    <div class="seg" id="preorder-remit-mode-seg" role="group" aria-label="匯款顯示方式" style="display:none;">
+                        <button id="preorder-remit-mode-cust" class="on" type="button" onclick="setPreorderRemitMode('cust')">按訂購者</button>
+                        <button id="preorder-remit-mode-series" type="button" onclick="setPreorderRemitMode('series')">按系列</button>
+                    </div>
+                    <button class="btn btn-sm btn-secondary" id="preorder-remit-expand-all-btn" type="button" style="display:none;" onclick="setPreorderRemitExpandAll(true)">全部展開</button>
+                    <button class="btn btn-sm btn-secondary" id="preorder-remit-collapse-all-btn" type="button" style="display:none;" onclick="setPreorderRemitExpandAll(false)">全部收合</button>
                     <span id="preorder-window-count-text" class="preorder-meta" aria-live="polite"></span>
                 </div>
                 <div id="preorder-window-content" aria-busy="false"></div>
@@ -7127,7 +7297,7 @@
             if(name === 'community-livestream-orders') { loadCommunityLivestreamSessionOptions(); loadCommunityLivestreamOrders(); }
             if(name === 'community-livestream-remittances') { loadCommunityRemittancesSessionOptions().then(() => loadCommunityLivestreamRemittances()); }
             if(name === 'community-wishes') loadCommunityWishesSessionOptions().then(() => loadCommunityWishes());
-            if(name === 'community-preorder-window') loadPreorderWindowOrders();
+            if(name === 'community-preorder-window') { loadPreorderWindowOrders(); loadPreorderRemitData(); }
             if(name === 'community-line-identities') { loadCommunityLineIdentities(); loadCommunityOrderGateSetting(); }
             if(name === 'customer-orders') renderCustomerOrders();
             if(name === 'stock-products') renderStockProducts();
@@ -20308,8 +20478,28 @@
         let preorderWindowView = 'series';
         let preorderWindowOrderOffset = 0;
         let preorderWindowLoading = false;
+        let preorderWindowHasMoreOrders = false;
         const preorderWindowOpen = new Set();
         const preorderWindowSaving = new Set();
+
+        // ---- 匯款頁（按訂購者／按系列樹狀表）----
+        let preorderRemitLoaded = false;
+        let preorderRemitLoading = false;
+        let preorderRemitCells = [];
+        let preorderRemitDeductionAmount = 20;
+        let preorderRemitPendingCount = 0;
+        let preorderRemitMode = 'cust';
+        const preorderRemitOpen = new Set();
+        let preorderRemitModal = null; // { customerId, focus, rejecting, reason:{}, det:{} }
+        let preorderRemitSeriesModal = null; // seriesId
+        const PREORDER_REMIT_ITEM_STATUS = {
+            pending: ['待採購', 'warn'], confirmed: ['已買到', 'ok'], arrived: ['已到貨', 'info'],
+            unavailable: ['未買到', 'bad'], cancelled: ['已取消', 'gray']
+        };
+        const PREORDER_REMIT_STATE = {
+            wait: ['還不能匯款', 'gray'], unpaid: ['尚未匯款', 'warn'], review: ['核對中', 'rv'],
+            paid: ['已匯款', 'ok'], none: ['不用付款', 'gray']
+        };
 
         function preorderWindowFormatTime(iso) {
             if (!iso) return '';
@@ -20496,15 +20686,33 @@
 
         function setPreorderWindowView(view) {
             preorderWindowView = view;
-            for (const mode of ['series', 'orders']) {
+            for (const mode of ['series', 'orders', 'remit']) {
                 const tab = document.getElementById('preorder-view-' + mode);
                 tab.classList.toggle('on', mode === view);
                 tab.setAttribute('aria-pressed', String(mode === view));
             }
-            renderPreorderWindowOrders();
+            const isRemit = view === 'remit';
+            document.getElementById('preorder-window-status-filter').style.display = isRemit ? 'none' : '';
+            document.getElementById('preorder-remit-status-filter').style.display = isRemit ? '' : 'none';
+            document.getElementById('preorder-remit-mode-seg').style.display = isRemit ? '' : 'none';
+            document.getElementById('preorder-remit-expand-all-btn').style.display = isRemit ? '' : 'none';
+            document.getElementById('preorder-remit-collapse-all-btn').style.display = isRemit ? '' : 'none';
+            document.getElementById('preorder-window-more').hidden = isRemit || !preorderWindowHasMoreOrders;
+            if (isRemit) {
+                if (!preorderRemitLoaded) loadPreorderRemitData();
+                else renderPreorderRemitContent();
+            } else {
+                renderPreorderWindowOrders();
+            }
+        }
+
+        function refreshPreorderWindow() {
+            if (preorderWindowView === 'remit') loadPreorderRemitData();
+            else loadPreorderWindowOrders();
         }
 
         function renderPreorderWindowOrders() {
+            if (preorderWindowView === 'remit') { renderPreorderRemitContent(); return; }
             const content = document.getElementById('preorder-window-content');
             const list = preorderWindowFilteredOrders();
             const orderNumbers = new Set(list.map(item => item.orderNo));
@@ -20532,7 +20740,8 @@
                 if (!append) preorderWindowSeries.clear();
                 for (const series of result.series || []) preorderWindowSeries.set(series.id, series);
                 preorderWindowOrderOffset = result.nextOffset;
-                more.hidden = !result.hasMore;
+                preorderWindowHasMoreOrders = Boolean(result.hasMore);
+                more.hidden = !preorderWindowHasMoreOrders;
                 renderPreorderWindowOrders();
             } catch (error) {
                 if (!append) content.innerHTML = '<div class="empty-state">讀取失敗，請稍後再試</div>';
@@ -20614,87 +20823,486 @@
             }
         }
 
-        // ---- 匯款核對（modal）----
-        async function openPreorderWindowRemittanceModal() {
-            const root = document.getElementById('preorder-window-remittance-modal-root');
-            if (!root) return;
-            root.innerHTML = `
-                <div class="modal-overlay active">
-                    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="preorder-window-remittance-title" style="max-width:560px;">
-                        <div class="modal-header">
-                            <h3 id="preorder-window-remittance-title">預購匯款核對</h3>
-                            <button class="close-btn" type="button" aria-label="關閉" onclick="document.getElementById('preorder-window-remittance-modal-root').innerHTML=''"><svg class="isvg"><use href="#i-x"></use></svg></button>
-                        </div>
-                        <div class="modal-body" id="preorder-window-remittance-list">
-                            <div class="empty-state">載入中...</div>
-                        </div>
-                        <div class="modal-footer">
-                            <button class="btn btn-secondary" type="button" onclick="document.getElementById('preorder-window-remittance-modal-root').innerHTML=''">關閉</button>
-                        </div>
-                    </div>
-                </div>
-            `;
-            await loadPreorderWindowRemittances();
+        // ---- 匯款頁：按訂購者／按系列樹狀表＋匯款申報／付款名單小視窗
+        // （取代原本只列待核對匯款的舊 modal）----
+        function preorderRemitIsMobile() {
+            return window.matchMedia('(max-width:720px)').matches;
         }
 
-        async function loadPreorderWindowRemittances() {
-            const el = document.getElementById('preorder-window-remittance-list');
-            if (!el) return;
+        async function loadPreorderRemitData() {
+            if (preorderRemitLoading) return;
+            preorderRemitLoading = true;
             try {
-                const response = await fetch('/api/backend/community/preorder-window-remittances?unreviewed=1', { cache: 'no-store' });
+                const response = await fetch('/api/backend/community/preorder-window-remittances', { cache: 'no-store' });
                 const result = await response.json().catch(() => null);
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '讀取失敗');
-                const remittances = result.remittances || [];
-                if (!remittances.length) {
-                    el.innerHTML = '<div class="empty-state">目前沒有待核對的匯款申報</div>';
-                    return;
-                }
-                el.innerHTML = remittances.map(r => {
-                    // C3：申報金額跟應匯金額不一樣時，用紅字標出來，方便
-                    // 老闆娘核對時一眼看出有沒有匯錯金額。
-                    const amountMismatch = Number(r.reportedAmount) !== Number(r.expectedAmount);
-                    return `
-                    <div class="preorder-remittance">
-                        <div class="preorder-remittance-heading">
-                            <span>${escapeHtml(r.customerName)}</span>
-                            <span class="preorder-number"${amountMismatch ? ' style="color:var(--danger-hover);"' : ''}>${storefrontMoney(r.reportedAmount)}</span>
-                        </div>
-                        <div class="preorder-meta preorder-number">
-                            ${escapeHtml(r.bankName)}　末五碼 ${escapeHtml(r.accountLast5)}　${preorderWindowFormatTime(r.createdAt)}
-                        </div>
-                        <div>
-                            ${r.items.map(it => `${escapeHtml(it.productName)} × ${it.quantity}`).join('、')}
-                        </div>
-                        <div class="preorder-meta preorder-number"${amountMismatch ? ' style="color:var(--danger-hover);"' : ''}>應匯 ${storefrontMoney(r.expectedAmount)}</div>
-                        <div style="margin-top:0.5rem;text-align:right;display:flex;gap:0.5rem;justify-content:flex-end;">
-                            <button class="btn btn-sm btn-secondary" type="button" onclick="reviewPreorderWindowRemittance('${r.id}', 'reject')">退回</button>
-                            <button class="btn btn-sm btn-primary" type="button" onclick="reviewPreorderWindowRemittance('${r.id}', 'approve')">核對完成</button>
-                        </div>
-                    </div>
-                `;
-                }).join('');
+                preorderRemitCells = result.cells || [];
+                preorderRemitDeductionAmount = result.deductionAmount ?? 20;
+                preorderRemitPendingCount = result.pendingRemittanceCount || 0;
+                preorderRemitLoaded = true;
             } catch (error) {
                 console.error(error);
-                el.innerHTML = '<div class="empty-state">讀取失敗，請稍後再試</div>';
+                showToast(error.message || '匯款資料讀取失敗，請稍後再試', 'error');
+            } finally {
+                preorderRemitLoading = false;
+                renderPreorderRemitContent();
             }
         }
 
-        async function reviewPreorderWindowRemittance(id, action) {
-            if (action === 'reject' && !confirm('確定退回？客人需要重新申報匯款。')) return;
+        function openPreorderRemitReviewShortcut() {
+            preorderRemitMode = 'cust';
+            const modeCust = document.getElementById('preorder-remit-mode-cust');
+            const modeSeries = document.getElementById('preorder-remit-mode-series');
+            if (modeCust) modeCust.classList.add('on');
+            if (modeSeries) modeSeries.classList.remove('on');
+            const sel = document.getElementById('preorder-remit-status-filter');
+            if (sel) sel.value = 'review';
+            setPreorderWindowView('remit');
+        }
+
+        function setPreorderRemitMode(mode) {
+            preorderRemitMode = mode;
+            const modeCust = document.getElementById('preorder-remit-mode-cust');
+            const modeSeries = document.getElementById('preorder-remit-mode-series');
+            if (modeCust) modeCust.classList.toggle('on', mode === 'cust');
+            if (modeSeries) modeSeries.classList.toggle('on', mode === 'series');
+            renderPreorderRemitContent();
+        }
+
+        function setPreorderRemitExpandAll(on) {
+            preorderRemitOpen.clear();
+            if (on) {
+                preorderRemitCells.forEach(x => {
+                    preorderRemitOpen.add('c:' + x.customerId);
+                    preorderRemitOpen.add('s:' + x.seriesId);
+                    preorderRemitOpen.add('cs:' + x.customerId + x.seriesId);
+                    preorderRemitOpen.add('sc:' + x.seriesId + x.customerId);
+                });
+            }
+            renderPreorderRemitContent();
+        }
+
+        function preorderRemitToggle(key) {
+            if (preorderRemitOpen.has(key)) preorderRemitOpen.delete(key); else preorderRemitOpen.add(key);
+            renderPreorderRemitContent();
+        }
+
+        function preorderRemitMatch(cell) {
+            const pf = document.getElementById('preorder-remit-status-filter')?.value || 'all';
+            if (pf !== 'all' && cell.state !== pf) return false;
+            const q = (document.getElementById('preorder-window-search')?.value || '').trim();
+            if (!q) return true;
+            const haystack = [cell.customerName, cell.customerSub, cell.seriesName, ...cell.items.map(i => i.name + i.orderNo)].join(' ');
+            return haystack.includes(q);
+        }
+
+        function preorderRemitByCustomer(list) {
+            const map = new Map();
+            list.forEach(x => {
+                if (!map.has(x.customerId)) map.set(x.customerId, { id: x.customerId, name: x.customerName, sub: x.customerSub, items: [] });
+                map.get(x.customerId).items.push(x);
+            });
+            return [...map.values()];
+        }
+        function preorderRemitBySeries(list) {
+            const map = new Map();
+            list.forEach(x => {
+                if (!map.has(x.seriesId)) map.set(x.seriesId, { id: x.seriesId, name: x.seriesName, deadline: x.seriesDeadline, items: [] });
+                map.get(x.seriesId).items.push(x);
+            });
+            return [...map.values()];
+        }
+
+        function preorderRemitAgg(list) {
+            const r = { items: 0, subtotal: 0, ded: 0, payable: 0, got: 0, rv: 0, owe: 0, cnt: {}, states: {} };
+            list.forEach(x => {
+                r.items += x.items.length;
+                r.subtotal += x.subtotal;
+                r.ded += x.deduction;
+                if (x.state !== 'wait' && x.state !== 'none') r.payable += x.payable;
+                if (x.state === 'paid') r.got += x.payable;
+                if (x.state === 'review') r.rv += x.payable;
+                if (x.state === 'unpaid') r.owe += x.payable;
+                Object.entries(x.statusCounts || {}).forEach(([k, v]) => { r.cnt[k] = (r.cnt[k] || 0) + v; });
+                r.states[x.state] = (r.states[x.state] || 0) + 1;
+            });
+            return r;
+        }
+
+        function preorderRemitPillsHtml(cnt) {
+            return `<div class="rmt-ps">${Object.keys(PREORDER_REMIT_ITEM_STATUS).filter(k => cnt && cnt[k]).map(k => `<span class="pill ${PREORDER_REMIT_ITEM_STATUS[k][1]}">${PREORDER_REMIT_ITEM_STATUS[k][0]} ${cnt[k]}</span>`).join('')}</div>`;
+        }
+        function preorderRemitAggStateHtml(a) {
+            const keys = Object.keys(a.states).filter(k => k !== 'none');
+            if (!keys.length) return '<span class="pill gray">不用付款</span>';
+            if (keys.length === 1) return `<span class="pill ${PREORDER_REMIT_STATE[keys[0]][1]}">${keys[0] === 'paid' ? '全部付清' : PREORDER_REMIT_STATE[keys[0]][0]}</span>`;
+            if (a.states.review) return '<span class="pill rv">有核對中</span>';
+            if (a.states.unpaid) return '<span class="pill warn">部分未付</span>';
+            return '<span class="pill gray">部分還不能匯款</span>';
+        }
+        function preorderRemitLeafStateHtml(x) {
+            let h = `<span class="pill ${PREORDER_REMIT_STATE[x.state][1]}">${PREORDER_REMIT_STATE[x.state][0]}</span>`;
+            if (x.state === 'unpaid' && x.hadRejected) h += ' <span class="pill bad" title="上次申報被退回">曾退回</span>';
+            return h;
+        }
+        function preorderRemitLeafActionsHtml(x) {
+            if (x.state !== 'review') return '<div></div>';
+            const r = x.remittances.find(rr => rr.status === 'pending');
+            if (!r) return '<div></div>';
+            return `<div class="rmt-acts"><button class="btn btn-sm btn-secondary" type="button" onclick="openPreorderRemitModal('${x.customerId}','${r.id}',event,'reject')">退回</button><button class="btn btn-sm btn-primary" type="button" onclick="openPreorderRemitModal('${x.customerId}','${r.id}',event)">核對完成</button></div>`;
+        }
+        function preorderRemitPendingCountForCustomer(customerId) {
+            const seen = new Set();
+            preorderRemitCells.filter(c => c.customerId === customerId).forEach(c => {
+                c.remittances.forEach(r => { if (r.status === 'pending') seen.add(r.id); });
+            });
+            return seen.size;
+        }
+        function preorderRemitSeriesItemsLookup(customerId, seriesId) {
+            const cell = preorderRemitCells.find(c => c.customerId === customerId && c.seriesId === seriesId);
+            return cell ? cell.items : [];
+        }
+
+        function preorderRemitNumCellsHtml(a, isLeaf, x) {
+            const wait = isLeaf && x.state === 'wait';
+            const none = isLeaf && x.state === 'none';
+            return `<div class="rmt-num mu">${a.items}</div><div class="rmt-num">${storefrontMoney(a.subtotal)}</div><div class="rmt-num ded">${a.ded ? '−' + storefrontMoney(a.ded) : '—'}</div>
+            <div class="rmt-num pay">${wait ? '<span class="pill gray">待定</span>' : none ? '—' : storefrontMoney(a.payable)}</div>
+            <div class="rmt-num" style="color:var(--ok-fg)">${a.got ? storefrontMoney(a.got) : '—'}</div><div class="rmt-num" style="color:var(--rv-fg)">${a.rv ? storefrontMoney(a.rv) : '—'}</div><div class="rmt-num" style="color:var(--warn-fg)">${a.owe ? storefrontMoney(a.owe) : '—'}</div>`;
+        }
+
+        // ---- 電腦版樹狀表 ----
+        function preorderRemitHeadHtml(firstLabel) {
+            return `<div class="rmt-g rmt-r rmt-th"><div></div><div>${firstLabel}</div><div>採購狀態</div><div>件數</div><div>商品金額</div><div>賣貨便預留</div><div>應匯</div><div>已收</div><div>核對中</div><div>未收</div><div>付款狀態</div><div>操作</div></div>`;
+        }
+        function preorderRemitRowL2Html(x, key, title, sub) {
+            const open = preorderRemitOpen.has(key);
+            return `<div class="rmt-g rmt-r rmt-l2 ${open ? 'open' : ''}" onclick="preorderRemitToggle('${key}')">
+                <div><button class="rmt-exp" type="button">${open ? '▼' : '▶'}</button></div>
+                <div><span class="nm">${escapeHtml(title)}</span><span class="sub">${escapeHtml(sub)}</span></div>
+                <div>${preorderRemitPillsHtml(x.statusCounts)}</div>
+                ${preorderRemitNumCellsHtml(preorderRemitAgg([x]), true, x)}
+                <div>${preorderRemitLeafStateHtml(x)}</div>
+                ${preorderRemitLeafActionsHtml(x)}
+            </div>${open ? preorderRemitL3Html(x) : ''}`;
+        }
+        function preorderRemitL3Html(x) {
+            const remLines = x.remittances.length ? x.remittances.map(r => {
+                const lab = { pending: ['核對中', 'rv'], approved: ['已核對', 'ok'], rejected: ['已退回', 'bad'] }[r.status];
+                const thisEntry = r.seriesBreakdown.find(s => s.id === x.seriesId);
+                const others = r.seriesBreakdown.filter(s => s.id !== x.seriesId).map(s => s.name);
+                return `<div class="rmt-rem"><span class="h">匯款申報</span><span class="pill ${lab[1]}">${lab[0]}</span><span>${escapeHtml(r.bankLabel)}　末五碼 <b>${escapeHtml(r.accountLast5)}</b></span><span>這筆申報 <b>${storefrontMoney(r.reportedAmount)}</b></span><span>這個系列應匯 <b>${storefrontMoney(thisEntry ? thisEntry.payable : x.payable)}</b>（小計 ${storefrontMoney(thisEntry ? thisEntry.subtotal : x.subtotal)} − 賣貨便預留 ${storefrontMoney(thisEntry ? thisEntry.deduction : r.deductionAmount)}）</span>${others.length ? `<span class="pill info">同一筆還包含：${escapeHtml(others.join('、'))}</span>` : ''}<span class="rmt-note" style="padding:0;">申報 ${storefrontDateTime(r.createdAt)}${r.reviewedAt ? '　處理 ' + storefrontDateTime(r.reviewedAt) : ''}${r.reviewNote ? '　原因：' + escapeHtml(r.reviewNote) : ''}</span>${r.status === 'pending' ? `<button class="rmt-lnk" type="button" onclick="openPreorderRemitModal('${x.customerId}','${r.id}',event)">開啟這筆申報 →</button>` : ''}</div>`;
+            }).join('') : `<div class="rmt-rem"><span class="h">匯款申報</span><span class="rmt-note" style="padding:0;">${x.state === 'wait' ? `還有 ${x.pendingCount} 件待採購，全部確定後客人才能匯款` : x.state === 'none' ? '全部未買到／已取消，不用付款' : '客人還沒申報'}</span></div>`;
+            const rows = x.items.map(i => `<tr class="${i.dim ? 'dim' : ''}"><td class="l"><span class="im"${i.imageUrl ? ` style="background-image:url('${escapeHtml(i.imageUrl)}')"` : ''}></span><span class="pn">${escapeHtml(i.name)}</span>${i.spec ? `<span class="sub">${escapeHtml(i.spec)}</span>` : ''}</td><td>${escapeHtml(i.orderNo)}</td><td class="rmt-num">${storefrontMoney(i.unitPrice)}</td><td class="rmt-num">${i.quantity}</td><td class="rmt-num">${i.dim ? '—' : storefrontMoney(i.unitPrice * i.quantity)}</td><td><span class="pill ${PREORDER_REMIT_ITEM_STATUS[i.status][1]}">${PREORDER_REMIT_ITEM_STATUS[i.status][0]}</span></td><td>${i.dim ? '<span class="rmt-note" style="padding:0;">不計</span>' : i.status === 'pending' ? '<span class="rmt-note" style="padding:0;">待定</span>' : '計入'}</td></tr>`).join('');
+            const countedCount = x.items.filter(i => !i.dim && i.status !== 'pending').length;
+            return `<div class="rmt-l3wrap">${remLines}<table class="rmt-it"><thead><tr><th class="l">商品（${escapeHtml(x.customerName)} 在這個系列訂的全部商品）</th><th>訂單編號</th><th>單價</th><th>數量</th><th>小計</th><th>採購狀態</th><th>計入金額</th></tr></thead><tbody>${rows}</tbody>
+            <tfoot><tr><td class="l" colspan="4">商品小計（計入 ${countedCount} 件）</td><td class="rmt-num">${storefrontMoney(x.subtotal)}</td><td colspan="2" style="text-align:right">${x.deduction ? `賣貨便預留 <span style="color:var(--warn-fg)">−${storefrontMoney(x.deduction)}</span>　應匯 <span style="color:var(--primary)">${x.state === 'wait' ? '待定' : storefrontMoney(x.payable)}</span>` : ''}</td></tr></tfoot></table></div>`;
+        }
+        function preorderRemitByCustHtml(list) {
+            let h = preorderRemitHeadHtml('訂購者 ／ 系列');
+            preorderRemitByCustomer(list).forEach(g => {
+                const a = preorderRemitAgg(g.items);
+                const key = 'c:' + g.id;
+                const open = preorderRemitOpen.has(key);
+                const n = preorderRemitPendingCountForCustomer(g.id);
+                const actionBtn = n
+                    ? `<button class="btn btn-sm" style="background:var(--rv-bg);color:var(--rv-fg);" type="button" onclick="openPreorderRemitModal('${g.id}',null,event)">待核對匯款 <span class="badge" style="background:var(--rv-fg);">${n}</span></button>`
+                    : `<button class="btn btn-sm btn-secondary" type="button" onclick="openPreorderRemitModal('${g.id}',null,event)">匯款紀錄</button>`;
+                h += `<div class="rmt-g rmt-r rmt-l1 ${open ? 'open' : ''}" onclick="preorderRemitToggle('${key}')">
+                    <div><button class="rmt-exp" type="button">${open ? '▼' : '▶'}</button></div>
+                    <div><span class="nm">${escapeHtml(g.name)}</span><span class="sub">${escapeHtml(g.sub)}</span></div>
+                    <div class="rmt-num">${g.items.length} 個系列</div>
+                    ${preorderRemitNumCellsHtml(a, false, null)}
+                    <div>${preorderRemitAggStateHtml(a)}</div>
+                    <div>${actionBtn}</div>
+                </div>`;
+                if (open) g.items.forEach(x => {
+                    h += preorderRemitRowL2Html(x, 'cs:' + g.id + x.seriesId, x.seriesName, x.seriesDeadline ? '收單 ' + x.seriesDeadline : '');
+                });
+            });
+            return h;
+        }
+        function preorderRemitBySeriesHtml(list) {
+            let h = preorderRemitHeadHtml('系列 ／ 訂購者');
+            preorderRemitBySeries(list).forEach(g => {
+                const a = preorderRemitAgg(g.items);
+                const key = 's:' + g.id;
+                const open = preorderRemitOpen.has(key);
+                const payableStates = g.items.filter(x => x.state !== 'none');
+                h += `<div class="rmt-g rmt-r rmt-l1 ${open ? 'open' : ''}" onclick="preorderRemitToggle('${key}')">
+                    <div><button class="rmt-exp" type="button">${open ? '▼' : '▶'}</button></div>
+                    <div><span class="nm">${escapeHtml(g.name)}</span><span class="sub">${g.deadline ? '收單 ' + escapeHtml(g.deadline) + '・' : ''}${g.items.length} 位訂購者</span></div>
+                    <div>${preorderRemitPillsHtml(a.cnt)}</div>
+                    ${preorderRemitNumCellsHtml(a, false, null)}
+                    <div>${preorderRemitAggStateHtml(a)}</div>
+                    <div><button class="btn btn-sm btn-secondary" type="button" onclick="openPreorderRemitSeriesModal('${g.id}',event)">付款名單 <span class="rmt-note" style="padding:0;display:inline;">${a.states.paid || 0}/${payableStates.length} 已匯</span></button></div>
+                </div>`;
+                if (open) g.items.forEach(x => {
+                    h += preorderRemitRowL2Html(x, 'sc:' + g.id + x.customerId, x.customerName, x.customerSub);
+                });
+            });
+            return h;
+        }
+
+        // ---- 手機版卡片樹 ----
+        function preorderRemitMoneyGridHtml(a) {
+            return `<div class="rmt-money"><div><div class="k">應匯</div><div class="v" style="color:var(--primary)">${storefrontMoney(a.payable)}</div></div><div><div class="k">已收</div><div class="v" style="color:var(--ok-fg)">${a.got ? storefrontMoney(a.got) : '—'}</div></div><div><div class="k">核對中</div><div class="v" style="color:var(--rv-fg)">${a.rv ? storefrontMoney(a.rv) : '—'}</div></div><div><div class="k">未收</div><div class="v" style="color:var(--warn-fg)">${a.owe ? storefrontMoney(a.owe) : '—'}</div></div></div>`;
+        }
+        function preorderRemitC3Html(x) {
+            const remLines = x.remittances.length ? x.remittances.map(r => {
+                const lab = { pending: ['核對中', 'rv'], approved: ['已核對', 'ok'], rejected: ['已退回', 'bad'] }[r.status];
+                const others = r.seriesBreakdown.filter(s => s.id !== x.seriesId).map(s => s.name);
+                return `<div class="rmt-rem"><div class="t" style="display:flex;gap:6px;align-items:center;"><span class="pill ${lab[1]}">${lab[0]}</span><span>${escapeHtml(r.bankLabel)} 末五碼 <b>${escapeHtml(r.accountLast5)}</b></span></div><div>這筆申報 <b>${storefrontMoney(r.reportedAmount)}</b>・申報 ${storefrontDateTime(r.createdAt)}${r.reviewedAt ? '・處理 ' + storefrontDateTime(r.reviewedAt) : ''}</div>${others.length ? `<div>同一筆還包含：${escapeHtml(others.join('、'))}</div>` : ''}${r.reviewNote ? `<div>退回原因：${escapeHtml(r.reviewNote)}</div>` : ''}${r.status === 'pending' ? `<button class="rmt-lnk" type="button" onclick="openPreorderRemitModal('${x.customerId}','${r.id}',event)">開啟這筆申報 →</button>` : ''}</div>`;
+            }).join('') : `<div class="rmt-rem"><span class="rmt-note" style="padding:0;">${x.state === 'wait' ? `還有 ${x.pendingCount} 件待採購，全部確定後客人才能匯款` : x.state === 'none' ? '不用付款' : '客人還沒申報'}</span></div>`;
+            const items = x.items.map(i => `<div class="rmt-m-it ${i.dim ? 'dim' : ''}"><span class="im"${i.imageUrl ? ` style="background-image:url('${escapeHtml(i.imageUrl)}')"` : ''}></span><div class="b"><div class="n">${escapeHtml(i.name)}${i.spec ? '（' + escapeHtml(i.spec) + '）' : ''}</div><div class="o">${escapeHtml(i.orderNo)}・${storefrontMoney(i.unitPrice)} × ${i.quantity}</div></div><div class="r"><b>${i.dim ? '—' : storefrontMoney(i.unitPrice * i.quantity)}</b><span class="pill ${PREORDER_REMIT_ITEM_STATUS[i.status][1]}">${PREORDER_REMIT_ITEM_STATUS[i.status][0]}</span></div></div>`).join('');
+            return `<div class="rmt-c3">${remLines}${items}<div class="rmt-sumline"><span>小計 ${storefrontMoney(x.subtotal)}</span><span>${x.deduction ? `<span style="color:var(--warn-fg)">−${storefrontMoney(x.deduction)}</span>　<span style="color:var(--primary)">${x.state === 'wait' ? '待定' : storefrontMoney(x.payable)}</span>` : ''}</span></div></div>`;
+        }
+        function preorderRemitC2Html(x, title, sub, key) {
+            const open = preorderRemitOpen.has(key);
+            const calc = x.state === 'none'
+                ? `<div class="rmt-calc"><span class="rmt-note" style="padding:0;">全部未買到／已取消，不用付款</span></div>`
+                : `<div class="rmt-calc"><span>小計 ${storefrontMoney(x.subtotal)}</span><span class="ded">賣貨便預留 −${storefrontMoney(x.deduction)}</span><span class="pay">${x.state === 'wait' ? '應匯 待定' : '應匯 ' + storefrontMoney(x.payable)}</span></div>`;
+            return `<div class="rmt-c2 ${open ? 'open' : ''}"><div class="rmt-c2-h"><div class="rmt-c2-t" onclick="preorderRemitToggle('${key}')"><span class="nm">${escapeHtml(title)}</span><span class="rmt-note" style="padding:0;">${escapeHtml(sub)}</span><button class="rmt-exp" type="button">${open ? '▲' : '▼'}</button></div>${preorderRemitPillsHtml(x.statusCounts)}${calc}<div class="rmt-c2-a">${preorderRemitLeafStateHtml(x)}<span class="sp"></span>${preorderRemitLeafActionsHtml(x)}</div></div>${open ? preorderRemitC3Html(x) : ''}</div>`;
+        }
+        function preorderRemitByCustMobileHtml(list) {
+            return preorderRemitByCustomer(list).map(g => {
+                const a = preorderRemitAgg(g.items);
+                const key = 'c:' + g.id;
+                const open = preorderRemitOpen.has(key);
+                const n = preorderRemitPendingCountForCustomer(g.id);
+                const btn = n
+                    ? `<button class="btn btn-sm" style="background:var(--rv-bg);color:var(--rv-fg);" type="button" onclick="openPreorderRemitModal('${g.id}',null,event)">待核對匯款 <span class="badge" style="background:var(--rv-fg);">${n}</span></button>`
+                    : `<button class="btn btn-sm btn-secondary" type="button" onclick="openPreorderRemitModal('${g.id}',null,event)">匯款紀錄</button>`;
+                return `<div class="rmt-c1 ${open ? 'open' : ''}"><div class="rmt-c1-h"><div class="rmt-c1-t"><span class="nm">${escapeHtml(g.name)}<small>${escapeHtml(g.sub)}</small></span>${preorderRemitAggStateHtml(a)}</div>${preorderRemitMoneyGridHtml(a)}<div class="rmt-c1-f"><span class="meta">${g.items.length} 個系列・${a.items} 件・預留 −${storefrontMoney(a.ded)}</span>${btn}</div></div>
+                <button class="rmt-bar" type="button" onclick="preorderRemitToggle('${key}')"><span>系列 ${g.items.length} 個</span><span>${open ? '收合 ▲' : '展開 ▼'}</span></button>
+                ${open ? `<div class="rmt-c2wrap">${g.items.map(x => preorderRemitC2Html(x, x.seriesName, x.seriesDeadline ? '收單 ' + x.seriesDeadline : '', 'cs:' + g.id + x.seriesId)).join('')}</div>` : ''}</div>`;
+            }).join('');
+        }
+        function preorderRemitBySeriesMobileHtml(list) {
+            return preorderRemitBySeries(list).map(g => {
+                const a = preorderRemitAgg(g.items);
+                const key = 's:' + g.id;
+                const open = preorderRemitOpen.has(key);
+                const payableStates = g.items.filter(x => x.state !== 'none');
+                return `<div class="rmt-c1 ${open ? 'open' : ''}"><div class="rmt-c1-h"><div class="rmt-c1-t"><span class="nm">${escapeHtml(g.name)}<small>${g.deadline ? '收單 ' + escapeHtml(g.deadline) : ''}</small></span>${preorderRemitAggStateHtml(a)}</div>${preorderRemitPillsHtml(a.cnt)}${preorderRemitMoneyGridHtml(a)}<div class="rmt-c1-f"><span class="meta">${g.items.length} 位・${a.items} 件・預留 −${storefrontMoney(a.ded)}</span><button class="btn btn-sm btn-secondary" type="button" onclick="openPreorderRemitSeriesModal('${g.id}',event)">付款名單 <span class="meta">${a.states.paid || 0}/${payableStates.length} 已匯</span></button></div></div>
+                <button class="rmt-bar" type="button" onclick="preorderRemitToggle('${key}')"><span>訂購者 ${g.items.length} 位</span><span>${open ? '收合 ▲' : '展開 ▼'}</span></button>
+                ${open ? `<div class="rmt-c2wrap">${g.items.map(x => preorderRemitC2Html(x, x.customerName, x.customerSub, 'sc:' + g.id + x.customerId)).join('')}</div>` : ''}</div>`;
+            }).join('');
+        }
+
+        // ---- 匯款申報小視窗（待核對卡片＋過去申報）----
+        function openPreorderRemitModal(customerId, focus, ev, mode) {
+            if (ev) ev.stopPropagation();
+            preorderRemitModal = { customerId, focus, rejecting: mode === 'reject' ? focus : null, reason: {}, det: {} };
+            preorderRemitSeriesModal = null;
+            renderPreorderRemitContent();
+        }
+        function openPreorderRemitSeriesModal(seriesId, ev) {
+            if (ev) ev.stopPropagation();
+            preorderRemitSeriesModal = seriesId;
+            preorderRemitModal = null;
+            renderPreorderRemitContent();
+        }
+        function closePreorderRemitModal() {
+            preorderRemitModal = null;
+            preorderRemitSeriesModal = null;
+            renderPreorderRemitContent();
+        }
+        function preorderRemitSetRejecting(id, ev) {
+            if (ev) ev.stopPropagation();
+            if (preorderRemitModal) { preorderRemitModal.rejecting = id; renderPreorderRemitContent(); }
+        }
+        function preorderRemitCancelRejecting(ev) {
+            if (ev) ev.stopPropagation();
+            if (preorderRemitModal) { preorderRemitModal.rejecting = null; renderPreorderRemitContent(); }
+        }
+        function preorderRemitSetReason(id, value) {
+            if (preorderRemitModal) preorderRemitModal.reason[id] = value;
+        }
+        function preorderRemitToggleDet(key, ev) {
+            if (ev) ev.stopPropagation();
+            if (preorderRemitModal) { preorderRemitModal.det[key] = !preorderRemitModal.det[key]; renderPreorderRemitContent(); }
+        }
+        async function reviewPreorderRemitRemittance(id, action) {
+            const reasonText = action === 'reject' ? ((preorderRemitModal && preorderRemitModal.reason[id]) || '').trim() : '';
             try {
                 const response = await fetch('/api/backend/community/preorder-window-remittances', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ id, action })
+                    body: JSON.stringify({ id, action, reason: reasonText })
                 });
                 const result = await response.json().catch(() => null);
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '操作失敗');
-                showToast(action === 'approve' ? '已標為核對完成' : '已退回，客人可以重新申報', 'success');
-                await loadPreorderWindowRemittances();
+                if (preorderRemitModal) preorderRemitModal.rejecting = null;
+                showToast(action === 'approve' ? '已核對完成' : '已退回，客人可以重新申報', 'success');
+                await loadPreorderRemitData();
             } catch (error) {
                 console.error(error);
                 showToast(error.message || '操作失敗，請稍後再試', 'error');
             }
+        }
+
+        function preorderRemitRemittanceCardDesktopHtml(r) {
+            const expTotal = r.seriesBreakdown.reduce((sum, s) => sum + s.payable, 0);
+            const diff = r.reportedAmount - expTotal;
+            const hl = preorderRemitModal && preorderRemitModal.focus === r.id ? 'hl' : '';
+            const rejecting = preorderRemitModal && preorderRemitModal.rejecting === r.id;
+            const rows = r.seriesBreakdown.map(s => {
+                const detKey = r.id + s.id;
+                const detOpen = preorderRemitModal && preorderRemitModal.det[detKey];
+                const items = preorderRemitSeriesItemsLookup(preorderRemitModal.customerId, s.id);
+                return `<tr><td><b>${escapeHtml(s.name)}</b> <button class="rmt-lnk" type="button" onclick="preorderRemitToggleDet('${detKey}',event)">${detOpen ? '收合' : '看商品'}</button></td><td>${storefrontMoney(s.subtotal)}</td><td style="color:var(--warn-fg)">−${storefrontMoney(s.deduction)}</td><td style="color:var(--primary);font-weight:900">${storefrontMoney(s.payable)}</td></tr>` +
+                    (detOpen ? `<tr class="det"><td colspan="4">${items.map(i => `${escapeHtml(i.name)}${i.spec ? '（' + escapeHtml(i.spec) + '）' : ''} ${storefrontMoney(i.unitPrice)}×${i.quantity} <span class="pill ${PREORDER_REMIT_ITEM_STATUS[i.status][1]}">${PREORDER_REMIT_ITEM_STATUS[i.status][0]}</span>`).join('　')}</td></tr>` : '');
+            }).join('');
+            const actions = rejecting
+                ? `<input class="ctl" placeholder="退回原因（選填，例如：金額不符）" value="${escapeHtml(preorderRemitModal.reason[r.id] || '')}" oninput="preorderRemitSetReason('${r.id}', this.value)"><button class="btn btn-sm btn-secondary" type="button" onclick="preorderRemitCancelRejecting(event)">取消</button><button class="btn btn-sm btn-danger" type="button" onclick="reviewPreorderRemitRemittance('${r.id}','reject')">確定退回</button>`
+                : `<span class="rmt-note" style="flex:1;padding:0;">按下去會讓這 ${r.seriesBreakdown.length} 個系列一起變更狀態</span><button class="btn btn-sm btn-danger" type="button" onclick="preorderRemitSetRejecting('${r.id}',event)">退回</button><button class="btn btn-sm btn-primary" type="button" onclick="reviewPreorderRemitRemittance('${r.id}','approve')">核對完成</button>`;
+            return `<div class="rmt-rc ${hl}"><div class="rmt-rc-h"><span class="pill rv">核對中</span><span>${escapeHtml(r.bankLabel)}</span><span>末五碼 <b>${escapeHtml(r.accountLast5)}</b></span><span class="rmt-note" style="padding:0;">申報 ${storefrontDateTime(r.createdAt)}</span><span class="big">申報 ${storefrontMoney(r.reportedAmount)}</span></div>
+            <table class="rmt-rt"><thead><tr><th>系列（${r.seriesBreakdown.length} 個）</th><th>商品小計</th><th>賣貨便預留</th><th>應匯</th></tr></thead><tbody>${rows}</tbody>
+            <tfoot><tr><td>應匯合計</td><td></td><td></td><td style="color:var(--primary)">${storefrontMoney(expTotal)}</td></tr><tr><td>客人申報</td><td></td><td></td><td>${storefrontMoney(r.reportedAmount)} ${diff ? `<span class="pill warn">${diff > 0 ? '多' : '少'} ${storefrontMoney(Math.abs(diff))}</span>` : '<span class="pill ok">金額相符</span>'}</td></tr></tfoot></table>
+            <div class="rmt-rc-a">${actions}</div></div>`;
+        }
+        function preorderRemitRemittanceCardMobileHtml(r) {
+            const expTotal = r.seriesBreakdown.reduce((sum, s) => sum + s.payable, 0);
+            const diff = r.reportedAmount - expTotal;
+            const hl = preorderRemitModal && preorderRemitModal.focus === r.id ? 'hl' : '';
+            const rejecting = preorderRemitModal && preorderRemitModal.rejecting === r.id;
+            const rows = r.seriesBreakdown.map(s => {
+                const detKey = r.id + s.id;
+                const detOpen = preorderRemitModal && preorderRemitModal.det[detKey];
+                const items = preorderRemitSeriesItemsLookup(preorderRemitModal.customerId, s.id);
+                return `<div class="rmt-rs"><div class="t"><b>${escapeHtml(s.name)}</b><button class="rmt-lnk" type="button" onclick="preorderRemitToggleDet('${detKey}',event)">${detOpen ? '收合' : '看商品'}</button></div><div class="c"><span>${storefrontMoney(s.subtotal)}</span><span class="ded">−${storefrontMoney(s.deduction)}</span><span class="pay">${storefrontMoney(s.payable)}</span></div>${detOpen ? `<div class="det">${items.map(i => `${escapeHtml(i.name)} ${storefrontMoney(i.unitPrice)}×${i.quantity} <span class="pill ${PREORDER_REMIT_ITEM_STATUS[i.status][1]}">${PREORDER_REMIT_ITEM_STATUS[i.status][0]}</span>`).join('<br>')}</div>` : ''}</div>`;
+            }).join('');
+            const actions = rejecting
+                ? `<input class="ctl" placeholder="退回原因（選填）" value="${escapeHtml(preorderRemitModal.reason[r.id] || '')}" oninput="preorderRemitSetReason('${r.id}', this.value)"><div class="btns"><button class="btn btn-secondary" type="button" onclick="preorderRemitCancelRejecting(event)">取消</button><button class="btn btn-danger" type="button" onclick="reviewPreorderRemitRemittance('${r.id}','reject')">確定退回</button></div>`
+                : `<span class="rmt-note" style="padding:0;">按下去這 ${r.seriesBreakdown.length} 個系列會一起變更狀態</span><div class="btns"><button class="btn btn-danger" type="button" onclick="preorderRemitSetRejecting('${r.id}',event)">退回</button><button class="btn btn-primary" type="button" onclick="reviewPreorderRemitRemittance('${r.id}','approve')">核對完成</button></div>`;
+            return `<div class="rmt-rc ${hl}"><div class="rmt-rc-h"><div class="t"><span class="pill rv">核對中</span><span>${escapeHtml(r.bankLabel)}</span><span class="big">申報 ${storefrontMoney(r.reportedAmount)}</span></div><div class="rmt-note" style="padding:0;">末五碼 <b style="color:var(--text)">${escapeHtml(r.accountLast5)}</b>・${storefrontDateTime(r.createdAt)}</div></div>
+            ${rows}
+            <div class="rmt-m-rtot"><div class="r"><span>應匯合計</span><span style="color:var(--primary)">${storefrontMoney(expTotal)}</span></div><div class="r"><span>客人申報</span><span>${storefrontMoney(r.reportedAmount)} ${diff ? `<span class="pill warn">${diff > 0 ? '多' : '少'} ${storefrontMoney(Math.abs(diff))}</span>` : '<span class="pill ok">金額相符</span>'}</span></div></div>
+            <div class="rmt-m-rc-a">${actions}</div></div>`;
+        }
+        function preorderRemitHistoryDesktopHtml(done, pendCount) {
+            const rows = done.map(r => {
+                const n = r.seriesBreakdown.length;
+                return r.seriesBreakdown.map((s, i) => {
+                    const top = i === 0;
+                    const span = `rowspan="${n}"`;
+                    return `<tr class="${i === n - 1 ? 'rmt-last' : ''}">${top ? `<td ${span}><span class="pill ${r.status === 'approved' ? 'ok' : 'bad'}">${r.status === 'approved' ? '已核對' : '已退回'}</span></td>` : ''}<td>${escapeHtml(s.name)}</td><td>${storefrontMoney(s.payable)}</td>${top ? `<td ${span}>${escapeHtml(r.bankLabel)}</td><td ${span}>${escapeHtml(r.accountLast5)}</td><td ${span} style="font-weight:900">${storefrontMoney(r.reportedAmount)}</td><td ${span}>${storefrontDateTime(r.createdAt)}</td><td ${span}>${r.reviewedAt ? storefrontDateTime(r.reviewedAt) : '—'}</td><td ${span}>${r.reviewNote ? escapeHtml(r.reviewNote) : '—'}</td>` : ''}</tr>`;
+                }).join('');
+            }).join('');
+            return `<details class="rmt-hist" ${pendCount ? '' : 'open'}><summary>過去的申報（${done.length} 筆）</summary>
+            <table class="rmt-ht"><thead><tr><th>狀態</th><th>匯款系列</th><th>應匯</th><th>銀行</th><th>末五碼</th><th>申報金額</th><th>申報時間</th><th>處理時間</th><th>退回原因</th></tr></thead><tbody>${rows}</tbody></table></details>`;
+        }
+        function preorderRemitHistoryMobileHtml(done) {
+            return done.map(r => `<div class="rmt-hc"><div class="rmt-hc-h"><span class="pill ${r.status === 'approved' ? 'ok' : 'bad'}">${r.status === 'approved' ? '已核對' : '已退回'}</span><span>${escapeHtml(r.bankLabel)}</span><b>申報 ${storefrontMoney(r.reportedAmount)}</b></div>${r.seriesBreakdown.map(s => `<div class="rmt-hc-s"><span>${escapeHtml(s.name)}</span><span>${storefrontMoney(s.payable)}</span></div>`).join('')}<div class="rmt-hc-m">末五碼 ${escapeHtml(r.accountLast5)}・申報 ${storefrontDateTime(r.createdAt)}<br>處理 ${r.reviewedAt ? storefrontDateTime(r.reviewedAt) : '—'}${r.reviewNote ? '・原因：' + escapeHtml(r.reviewNote) : ''}</div></div>`).join('');
+        }
+        function preorderRemitModalHtml() {
+            if (!preorderRemitModal) return '';
+            const mobile = preorderRemitIsMobile();
+            const customerCells = preorderRemitCells.filter(c => c.customerId === preorderRemitModal.customerId);
+            const customerName = customerCells.length ? customerCells[0].customerName : '';
+            const map = new Map();
+            customerCells.forEach(c => c.remittances.forEach(r => map.set(r.id, r)));
+            const remittances = [...map.values()];
+            const pend = remittances.filter(r => r.status === 'pending');
+            const done = remittances.filter(r => r.status !== 'pending');
+            const cardFn = mobile ? preorderRemitRemittanceCardMobileHtml : preorderRemitRemittanceCardDesktopHtml;
+            const body = (pend.length ? `<div style="font-weight:900;">待核對（${pend.length} 筆）</div>${pend.map(cardFn).join('')}` : '<div class="rmt-note">目前沒有待核對的匯款</div>')
+                + (done.length ? (mobile ? preorderRemitHistoryMobileHtml(done) : preorderRemitHistoryDesktopHtml(done, pend.length)) : '');
+            return `<div class="modal-overlay active" onclick="if(event.target===this)closePreorderRemitModal()"><div class="modal-content${mobile ? '' : ' rmt-modal-wide'}" role="dialog" aria-modal="true">
+                <div class="modal-header"><h3>${escapeHtml(customerName)} 的匯款申報</h3><button class="close-btn" type="button" aria-label="關閉" onclick="closePreorderRemitModal()"><svg class="isvg"><use href="#i-x"></use></svg></button></div>
+                <div class="modal-body">${body}</div>
+                <div class="modal-footer"><button class="btn btn-secondary" type="button" onclick="closePreorderRemitModal()">關閉</button></div>
+            </div></div>`;
+        }
+        function preorderRemitSeriesModalHtml() {
+            if (!preorderRemitSeriesModal) return '';
+            const mobile = preorderRemitIsMobile();
+            const xs = preorderRemitCells.filter(c => c.seriesId === preorderRemitSeriesModal);
+            const seriesName = xs.length ? xs[0].seriesName : '';
+            const order = ['paid', 'review', 'unpaid', 'wait', 'none'];
+            const groupsHtml = order.map(st => {
+                const g = xs.filter(x => x.state === st);
+                if (!g.length) return '';
+                const tot = g.reduce((sum, x) => sum + (st === 'wait' || st === 'none' ? 0 : x.payable), 0);
+                const rowsHtml = g.map(x => {
+                    const r = x.remittances.find(rr => rr.status === 'pending') || x.remittances.find(rr => rr.status === 'approved');
+                    const info = (st === 'paid' || st === 'review')
+                        ? `${r ? escapeHtml(r.bankLabel) : ''} 末五碼 ${r ? escapeHtml(r.accountLast5) : ''}・${r ? storefrontDateTime(r.createdAt) : ''}${r && r.seriesBreakdown.length > 1 ? `<br><span class="rmt-note" style="padding:0;display:inline;">同一筆還包含 ${r.seriesBreakdown.length - 1} 個系列</span>` : ''}`
+                        : st === 'wait' ? `還有 ${x.pendingCount} 件待採購`
+                        : st === 'none' ? '全部未買到／已取消'
+                        : x.hadRejected ? '<span class="pill bad">曾退回</span> 客人還沒重新申報' : '客人還沒申報';
+                    const actionBtn = st === 'review' && r ? `<button class="btn btn-sm btn-primary" type="button" onclick="openPreorderRemitModal('${x.customerId}','${r.id}')">核對</button>` : '';
+                    return mobile
+                        ? `<div class="rmt-pr"><div class="t"><b>${escapeHtml(x.customerName)} <span class="rmt-note" style="padding:0;display:inline;">${escapeHtml(x.customerSub)}</span></b><span class="pay">${st === 'wait' ? '待定' : st === 'none' ? '—' : storefrontMoney(x.payable)}</span>${actionBtn}</div><div class="rmt-note" style="padding:0;">${x.items.length} 件・小計 ${storefrontMoney(x.subtotal)}</div><div class="rmt-note" style="padding:0;">${info}</div></div>`
+                        : `<tr><td style="font-weight:700">${escapeHtml(x.customerName)} <span class="rmt-note" style="padding:0;display:inline;">${escapeHtml(x.customerSub)}</span></td><td>${x.items.length}</td><td>${storefrontMoney(x.subtotal)}</td><td style="color:var(--primary);font-weight:900">${st === 'wait' ? '待定' : st === 'none' ? '—' : storefrontMoney(x.payable)}</td><td style="text-align:left">${info}</td><td>${actionBtn}</td></tr>`;
+                }).join('');
+                return mobile
+                    ? `<div class="rmt-pg"><div class="rmt-pg-h"><span class="pill ${PREORDER_REMIT_STATE[st][1]}">${PREORDER_REMIT_STATE[st][0]}</span><b>${g.length} 人</b>${tot ? `<span class="rmt-note" style="margin-left:auto;padding:0;">合計 ${storefrontMoney(tot)}</span>` : ''}</div>${rowsHtml}</div>`
+                    : `<tr class="rmt-gh"><td colspan="6"><span class="pill ${PREORDER_REMIT_STATE[st][1]}">${PREORDER_REMIT_STATE[st][0]}</span> <b>${g.length} 人</b>${tot ? `　<span class="rmt-note" style="padding:0;display:inline;">合計 ${storefrontMoney(tot)}</span>` : ''}</td></tr>${rowsHtml}`;
+            }).join('');
+            const body = mobile ? groupsHtml : `<table class="rmt-pl"><thead><tr><th>訂購者</th><th>件數</th><th>商品小計</th><th>應匯</th><th style="text-align:left">匯款資訊</th><th></th></tr></thead><tbody>${groupsHtml}</tbody></table>`;
+            return `<div class="modal-overlay active" onclick="if(event.target===this)closePreorderRemitModal()"><div class="modal-content${mobile ? '' : ' rmt-modal-wide'}" role="dialog" aria-modal="true">
+                <div class="modal-header"><h3>${escapeHtml(seriesName)}：付款名單</h3><button class="close-btn" type="button" aria-label="關閉" onclick="closePreorderRemitModal()"><svg class="isvg"><use href="#i-x"></use></svg></button></div>
+                <div class="modal-body">${body}</div>
+                <div class="modal-footer"><button class="btn btn-secondary" type="button" onclick="closePreorderRemitModal()">關閉</button></div>
+            </div></div>`;
+        }
+
+        function renderPreorderRemitContent() {
+            const badge = document.getElementById('preorder-remit-pending-badge');
+            if (badge) {
+                if (preorderRemitPendingCount) { badge.textContent = String(preorderRemitPendingCount); badge.style.display = ''; }
+                else badge.style.display = 'none';
+            }
+            if (preorderWindowView !== 'remit') return;
+            const content = document.getElementById('preorder-window-content');
+            const modalRoot = document.getElementById('preorder-window-remittance-modal-root');
+            if (!content) return;
+            if (!preorderRemitLoaded) {
+                content.innerHTML = '<div class="empty-state">載入中...</div>';
+                const countEl = document.getElementById('preorder-window-count-text');
+                if (countEl) countEl.textContent = '';
+                if (modalRoot) modalRoot.innerHTML = '';
+                return;
+            }
+            const mobile = preorderRemitIsMobile();
+            const list = preorderRemitCells.filter(preorderRemitMatch);
+            const overall = preorderRemitAgg(preorderRemitCells);
+            const waitCount = preorderRemitCells.filter(c => c.state === 'wait').length;
+            const curFilter = document.getElementById('preorder-remit-status-filter') ? document.getElementById('preorder-remit-status-filter').value : 'all';
+            const cardsHtml = `<div class="rmt-cards">
+                ${preorderRemitCardHtml('all', '應收合計', storefrontMoney(overall.payable), '已扣賣貨便預留 ' + storefrontMoney(overall.ded), 'var(--text)', curFilter)}
+                ${preorderRemitCardHtml('paid', '已收', storefrontMoney(overall.got), (overall.states.paid || 0) + ' 筆系列', 'var(--ok-fg)', curFilter)}
+                ${preorderRemitCardHtml('review', '核對中', storefrontMoney(overall.rv), preorderRemitPendingCount + ' 筆申報待核對（' + (overall.states.review || 0) + ' 個系列）', 'var(--rv-fg)', curFilter)}
+                ${preorderRemitCardHtml('unpaid', '尚未匯款', storefrontMoney(overall.owe), (overall.states.unpaid || 0) + ' 筆系列', 'var(--warn-fg)', curFilter)}
+                ${preorderRemitCardHtml('wait', '還不能匯款', waitCount + ' 筆', '系列裡還有待採購', 'var(--muted)', curFilter)}
+                ${preorderRemitCardHtml('none', '不用付款', (overall.states.none || 0) + ' 筆', '全部未買到／已取消', 'var(--muted)', curFilter)}
+            </div>`;
+            const people = new Set(list.map(x => x.customerId)).size;
+            const seriesCount = new Set(list.map(x => x.seriesId)).size;
+            const countEl = document.getElementById('preorder-window-count-text');
+            if (countEl) countEl.textContent = `${people} 位訂購者・${seriesCount} 個系列・${list.length} 筆（訂購者×系列）`;
+            let treeHtml;
+            if (!list.length) {
+                treeHtml = '<div class="rmt-placeholder">沒有符合的資料</div>';
+            } else if (mobile) {
+                treeHtml = `<div class="rmt-mobile-tree">${preorderRemitMode === 'cust' ? preorderRemitByCustMobileHtml(list) : preorderRemitBySeriesMobileHtml(list)}</div>`;
+            } else {
+                treeHtml = `<div class="rmt-desktop-tree"><div class="rmt-tree">${preorderRemitMode === 'cust' ? preorderRemitByCustHtml(list) : preorderRemitBySeriesHtml(list)}</div></div>`;
+            }
+            const noteHtml = `<div class="rmt-note">「一筆」＝一位訂購者在一個系列的所有商品，也就是客人匯款時勾的一個系列。每筆扣一次賣貨便預留（目前設定 ${storefrontMoney(preorderRemitDeductionAmount)}，後台可改）。未買到、已取消不計入金額。</div>`;
+            content.innerHTML = cardsHtml + treeHtml + noteHtml;
+            if (modalRoot) modalRoot.innerHTML = preorderRemitModalHtml() + preorderRemitSeriesModalHtml();
+        }
+        function preorderRemitCardHtml(key, label, value, sub, color, curFilter) {
+            return `<button class="stat ${curFilter === key ? 'on' : ''}" type="button" onclick="setPreorderRemitFilterCard('${key}')"><div class="lbl">${escapeHtml(label)}</div><div class="num" style="color:${color}">${value}</div><div class="sub">${escapeHtml(sub)}</div></button>`;
+        }
+        function setPreorderRemitFilterCard(key) {
+            const sel = document.getElementById('preorder-remit-status-filter');
+            if (!sel) return;
+            sel.value = sel.value === key ? 'all' : key;
+            renderPreorderRemitContent();
         }
 
         function communityOrderQueryString() {
