@@ -1563,23 +1563,25 @@
            會照 input 原生寬度撐開蓋住旁邊的日本出貨欄位。同 .form-group
            .dt-wrap 的既有作法，強制滿版。 */
         .series-form-row-half .dt-wrap { display: block; width: 100%; }
-        /* B6（驗收發現）：日曆/時間 picker（.dt-pop）打開時，寬度是跟著
-           .dt-wrap 走的，而 .dt-wrap 又被上面那條規則鎖定成跟 .field
-           一樣寬——但 .field 在這種一行二分之一寬的列（收單時間＋日本
-           出貨）裡只有半行寬，不是她要的「撐滿寬度」，導致月曆格線、
-           年月標題、時/分捲動欄全部被擠進半寬空間，標題文字被迫逐字
-           換行、時分欄位疊到日期格子上面。
-           修法：picker 展開當下，把整個半寬列改成上下疊（讓收單時間
-           欄位暫時吃下整行寬度，日本出貨欄位自然掉到下面），關閉後
-           自動變回左右並排——不用額外 JS 狀態，用 :has() 直接挑
-           「這一列裡面有開著的 .dt-pop」的狀態切版。
-           第10輪驗收發現：日本出貨欄位的 .jaship-panel 打開時完全沒有
-           對應的這條規則——面板只能撐開自己所在那個 .field 的半行寬
-           （跟收單時間欄位對半分），右半邊被面板佔滿、左半邊（收單
-           時間欄位下方）整塊空白，跟模板「面板滿版寬度」對不上。根因
-           跟上面 .dt-pop 一樣：面板展開時這一列也要變成上下疊。 */
-        .series-form-row-half:has(.dt-pop.open),
-        .series-form-row-half:has(.jaship-panel:not([hidden])) { flex-direction: column; }
+        /* 第12輪驗收退回：上一版做法是 picker 展開時把整個兩欄列改成
+           flex-direction:column 上下疊——結果「收單時間」「日本出貨」
+           兩個欄位的標籤／輸入框本身也跟著疊起來，變成收單時間欄位
+           自己佔滿整行，不是模板那種「兩個欄位標題列一直並排，只有
+           面板本身在下面展開成整寬」。模板打開面板後，兩個欄位的輸入
+           框那一行完全沒變，面板是獨立在下面長出來的一塊，寬度蓋過
+           兩欄。
+           改法：欄位本身永遠保持左右並排（不切 column），只放大面板
+           本身（.dt-pop.open / .jaship-panel 開著時）的寬度到
+           calc(200% + 欄間距)，讓它在正常文件流裡（static 定位，仍然
+           會把下面的「預購類型/折數」往下推開，不會蓋住任何東西、也
+           不會超出螢幕寬度，因為沒有超過整列的寬度）往左或往右蓋過
+           鄰欄的欄位空間——日本出貨欄位在右邊，所以它的面板要多補一個
+           負的 margin-left 把起點拉回到最左邊；收單時間欄位在左邊，
+           面板從自己的欄位起點往右展開就已經對齊最左邊，不用額外位移。
+           欄位本身（輸入框/下拉）的位置、寬度完全不受影響，一直維持
+           兩欄並排。 */
+        .series-form-row-half .dt-pop.open { width: calc(200% + 0.75rem); }
+        .series-form-row-half .jaship-panel:not([hidden]) { width: calc(200% + 0.75rem); margin-left: calc(-100% - 0.75rem); }
         .series-ip-chip-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
         .series-ip-chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.85rem; border-radius: 999px; border: 1.5px solid #e2e8f0; background: #fff; color: var(--muted); font-size: 0.8rem; font-weight: 800; cursor: pointer; user-select: none; transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease; }
         .series-ip-chip input { display: none; }
@@ -3039,6 +3041,14 @@
             html .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: none; border-radius: 10px; padding: 3px; background: var(--gray-bg); }
             html .seg button { border-radius: 8px; }
             html .seg button.on { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+            /* 第12輪驗收修正：「對應IP」下面那條 <hr> 本身有 margin:0.9rem 0，
+               疊加在 .modal-body 自己的 flex gap 上面，兩個間距加起來比
+               其他欄位之間的間距（單純只有 modal-body 的 gap）大上一截，
+               變成視覺上一大塊空白——不管有沒有IP標籤都一樣，因為這條
+               <hr>一直都在，不是IP標籤多寡造成的。模板這裡沒有分隔線，
+               直接拿掉，讓「對應IP」跟下一欄只靠 modal-body 的 flex gap
+               分隔，跟其他欄位間距一致。 */
+            html .series-ip-divider { display: none; }
             /* 第九輪重做：桌機那顆「展開系列商品」圖示鈕（圖片格旁邊）
                手機版改用卡片最下方整寬長條（.preorder-series-product-bar，
                data-mc="line2b"）取代，兩顆控制同一個展開區、同一套
@@ -3141,6 +3151,25 @@
             #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(6) { grid-column: 3 / 4; grid-row: 3; border-top: 1px dashed var(--border-color) !important; border-left: 1px solid var(--border-color) !important; margin-top: 0.5rem; padding-top: 0.5rem !important; padding-left: 0.6rem !important; }
             #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(7) { grid-column: 3 / 4; grid-row: 4; border-left: 1px solid var(--border-color) !important; padding-left: 0.6rem !important; }
             #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(8) { grid-column: 3 / 4; grid-row: 5; border-left: 1px solid var(--border-color) !important; padding-left: 0.6rem !important; }
+            /* 第12輪驗收修正根因：共用 .pill 是 height:24px（給其他地方當
+               好點的大按鈕用），放進這個只有12px文字的詳細列裡，中欄
+               「下單狀態/貨運狀態」這兩列因為 pill 比左欄同一列的純文字
+               高很多，而左右欄共用同一組 grid-row（grid-row:3/4/5），
+               CSS Grid 的列高是兩欄裡最高的那個決定——中欄 pill 把
+               grid-row 撐高，連帶左欄「類型/收單時間/日本出貨」在同一
+               grid-row 裡也被拉高，三列間距因此忽大忽小。模板這裡的
+               pill 本來就是 font-size:11px、padding:1px 8px 的小尺寸
+               （沒有固定 height），只在這張系列詳細表裡把 pill 縮小
+               成同樣規格，不影響其他頁面沿用的 24px 版本 .pill。 */
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"] .pill { height: auto; font-size: 11px; padding: 1px 6px; }
+            /* 中欄扣掉 padding-left(0.6rem)後只剩約103px寬，「下單狀態：」
+               label原本12px字+4px margin（約62px）+pill（約45px）實測
+               總和107px，超出可用寬度而換行（白屏量測過，不是行距問題：
+               白屏下強制white-space:nowrap反而觸發文字截斷，證實是真的
+               放不下，不是視覺誤判）。label字級縮到跟pill一樣11px、
+               margin再收窄，讓兩者加總確實小於可用寬度。 */
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(6)::before,
+            #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(7)::before { font-size: 11px; margin-right: 2px; }
             #preorder-series-tbody > tr.mobile-card-row > td[data-mc="detail"]:nth-child(10) {
                 grid-column: 4 / 6; grid-row: 3 / 6; border-left: 1px solid var(--border-color) !important; border-top: 1px dashed var(--border-color) !important; padding-left: 0.5rem !important; padding-top: 0.5rem !important; margin-top: 0.5rem;
             }
@@ -3604,7 +3633,12 @@
             /* 第11輪驗收修正：「2026年12月▾」模板是淡粉底／主色字的圓角
                小按鈕，現在是純黑字——這裡只在手機斷點加底色/圓角，不動
                桌機版純文字外觀。 */
-            .dt-pop .cal-head-ym { background: var(--primary-soft); color: var(--primary); border-radius: 8px; padding: 4px 10px; font-weight: 900; }
+            /* 第12輪驗收修正：桌機版 .cal-head-ym 是 flex:1 1 auto，手機版
+               沒有覆寫，整顆被拉成撐滿兩個箭頭中間所有剩餘空間的橫幅，
+               不是模板那種「內容寬度、置中」的小圓角按鈕——改成
+               flex:0 0 auto，搭配 .cal-head 本身 justify-content:
+               space-between（兩顆箭頭等寬），中間這顆自然置中。 */
+            .dt-pop .cal-head-ym { background: var(--primary-soft); color: var(--primary); border-radius: 8px; padding: 4px 10px; font-weight: 900; flex: 0 0 auto; width: auto; }
             /* 同一輪：日本出貨面板的「2026年▾」比照日曆標題同樣的淡粉
                底／主色字圓角小按鈕外觀。 */
             .jaship-year-label { background: var(--primary-soft); color: var(--primary); border-radius: 8px; padding: 4px 10px; font-weight: 900; }
@@ -6789,7 +6823,7 @@
                     <label class="lbl">對應 IP</label>
                     <div id="series-ip-tags" class="series-ip-chip-row"></div>
                 </div>
-                <hr class="product-edit-divider">
+                <hr class="product-edit-divider series-ip-divider">
                 <div class="series-form-row-half">
                     <div class="field">
                         <label class="lbl">收單時間（台北）<span class="req">*</span></label>
