@@ -3016,6 +3016,10 @@
                .modal-body（其他視窗的手機版間距不受影響）。 */
             html #seriesModal .modal-header { padding: 14px 16px; }
             html #seriesModal .modal-body { gap: 12px; }
+            /* 批量新增系列：每一列縮圖佔掉左邊欄寬，右邊「日本出貨」
+               欄位剩餘寬度比單筆新增系列視窗窄很多，原本的padding/
+               字級會讓「未定（點選）」擠不下而斷字換行。 */
+            html .series-batch-row .jaship-field { padding: 0.45rem 0.5rem; font-size: 0.78rem; gap: 0.3rem; }
         }
         /* ============================================================
            第13輪：預購系列與商品管理 手機版主畫面，整頁改照
