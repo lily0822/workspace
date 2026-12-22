@@ -20972,8 +20972,8 @@
         }
 
         // ---- 電腦版樹狀表 ----
-        function preorderRemitHeadHtml(firstLabel) {
-            return `<div class="rmt-g rmt-r rmt-th"><div></div><div>${firstLabel}</div><div>採購狀態</div><div>件數</div><div>商品金額</div><div>賣貨便預留</div><div>應匯</div><div>已收</div><div>核對中</div><div>未收</div><div>付款狀態</div><div>操作</div></div>`;
+        function preorderRemitHeadHtml(firstLabel, secondLabel) {
+            return `<div class="rmt-g rmt-r rmt-th"><div></div><div>${firstLabel}</div><div>${secondLabel || '採購狀態'}</div><div>件數</div><div>商品金額</div><div>賣貨便預留</div><div>應匯</div><div>已收</div><div>核對中</div><div>未收</div><div>付款狀態</div><div>操作</div></div>`;
         }
         function preorderRemitRowL2Html(x, key, title, sub) {
             const open = preorderRemitOpen.has(key);
@@ -20999,7 +20999,7 @@
             <tfoot><tr><td class="l" colspan="4">商品小計（計入 ${countedCount} 件）</td><td class="rmt-num">${storefrontMoney(x.subtotal)}</td><td colspan="2" style="text-align:right">${x.deduction ? `賣貨便預留 <span style="color:var(--warn-fg)">−${storefrontMoney(x.deduction)}</span>　應匯 <span style="color:var(--primary)">${x.state === 'wait' ? '待定' : storefrontMoney(x.payable)}</span>` : ''}</td></tr></tfoot></table></div>`;
         }
         function preorderRemitByCustHtml(list) {
-            let h = preorderRemitHeadHtml('訂購者 ／ 系列');
+            let h = preorderRemitHeadHtml('訂購者 ／ 系列', '系列數 ／ 採購狀態');
             preorderRemitByCustomer(list).forEach(g => {
                 const a = preorderRemitAgg(g.items);
                 const key = 'c:' + g.id;
@@ -21193,8 +21193,13 @@
             return `<details class="rmt-hist" ${pendCount ? '' : 'open'}><summary>過去的申報（${done.length} 筆）</summary>
             <table class="rmt-ht"><thead><tr><th>狀態</th><th>匯款系列</th><th>應匯</th><th>銀行</th><th>末五碼</th><th>申報金額</th><th>申報時間</th><th>處理時間</th><th>退回原因</th></tr></thead><tbody>${rows}</tbody></table></details>`;
         }
-        function preorderRemitHistoryMobileHtml(done) {
-            return done.map(r => `<div class="rmt-hc"><div class="rmt-hc-h"><span class="pill ${r.status === 'approved' ? 'ok' : 'bad'}">${r.status === 'approved' ? '已核對' : '已退回'}</span><span>${escapeHtml(r.bankLabel)}</span><b>申報 ${storefrontMoney(r.reportedAmount)}</b></div>${r.seriesBreakdown.map(s => `<div class="rmt-hc-s"><span>${escapeHtml(s.name)}</span><span>${storefrontMoney(s.payable)}</span></div>`).join('')}<div class="rmt-hc-m">末五碼 ${escapeHtml(r.accountLast5)}・申報 ${storefrontDateTime(r.createdAt)}<br>處理 ${r.reviewedAt ? storefrontDateTime(r.reviewedAt) : '—'}${r.reviewNote ? '・原因：' + escapeHtml(r.reviewNote) : ''}</div></div>`).join('');
+        function preorderRemitHistoryMobileHtml(done, pendCount) {
+            const cards = done.map(r => `<div class="rmt-hc"><div class="rmt-hc-h"><span class="pill ${r.status === 'approved' ? 'ok' : 'bad'}">${r.status === 'approved' ? '已核對' : '已退回'}</span><span>${escapeHtml(r.bankLabel)}</span><b>申報 ${storefrontMoney(r.reportedAmount)}</b></div>${r.seriesBreakdown.map(s => `<div class="rmt-hc-s"><span>${escapeHtml(s.name)}</span><span>${storefrontMoney(s.payable)}</span></div>`).join('')}<div class="rmt-hc-m">末五碼 ${escapeHtml(r.accountLast5)}・申報 ${storefrontDateTime(r.createdAt)}<br>處理 ${r.reviewedAt ? storefrontDateTime(r.reviewedAt) : '—'}${r.reviewNote ? '・原因：' + escapeHtml(r.reviewNote) : ''}</div></div>`).join('');
+            // 跟模板 template-c.html 的 modalHTML() 一樣，手機版的過去申報也要包在
+            // 可收合的 <details class="hist"><summary>過去的申報（N 筆）</summary> 裡
+            // （沒有待核對時預設展開），不是像舊版那樣直接列一排卡片、完全沒有標題
+            // 跟收合功能——這裡原本漏掉了，跟模板結構不一致，照模板補上。
+            return `<details class="rmt-hist" ${pendCount ? '' : 'open'}><summary>過去的申報（${done.length} 筆）</summary>${cards}</details>`;
         }
         function preorderRemitModalHtml() {
             if (!preorderRemitModal) return '';
@@ -21208,7 +21213,7 @@
             const done = remittances.filter(r => r.status !== 'pending');
             const cardFn = mobile ? preorderRemitRemittanceCardMobileHtml : preorderRemitRemittanceCardDesktopHtml;
             const body = (pend.length ? `<div style="font-weight:900;">待核對（${pend.length} 筆）</div>${pend.map(cardFn).join('')}` : '<div class="rmt-note">目前沒有待核對的匯款</div>')
-                + (done.length ? (mobile ? preorderRemitHistoryMobileHtml(done) : preorderRemitHistoryDesktopHtml(done, pend.length)) : '');
+                + (done.length ? (mobile ? preorderRemitHistoryMobileHtml(done, pend.length) : preorderRemitHistoryDesktopHtml(done, pend.length)) : '');
             return `<div class="modal-overlay active" onclick="if(event.target===this)closePreorderRemitModal()"><div class="modal-content${mobile ? '' : ' rmt-modal-wide'}" role="dialog" aria-modal="true">
                 <div class="modal-header"><h3>${escapeHtml(customerName)} 的匯款申報</h3><button class="close-btn" type="button" aria-label="關閉" onclick="closePreorderRemitModal()"><svg class="isvg"><use href="#i-x"></use></svg></button></div>
                 <div class="modal-body">${body}</div>
