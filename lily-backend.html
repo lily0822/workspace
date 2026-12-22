@@ -7022,6 +7022,40 @@
             backendToastTimer = window.setTimeout(() => toast.classList.remove('show'), 3200);
         }
 
+        // 第13輪：刪除系列／刪除商品／批量刪除原本都是用瀏覽器原生
+        // confirm()，跟模板「視窗外框」風格不一致（模板規格14要求套用
+        // 跟模板一致的視窗外框）。只在「手機寬度＋目前在預購系列與
+        // 商品管理頁」才換成這個自製的 Promise 版確認視窗，其餘情況
+        // （桌機版、其他頁面的刪除，例如現貨商品管理頁共用的
+        // deleteProduct/batchDeleteProducts）原樣用原生 confirm()，
+        // 不受影響。視窗外框直接沿用既有的 .modal-overlay/.modal-content
+        // / .modal-header/.modal-body/.modal-footer，不是另外做一套。
+        function pmShouldUseCustomConfirm() {
+            return window.innerWidth <= 720 && document.getElementById('section-preorder-products')?.classList.contains('active');
+        }
+        function pmConfirm(message) {
+            if (!pmShouldUseCustomConfirm()) return Promise.resolve(window.confirm(message));
+            return new Promise(resolve => {
+                const overlay = document.createElement('div');
+                overlay.className = 'modal-overlay active';
+                overlay.innerHTML = `<div class="modal-content" style="max-width:420px;" role="alertdialog" aria-modal="true">
+                    <div class="modal-header"><h3>確認</h3></div>
+                    <div class="modal-body"><p style="margin:0;white-space:pre-line;">${escapeHtml(message)}</p></div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-pm-confirm-act="cancel">取消</button>
+                        <button type="button" class="btn btn-primary" data-pm-confirm-act="confirm">確定</button>
+                    </div>
+                </div>`;
+                document.body.appendChild(overlay);
+                overlay.addEventListener('click', event => {
+                    const act = event.target.closest('[data-pm-confirm-act]')?.dataset.pmConfirmAct || (event.target === overlay ? 'cancel' : '');
+                    if (!act) return;
+                    overlay.remove();
+                    resolve(act === 'confirm');
+                });
+            });
+        }
+
         // --- Navigation & Tabs ---
         let openTabs = [];
         let activeTab = 'welcome';
@@ -10720,7 +10754,7 @@
             let removedProduct = null;
             try {
                 const label = type === 'stock' ? '現貨商品' : '預購商品';
-                if (!confirm(`確定刪除此${label}嗎？`)) return;
+                if (!(await pmConfirm(`確定刪除此${label}嗎？`))) return;
                 const products = type === 'stock' ? stockProducts : preorderProducts;
                 removedProduct = products.find(item => sameId(item.id, id));
                 await deleteCloudinaryImages(cloudinaryPublicIdsFromProduct(removedProduct));
@@ -10809,7 +10843,7 @@
             try {
                 const ids = selectedProductIds(type);
                 if (!ids.length) return showToast('請先勾選商品', 'error')
-                if (!confirm(`確定刪除 ${ids.length} 個商品嗎？`)) return;
+                if (!(await pmConfirm(`確定刪除 ${ids.length} 個商品嗎？`))) return;
                 const products = type === 'stock' ? stockProducts : preorderProducts;
                 const targets = products.filter(product => ids.some(id => sameId(id, product.id)));
                 await deleteCloudinaryImages(targets.flatMap(cloudinaryPublicIdsFromProduct));
@@ -13717,7 +13751,7 @@
         async function deleteSeries(id) {
             const series = preorderSeriesList.find(row => String(row.id) === String(id));
             if (!series) return;
-            if (!confirm(`確定要刪除系列「${series.name}」嗎？`)) return;
+            if (!(await pmConfirm(`確定要刪除系列「${series.name}」嗎？`))) return;
             try {
                 const response = await fetch(`/api/backend/preorder-series/${encodeURIComponent(id)}`, { method: 'DELETE' });
                 const result = await response.json().catch(() => null);
