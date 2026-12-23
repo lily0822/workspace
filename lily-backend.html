@@ -3333,7 +3333,11 @@
            這裡只補版面結構沒有的部分。 ---- */
         .rmt-cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
         .rmt-tree { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; }
-        .rmt-g { display: grid; grid-template-columns: 34px minmax(190px,1.3fr) minmax(230px,1.3fr) 52px 88px 88px 88px 88px 88px 88px 112px 160px; align-items: center; }
+        /* 退件第 7 項：電腦版加上左側選單（260px）後可用寬度比模板本身
+           的 .wrap（無側邊欄）窄很多，照模板固定 px 欄寬會把「付款狀態」
+           「操作」擠出可視範圍、要左右捲動。改成跟模板欄寬比例相同的
+           fr，欄寬整體等比例縮小，不會超出容器、也不用捲動。 */
+        .rmt-g { display: grid; grid-template-columns: minmax(0,3.4fr) minmax(0,23.3fr) minmax(0,23.3fr) minmax(0,5.2fr) minmax(0,8.8fr) minmax(0,8.8fr) minmax(0,8.8fr) minmax(0,8.8fr) minmax(0,8.8fr) minmax(0,8.8fr) minmax(0,11.2fr) minmax(0,16fr); align-items: center; }
         .rmt-th { background: var(--primary-soft); border-bottom: 1px solid var(--border-color); font-size: 12px; font-weight: 900; color: var(--muted); height: 38px; }
         .rmt-th > div, .rmt-r > div { padding: 0 8px; text-align: center; white-space: nowrap; }
         .rmt-th > div:nth-child(2) { text-align: left; }
@@ -3345,8 +3349,14 @@
         .rmt-num.mu { color: var(--muted); font-weight: 400; }
         .rmt-num.ded { color: var(--warn-fg); }
         .rmt-num.pay { color: var(--primary); font-weight: 900; }
-        .rmt-l1 { background: var(--surface-color); font-weight: 900; }
+        .rmt-l1 { background: var(--surface-color); }
         .rmt-l1.open { background: var(--primary-soft); }
+        /* 退件第二輪第 2 項：件數／金額欄（.rmt-num 系列）跟第二層一樣用
+           自己的 class 定weight，不要讓這一列整列繼承粗體——之前 .rmt-l1
+           整列 font-weight:900 只有「訂購者名稱」需要特別粗，其他欄位
+           （展開箭頭、操作按鈕等沒有自帶 font-weight 的元素）會被意外
+           連帶加粗，改成只在 .nm 自己身上加粗，其餘跟第二層一致。 */
+        .rmt-l1 .nm { font-size: 14px; font-weight: 900; }
         .rmt-l2 { background: #fdf7f9; }
         .rmt-l2.open { background: #fbeef3; }
         .rmt-l2 > div:nth-child(2) { padding-left: 26px; }
@@ -3389,7 +3399,14 @@
         .rmt-rt .det td { background: #fdf7f9; font-size: 12px; color: var(--muted); text-align: left; padding: 6px 10px 6px 24px; }
         .rmt-rc-a { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border-color); flex-wrap: wrap; }
         .rmt-rc-a .ctl { flex: 1; min-width: 160px; height: 30px; }
-        .rmt-hist summary { cursor: pointer; font-weight: 700; color: var(--muted); font-size: 13px; }
+        /* 退件第 13 項：外層 #section-community-preorder-window summary
+           規則把這個 section 內所有 <summary> 的預設三角形拿掉（給其他
+           摺疊區塊用），連帶也拿掉了「過去的申報」自己的，這裡單獨補回
+           模板那顆 ▶／展開後轉 90 度的三角形。 */
+        .rmt-hist summary { cursor: pointer; font-weight: 700; color: var(--muted); font-size: 13px; list-style: none; }
+        .rmt-hist summary::-webkit-details-marker { display: none; }
+        .rmt-hist summary::before { content: '▶'; display: inline-block; width: 1em; font-size: 10px; transition: transform 0.15s; }
+        .rmt-hist[open] summary::before { transform: rotate(90deg); }
         .rmt-ht { margin-top: 8px; border: 1px solid var(--border-color); border-radius: 10px; border-collapse: separate; border-spacing: 0; overflow: hidden; width: 100%; }
         .rmt-ht th { background: #fdf7f9; text-align: center; font-size: 11.5px; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--border-color); white-space: nowrap; }
         .rmt-ht td { text-align: center; vertical-align: middle; border-bottom: 1px solid var(--border-color); padding: 6px 8px; font-size: 12.5px; white-space: nowrap; }
@@ -3405,7 +3422,22 @@
            格狀表格／<table>，JS 用 preorderRemitIsMobile() 判斷走哪一條
            render 路徑，不是同時輸出兩份 DOM。 */
         @media (max-width: 720px) {
-            .rmt-cards { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+            /* 退件：手機版 6 格第三欄被切出畫面右邊——根因是 grid 的
+               1fr 軌道預設最小寬度是內容的 min-content（不是 0），裡面
+               文字就算設了 overflow:hidden/ellipsis，軌道本身還是會被
+               撐寬，三欄合計超出容器寬度，被 .content 的 overflow-x:
+               hidden 從右邊切掉。改成 minmax(0,1fr) 讓軌道真的能縮到
+               1/3，裡面文字才會真的被縮短顯示省略號，不是撐爆版面。 */
+            .rmt-cards { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; }
+            /* 退件第 10 項：手機版 6 格字級照模板縮小（模板 .card .v 是
+               16px、.l 是 11px，不是沿用電腦版的 20px/12px），否則窄版
+               三欄塞不下金額數字會被擠出格子。.stat 本身也要補
+               overflow:hidden，軌道的自動最小寬度才會真的忽略內容、
+               吃到上面的 minmax(0,1fr)。 */
+            #section-community-preorder-window .rmt-cards .stat { padding: 7px 8px; min-width: 0; overflow: hidden; }
+            #section-community-preorder-window .rmt-cards .stat.on { padding: 6px 7px; }
+            #section-community-preorder-window .rmt-cards .stat .lbl { font-size: 11px; white-space: nowrap; }
+            #section-community-preorder-window .rmt-cards .stat .num { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .rmt-c1 { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
             .rmt-c1.open { border-color: var(--bd2, #f4c6d6); box-shadow: 0 2px 10px rgba(229,115,155,.10); }
             .rmt-c1-h { padding: 10px; display: grid; gap: 8px; cursor: pointer; }
@@ -3470,6 +3502,28 @@
             .rmt-pr .t { display: flex; align-items: center; gap: 6px; }
             .rmt-pr .t b { flex: 1; }
             .rmt-pr .t .pay { color: var(--primary); font-weight: 900; font-size: 13px; }
+            /* 退件第 11、12 項：手機版工具列照模板重排。
+               (a)「匯款核對/刷新」兩顆平分寬度——這頁只有 2 顆按鈕，蓋掉
+               全站 .page-header .toolbar 手機版預設的 3 欄格線。 */
+            #section-community-preorder-window .page-header .toolbar { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+            /* (b) 模板手機版搜尋排沒有「全部展開/全部收合」（模板手機版
+               本來就沒有整頁展開/收合，只靠每張卡自己的展開列），這兩顆
+               只在電腦版（第 8 項）放進搜尋排旁邊，手機版直接不顯示。 */
+            #preorder-remit-expand-all-btn, #preorder-remit-collapse-all-btn { display: none !important; }
+            /* 退件第二輪第 1 項：模板手機版搜尋排是「搜尋框＋付款狀態
+               篩選」兩格一排（搜尋框 flex:1 撐開，按 Enter 就搜尋），
+               沒有另外的搜尋/清除圖示鈕。原本的 grid 四欄把搜尋框擠到
+               只剩幾個字，改成跟模板一樣的 flex 兩欄，圖示鈕直接藏起來
+               （清除可以用輸入框內建的 ×，這裡不做額外的清除鈕）。 */
+            #section-community-preorder-window .filter-row { display: flex !important; flex-wrap: wrap; gap: 6px; }
+            #section-community-preorder-window .filter-row > #preorder-window-search { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; padding-left: 8px !important; padding-right: 8px !important; font-size: 13px !important; }
+            #section-community-preorder-window .filter-row > #preorder-remit-status-filter,
+            #section-community-preorder-window .filter-row > #preorder-window-status-filter { flex: 0 0 116px !important; width: 116px !important; padding-left: 6px !important; padding-right: 20px !important; }
+            #preorder-window-search-go-btn, #preorder-window-search-clear-btn { display: none !important; }
+            /* (d)「按訂購者/按系列」照模板整排平分兩格；跟上面主要的
+               「按系列/按訂單/匯款」分開各自佔一整排，不是跟展開鈕、
+               筆數文字擠同一排。 */
+            #preorder-remit-mode-seg { flex: 1 1 100%; width: 100%; }
         }
 
         /* ---- 日期時間元件（手機版改版重做：拿掉底部抽屜，手機版跟
@@ -4615,8 +4669,14 @@
                         <option value="paid">已匯款</option>
                         <option value="none">不用付款</option>
                     </select>
-                    <button class="ibtn search-go" type="button" title="搜尋" aria-label="搜尋" onclick="applyPreorderWindowFilters()"><svg class="isvg"><use href="#i-search"></use></svg></button>
-                    <button class="ibtn clear" type="button" title="清除" aria-label="清除" onclick="clearPreorderWindowFilters()"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                    <!-- 退件第 8 項：「全部展開/全部收合」照模板放在第一排、緊接
+                         在付款狀態篩選旁邊（不是跟按訂購者/按系列切換擠第二排）。
+                         手機版沒有這兩顆按鈕（模板手機版本來就沒有整頁展開/收
+                         合，只靠每張卡自己的展開列），見下方 @media 隱藏。 -->
+                    <button class="btn btn-sm btn-secondary" id="preorder-remit-expand-all-btn" type="button" style="display:none;" onclick="setPreorderRemitExpandAll(true)">全部展開</button>
+                    <button class="btn btn-sm btn-secondary" id="preorder-remit-collapse-all-btn" type="button" style="display:none;" onclick="setPreorderRemitExpandAll(false)">全部收合</button>
+                    <button class="ibtn search-go" id="preorder-window-search-go-btn" type="button" title="搜尋" aria-label="搜尋" onclick="applyPreorderWindowFilters()"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                    <button class="ibtn clear" id="preorder-window-search-clear-btn" type="button" title="清除" aria-label="清除" onclick="clearPreorderWindowFilters()"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                 </div>
                 <div style="display:flex;align-items:center;gap:0.6rem;margin:0.5rem 0;flex-wrap:wrap;">
                     <div class="seg" role="group" aria-label="預購訂單顯示方式">
@@ -4628,8 +4688,6 @@
                         <button id="preorder-remit-mode-cust" class="on" type="button" onclick="setPreorderRemitMode('cust')">按訂購者</button>
                         <button id="preorder-remit-mode-series" type="button" onclick="setPreorderRemitMode('series')">按系列</button>
                     </div>
-                    <button class="btn btn-sm btn-secondary" id="preorder-remit-expand-all-btn" type="button" style="display:none;" onclick="setPreorderRemitExpandAll(true)">全部展開</button>
-                    <button class="btn btn-sm btn-secondary" id="preorder-remit-collapse-all-btn" type="button" style="display:none;" onclick="setPreorderRemitExpandAll(false)">全部收合</button>
                     <span id="preorder-window-count-text" class="preorder-meta" aria-live="polite"></span>
                 </div>
                 <div id="preorder-window-content" aria-busy="false"></div>
@@ -21276,13 +21334,16 @@
             const overall = preorderRemitAgg(preorderRemitCells);
             const waitCount = preorderRemitCells.filter(c => c.state === 'wait').length;
             const curFilter = document.getElementById('preorder-remit-status-filter') ? document.getElementById('preorder-remit-status-filter').value : 'all';
+            // 退件第 10 項：手機版說明文字照模板縮短（模板手機版跟電腦版
+            // 的字樣不一樣，例如「2 筆申報」而不是電腦版的「2 筆申報待核
+            // 對（1 個系列）」），避免窄版三欄塞不下。
             const cardsHtml = `<div class="rmt-cards">
-                ${preorderRemitCardHtml('all', '應收合計', storefrontMoney(overall.payable), '已扣賣貨便預留 ' + storefrontMoney(overall.ded), 'var(--text)', curFilter)}
-                ${preorderRemitCardHtml('paid', '已收', storefrontMoney(overall.got), (overall.states.paid || 0) + ' 筆系列', 'var(--ok-fg)', curFilter)}
-                ${preorderRemitCardHtml('review', '核對中', storefrontMoney(overall.rv), preorderRemitPendingCount + ' 筆申報待核對（' + (overall.states.review || 0) + ' 個系列）', 'var(--rv-fg)', curFilter)}
-                ${preorderRemitCardHtml('unpaid', '尚未匯款', storefrontMoney(overall.owe), (overall.states.unpaid || 0) + ' 筆系列', 'var(--warn-fg)', curFilter)}
-                ${preorderRemitCardHtml('wait', '還不能匯款', waitCount + ' 筆', '系列裡還有待採購', 'var(--muted)', curFilter)}
-                ${preorderRemitCardHtml('none', '不用付款', (overall.states.none || 0) + ' 筆', '全部未買到／已取消', 'var(--muted)', curFilter)}
+                ${preorderRemitCardHtml('all', '應收合計', storefrontMoney(overall.payable), (mobile ? '已扣預留 ' : '已扣賣貨便預留 ') + storefrontMoney(overall.ded), 'var(--text)', curFilter)}
+                ${preorderRemitCardHtml('paid', '已收', storefrontMoney(overall.got), (overall.states.paid || 0) + (mobile ? ' 個系列' : ' 筆系列'), 'var(--ok-fg)', curFilter)}
+                ${preorderRemitCardHtml('review', '核對中', storefrontMoney(overall.rv), mobile ? (preorderRemitPendingCount + ' 筆申報') : (preorderRemitPendingCount + ' 筆申報待核對（' + (overall.states.review || 0) + ' 個系列）'), 'var(--rv-fg)', curFilter)}
+                ${preorderRemitCardHtml('unpaid', '尚未匯款', storefrontMoney(overall.owe), (overall.states.unpaid || 0) + (mobile ? ' 個系列' : ' 筆系列'), 'var(--warn-fg)', curFilter)}
+                ${preorderRemitCardHtml('wait', '還不能匯款', waitCount + ' 筆', mobile ? '還有待採購' : '系列裡還有待採購', 'var(--muted)', curFilter)}
+                ${preorderRemitCardHtml('none', '不用付款', (overall.states.none || 0) + ' 筆', mobile ? '未買到／取消' : '全部未買到／已取消', 'var(--muted)', curFilter)}
             </div>`;
             const people = new Set(list.map(x => x.customerId)).size;
             const seriesCount = new Set(list.map(x => x.seriesId)).size;
