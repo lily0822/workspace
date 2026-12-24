@@ -3207,6 +3207,28 @@
         #preorder-series-pm-list .pm-pacts { display: flex; gap: 6px; padding-left: 6px; }
         #preorder-series-pm-list .pm-pacts .ibtn { width: 32px; height: 32px; }
         }
+        /* 私人訂購：固定在「預購系列與商品管理」整頁最下面的獨立區塊，
+           不是系列表格／pm-list 裡的一列——這是全站唯一一筆系統保留系列，
+           照模板做成單獨的卡片＋攤平商品列表，不重用系列列/產品子表格
+           的欄位結構。*/
+        #preorder-private-bucket-block:empty { display: none; }
+        #preorder-private-bucket-block { margin-top: 14px; }
+        #preorder-private-bucket-block .pwpb-box { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; }
+        #preorder-private-bucket-block .pwpb-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--border-color); background: var(--surface-pink); }
+        #preorder-private-bucket-block .pwpb-h b { font-size: 14px; }
+        #preorder-private-bucket-block .pwpb-h .meta { font-size: 12px; color: var(--text-muted); }
+        #preorder-private-bucket-block .pwpb-row { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; padding: 8px 14px; border-bottom: 1px dashed var(--border-color); font-size: 12.5px; }
+        #preorder-private-bucket-block .pwpb-row:last-child { border-bottom: 0; }
+        #preorder-private-bucket-block .pwpb-row :is(.product-thumb-cell, .product-thumb-cell-empty) { width: 56px; height: 56px; border-radius: 10px; }
+        #preorder-private-bucket-block .pwpb-nm b { font-size: 13px; }
+        #preorder-private-bucket-block .pwpb-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+        #preorder-private-bucket-block .pwpb-r { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+        #preorder-private-bucket-block .pwpb-price { font-size: 13px; font-weight: 900; }
+        #preorder-private-bucket-block .pwpb-empty { padding: 14px; text-align: center; color: var(--text-muted); font-size: 12.5px; }
+        @media (max-width: 720px) {
+        #preorder-private-bucket-block .pwpb-row { grid-template-columns: 44px 1fr auto; }
+        #preorder-private-bucket-block .pwpb-row :is(.product-thumb-cell, .product-thumb-cell-empty) { width: 44px; height: 44px; border-radius: 8px; }
+        }
         #section-community-preorder-window :is(.preorder-order-table, .preorder-series-table) { min-width: 780px; }
         #section-community-preorder-window [hidden] { display: none !important; }
         #section-community-preorder-window .preorder-buyer-table { min-width: 770px; }
@@ -5224,6 +5246,7 @@
                 </div>
                 <div class="pm-list" id="preorder-series-pm-list"></div>
                 <div id="preorder-catalog-sort-root"></div>
+                <div id="preorder-private-bucket-block"></div>
             </div>
 
             <!-- Product Tag Management Section -->
@@ -12093,9 +12116,8 @@
             const orphans = orphanProducts.length > 0;
             // 私人訂購固定 bucket（is_private_bucket）：補單「歸成私人訂購」
             // 建出來的隱藏商品都掛在這個系列底下，不跟其他系列一起排序/
-            // 篩選，固定擺在整頁最下面；「編輯」「刪除」這個系列本身的
-            // 操作、上下架開關都拿掉（這筆是全站唯一一筆的系統保留系列，
-            // 不是給老闆娘手動管理的一般系列），只保留展開看底下商品。
+            // 篩選。這不是系列表格／pm-list 裡的一列，是固定擺在整頁
+            // 最下面的獨立區塊（照模板），見 renderPreorderPrivateBucketBlock。
             const privateBucketSeries = preorderSeriesList.find(series => series.isPrivateBucket) || null;
             const editing = editingProductRows.preorder;
             const existingEditor = editing ? document.getElementById(`preorder-edit-name-${editing}`)?.closest('tr') : null;
@@ -12103,6 +12125,7 @@
                 tbody.innerHTML = `<tr><td colspan="10" class="empty-state">${preorderSeriesList.length ? '沒有符合篩選條件的系列' : '尚無預購系列，請先新增'}</td></tr>`;
                 const pmList = document.getElementById('preorder-series-pm-list');
                 if (pmList) pmList.innerHTML = `<p class="empty-state">${preorderSeriesList.length ? '沒有符合篩選條件的系列' : '尚無預購系列，請先新增'}</p>`;
+                renderPreorderPrivateBucketBlock(privateBucketSeries, groups);
                 syncPreorderPickedCount();
                 return;
             }
@@ -12113,19 +12136,37 @@
             tbody.innerHTML = list.map(series => preorderSeriesRowHtml(series)).join('') +
                 (orphans ? `<tr><td colspan="10"><div class="preorder-series-expand-label">
                 ${preorderSeriesExpandButton('', expandedPreorderSeries.has(''))}<strong>未分類商品（${orphanProducts.length}）</strong>
-                </div></td></tr>${preorderSeriesProductsRow('', expandedPreorderSeries.has(''), null)}` : '') +
-                (privateBucketSeries ? preorderSeriesRowHtml(privateBucketSeries, true) : '');
+                </div></td></tr>${preorderSeriesProductsRow('', expandedPreorderSeries.has(''), null)}` : '');
             tbody.querySelectorAll('[data-preorder-series-group]:not([hidden])').forEach(row =>
                 fillPreorderSeriesProducts(row, groups.get(row.dataset.preorderSeriesGroup) || [], existingEditor));
-            renderPreorderSeriesPmList(list, groups, orphans ? orphanProducts : [], privateBucketSeries);
+            renderPreorderSeriesPmList(list, groups, orphans ? orphanProducts : []);
+            renderPreorderPrivateBucketBlock(privateBucketSeries, groups);
             syncPreorderPickedCount();
         }
 
-        // 一般系列跟「私人訂購」固定 bucket 共用同一套系列列排版，locked=
-        // true 時（私人訂購）拿掉「編輯」「刪除」跟上下架開關，只留展開——
-        // 這筆是全站唯一一筆系統保留系列，不能讓老闆娘手滑編輯/刪除/
-        // 上架到客人看得到的地方。
-        function preorderSeriesRowHtml(series, locked) {
+        // 私人訂購：固定在整頁最下面的獨立區塊，不進系列表格／pm-list。
+        // 攤平列出這個系統保留系列底下的商品（照片／名稱＋補單標籤／
+        // 定價／上下架開關），不重用系列列或產品子表格那套多欄位結構。
+        function renderPreorderPrivateBucketBlock(series, groups) {
+            const root = document.getElementById('preorder-private-bucket-block');
+            if (!root) return;
+            if (!series) { root.innerHTML = ''; return; }
+            const products = groups.get(String(series.id)) || [];
+            const rows = products.length
+                ? products.map(product => `
+                    <div class="pwpb-row">
+                        <div class="pwpb-ph">${productImageCell(productMainImage(product), product.name)}</div>
+                        <div class="pwpb-nm"><b>${escapeHtml(product.name)}</b>${preorderBudanScopeTagHtml(product)}<div class="pwpb-meta">${product.scopeCustomerName ? '只算 ' + escapeHtml(product.scopeCustomerName) + ' 的' : '只有該客人看得到'}</div></div>
+                        <div class="pwpb-r"><span class="pwpb-price">${productPriceRange(product)}</span>${productStatusSelectHtml('preorder', product, 'display')}</div>
+                    </div>`).join('')
+                : `<div class="pwpb-empty">目前沒有私人訂購商品</div>`;
+            root.innerHTML = `<div class="pwpb-box">
+                <div class="pwpb-h"><b>私人訂購</b><span class="meta">每個商品單獨付款、各扣賣貨便預留 $20；只有該客人看得到</span></div>
+                ${rows}
+            </div>`;
+        }
+
+        function preorderSeriesRowHtml(series) {
             const id = String(series.id);
             const open = expandedPreorderSeries.has(id);
             const typeLabel = PREORDER_SERIES_TYPE_LABELS[series.preorderType] || PREORDER_SERIES_TYPE_LABELS.short_term;
@@ -12137,10 +12178,8 @@
             const shippingPill = `<button type="button" class="pill clickable ${SERIES_SHIPPING_STATUS_PILL[shippingStatus] || 'gray'}" onclick="openSeriesShippingStatusMenu('${series.id}', this)">${escapeHtml(SERIES_SHIPPING_STATUS_LABELS[shippingStatus] || shippingStatus)}</button>`;
             const active = series.isActive !== false;
             const productCount = Number(series.productCount || 0);
-            const statusCell = locked ? '<span class="pill gray">系統保留</span>' : seriesActiveSwitchHtml(series);
-            const actionsCell = locked
-                ? '<span class="meta">—</span>'
-                : `<div class="product-row-actions series-detail-actions">
+            const statusCell = seriesActiveSwitchHtml(series);
+            const actionsCell = `<div class="product-row-actions series-detail-actions">
                             <button class="ibtn edit" title="編輯" aria-label="編輯" onclick="openSeriesModal('${series.id}')"><svg class="isvg"><use href="#i-edit"></use></svg></button>
                             <button class="ibtn trash" title="刪除" aria-label="刪除" onclick="deleteSeries('${series.id}')"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                         </div>`;
@@ -12172,7 +12211,7 @@
         // 展開／收合這兩個互動，手機版另外寫輕量 toggle（跟桌機版
         // toggleMobileCardRow() 一樣，單純切 DOM 的 hidden/class，不recompute
         // 整個列表，避免每次展開都整頁重繪、捲動位置跳掉）。
-        function renderPreorderSeriesPmList(list, groups, orphanProducts, privateBucketSeries) {
+        function renderPreorderSeriesPmList(list, groups, orphanProducts) {
             const root = document.getElementById('preorder-series-pm-list');
             if (!root) return;
             const openIds = new Set();
@@ -12185,8 +12224,7 @@
                 if (box) detailOpenIds.add(box.dataset.pmSeries);
             });
             root.innerHTML = list.map(series => pmSeriesBoxHtml(series, detailOpenIds)).join('') +
-                (orphanProducts.length ? pmOrphanBoxHtml(orphanProducts) : '') +
-                (privateBucketSeries ? pmSeriesBoxHtml(privateBucketSeries, detailOpenIds, true) : '');
+                (orphanProducts.length ? pmOrphanBoxHtml(orphanProducts) : '');
             root.querySelectorAll('.pm-sbox[data-pm-series]').forEach(box => {
                 const id = box.dataset.pmSeries;
                 if (expandedPreorderSeries.has(id)) {
@@ -12199,7 +12237,7 @@
             });
         }
 
-        function pmSeriesBoxHtml(series, detailOpenIds, locked) {
+        function pmSeriesBoxHtml(series, detailOpenIds) {
             const id = String(series.id);
             const typeLabel = PREORDER_SERIES_TYPE_LABELS[series.preorderType] || PREORDER_SERIES_TYPE_LABELS.short_term;
             const deadlineLabel = formatSeriesDeadlineForList(series.deadline);
@@ -12211,8 +12249,8 @@
             const active = series.isActive !== false;
             const productCount = Number(series.productCount || 0);
             const detailOpen = detailOpenIds.has(id);
-            const statusCell = locked ? '<span class="pill gray">系統保留</span>' : seriesActiveSwitchHtml(series);
-            const vacts = locked ? '' : `<div class="pm-vacts">
+            const statusCell = seriesActiveSwitchHtml(series);
+            const vacts = `<div class="pm-vacts">
                                 <button class="ibtn edit" title="編輯" aria-label="編輯" onclick="openSeriesModal('${series.id}')"><svg class="isvg"><use href="#i-edit"></use></svg></button>
                                 <button class="ibtn trash" title="刪除" aria-label="刪除" onclick="deleteSeries('${series.id}')"><svg class="isvg"><use href="#i-trash"></use></svg></button>
                             </div>`;
@@ -21377,6 +21415,7 @@
             if (ev) ev.stopPropagation();
             preorderRemitBindModal = { customerName, query: '', results: [], loading: false, selectedUserId: null, saving: false, error: '', showErr: false };
             renderPreorderRemitContent();
+            preorderRemitBindSearch('');
         }
         function closePreorderRemitBind() {
             preorderRemitBindModal = null;
@@ -21387,7 +21426,6 @@
             preorderRemitBindModal.query = value;
             preorderRemitBindModal.selectedUserId = null;
             const q = value.trim();
-            if (!q) { preorderRemitBindModal.results = []; renderPreorderRemitContent(); return; }
             const seq = ++preorderRemitBindSearchSeq;
             preorderRemitBindModal.loading = true;
             renderPreorderRemitContent();
