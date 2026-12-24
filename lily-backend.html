@@ -1163,9 +1163,10 @@
         .field-err-text.shake { animation: fieldShake 0.4s; }
 
         .pw-bind-list { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
-        .pw-bind-row { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 0.6rem; background: var(--surface-color); cursor: pointer; text-align: left; }
+        .pw-bind-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 2px; width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 0.6rem; background: var(--surface-color); cursor: pointer; text-align: left; }
+        .pw-bind-row input[type="radio"] { width: 16px; height: 16px; accent-color: var(--primary-color); flex-shrink: 0; }
         .pw-bind-row .nm { font-size: 13px; font-weight: 700; color: var(--text-dark); }
-        .pw-bind-row .sub { font-size: 11px; color: var(--text-muted); }
+        .pw-bind-row .sub { font-size: 11px; color: var(--text-muted); flex-basis: 100%; margin-left: 24px; }
         .pw-bind-row.on { border-color: var(--primary-color); background: #fff0f5; }
         .pw-unbound-tag { font-size: 10.5px; font-weight: 700; color: #b45309; background: #fef3c7; border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
 
@@ -21471,9 +21472,10 @@
         function preorderRemitBindModalHtml() {
             const m = preorderRemitBindModal;
             if (!m) return '';
-            const rows = m.results.map(r => `<button type="button" class="pw-bind-row ${m.selectedUserId === r.userId ? 'on' : ''}" onclick="preorderRemitBindSelect('${r.userId}')">
+            const rows = m.results.map(r => `<label class="pw-bind-row ${m.selectedUserId === r.userId ? 'on' : ''}">
+                <input type="radio" name="pwbd-bind-member" ${m.selectedUserId === r.userId ? 'checked' : ''} onchange="preorderRemitBindSelect('${r.userId}')">
                 <span class="nm">${escapeHtml(r.nickname || r.lineDisplayName || '（未命名）')}</span>${r.lineDisplayName && r.lineDisplayName !== r.nickname ? `<span class="sub">LINE：${escapeHtml(r.lineDisplayName)}</span>` : ''}
-            </button>`).join('');
+            </label>`).join('');
             return `<div class="modal-overlay active" onclick="if(event.target===this)closePreorderRemitBind()"><div class="modal-content" style="max-width:420px;" role="dialog" aria-modal="true">
                 <div class="modal-header"><h3>綁定「${escapeHtml(m.customerName)}」的LINE</h3><button class="close-btn" type="button" aria-label="關閉" onclick="closePreorderRemitBind()"><svg class="isvg"><use href="#i-x"></use></svg></button></div>
                 <div class="modal-body">
