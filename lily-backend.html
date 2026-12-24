@@ -20831,7 +20831,23 @@
             const statuses = item.hasPayment ? ['confirmed', 'arrived'] : ['pending', 'confirmed', 'arrived', 'unavailable'];
             if (!statuses.includes(item.status)) statuses.push(item.status);
             const options = statuses.map(status => `<option value="${escapeHtml(status)}"${status === item.status ? ' selected' : ''}>${escapeHtml(PREORDER_WINDOW_STATUS_LABELS[status] || status)}</option>`).join('');
-            return `<select class="ctl preorder-status" aria-label="採購狀態" ${preorderWindowSaving.has('status:' + item.id) ? 'disabled' : ''} onchange="savePreorderWindowItem(this, ${escapeHtml(quoteJs(item.id))}, 'status')">${options}</select>`;
+            // 「買到部分」不是一個真正能存的狀態，只是跳小視窗的入口：數量
+            // 要 >=2，而且限制跟改成「未買到」一樣（還沒進入匯款流程）才
+            // 出現；已取消／未買到的列不會出現（current status 不在
+            // pending/confirmed/arrived 就不給選）。選了會在 onchange 裡被
+            // 攔下來開小視窗，不會真的存成這個值。
+            const canSplit = !item.hasPayment && Number(item.quantity) >= 2 && ['pending', 'confirmed', 'arrived'].includes(item.status);
+            const splitOption = canSplit ? '<option value="split_partial">買到部分</option>' : '';
+            return `<select class="ctl preorder-status" aria-label="採購狀態" ${preorderWindowSaving.has('status:' + item.id) ? 'disabled' : ''} onchange="handlePreorderWindowStatusChange(this, ${escapeHtml(quoteJs(item.id))})">${options}${splitOption}</select>`;
+        }
+        function handlePreorderWindowStatusChange(control, id) {
+            if (control.value === 'split_partial') {
+                const item = preorderWindowOrdersRaw.find(row => row.id === id);
+                control.value = item ? item.status : control.value;
+                openPreorderSplitPartial(id);
+                return;
+            }
+            savePreorderWindowItem(control, id, 'status');
         }
 
         function preorderWindowDetails(key, title, body) {
@@ -20862,8 +20878,13 @@
 
         function renderPreorderWindowSeries(matches) {
             const matchIds = new Set(matches.map(item => item.id));
+            // 「買到部分」拆出來的「未買到」那列跟原本那列 created_at 完全
+            // 相同（見 split_preorder_item_partial），這裡用 status 當
+            // tie-break 讓它穩定排在原本那列後面，不會兩列中間插別的資料。
             const sorted = [...preorderWindowOrdersRaw].sort((a, b) =>
-                Date.parse(a.createdAt) - Date.parse(b.createdAt) || a.orderNo.localeCompare(b.orderNo) || a.id.localeCompare(b.id));
+                Date.parse(a.createdAt) - Date.parse(b.createdAt) ||
+                (a.status === 'unavailable' ? 1 : 0) - (b.status === 'unavailable' ? 1 : 0) ||
+                a.orderNo.localeCompare(b.orderNo) || a.id.localeCompare(b.id));
             const groups = [...preorderWindowGroup(sorted, item => item.seriesId || item.seriesName || '')];
             groups.sort((a, b) => (preorderWindowSeries.get(a[0])?.sortOrder ?? Infinity) - (preorderWindowSeries.get(b[0])?.sortOrder ?? Infinity) ||
                 (preorderWindowSeries.get(a[0])?.name || a[1][0].seriesName).localeCompare(preorderWindowSeries.get(b[0])?.name || b[1][0].seriesName, 'zh-TW'));
@@ -20914,8 +20935,14 @@
 
         function renderPreorderWindowOrderTable(matchedOrders) {
             const groups = preorderWindowGroup(preorderWindowOrdersRaw, item => item.orderNo);
-            const rows = [...groups].map(([orderNo, items]) => {
+            const rows = [...groups].map(([orderNo, rawItems]) => {
                 if (!matchedOrders.has(orderNo)) return '';
+                // 同樣的 tie-break：「買到部分」拆出來的「未買到」列跟原本那
+                // 列 created_at 相同，排序時穩定黏在原本那列下面。
+                const items = [...rawItems].sort((a, b) =>
+                    Date.parse(a.createdAt) - Date.parse(b.createdAt) ||
+                    (a.status === 'unavailable' ? 1 : 0) - (b.status === 'unavailable' ? 1 : 0) ||
+                    a.id.localeCompare(b.id));
                 const first = items[0];
                 const seriesNames = [...new Set(items.map(item => preorderWindowSeries.get(item.seriesId)?.name || item.seriesName || '未分類系列'))].join('、');
                 const bought = items.filter(item => item.status === 'confirmed' || item.status === 'arrived');
@@ -21103,6 +21130,86 @@
                     control.value = item[field];
                 }
             }
+        }
+
+        // ---- 預購訂單列表：「買到部分」拆單小視窗 ----
+        // 用後台共用 modal 元件（modal-overlay/modal-content/modal-header/
+        // modal-body/modal-footer），必填驗證照「按鈕不鎖、按確認才檢查」
+        // 規則，跟「幫客人補單」同一套：晃動用 classList 直接操作 DOM，
+        // 不透過重畫狀態，動畫才不會被打斷（見 preorderBudanAdminSubmit）。
+        let preorderSplitModal = null; // { item, qty, tried, saving }
+
+        function openPreorderSplitPartial(itemId) {
+            const item = preorderWindowOrdersRaw.find(row => row.id === itemId);
+            if (!item) return;
+            preorderSplitModal = { item, qty: '', tried: false, saving: false };
+            renderPreorderWindowModalRoot();
+        }
+        function closePreorderSplitPartial() {
+            preorderSplitModal = null;
+            renderPreorderWindowModalRoot();
+        }
+        function preorderSplitPartialSetQty(value) {
+            if (!preorderSplitModal) return;
+            preorderSplitModal.qty = value;
+        }
+        function preorderSplitPartialValid(m) {
+            const max = Number(m.item.quantity) - 1;
+            const trimmed = m.qty.trim();
+            const qtyNum = Number(trimmed);
+            return trimmed !== '' && Number.isInteger(qtyNum) && qtyNum >= 1 && qtyNum <= max;
+        }
+        async function confirmPreorderSplitPartial() {
+            const m = preorderSplitModal;
+            if (!m || m.saving) return;
+            if (!preorderSplitPartialValid(m)) {
+                m.tried = true;
+                renderPreorderWindowModalRoot();
+                const sheet = document.querySelector('.pwbd-split-shake-target');
+                if (sheet) { sheet.classList.add('field-shake'); setTimeout(() => sheet.classList.remove('field-shake'), 450); }
+                return;
+            }
+            const qtyNum = Number(m.qty.trim());
+            const leftoverQty = Number(m.item.quantity) - qtyNum;
+            m.saving = true;
+            renderPreorderWindowModalRoot();
+            try {
+                const response = await fetch('/api/backend/community/preorder-window-orders', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ orderItemId: m.item.id, partialBoughtQty: qtyNum }),
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '拆單失敗，請稍後再試。');
+                preorderSplitModal = null;
+                renderPreorderWindowModalRoot();
+                showToast(`已拆成 已買到 ×${qtyNum}、未買到 ×${leftoverQty}`, 'success');
+                await loadPreorderWindowOrders();
+            } catch (error) {
+                if (preorderSplitModal) { preorderSplitModal.saving = false; renderPreorderWindowModalRoot(); }
+                showToast(error.message || '拆單失敗，請稍後再試。', 'error');
+            }
+        }
+        function preorderSplitPartialModalHtml() {
+            const m = preorderSplitModal;
+            if (!m) return '';
+            const max = Number(m.item.quantity) - 1;
+            const trimmed = m.qty.trim();
+            const qtyNum = Number(trimmed);
+            const emptyErr = m.tried && trimmed === '';
+            const rangeErr = m.tried && trimmed !== '' && !(Number.isInteger(qtyNum) && qtyNum >= 1 && qtyNum <= max);
+            const err = emptyErr ? '買到數量為必填' : (rangeErr ? `要在 1～${max} 之間` : '');
+            const title = `買到部分・${escapeHtml(m.item.productName)}${m.item.variantSpec ? escapeHtml(m.item.variantSpec) : ''}`;
+            return `<div class="modal-overlay active" onclick="if(event.target===this)closePreorderSplitPartial()"><div class="modal-content pwbd-split-shake-target" style="max-width:380px;" role="dialog" aria-modal="true">
+                <div class="modal-header"><h3>${title}</h3><button class="close-btn" type="button" aria-label="關閉" onclick="closePreorderSplitPartial()"><svg class="isvg"><use href="#i-x"></use></svg></button></div>
+                <div class="modal-body">
+                    <p class="rmt-note" style="padding:0;">客人下單 ${m.item.quantity} 個，買到幾個？</p>
+                    <div class="pwbd-field ${err ? 'err' : ''}">
+                        <input id="pwbdSplitQtyIn" class="ctl" type="number" min="1" max="${max}" step="1" inputmode="numeric" placeholder="買到數量" value="${escapeHtml(m.qty)}" ${m.saving ? 'disabled' : ''} oninput="preorderSplitPartialSetQty(this.value)">
+                        ${err ? `<small class="field-err-text">${escapeHtml(err)}</small>` : ''}
+                    </div>
+                </div>
+                <div class="modal-footer"><button class="btn btn-secondary" type="button" onclick="closePreorderSplitPartial()">取消</button><button class="btn btn-primary" type="button" ${m.saving ? 'disabled' : ''} onclick="confirmPreorderSplitPartial()">${m.saving ? '送出中...' : '確認'}</button></div>
+            </div></div>`;
         }
 
         // ---- 匯款頁：按訂購者／按系列樹狀表＋匯款申報／付款名單小視窗
@@ -21422,6 +21529,18 @@
             preorderRemitBindModal = null;
             renderPreorderRemitContent();
         }
+        // 跟補單客人輸入框同樣的毛病：打字時只換結果清單（#pwbdBindList），
+        // 不要整個 modal root 重畫，不然搜尋框的 DOM 節點被換掉、焦點就掉了。
+        function preorderRemitBindRenderList() {
+            const m = preorderRemitBindModal;
+            const el = document.getElementById('pwbdBindList');
+            if (!m || !el) return;
+            const rows = m.results.map(r => `<label class="pw-bind-row ${m.selectedUserId === r.userId ? 'on' : ''}">
+                <input type="radio" name="pwbd-bind-member" ${m.selectedUserId === r.userId ? 'checked' : ''} onmousedown="event.preventDefault();preorderRemitBindSelect('${r.userId}')">
+                <span class="nm">${escapeHtml(r.nickname || r.lineDisplayName || '（未命名）')}</span>${r.lineDisplayName && r.lineDisplayName !== r.nickname ? `<span class="sub">LINE：${escapeHtml(r.lineDisplayName)}</span>` : ''}
+            </label>`).join('');
+            el.innerHTML = m.loading ? '<div class="empty-state" style="padding:16px;">搜尋中...</div>' : rows || (m.query.trim() ? '<div class="empty-state" style="padding:16px;">找不到符合的會員</div>' : '');
+        }
         async function preorderRemitBindSearch(value) {
             if (!preorderRemitBindModal) return;
             preorderRemitBindModal.query = value;
@@ -21429,7 +21548,7 @@
             const q = value.trim();
             const seq = ++preorderRemitBindSearchSeq;
             preorderRemitBindModal.loading = true;
-            renderPreorderRemitContent();
+            preorderRemitBindRenderList();
             try {
                 const res = await fetch(`/api/backend/community/preorder-window-budan/customer-search?q=${encodeURIComponent(q)}`);
                 const data = await res.json().catch(() => null);
@@ -21439,14 +21558,16 @@
                 if (seq !== preorderRemitBindSearchSeq || !preorderRemitBindModal) return;
                 preorderRemitBindModal.results = [];
             } finally {
-                if (seq === preorderRemitBindSearchSeq && preorderRemitBindModal) { preorderRemitBindModal.loading = false; renderPreorderRemitContent(); }
+                if (seq === preorderRemitBindSearchSeq && preorderRemitBindModal) { preorderRemitBindModal.loading = false; preorderRemitBindRenderList(); }
             }
         }
         function preorderRemitBindSelect(userId) {
             if (!preorderRemitBindModal) return;
             preorderRemitBindModal.selectedUserId = userId;
             preorderRemitBindModal.showErr = false;
-            renderPreorderRemitContent();
+            preorderRemitBindRenderList();
+            const errEl = document.getElementById('pwbdBindShowErr');
+            if (errEl) errEl.innerHTML = '';
         }
         async function preorderRemitBindConfirm() {
             if (!preorderRemitBindModal) return;
@@ -21472,8 +21593,10 @@
         function preorderRemitBindModalHtml() {
             const m = preorderRemitBindModal;
             if (!m) return '';
+            // 結果清單（#pwbdBindList）跟必選錯誤（#pwbdBindShowErr）各自有固定
+            // 容器，打字／選取只換這兩塊，搜尋輸入框本身不會被換掉。
             const rows = m.results.map(r => `<label class="pw-bind-row ${m.selectedUserId === r.userId ? 'on' : ''}">
-                <input type="radio" name="pwbd-bind-member" ${m.selectedUserId === r.userId ? 'checked' : ''} onchange="preorderRemitBindSelect('${r.userId}')">
+                <input type="radio" name="pwbd-bind-member" ${m.selectedUserId === r.userId ? 'checked' : ''} onmousedown="event.preventDefault();preorderRemitBindSelect('${r.userId}')">
                 <span class="nm">${escapeHtml(r.nickname || r.lineDisplayName || '（未命名）')}</span>${r.lineDisplayName && r.lineDisplayName !== r.nickname ? `<span class="sub">LINE：${escapeHtml(r.lineDisplayName)}</span>` : ''}
             </label>`).join('');
             return `<div class="modal-overlay active" onclick="if(event.target===this)closePreorderRemitBind()"><div class="modal-content" style="max-width:420px;" role="dialog" aria-modal="true">
@@ -21481,8 +21604,8 @@
                 <div class="modal-body">
                     <p class="rmt-note" style="padding:0 0 8px;">搜尋要綁定的會員（暱稱或LINE名稱），綁定後這個名字底下所有補單訂單都會轉到這個會員名下。</p>
                     <input type="text" class="input" placeholder="輸入暱稱或LINE名稱搜尋" value="${escapeHtml(m.query)}" oninput="preorderRemitBindSearch(this.value)">
-                    <div class="pw-bind-list">${m.loading ? '<div class="empty-state" style="padding:16px;">搜尋中...</div>' : rows || (m.query.trim() ? '<div class="empty-state" style="padding:16px;">找不到符合的會員</div>' : '')}</div>
-                    ${m.showErr ? '<p class="field-err-text">請先選擇要綁定的會員</p>' : ''}
+                    <div id="pwbdBindList" class="pw-bind-list">${m.loading ? '<div class="empty-state" style="padding:16px;">搜尋中...</div>' : rows || (m.query.trim() ? '<div class="empty-state" style="padding:16px;">找不到符合的會員</div>' : '')}</div>
+                    <span id="pwbdBindShowErr">${m.showErr ? '<p class="field-err-text">請先選擇要綁定的會員</p>' : ''}</span>
                     ${m.error ? `<p class="field-err-text">${escapeHtml(m.error)}</p>` : ''}
                 </div>
                 <div class="modal-footer"><button class="btn btn-secondary" type="button" onclick="closePreorderRemitBind()">取消</button><button class="btn btn-primary" type="button" ${m.saving ? 'disabled' : ''} onclick="preorderRemitBindConfirm()">${m.saving ? '綁定中...' : '確認綁定'}</button></div>
@@ -21851,6 +21974,44 @@
             preorderBudanAdmin = null;
             renderPreorderWindowModalRoot();
         }
+        // 打字時只重畫下拉容器（#pwbdAdminDD）和連LINE提示（#pwbdAdminPill），
+        // 絕對不要重畫整個 modal root——輸入框本身的 DOM 節點一被換掉，
+        // focus 就掉了，而掉焦點又會被 oninput 再觸發一次重畫，兩個一起
+        // 疊加就是「打字一直閃、打不出字」的原因。
+        function preorderBudanAdminRenderDropdown() {
+            const m = preorderBudanAdmin;
+            const ddEl = document.getElementById('pwbdAdminDD');
+            if (!m || !ddEl) return;
+            const hits = (m.custResults || []);
+            const q = m.custQuery.trim();
+            const exact = hits.some(h => (h.nickname || h.lineDisplayName) === q);
+            ddEl.innerHTML = m.dropdownOpen ? `<div class="pwbd-dd">${hits.map(h => `<div onmousedown="event.preventDefault();preorderBudanAdminPickCust(${JSON.stringify(h.nickname || h.lineDisplayName || '').replace(/"/g, '&quot;')},${JSON.stringify(h.userId).replace(/"/g, '&quot;')})"><b>${escapeHtml(h.nickname || h.lineDisplayName || '（未命名）')}</b>${h.lineDisplayName ? `<span class="lnm">LINE：${escapeHtml(h.lineDisplayName)}</span>` : ''}</div>`).join('')}${exact || !q ? '' : `<div onmousedown="event.preventDefault();preorderBudanAdminPickCust(${JSON.stringify(q).replace(/"/g, '&quot;')},null)">用「<b>${escapeHtml(q)}</b>」建立<span class="pw-unbound-tag">沒連LINE</span></div>`}</div>` : '';
+            if (m.dropdownOpen) {
+                setTimeout(() => document.addEventListener('mousedown', closePreorderBudanAdminCustOutside, true), 0);
+            }
+        }
+        function closePreorderBudanAdminCustOutside(event) {
+            const box = document.getElementById('pwbdAdminCustBox');
+            if (box && !box.contains(event.target)) {
+                document.removeEventListener('mousedown', closePreorderBudanAdminCustOutside, true);
+                const m = preorderBudanAdmin;
+                if (m && m.dropdownOpen) { m.dropdownOpen = false; preorderBudanAdminRenderDropdown(); }
+            }
+        }
+        function preorderBudanAdminRenderPill() {
+            const m = preorderBudanAdmin;
+            const pillEl = document.getElementById('pwbdAdminPill');
+            if (!m || !pillEl) return;
+            pillEl.innerHTML = m.custUserId ? '<span class="pill ok" style="margin-top:7px">有連 LINE：客人在 LINE 預購視窗看得到</span>' : (m.custName ? '<span class="pw-unbound-tag" style="margin-top:7px;">沒連 LINE：之後可以到「匯款」綁定</span>' : '');
+        }
+        function preorderBudanAdminCustFocus() {
+            const m = preorderBudanAdmin;
+            if (!m) return;
+            if (m.custQuery.trim() && m.custUserId === null && !m.custName) {
+                m.dropdownOpen = true;
+                preorderBudanAdminRenderDropdown();
+            }
+        }
         async function preorderBudanAdminCustInput(value) {
             const m = preorderBudanAdmin;
             if (!m) return;
@@ -21858,26 +22019,28 @@
             m.custUserId = null;
             m.custName = '';
             m.dropdownOpen = !!value.trim();
-            renderPreorderWindowModalRoot();
-            const el = document.getElementById('pwbdAdminCustIn');
-            if (el) { el.focus(); el.setSelectionRange(value.length, value.length); }
-            if (!value.trim()) { m.custResults = []; return; }
+            preorderBudanAdminRenderDropdown();
+            preorderBudanAdminRenderPill();
+            if (!value.trim()) { m.custResults = []; preorderBudanAdminRenderDropdown(); return; }
             const seq = ++preorderBudanAdminSearchSeq;
             try {
                 const res = await fetch(`/api/backend/community/preorder-window-budan/customer-search?q=${encodeURIComponent(value.trim())}`);
                 const data = await res.json().catch(() => null);
                 if (seq !== preorderBudanAdminSearchSeq || !preorderBudanAdmin) return;
                 m.custResults = (data && data.ok && Array.isArray(data.customers)) ? data.customers : [];
-                renderPreorderWindowModalRoot();
+                preorderBudanAdminRenderDropdown();
             } catch {
-                if (seq === preorderBudanAdminSearchSeq && preorderBudanAdmin) { m.custResults = []; renderPreorderWindowModalRoot(); }
+                if (seq === preorderBudanAdminSearchSeq && preorderBudanAdmin) { m.custResults = []; preorderBudanAdminRenderDropdown(); }
             }
         }
         function preorderBudanAdminPickCust(name, userId) {
             const m = preorderBudanAdmin;
             if (!m) return;
             Object.assign(m, { custQuery: name, custName: name, custUserId: userId, dropdownOpen: false });
-            renderPreorderWindowModalRoot();
+            const el = document.getElementById('pwbdAdminCustIn');
+            if (el) el.value = name;
+            preorderBudanAdminRenderDropdown();
+            preorderBudanAdminRenderPill();
         }
         function preorderBudanAdminUpdateRow(k, patch, focusId) {
             const m = preorderBudanAdmin;
@@ -22021,11 +22184,14 @@
             const hits = (m.custResults || []);
             const q = m.custQuery.trim();
             const exact = hits.some(h => (h.nickname || h.lineDisplayName) === q);
-            const dd = m.dropdownOpen ? `<div class="pwbd-dd">${hits.map(h => `<div onclick="preorderBudanAdminPickCust(${JSON.stringify(h.nickname || h.lineDisplayName || '').replace(/"/g, '&quot;')},${JSON.stringify(h.userId)})"><b>${escapeHtml(h.nickname || h.lineDisplayName || '（未命名）')}</b>${h.lineDisplayName ? `<span class="lnm">LINE：${escapeHtml(h.lineDisplayName)}</span>` : ''}</div>`).join('')}${exact || !q ? '' : `<div onclick="preorderBudanAdminPickCust(${JSON.stringify(q).replace(/"/g, '&quot;')},null)">用「<b>${escapeHtml(q)}</b>」建立<span class="pw-unbound-tag">沒連LINE</span></div>`}</div>` : '';
+            const dd = m.dropdownOpen ? `<div class="pwbd-dd">${hits.map(h => `<div onmousedown="event.preventDefault();preorderBudanAdminPickCust(${JSON.stringify(h.nickname || h.lineDisplayName || '').replace(/"/g, '&quot;')},${JSON.stringify(h.userId).replace(/"/g, '&quot;')})"><b>${escapeHtml(h.nickname || h.lineDisplayName || '（未命名）')}</b>${h.lineDisplayName ? `<span class="lnm">LINE：${escapeHtml(h.lineDisplayName)}</span>` : ''}</div>`).join('')}${exact || !q ? '' : `<div onmousedown="event.preventDefault();preorderBudanAdminPickCust(${JSON.stringify(q).replace(/"/g, '&quot;')},null)">用「<b>${escapeHtml(q)}</b>」建立<span class="pw-unbound-tag">沒連LINE</span></div>`}</div>` : '';
             const total = preorderBudanAdminTotal();
+            // 下拉（#pwbdAdminDD）和連LINE提示（#pwbdAdminPill）各自有固定
+            // 容器，打字只換這兩塊的 innerHTML，輸入框本身（#pwbdAdminCustIn）
+            // 不會被換掉，焦點才不會掉。
             const body = `
-                <div class="pwbd-fr" style="align-items:flex-start;"><span class="lab" style="line-height:32px">客人</span><div class="pwbd-cust-box pwbd-field ${custErr ? 'err' : ''}" style="width:320px"><input id="pwbdAdminCustIn" class="ctl" placeholder="打社群暱稱或 LINE 名稱，或從名單選" value="${escapeHtml(m.custQuery)}" oninput="preorderBudanAdminCustInput(this.value)" onfocus="if(preorderBudanAdmin.custQuery.trim()&&preorderBudanAdmin.custUserId===null&&!preorderBudanAdmin.custName){preorderBudanAdmin.dropdownOpen=true;renderPreorderRemitContent();}">${custErr ? `<small class="field-err-text">${q ? '請從下拉選單點一個客人' : '客人為必填'}</small>` : ''}${dd}</div>
-                ${m.custUserId ? '<span class="pill ok" style="margin-top:7px">有連 LINE：客人在 LINE 預購視窗看得到</span>' : (m.custName ? '<span class="pw-unbound-tag" style="margin-top:7px;">沒連 LINE：之後可以到「匯款」綁定</span>' : '')}</div>
+                <div class="pwbd-fr" style="align-items:flex-start;"><span class="lab" style="line-height:32px">客人</span><div id="pwbdAdminCustBox" class="pwbd-cust-box pwbd-field ${custErr ? 'err' : ''}" style="width:320px"><input id="pwbdAdminCustIn" class="ctl" placeholder="打社群暱稱或 LINE 名稱，或從名單選" value="${escapeHtml(m.custQuery)}" oninput="preorderBudanAdminCustInput(this.value)" onfocus="preorderBudanAdminCustFocus()">${custErr ? `<small class="field-err-text">${q ? '請從下拉選單點一個客人' : '客人為必填'}</small>` : ''}<div id="pwbdAdminDD">${dd}</div></div>
+                <span id="pwbdAdminPill">${m.custUserId ? '<span class="pill ok" style="margin-top:7px">有連 LINE：客人在 LINE 預購視窗看得到</span>' : (m.custName ? '<span class="pw-unbound-tag" style="margin-top:7px;">沒連 LINE：之後可以到「匯款」綁定</span>' : '')}</span></div>
                 ${m.rows.map(r => preorderBudanAdminRowHtml(r, m.rows.length)).join('')}
                 <button type="button" class="pwbd-addit" onclick="preorderBudanAdminAddRow()"><svg class="isvg" style="width:14px;height:14px;"><use href="#i-plus"></use></svg> 再加一個商品</button>
                 <div class="pwbd-total">共 ${preorderBudanAdminQtyTotal()} 件　合計 <b>${storefrontMoney(total)}</b></div>`;
@@ -22382,7 +22548,7 @@
             const modalRoot = document.getElementById('preorder-window-remittance-modal-root');
             if (!modalRoot) return;
             const remitPart = preorderRemitLoaded ? (preorderRemitModalHtml() + preorderRemitSeriesModalHtml() + preorderRemitManualHtml() + preorderRemitBindModalHtml()) : '';
-            modalRoot.innerHTML = remitPart + preorderBudanAdminModalHtml();
+            modalRoot.innerHTML = remitPart + preorderBudanAdminModalHtml() + preorderSplitPartialModalHtml();
         }
         function preorderRemitCardHtml(key, label, value, sub, color, curFilter) {
             return `<button class="stat ${curFilter === key ? 'on' : ''}" type="button" onclick="setPreorderRemitFilterCard('${key}')"><div class="lbl">${escapeHtml(label)}</div><div class="num" style="color:${color}">${value}</div><div class="sub">${escapeHtml(sub)}</div></button>`;
