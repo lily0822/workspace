@@ -21715,7 +21715,7 @@
                 ${groups.length ? '' : `<div class="empty-state">找不到符合「${escapeHtml(preorderBudanSearch)}」的補單</div>`}
                 ${groups.map(g => {
                     const groupAllSel = g.items.every(it => preorderBudanRows.get(it.id)?.sel);
-                    return `<div class="pwbd-group"><input type="checkbox" class="ck" ${groupAllSel ? 'checked' : ''} onchange="preorderBudanSelectGroup('${g.customerId}',this.checked)"><b>${escapeHtml(g.customerName)}</b><span class="lnm">LINE：${escapeHtml(g.customerSub || '')}</span><span class="meta">送出 ${escapeHtml(g.submittedAt || '')}</span><span class="meta">${g.allItems.length} 個商品${g.items.length < g.allItems.length ? `・搜到 ${g.items.length} 件` : ''}</span></div>${g.items.map(it => preorderBudanRowHtml(it)).join('')}`;
+                    return `<div class="pwbd-group"><input type="checkbox" class="ck" ${groupAllSel ? 'checked' : ''} onchange="preorderBudanSelectGroup('${g.customerId}',this.checked)"><b>${escapeHtml(g.customerName)}</b><span class="lnm">LINE：${escapeHtml(g.customerSub || '')}</span><span class="meta">送出 ${storefrontDateTime(g.submittedAt)}</span><span class="meta">${g.allItems.length} 個商品${g.items.length < g.allItems.length ? `・搜到 ${g.items.length} 件` : ''}</span></div>${g.items.map(it => preorderBudanRowHtml(it)).join('')}`;
                 }).join('')}
             </div>`;
             return bar + table;
@@ -21731,7 +21731,7 @@
             const body = groups.length ? groups.map(g => {
                 const groupAllSel = g.items.every(it => preorderBudanRows.get(it.id)?.sel);
                 return `<div class="pwbd-m-group ${preorderBudanShakeAt && g.items.some(it => preorderBudanRows.get(it.id)?.sel) ? 'field-shake' : ''}">
-                    <div class="pwbd-m-group-h"><input type="checkbox" class="ck" ${groupAllSel ? 'checked' : ''} onchange="preorderBudanSelectGroup('${g.customerId}',this.checked)"><div class="t"><b>${escapeHtml(g.customerName)}</b><span class="lnm">LINE：${escapeHtml(g.customerSub || '')}</span></div><div class="meta">送出 ${escapeHtml(g.submittedAt || '')}・${g.allItems.length} 個商品${g.items.length < g.allItems.length ? `・搜到 ${g.items.length} 件` : ''}</div></div>
+                    <div class="pwbd-m-group-h"><input type="checkbox" class="ck" ${groupAllSel ? 'checked' : ''} onchange="preorderBudanSelectGroup('${g.customerId}',this.checked)"><div class="t"><b>${escapeHtml(g.customerName)}</b><span class="lnm">LINE：${escapeHtml(g.customerSub || '')}</span></div><div class="meta">送出 ${storefrontDateTime(g.submittedAt)}・${g.allItems.length} 個商品${g.items.length < g.allItems.length ? `・搜到 ${g.items.length} 件` : ''}</div></div>
                     ${g.items.map(it => preorderBudanCardHtml(it)).join('')}
                 </div>`;
             }).join('') : `<div class="empty-state">找不到符合「${escapeHtml(preorderBudanSearch)}」的補單</div>`;
