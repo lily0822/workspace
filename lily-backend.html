@@ -1187,8 +1187,16 @@
         .pl-card .v { font-size: 17px; font-weight: 900; }
         .pl-card .s { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; }
         @media (max-width: 720px) { .pl-cards { grid-template-columns: repeat(3, 1fr); gap: 0.4rem; } .pl-card { padding: 0.45rem 0.5rem; } .pl-card .v { font-size: 14px; } }
-        .pl-tree { background: #fff; border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; }
-        .pl-g { display: grid; grid-template-columns: 30px minmax(220px, 1.6fr) 60px 70px 90px 80px 90px 90px 90px 100px 170px; align-items: center; }
+        /* 驗收截圖抓到：1280px 桌機寬度下，容器實際可用寬度只有約
+           954px，原本欄寬總和（含 minmax 最小值）要 1090px 才放得下，
+           最右邊「匯款／操作」兩欄會被 overflow:hidden 直接裁掉、點不到
+           ──已經縮窄欄寬到最小總寬約 826px（在 954px 內有餘裕），並且把
+           overflow 從 hidden 改成 overflow-x:auto 當保險：萬一某個環境
+           容器更窄，變成可以橫向捲動看到操作欄，而不是整個隱形消失
+           （跟後台其他寬表格 `.table-wrapper` 遇到過窄時的既有處理方式
+           一致，不是另外發明一套）。 */
+        .pl-tree { background: #fff; border: 1px solid var(--border-color); border-radius: 12px; overflow-x: auto; overflow-y: hidden; }
+        .pl-g { display: grid; grid-template-columns: 26px minmax(170px, 1.4fr) 48px 52px 68px 60px 68px 68px 68px 78px 120px; align-items: center; }
         .pl-th { background: #fdf5f8; border-bottom: 1px solid var(--border-color); font-size: 11.5px; font-weight: 900; color: var(--text-muted); height: 36px; }
         .pl-th > div, .pl-r > div { padding: 0 6px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .pl-th > div:nth-child(2), .pl-r > div:nth-child(2) { text-align: left; }
