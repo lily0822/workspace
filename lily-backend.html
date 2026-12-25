@@ -1169,6 +1169,63 @@
         .pw-bind-row .sub { font-size: 11px; color: var(--text-muted); flex-basis: 100%; margin-left: 24px; }
         .pw-bind-row.on { border-color: var(--primary-color); background: #fff0f5; }
         .pw-unbound-tag { font-size: 10.5px; font-weight: 700; color: #b45309; background: #fef3c7; border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+        .pw-bound-tag { font-size: 10.5px; font-weight: 700; color: var(--ok-fg); background: var(--ok-bg); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+
+        /* 「舊單」分頁：匯入以前試算表的 LINE 預購訂單，全部加 pl- 前綴
+           （preorder legacy）避免撞名。舊系列／舊訂單／舊匯款只在這個
+           分頁看得到，跟「按系列/按訂單/匯款/客人補單」完全分開一組
+           DOM，不共用同一個 #preorder-window-content。 */
+        .btn.btn-old { background: #f5ecdd; border: 1px solid #e6d3b3; color: #7c5c2e; }
+        .btn.btn-old:hover { background: #efe2c8; }
+        .btn.btn-old.on-old { border: 2px solid #7c5c2e; font-weight: 900; }
+        .pl-old-tag { font-size: 10.5px; font-weight: 700; color: #7c5c2e; background: #f5ecdd; border-radius: 6px; padding: 1px 6px; margin-left: 6px; white-space: nowrap; }
+        #preorder-legacy-by-seg button.on { background: var(--primary-color); color: #fff; }
+        .pl-cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5rem; margin-bottom: 0.6rem; }
+        .pl-card { background: #fff; border: 1px solid var(--border-color); border-radius: 12px; padding: 0.55rem 0.65rem; text-align: left; cursor: pointer; }
+        .pl-card.on { border: 2px solid var(--primary-color); background: #fdf0f5; padding: 0.45rem 0.55rem; }
+        .pl-card .l { font-size: 11px; color: var(--text-muted); font-weight: 700; white-space: nowrap; }
+        .pl-card .v { font-size: 17px; font-weight: 900; }
+        .pl-card .s { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; }
+        @media (max-width: 720px) { .pl-cards { grid-template-columns: repeat(3, 1fr); gap: 0.4rem; } .pl-card { padding: 0.45rem 0.5rem; } .pl-card .v { font-size: 14px; } }
+        .pl-tree { background: #fff; border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; }
+        .pl-g { display: grid; grid-template-columns: 30px minmax(220px, 1.6fr) 60px 70px 90px 80px 90px 90px 90px 100px 170px; align-items: center; }
+        .pl-th { background: #fdf5f8; border-bottom: 1px solid var(--border-color); font-size: 11.5px; font-weight: 900; color: var(--text-muted); height: 36px; }
+        .pl-th > div, .pl-r > div { padding: 0 6px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pl-th > div:nth-child(2), .pl-r > div:nth-child(2) { text-align: left; }
+        .pl-r { border-bottom: 1px solid var(--border-color); min-height: 44px; }
+        .pl-l1 { font-weight: 900; } .pl-l1.open { background: #fdeaf1; }
+        .pl-l2 { background: #fdf7f9; } .pl-l2.open { background: #fbeef3; }
+        .pl-l2 > div:nth-child(2) { padding-left: 24px; }
+        .pl-l3 { background: #fff; border-bottom: 1px solid var(--border-color); padding: 0.5rem 0.75rem 0.6rem 56px; }
+        .pl-exp { width: 22px; height: 22px; border: 0; border-radius: 6px; background: var(--gray-bg); color: var(--text-muted); cursor: pointer; font-size: 11px; }
+        .pl-num { font-variant-numeric: tabular-nums; font-weight: 700; } .pl-num.pay { color: var(--primary-color); font-weight: 900; } .pl-num.mu { color: var(--text-muted); font-weight: 400; }
+        .pl-it { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        .pl-it th { font-size: 11px; color: var(--text-muted); font-weight: 900; padding: 4px 6px; border-bottom: 1px solid var(--border-color); white-space: nowrap; text-align: center; }
+        .pl-it td { padding: 5px 6px; text-align: center; border-bottom: 1px dashed var(--border-color); white-space: nowrap; }
+        .pl-it td.l, .pl-it th.l { text-align: left; }
+        .pl-it tr.dim td { color: #b3aab7; }
+        .pl-it select { height: 26px; border: 1px solid var(--border-color); border-radius: 6px; padding: 0 4px; }
+        .pl-rem { display: flex; gap: 4px 12px; flex-wrap: wrap; background: #fdf7f9; border: 1px solid var(--border-color); border-radius: 8px; padding: 6px 8px; margin-bottom: 6px; font-size: 11.5px; }
+        .pl-mser { background: #fff; border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 0.6rem; overflow: hidden; }
+        .pl-mser-h { display: flex; align-items: center; gap: 6px; padding: 0.55rem 0.7rem; font-weight: 900; cursor: pointer; }
+        .pl-mser-h .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pl-mser.open .pl-mser-h { background: #fdeaf1; }
+        .pl-mcus { border-top: 1px solid var(--border-color); padding: 0.5rem 0.7rem; }
+        .pl-mcus .top { display: flex; align-items: center; gap: 6px; }
+        .pl-mcus .top .nm { flex: 1; min-width: 0; font-weight: 900; }
+        .pl-mcus .row2 { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 11.5px; color: var(--text-muted); }
+        .pl-mcus .acts { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+        .pl-mit { background: #fdf7f9; border-radius: 8px; padding: 5px 7px; margin-top: 6px; }
+        .pl-mit .ir { display: grid; grid-template-columns: 1fr auto 86px; gap: 5px; align-items: center; padding: 4px 0; border-bottom: 1px dashed var(--border-color); font-size: 11.5px; }
+        .pl-mit .ir:last-child { border-bottom: 0; }
+        .pl-mit .ir.dim { color: #b3aab7; }
+        .pl-mit select { height: 26px; border: 1px solid var(--border-color); border-radius: 6px; width: 100%; font-size: 11.5px; }
+        .pl-pv { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .pl-pv div { background: #fdf7f9; border-radius: 10px; padding: 8px 10px; }
+        .pl-pv .k { font-size: 11.5px; color: var(--text-muted); font-weight: 700; } .pl-pv .v { font-size: 15px; font-weight: 900; }
+        .pl-drop { border: 2px dashed #f4c6d6; border-radius: 12px; padding: 18px; text-align: center; color: var(--text-muted); cursor: pointer; }
+        .pl-drop b { color: var(--text-dark); }
+        .pl-bar { height: 8px; background: var(--gray-bg); border-radius: 99px; overflow: hidden; } .pl-bar i { display: block; height: 100%; background: var(--primary-color); }
 
         /* 「客人補單」分頁＋「幫客人補單」視窗：排版用的新類別，全部加
            pwbd- 前綴避免跟全檔案一堆泛用舊類名（.g/.ar/.th/.r2…）撞名；
@@ -4817,6 +4874,7 @@
                 <div class="page-header">
                     <h2 class="page-title">預購訂單</h2>
                     <div class="toolbar">
+                        <button class="btn btn-old" id="preorder-legacy-import-btn" type="button" style="display:none;" onclick="openPreorderLegacyImport()"><i class="fa-solid fa-file-arrow-up"></i><span class="btn-label"> 匯入舊單</span></button>
                         <button class="btn btn-primary" type="button" onclick="openPreorderBudanAdmin()"><i class="fa-solid fa-plus"></i><span class="btn-label"> 幫客人補單</span></button>
                         <button class="btn btn-secondary" id="preorder-remit-review-btn" type="button" onclick="openPreorderRemitReviewShortcut()"><i class="fa-solid fa-money-check-dollar"></i><span class="btn-label"> 匯款核對</span><span class="badge" id="preorder-remit-pending-badge" style="display:none;"></span></button>
                         <button class="btn btn-secondary" type="button" onclick="refreshPreorderWindow()"><i class="fa-solid fa-rotate"></i><span class="btn-label"> 刷新</span></button>
@@ -4862,9 +4920,31 @@
                     </div>
                     <span id="preorder-window-count-text" class="preorder-meta" aria-live="polite"></span>
                 </div>
+                <!-- 舊單：第二排，獨立放，不跟上面四個分頁的 .seg 擠一起；
+                     「按系列｜按客人」只在舊單畫面才有意義，但一直顯示。 -->
+                <div style="display:flex;align-items:center;gap:0.6rem;margin:0 0 0.6rem;flex-wrap:wrap;">
+                    <button id="preorder-view-legacy" class="btn btn-old" type="button" onclick="setPreorderWindowView('legacy')"><i class="fa-solid fa-box-archive"></i><span class="btn-label"> 舊單</span></button>
+                    <div class="seg" id="preorder-legacy-by-seg" role="group" aria-label="舊單顯示方式">
+                        <button id="preorder-legacy-by-series" class="on" type="button" onclick="setPreorderLegacyBy('series')">按系列</button>
+                        <button id="preorder-legacy-by-cust" type="button" onclick="setPreorderLegacyBy('cust')">按客人</button>
+                    </div>
+                    <span class="preorder-meta mobile-hide-note" id="preorder-legacy-by-hint"></span>
+                </div>
                 <div id="preorder-window-content" aria-busy="false"></div>
                 <button id="preorder-window-more" class="btn btn-secondary" type="button" hidden onclick="loadPreorderWindowOrders(true)">載入更早的訂單</button>
                 <div id="preorder-window-remittance-modal-root"></div>
+                <!-- 舊單面板：跟上面四個分頁的內容區完全分開一組 DOM。 -->
+                <div id="preorder-legacy-panel" style="display:none;">
+                    <div class="pl-cards" id="preorder-legacy-cards"></div>
+                    <div class="filter-row">
+                        <select class="ctl w-m" id="preorder-legacy-series-filter" aria-label="舊系列" onchange="applyPreorderLegacyFilters()"><option value="">全部舊系列</option></select>
+                        <input class="ctl w-grow" id="preorder-legacy-search" type="search" placeholder="搜尋客人、商品" aria-label="搜尋" onkeydown="if(event.key==='Enter')applyPreorderLegacyFilters()">
+                        <button class="ibtn search-go" type="button" title="搜尋" aria-label="搜尋" onclick="applyPreorderLegacyFilters()"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                        <button class="ibtn clear" type="button" title="清除" aria-label="清除" onclick="clearPreorderLegacyFilters()"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                    </div>
+                    <div id="preorder-legacy-content" aria-busy="false"></div>
+                </div>
+                <div id="preorder-legacy-modal-root"></div>
             </div>
 
             <!-- Community Line Identities Section (社群綁定：暱稱／IG，跟社群名單審核是獨立的新機制，不碰社群名單任何既有邏輯) -->
@@ -20995,20 +21075,32 @@
                 tab.classList.toggle('on', mode === view);
                 tab.setAttribute('aria-pressed', String(mode === view));
             }
+            // 「舊單」不是上面四個分頁的一員（它是獨立咖啡色按鈕），用
+            // on-old 標記目前有沒有切到舊單畫面，跟上面迴圈分開處理。
+            const legacyBtn = document.getElementById('preorder-view-legacy');
+            const isLegacy = view === 'legacy';
+            if (legacyBtn) legacyBtn.classList.toggle('on-old', isLegacy);
             const isRemit = view === 'remit';
             const isBudan = view === 'budan';
-            document.getElementById('preorder-window-status-filter').style.display = (isRemit || isBudan) ? 'none' : '';
+            document.getElementById('preorder-window-status-filter').style.display = (isRemit || isBudan || isLegacy) ? 'none' : '';
             document.getElementById('preorder-remit-status-filter').style.display = isRemit ? '' : 'none';
             document.getElementById('preorder-remit-mode-seg').style.display = isRemit ? '' : 'none';
             document.getElementById('preorder-remit-expand-all-btn').style.display = isRemit ? '' : 'none';
             document.getElementById('preorder-remit-collapse-all-btn').style.display = isRemit ? '' : 'none';
-            document.getElementById('preorder-window-more').hidden = isRemit || isBudan || !preorderWindowHasMoreOrders;
+            document.getElementById('preorder-window-more').hidden = isRemit || isBudan || isLegacy || !preorderWindowHasMoreOrders;
+            document.getElementById('preorder-window-search').closest('.filter-row').style.display = isLegacy ? 'none' : '';
+            document.getElementById('preorder-window-content').style.display = isLegacy ? 'none' : '';
+            document.getElementById('preorder-legacy-panel').style.display = isLegacy ? '' : 'none';
+            document.getElementById('preorder-legacy-import-btn').style.display = isLegacy ? '' : 'none';
             if (isRemit) {
                 if (!preorderRemitLoaded) loadPreorderRemitData();
                 else renderPreorderRemitContent();
             } else if (isBudan) {
                 if (!preorderBudanLoaded) loadPreorderBudanData();
                 else renderPreorderBudanContent();
+            } else if (isLegacy) {
+                if (!preorderLegacyLoaded) loadPreorderLegacyData();
+                else renderPreorderLegacyContent();
             } else {
                 renderPreorderWindowOrders();
             }
@@ -21017,6 +21109,7 @@
         function refreshPreorderWindow() {
             if (preorderWindowView === 'remit') loadPreorderRemitData();
             else if (preorderWindowView === 'budan') loadPreorderBudanData();
+            else if (preorderWindowView === 'legacy') loadPreorderLegacyData();
             else loadPreorderWindowOrders();
         }
 
@@ -21610,6 +21703,572 @@
                 </div>
                 <div class="modal-footer"><button class="btn btn-secondary" type="button" onclick="closePreorderRemitBind()">取消</button><button class="btn btn-primary" type="button" ${m.saving ? 'disabled' : ''} onclick="preorderRemitBindConfirm()">${m.saving ? '綁定中...' : '確認綁定'}</button></div>
             </div></div>`;
+        }
+
+        // ==== 「舊單」分頁：匯入以前試算表的 LINE 預購訂單 =============
+        // 舊系列、舊訂單、舊匯款只存在這個分頁——資料來源是
+        // GET /api/backend/community/preorder-legacy，那支 API 只查
+        // orders.source='legacy_import' 的訂單，其餘既有的按系列／按訂單
+        // ／匯款／客人補單、系列管理都另外排除了這個 source，完全看不到
+        // 這裡的資料，兩邊互不影響。
+        const PREORDER_LEGACY_STATUS_OPTIONS = [['pending', '待採購'], ['confirmed', '已買到'], ['arrived', '已到貨'], ['unavailable', '未買到']];
+        let preorderLegacyLoaded = false;
+        let preorderLegacyLoading = false;
+        let preorderLegacyData = []; // [{id,name,cus:[{id,orderNo,name,remit,bound,lineName,note,subtotal,payable,items:[{id,n,q,p,st}]}]}]
+        let preorderLegacyBy = 'series'; // 'series' | 'cust'
+        let preorderLegacyFilter = 'all'; // all|paid|unpaid|bound|unbound|cancelled
+        let preorderLegacySeriesFilter = '';
+        let preorderLegacySearch = '';
+        let preorderLegacySearchDraft = '';
+        const preorderLegacyOpenSeries = new Set();
+        const preorderLegacyOpenCust = new Set();
+        let preorderLegacyBindModal = null;
+        let preorderLegacyRemitModal = null;
+        let preorderLegacyImportModal = null;
+
+        async function loadPreorderLegacyData() {
+            if (preorderLegacyLoading) return;
+            preorderLegacyLoading = true;
+            const content = document.getElementById('preorder-legacy-content');
+            if (content && !preorderLegacyLoaded) content.innerHTML = '<div class="empty-state">載入中...</div>';
+            try {
+                const res = await fetch('/api/backend/community/preorder-legacy');
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || '讀取失敗');
+                preorderLegacyData = Array.isArray(data.data) ? data.data : [];
+                preorderLegacyLoaded = true;
+                const sel = document.getElementById('preorder-legacy-series-filter');
+                if (sel) {
+                    const cur = sel.value;
+                    sel.innerHTML = '<option value="">全部舊系列</option>' + preorderLegacyData
+                        .slice().sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'))
+                        .map(s => `<option value="${s.id}" ${cur === s.id ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('');
+                }
+                renderPreorderLegacyContent();
+            } catch (error) {
+                if (content) content.innerHTML = '<div class="empty-state">讀取失敗，請稍後再試</div>';
+                showToast(error.message || '讀取舊單失敗', 'error');
+            } finally {
+                preorderLegacyLoading = false;
+            }
+        }
+
+        function preorderLegacyAllCus() {
+            return preorderLegacyData.flatMap(s => s.cus.map(c => ({ ...c, s })));
+        }
+        function preorderLegacyFindCus(id) {
+            for (const s of preorderLegacyData) {
+                for (const c of s.cus) {
+                    if (c.id === id) return c;
+                }
+            }
+            return null;
+        }
+        function preorderLegacyRemitPill(remit) {
+            if (remit === 'paid') return ['已匯款', 'ok'];
+            if (remit === 'cancelled') return ['已取消', 'gray'];
+            if (remit === 'cod') return ['取貨付款', 'gray'];
+            return ['尚未匯款', 'warn'];
+        }
+        function preorderLegacyMatch(c) {
+            if (preorderLegacySeriesFilter && c.s.id !== preorderLegacySeriesFilter) return false;
+            if (preorderLegacyFilter === 'paid' && c.remit !== 'paid') return false;
+            if (preorderLegacyFilter === 'unpaid' && c.remit !== 'unpaid') return false;
+            if (preorderLegacyFilter === 'bound' && !c.bound) return false;
+            if (preorderLegacyFilter === 'unbound' && c.bound) return false;
+            if (preorderLegacyFilter === 'cancelled' && c.remit !== 'cancelled') return false;
+            const q = preorderLegacySearch.trim().toLowerCase();
+            if (q) {
+                const hay = `${c.name} ${c.lineName || ''} ${c.s.name} ${c.items.map(i => i.n).join(' ')}`.toLowerCase();
+                if (!hay.includes(q)) return false;
+            }
+            return true;
+        }
+        function setPreorderLegacyBy(mode) {
+            preorderLegacyBy = mode;
+            document.getElementById('preorder-legacy-by-series').classList.toggle('on', mode === 'series');
+            document.getElementById('preorder-legacy-by-cust').classList.toggle('on', mode === 'cust');
+            if (preorderWindowView !== 'legacy') setPreorderWindowView('legacy');
+            else renderPreorderLegacyContent();
+        }
+        function preorderLegacyCardClick(key) {
+            preorderLegacyFilter = preorderLegacyFilter === key ? 'all' : key;
+            renderPreorderLegacyContent();
+        }
+        function applyPreorderLegacyFilters() {
+            preorderLegacySeriesFilter = document.getElementById('preorder-legacy-series-filter').value;
+            preorderLegacySearch = document.getElementById('preorder-legacy-search').value;
+            renderPreorderLegacyContent();
+        }
+        function clearPreorderLegacyFilters() {
+            preorderLegacySeriesFilter = '';
+            preorderLegacySearch = '';
+            document.getElementById('preorder-legacy-series-filter').value = '';
+            document.getElementById('preorder-legacy-search').value = '';
+            renderPreorderLegacyContent();
+        }
+        async function preorderLegacySetItemStatus(itemId, value, qty) {
+            if (value === 'partial') {
+                if (qty < 2) return;
+                openPreorderSplitPartial(itemId);
+                return;
+            }
+            try {
+                const res = await fetch('/api/backend/community/preorder-window-orders', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ orderItemIds: [itemId], status: value }),
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || '更新失敗，請稍後再試。');
+                await loadPreorderLegacyData();
+            } catch (error) {
+                showToast(error.message || '更新失敗', 'error');
+                renderPreorderLegacyContent();
+            }
+        }
+        function preorderLegacyStatusSelectHtml(itemId, qty, status) {
+            const opts = PREORDER_LEGACY_STATUS_OPTIONS.map(([v, t]) => `<option value="${v}" ${status === v ? 'selected' : ''}>${t}</option>`).join('')
+                + (qty >= 2 ? '<option value="partial">買到部分…</option>' : '');
+            return `<select onchange="preorderLegacySetItemStatus('${itemId}',this.value,${qty})">${opts}</select>`;
+        }
+        function preorderLegacyNameCellHtml(c) {
+            const tag = c.bound ? `<span class="pw-bound-tag">已綁定</span><br><small class="preorder-meta">LINE：${escapeHtml(c.lineName || '')}</small>` : `<span class="pw-unbound-tag">沒連LINE</span>`;
+            const note = c.note ? `<br><small class="preorder-meta">備註：${escapeHtml(c.note)}</small>` : '';
+            return `${escapeHtml(c.name)} ${tag}${note}`;
+        }
+        function preorderLegacyActsHtml(c) {
+            const bindBtn = c.bound ? '' : `<button class="btn btn-sm btn-secondary" type="button" onclick="openPreorderLegacyBind('${escapeHtml(c.name).replace(/'/g, "\\'")}')">綁定LINE</button>`;
+            const remitBtn = c.remit === 'unpaid' ? `<button class="btn btn-sm btn-secondary" type="button" onclick="openPreorderLegacyRemit('${c.id}')">登記匯款</button>` : '';
+            return `<div class="acts" style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;">${bindBtn}${remitBtn}</div>`;
+        }
+        function preorderLegacyItemsTableHtml(c) {
+            const deduction = Math.max(0, c.subtotal - c.payable);
+            const rem = `<div class="pl-rem"><span>商品合計 <b>${storefrontMoney(c.subtotal)}</b></span><span>扣賣貨便預留 <b>−${storefrontMoney(deduction)}</b></span><span>應匯 <b style="color:var(--primary-color)">${storefrontMoney(c.payable)}</b></span>${c.remit === 'paid' ? `<span class="preorder-meta">匯款備註：舊單匯入（試算表）</span>` : ''}</div>`;
+            const rows = c.items.map(item => `<tr class="${item.st === 'unavailable' ? 'dim' : ''}"><td class="l">${escapeHtml(item.n)}</td><td>${item.q}</td><td>${storefrontMoney(item.p)}</td><td><b>${item.st === 'unavailable' ? storefrontMoney(0) : storefrontMoney(item.q * item.p)}</b></td><td>${preorderLegacyStatusSelectHtml(item.id, item.q, item.st)}</td></tr>`).join('');
+            return `${rem}<table class="pl-it"><thead><tr><th class="l">商品</th><th>數量</th><th>單價</th><th>小計</th><th>採購狀態</th></tr></thead><tbody>${rows}</tbody></table>`;
+        }
+        function preorderLegacyDeskHtml(list, groupMode) {
+            const groups = groupMode === 'series'
+                ? preorderLegacyData.map(s => ({ key: s.id, title: s.name, titleTag: '<span class="pl-old-tag">舊系列</span>', cus: list.filter(c => c.s.id === s.id) }))
+                : [...new Map(list.map(c => [c.name, c])).keys()].map(name => ({ key: 'n_' + name, title: name, titleTag: '', cus: list.filter(c => c.name === name) }));
+            const headCols = groupMode === 'series'
+                ? '<div></div><div>舊系列／訂購者</div><div>客人</div><div>件數</div><div>商品合計</div><div>預留</div><div>應匯</div><div>已收</div><div>未收</div><div>匯款</div><div>操作</div>'
+                : '<div></div><div>訂購者／舊系列</div><div>系列</div><div>件數</div><div>商品合計</div><div>預留</div><div>應匯</div><div>已收</div><div>未收</div><div>匯款</div><div>操作</div>';
+            const rows = groups.filter(g => g.cus.length).map(g => {
+                const open = preorderLegacyOpenSeries.has(g.key);
+                const total = g.cus.reduce((a, c) => a + c.payable, 0);
+                const got = g.cus.filter(c => c.remit === 'paid').reduce((a, c) => a + c.payable, 0);
+                const itemCount = g.cus.reduce((a, c) => a + c.items.reduce((x, i) => x + i.q, 0), 0);
+                const subtotalAll = g.cus.reduce((a, c) => a + c.subtotal, 0);
+                const groupBindBtn = groupMode === 'cust' && g.cus.length && !g.cus[0].bound
+                    ? `<div class="acts" style="display:flex;justify-content:center;"><button class="btn btn-sm btn-secondary" type="button" onclick="openPreorderLegacyBind('${escapeHtml(g.cus[0].name).replace(/'/g, "\\'")}')">綁定LINE</button></div>` : '';
+                let html = `<div class="pl-g pl-r pl-l1 ${open ? 'open' : ''}"><div><button class="pl-exp" type="button" onclick="preorderLegacyToggleSeries('${g.key}')">${open ? '▾' : '▸'}</button></div><div>${groupMode === 'series' ? escapeHtml(g.title) + g.titleTag : preorderLegacyNameCellHtml(g.cus[0])}</div><div class="pl-num">${g.cus.length}</div><div class="pl-num">${itemCount}</div><div class="pl-num">${storefrontMoney(subtotalAll)}</div><div class="pl-num mu">−${storefrontMoney(Math.max(0, subtotalAll - total))}</div><div class="pl-num pay">${storefrontMoney(total)}</div><div class="pl-num" style="color:var(--ok-fg)">${storefrontMoney(got)}</div><div class="pl-num" style="color:var(--warn-fg)">${storefrontMoney(total - got)}</div><div></div><div>${groupMode === 'cust' ? groupBindBtn : ''}</div></div>`;
+                if (open) {
+                    html += g.cus.map(c => {
+                        const copen = preorderLegacyOpenCust.has(c.id);
+                        const [pl, pc] = preorderLegacyRemitPill(c.remit);
+                        const itemCount2 = c.items.reduce((x, i) => x + i.q, 0);
+                        const leftTitle = groupMode === 'series' ? '' : `${escapeHtml(c.s.name)}<span class="pl-old-tag">舊系列</span>`;
+                        return `<div class="pl-g pl-r pl-l2 ${copen ? 'open' : ''}"><div><button class="pl-exp" type="button" onclick="preorderLegacyToggleCust('${c.id}')">${copen ? '▾' : '▸'}</button></div><div>${groupMode === 'series' ? preorderLegacyNameCellHtml(c) : leftTitle}</div><div></div><div class="pl-num">${itemCount2}</div><div class="pl-num">${storefrontMoney(c.subtotal)}</div><div class="pl-num mu">−${storefrontMoney(Math.max(0, c.subtotal - c.payable))}</div><div class="pl-num pay">${storefrontMoney(c.payable)}</div><div class="pl-num" style="color:var(--ok-fg)">${c.remit === 'paid' ? storefrontMoney(c.payable) : '—'}</div><div class="pl-num" style="color:var(--warn-fg)">${c.remit === 'unpaid' ? storefrontMoney(c.payable) : '—'}</div><div><span class="pill ${pc}">${pl}</span></div><div>${preorderLegacyActsHtml(c)}</div></div>`
+                            + (copen ? `<div class="pl-l3">${preorderLegacyItemsTableHtml(c)}</div>` : '');
+                    }).join('');
+                }
+                return html;
+            }).join('');
+            return `<div class="pl-tree"><div class="pl-g pl-th">${headCols}</div>${rows || '<div class="empty-state">沒有符合的舊單</div>'}</div>`;
+        }
+        function preorderLegacyMobHtml(list, groupMode) {
+            const groups = groupMode === 'series'
+                ? preorderLegacyData.map(s => ({ key: s.id, title: s.name, titleTag: '<span class="pl-old-tag">舊系列</span>', cus: list.filter(c => c.s.id === s.id) }))
+                : [...new Map(list.map(c => [c.name, c])).keys()].map(name => ({ key: 'n_' + name, title: name, titleTag: '', cus: list.filter(c => c.name === name) }));
+            const sections = groups.filter(g => g.cus.length).map(g => {
+                const open = preorderLegacyOpenSeries.has(g.key);
+                const total = g.cus.reduce((a, c) => a + c.payable, 0);
+                const headTitle = groupMode === 'series' ? escapeHtml(g.title) + g.titleTag : preorderLegacyNameCellHtml(g.cus[0]);
+                let body = '';
+                if (open) {
+                    if (groupMode === 'cust' && g.cus.length && !g.cus[0].bound) {
+                        body += `<div class="pl-mcus" style="padding:0.5rem 0.7rem;"><button class="btn btn-sm btn-secondary" type="button" onclick="openPreorderLegacyBind('${escapeHtml(g.cus[0].name).replace(/'/g, "\\'")}')">綁定LINE</button></div>`;
+                    }
+                    body += g.cus.map(c => {
+                        const copen = preorderLegacyOpenCust.has(c.id);
+                        const [pl, pc] = preorderLegacyRemitPill(c.remit);
+                        const itemCount2 = c.items.reduce((x, i) => x + i.q, 0);
+                        const top = groupMode === 'series' ? preorderLegacyNameCellHtml(c) : `${escapeHtml(c.s.name)}<span class="pl-old-tag">舊系列</span>`;
+                        const itemsBlock = copen ? `<div class="pl-mit">${c.items.map(i => `<div class="ir ${i.st === 'unavailable' ? 'dim' : ''}"><span>${escapeHtml(i.n)}</span><span>${i.q}×${storefrontMoney(i.p)}</span>${preorderLegacyStatusSelectHtml(i.id, i.q, i.st)}</div>`).join('')}</div>` : '';
+                        return `<div class="pl-mcus"><div class="top"><div class="nm">${top}</div><span class="pill ${pc}">${pl}</span></div>
+                            <div class="row2"><span>${itemCount2} 件・合計 ${storefrontMoney(c.subtotal)}</span><b style="color:var(--primary-color);font-size:14px">應匯 ${storefrontMoney(c.payable)}</b></div>
+                            <div class="acts"><button class="btn btn-sm btn-secondary" type="button" onclick="preorderLegacyToggleCust('${c.id}')">${copen ? '收起商品' : '看商品'}</button>${preorderLegacyActsHtml(c)}</div>
+                            ${itemsBlock}</div>`;
+                    }).join('');
+                }
+                return `<div class="pl-mser ${open ? 'open' : ''}"><div class="pl-mser-h" onclick="preorderLegacyToggleSeries('${g.key}')"><span class="nm">${headTitle}</span><span class="preorder-meta">${g.cus.length} ${groupMode === 'series' ? '位' : '個系列'}・${storefrontMoney(total)}</span><span>${open ? '▾' : '▸'}</span></div>${body}</div>`;
+            }).join('');
+            return sections || '<div class="empty-state">沒有符合的舊單</div>';
+        }
+        function preorderLegacyToggleSeries(key) {
+            if (preorderLegacyOpenSeries.has(key)) preorderLegacyOpenSeries.delete(key);
+            else preorderLegacyOpenSeries.add(key);
+            renderPreorderLegacyContent();
+        }
+        function preorderLegacyToggleCust(id) {
+            if (preorderLegacyOpenCust.has(id)) preorderLegacyOpenCust.delete(id);
+            else preorderLegacyOpenCust.add(id);
+            renderPreorderLegacyContent();
+        }
+        function renderPreorderLegacyContent() {
+            const all = preorderLegacyAllCus();
+            const list = all.filter(preorderLegacyMatch);
+            const sumPaid = all.filter(c => c.remit === 'paid').reduce((a, c) => a + c.payable, 0);
+            const sumUnpaid = all.filter(c => c.remit === 'unpaid').reduce((a, c) => a + c.payable, 0);
+            const boundCount = new Set(all.filter(c => c.bound).map(c => c.name)).size;
+            const unboundCount = new Set(all.filter(c => !c.bound).map(c => c.name)).size;
+            const cards = [
+                ['all', '舊系列', preorderLegacyData.length + ' 個', all.length + ' 組客人'],
+                ['paid', '已匯款', storefrontMoney(sumPaid), all.filter(c => c.remit === 'paid').length + ' 組'],
+                ['unpaid', '尚未匯款', storefrontMoney(sumUnpaid), all.filter(c => c.remit === 'unpaid').length + ' 組'],
+                ['bound', '已綁定LINE', boundCount + ' 位', '客人看得到'],
+                ['unbound', '沒連LINE', unboundCount + ' 位', '客人看不到'],
+                ['cancelled', '已取消', all.filter(c => c.remit === 'cancelled').length + ' 組', '不用付款'],
+            ];
+            const cardsEl = document.getElementById('preorder-legacy-cards');
+            if (cardsEl) cardsEl.innerHTML = cards.map(([k, l, v, s]) => `<button class="pl-card ${preorderLegacyFilter === k ? 'on' : ''}" type="button" onclick="preorderLegacyCardClick('${k}')"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></button>`).join('');
+            const hint = document.getElementById('preorder-legacy-by-hint');
+            if (hint) hint.textContent = (preorderLegacyBy === 'series' ? '舊系列 → 客人 → 商品' : '客人 → 舊系列 → 商品') + `・顯示 ${list.length} 組`;
+            const content = document.getElementById('preorder-legacy-content');
+            if (!content) return;
+            content.innerHTML = preorderRemitIsMobile()
+                ? preorderLegacyMobHtml(list, preorderLegacyBy)
+                : preorderLegacyDeskHtml(list, preorderLegacyBy);
+        }
+
+        // ---- 舊單「綁定LINE」：跟「幫客人補單」匯款頁那組是分開的兩份
+        // 程式碼（避免共用同一個全域變數導致互相覆蓋），但呼叫的是同一支
+        // bind_preorder_budan_customer API——這支 RPC 本來就是比對
+        // unbound_customer_name，不管是補單還是舊單匯入建立的訂單都適用。
+        let preorderLegacyBindSearchSeq = 0;
+        function openPreorderLegacyBind(customerName) {
+            preorderLegacyBindModal = { customerName, query: '', results: [], loading: false, selectedUserId: null, saving: false, error: '', showErr: false };
+            renderPreorderLegacyModalRoot();
+            preorderLegacyBindSearch('');
+        }
+        function closePreorderLegacyBind() {
+            preorderLegacyBindModal = null;
+            renderPreorderLegacyModalRoot();
+        }
+        function preorderLegacyBindRenderList() {
+            const m = preorderLegacyBindModal;
+            const el = document.getElementById('plBindList');
+            if (!m || !el) return;
+            const rows = m.results.map(r => `<label class="pw-bind-row ${m.selectedUserId === r.userId ? 'on' : ''}">
+                <input type="radio" name="pl-bind-member" ${m.selectedUserId === r.userId ? 'checked' : ''} onmousedown="event.preventDefault();preorderLegacyBindSelect('${r.userId}')">
+                <span class="nm">${escapeHtml(r.nickname || r.lineDisplayName || '（未命名）')}</span>${r.lineDisplayName && r.lineDisplayName !== r.nickname ? `<span class="sub">LINE：${escapeHtml(r.lineDisplayName)}</span>` : ''}
+            </label>`).join('');
+            el.innerHTML = m.loading ? '<div class="empty-state" style="padding:16px;">搜尋中...</div>' : rows || (m.query.trim() ? '<div class="empty-state" style="padding:16px;">找不到符合的會員</div>' : '');
+        }
+        async function preorderLegacyBindSearch(value) {
+            if (!preorderLegacyBindModal) return;
+            preorderLegacyBindModal.query = value;
+            preorderLegacyBindModal.selectedUserId = null;
+            const q = value.trim();
+            const seq = ++preorderLegacyBindSearchSeq;
+            preorderLegacyBindModal.loading = true;
+            preorderLegacyBindRenderList();
+            try {
+                const res = await fetch(`/api/backend/community/preorder-window-budan/customer-search?q=${encodeURIComponent(q)}`);
+                const data = await res.json().catch(() => null);
+                if (seq !== preorderLegacyBindSearchSeq || !preorderLegacyBindModal) return;
+                preorderLegacyBindModal.results = (data && data.ok && Array.isArray(data.customers)) ? data.customers : [];
+            } catch {
+                if (seq !== preorderLegacyBindSearchSeq || !preorderLegacyBindModal) return;
+                preorderLegacyBindModal.results = [];
+            } finally {
+                if (seq === preorderLegacyBindSearchSeq && preorderLegacyBindModal) { preorderLegacyBindModal.loading = false; preorderLegacyBindRenderList(); }
+            }
+        }
+        function preorderLegacyBindSelect(userId) {
+            if (!preorderLegacyBindModal) return;
+            preorderLegacyBindModal.selectedUserId = userId;
+            preorderLegacyBindModal.showErr = false;
+            preorderLegacyBindRenderList();
+            const errEl = document.getElementById('plBindShowErr');
+            if (errEl) errEl.innerHTML = '';
+        }
+        async function preorderLegacyBindConfirm() {
+            const m = preorderLegacyBindModal;
+            if (!m) return;
+            if (!m.selectedUserId) {
+                m.showErr = true;
+                renderPreorderLegacyModalRoot();
+                const sheet = document.querySelector('.pl-bind-shake-target');
+                if (sheet) { sheet.classList.add('field-shake'); setTimeout(() => sheet.classList.remove('field-shake'), 450); }
+                return;
+            }
+            m.saving = true;
+            m.error = '';
+            renderPreorderLegacyModalRoot();
+            try {
+                const res = await fetch('/api/backend/community/preorder-window-budan/bind', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ customerName: m.customerName, userId: m.selectedUserId }),
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || '綁定失敗，請稍後再試。');
+                preorderLegacyBindModal = null;
+                renderPreorderLegacyModalRoot();
+                showToast(`已綁定，「${m.customerName}」的舊單會出現在客人的 LINE 我的訂單`, 'success');
+                await loadPreorderLegacyData();
+            } catch (error) {
+                m.saving = false;
+                m.error = error.message || '綁定失敗，請稍後再試。';
+                renderPreorderLegacyModalRoot();
+            }
+        }
+        function preorderLegacyBindModalHtml() {
+            const m = preorderLegacyBindModal;
+            if (!m) return '';
+            const rows = m.results.map(r => `<label class="pw-bind-row ${m.selectedUserId === r.userId ? 'on' : ''}">
+                <input type="radio" name="pl-bind-member" ${m.selectedUserId === r.userId ? 'checked' : ''} onmousedown="event.preventDefault();preorderLegacyBindSelect('${r.userId}')">
+                <span class="nm">${escapeHtml(r.nickname || r.lineDisplayName || '（未命名）')}</span>${r.lineDisplayName && r.lineDisplayName !== r.nickname ? `<span class="sub">LINE：${escapeHtml(r.lineDisplayName)}</span>` : ''}
+            </label>`).join('');
+            return `<div class="modal-overlay active" onclick="if(event.target===this)closePreorderLegacyBind()"><div class="modal-content pl-bind-shake-target" style="max-width:420px;" role="dialog" aria-modal="true">
+                <div class="modal-header"><h3>綁定「${escapeHtml(m.customerName)}」的LINE</h3><button class="close-btn" type="button" aria-label="關閉" onclick="closePreorderLegacyBind()"><svg class="isvg"><use href="#i-x"></use></svg></button></div>
+                <div class="modal-body">
+                    <p class="rmt-note" style="padding:0 0 8px;">綁定後，「${escapeHtml(m.customerName)}」在舊單裡的所有系列都會掛到這位會員，客人 LINE「我的訂單」看得到，尚未匯款的也能在匯款分頁付款。</p>
+                    <input type="text" class="input" placeholder="輸入暱稱或LINE名稱搜尋" value="${escapeHtml(m.query)}" oninput="preorderLegacyBindSearch(this.value)">
+                    <div id="plBindList" class="pw-bind-list">${m.loading ? '<div class="empty-state" style="padding:16px;">搜尋中...</div>' : rows || (m.query.trim() ? '<div class="empty-state" style="padding:16px;">找不到符合的會員</div>' : '')}</div>
+                    <span id="plBindShowErr">${m.showErr ? '<p class="field-err-text">會員為必填</p>' : ''}</span>
+                    ${m.error ? `<p class="field-err-text">${escapeHtml(m.error)}</p>` : ''}
+                </div>
+                <div class="modal-footer"><button class="btn btn-secondary" type="button" onclick="closePreorderLegacyBind()">取消</button><button class="btn btn-primary" type="button" ${m.saving ? 'disabled' : ''} onclick="preorderLegacyBindConfirm()">${m.saving ? '綁定中...' : '確認綁定'}</button></div>
+            </div></div>`;
+        }
+
+        // ---- 舊單「登記匯款」：舊單客人在綁定LINE之前沒有 user_id，不能
+        // 用一般預購訂單的 record_manual_preorder_remittance（那支要求
+        // 訂單已經綁會員），改呼叫舊單專用的 record_legacy_preorder_
+        // remittance（見 migration 202612260001），效果一樣是「登記完直接
+        // 已核對」。----
+        function openPreorderLegacyRemit(customerGroupId) {
+            const c = preorderLegacyFindCus(customerGroupId);
+            if (!c) return;
+            preorderLegacyRemitModal = { id: customerGroupId, amount: String(Math.round(c.payable)), note: '', tried: false, saving: false, error: '' };
+            renderPreorderLegacyModalRoot();
+        }
+        function closePreorderLegacyRemit() {
+            preorderLegacyRemitModal = null;
+            renderPreorderLegacyModalRoot();
+        }
+        function preorderLegacyRemitSetAmount(value) {
+            if (!preorderLegacyRemitModal) return;
+            preorderLegacyRemitModal.amount = value.replace(/\D/g, '');
+            renderPreorderLegacyModalRoot();
+            const el = document.getElementById('plRemitAmt');
+            if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+        }
+        async function preorderLegacyRemitConfirm() {
+            const m = preorderLegacyRemitModal;
+            if (!m) return;
+            if (!(Number(m.amount) > 0)) {
+                m.tried = true;
+                renderPreorderLegacyModalRoot();
+                const sheet = document.querySelector('.pl-remit-shake-target');
+                if (sheet) { sheet.classList.add('field-shake'); setTimeout(() => sheet.classList.remove('field-shake'), 450); }
+                return;
+            }
+            m.saving = true;
+            m.error = '';
+            renderPreorderLegacyModalRoot();
+            try {
+                const res = await fetch('/api/backend/community/preorder-legacy/remittance', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ orderId: m.id, amount: Number(m.amount), note: m.note }),
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || '登記失敗，請稍後再試。');
+                preorderLegacyRemitModal = null;
+                renderPreorderLegacyModalRoot();
+                showToast('已登記匯款', 'success');
+                await loadPreorderLegacyData();
+            } catch (error) {
+                m.saving = false;
+                m.error = error.message || '登記失敗，請稍後再試。';
+                renderPreorderLegacyModalRoot();
+            }
+        }
+        function preorderLegacyRemitModalHtml() {
+            const m = preorderLegacyRemitModal;
+            if (!m) return '';
+            const c = preorderLegacyFindCus(m.id);
+            if (!c) return '';
+            const bad = m.tried && !(Number(m.amount) > 0);
+            return `<div class="modal-overlay active" onclick="if(event.target===this)closePreorderLegacyRemit()"><div class="modal-content pl-remit-shake-target" style="max-width:420px;" role="dialog" aria-modal="true">
+                <div class="modal-header"><h3>登記匯款・${escapeHtml(c.name)}</h3><button class="close-btn" type="button" aria-label="關閉" onclick="closePreorderLegacyRemit()"><svg class="isvg"><use href="#i-x"></use></svg></button></div>
+                <div class="modal-body">
+                    <p class="preorder-meta">${escapeHtml(c.s.name)}・應匯 <b style="color:var(--primary-color)">${storefrontMoney(c.payable)}</b></p>
+                    <div class="pwbd-field ${bad ? 'err' : ''}"><span class="lab">匯款金額</span><input class="ctl" id="plRemitAmt" inputmode="numeric" value="${escapeHtml(m.amount)}" oninput="preorderLegacyRemitSetAmount(this.value)">${bad ? '<small class="field-err-text">匯款金額為必填</small>' : ''}</div>
+                    <div class="pwbd-field"><span class="lab">備註（選填）</span><input class="ctl" value="${escapeHtml(m.note)}" oninput="preorderLegacyRemitModal.note=this.value">${''}</div>
+                    <p class="preorder-meta">舊單專用登記（跟現有「手動登記匯款」同一個精神），登記完直接是已核對。</p>
+                    ${m.error ? `<p class="field-err-text">${escapeHtml(m.error)}</p>` : ''}
+                </div>
+                <div class="modal-footer"><button class="btn btn-secondary" type="button" onclick="closePreorderLegacyRemit()">取消</button><button class="btn btn-primary" type="button" ${m.saving ? 'disabled' : ''} onclick="preorderLegacyRemitConfirm()">${m.saving ? '登記中...' : '確認登記'}</button></div>
+            </div></div>`;
+        }
+
+        // ---- 「匯入舊單」：選檔 → 預覽 → 確認匯入 → 進度 → 完成 ----
+        function openPreorderLegacyImport() {
+            preorderLegacyImportModal = { step: 'file', fileName: '', rows: null, groups: null, tried: false, preview: null, previewing: false, result: null, importing: false, error: '' };
+            renderPreorderLegacyModalRoot();
+        }
+        function closePreorderLegacyImport() {
+            preorderLegacyImportModal = null;
+            renderPreorderLegacyModalRoot();
+        }
+        function preorderLegacyImportPickFile() {
+            const input = document.getElementById('plImportFileInput');
+            if (input) input.click();
+        }
+        function preorderLegacyImportFileChange(input) {
+            const m = preorderLegacyImportModal;
+            if (!m || !input.files || !input.files[0]) return;
+            const file = input.files[0];
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const json = JSON.parse(String(reader.result || ''));
+                    if (!Array.isArray(json.rows) || !Array.isArray(json.groups)) throw new Error('檔案格式不正確（缺少 rows/groups）。');
+                    m.rows = json.rows;
+                    m.groups = json.groups;
+                    m.fileName = file.name;
+                    m.tried = false;
+                    m.error = '';
+                } catch (error) {
+                    m.rows = null; m.groups = null; m.fileName = '';
+                    m.error = error.message || '檔案格式不正確。';
+                }
+                renderPreorderLegacyModalRoot();
+            };
+            reader.onerror = () => { m.error = '檔案讀取失敗。'; renderPreorderLegacyModalRoot(); };
+            reader.readAsText(file);
+        }
+        async function preorderLegacyImportNext() {
+            const m = preorderLegacyImportModal;
+            if (!m) return;
+            if (!m.rows || !m.groups) {
+                m.tried = true;
+                renderPreorderLegacyModalRoot();
+                const sheet = document.querySelector('.pl-import-shake-target');
+                if (sheet) { sheet.classList.add('field-shake'); setTimeout(() => sheet.classList.remove('field-shake'), 450); }
+                return;
+            }
+            m.previewing = true;
+            m.error = '';
+            renderPreorderLegacyModalRoot();
+            try {
+                const res = await fetch('/api/backend/community/preorder-legacy/import/preview', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ rows: m.rows, groups: m.groups }),
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || '預覽失敗，請稍後再試。');
+                m.preview = data;
+                m.step = 'preview';
+            } catch (error) {
+                m.error = error.message || '預覽失敗，請稍後再試。';
+            } finally {
+                m.previewing = false;
+                renderPreorderLegacyModalRoot();
+            }
+        }
+        async function preorderLegacyImportGo() {
+            const m = preorderLegacyImportModal;
+            if (!m) return;
+            m.step = 'run';
+            m.importing = true;
+            renderPreorderLegacyModalRoot();
+            try {
+                const res = await fetch('/api/backend/community/preorder-legacy/import/confirm', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ rows: m.rows, groups: m.groups }),
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || '匯入失敗，請稍後再試。');
+                m.result = data;
+                m.step = 'done';
+                preorderLegacyLoaded = false;
+                await loadPreorderLegacyData();
+            } catch (error) {
+                m.step = 'preview';
+                m.error = error.message || '匯入失敗，請稍後再試。';
+            } finally {
+                m.importing = false;
+                renderPreorderLegacyModalRoot();
+            }
+        }
+        function preorderLegacyImportModalHtml() {
+            const m = preorderLegacyImportModal;
+            if (!m) return '';
+            const head = (title) => `<div class="modal-header"><h3>${title}</h3><button class="close-btn" type="button" aria-label="關閉" onclick="closePreorderLegacyImport()"><svg class="isvg"><use href="#i-x"></use></svg></button></div>`;
+            if (m.step === 'file') {
+                const err = m.tried && (!m.rows || !m.groups);
+                return `<div class="modal-overlay active" onclick="if(event.target===this)closePreorderLegacyImport()"><div class="modal-content pl-import-shake-target" style="max-width:480px;" role="dialog" aria-modal="true">
+                    ${head('匯入舊單')}
+                    <div class="modal-body">
+                        <input type="file" id="plImportFileInput" accept="application/json,.json" style="display:none" onchange="preorderLegacyImportFileChange(this)">
+                        <div class="pl-drop" style="${err ? 'border-color:var(--danger-color);background:#fff5f5;' : ''}" onclick="preorderLegacyImportPickFile()">${m.fileName ? `已選：<b>${escapeHtml(m.fileName)}</b>（點一下重選）` : '<b>點這裡選檔案</b><br>只收 .json（整理工具下載的檔）'}</div>
+                        ${err ? '<small class="field-err-text" style="margin-top:-8px;display:block;">檔案為必填</small>' : ''}
+                        <p class="preorder-meta" style="margin-top:10px;">匯入的客人一律是「沒連LINE」，客人在 LINE 看不到；之後按「綁定LINE」才會出現在客人的我的訂單。匯入時不會發任何 LINE 推播。</p>
+                        ${m.error ? `<p class="field-err-text">${escapeHtml(m.error)}</p>` : ''}
+                    </div>
+                    <div class="modal-footer"><button class="btn btn-secondary" type="button" onclick="closePreorderLegacyImport()">取消</button><button class="btn btn-primary" type="button" ${m.previewing ? 'disabled' : ''} onclick="preorderLegacyImportNext()">${m.previewing ? '讀取中...' : '下一步：預覽'}</button></div>
+                </div></div>`;
+            }
+            if (m.step === 'preview') {
+                const p = m.preview || {};
+                return `<div class="modal-overlay active" onclick="if(event.target===this)closePreorderLegacyImport()"><div class="modal-content" style="max-width:520px;" role="dialog" aria-modal="true">
+                    ${head('匯入舊單・預覽')}
+                    <div class="modal-body">
+                        <div class="pl-pv">
+                            <div><div class="k">商品列</div><div class="v">${p.totalRows} 列</div></div>
+                            <div><div class="k">客人（沒連LINE）</div><div class="v">${p.totalCustomers} 位</div></div>
+                            <div><div class="k">舊系列（新建、不上架）</div><div class="v">${p.totalSeries} 個</div></div>
+                            <div><div class="k">客人＋系列</div><div class="v">${p.totalGroups} 組</div></div>
+                            <div><div class="k">已匯款（登記手動匯款）</div><div class="v" style="color:var(--ok-fg)">${p.paidGroups} 組・${storefrontMoney(p.paidAmount)}</div></div>
+                            <div><div class="k">尚未匯款</div><div class="v" style="color:var(--warn-fg)">${p.unpaidGroups} 組・${storefrontMoney(p.unpaidAmount)}</div></div>
+                            <div><div class="k">已取消／取貨付款</div><div class="v">${p.cancelledGroups} 組／${p.codGroups} 組</div></div>
+                            <div><div class="k">已匯入過、會略過</div><div class="v">${p.alreadyImportedRows} 列</div></div>
+                        </div>
+                        <p class="preorder-meta">採購狀態：已買到 ${(p.statusCounts && p.statusCounts.confirmed) || 0}・已到貨 ${(p.statusCounts && p.statusCounts.arrived) || 0}・待採購 ${(p.statusCounts && p.statusCounts.pending) || 0}・未買到 ${(p.statusCounts && p.statusCounts.unavailable) || 0}</p>
+                        ${m.error ? `<p class="field-err-text">${escapeHtml(m.error)}</p>` : ''}
+                    </div>
+                    <div class="modal-footer"><button class="btn btn-secondary" type="button" onclick="preorderLegacyImportModal.step='file';renderPreorderLegacyModalRoot();">上一步</button><button class="btn btn-primary" type="button" onclick="preorderLegacyImportGo()">確認匯入</button></div>
+                </div></div>`;
+            }
+            if (m.step === 'run') {
+                return `<div class="modal-overlay active"><div class="modal-content" style="max-width:420px;" role="dialog" aria-modal="true">
+                    ${head('匯入中…')}
+                    <div class="modal-body"><div class="pl-bar"><i style="width:100%"></i></div><p class="preorder-meta">正在匯入 ${m.groups.length} 組，請不要關閉視窗</p></div>
+                </div></div>`;
+            }
+            const r = m.result || {};
+            return `<div class="modal-overlay active" onclick="if(event.target===this)closePreorderLegacyImport()"><div class="modal-content" style="max-width:460px;" role="dialog" aria-modal="true">
+                ${head('匯入完成')}
+                <div class="modal-body">
+                    <div class="pl-pv"><div><div class="k">成功</div><div class="v" style="color:var(--ok-fg)">${r.importedGroups} 組・${r.importedRows} 列</div></div><div><div class="k">略過（已匯入過）</div><div class="v">${r.skippedGroups} 組</div></div></div>
+                    ${(r.failures || []).length ? `<p class="field-err-text">失敗 ${r.failures.length} 組：${r.failures.map(f => `第 ${Array.isArray(f.sheetRows) ? f.sheetRows.join(',') : ''} 列（${escapeHtml(f.customer || '')}／${escapeHtml(f.series || '')}）：${escapeHtml(f.reason || '')}`).join('；')}</p>`
+                      : '<p class="preorder-meta">失敗的列會在這裡列出（試算表第幾列＋原因），修好檔案再匯一次，成功過的會自動略過。</p>'}
+                </div>
+                <div class="modal-footer"><button class="btn btn-primary" type="button" onclick="closePreorderLegacyImport()">完成</button></div>
+            </div></div>`;
+        }
+
+        function renderPreorderLegacyModalRoot() {
+            const root = document.getElementById('preorder-legacy-modal-root');
+            if (!root) return;
+            root.innerHTML = preorderLegacyImportModal ? preorderLegacyImportModalHtml()
+                : preorderLegacyRemitModal ? preorderLegacyRemitModalHtml()
+                : preorderLegacyBindModal ? preorderLegacyBindModalHtml()
+                : '';
         }
 
         // ==== 「客人補單」分頁＋「＋幫客人補單」========================
