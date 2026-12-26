@@ -3354,6 +3354,21 @@
         .field .lbl { font-size: 12.5px; font-weight: 700; color: var(--text-th); }
         .field .hint { font-size: 12px; color: var(--muted); }
         .field .hint.err { color: var(--bad-fg); }
+        /* 必填驗證照統一規則（規則13新增共用元件，之前只有 .pwbd-field.err
+           這個限定前綴的版本）：任何用 .field 包起來的欄位都可以直接加
+           .err 讓裡面的 .ctl/textarea 變紅框，不用再各自刻一份，跟
+           .field-err-text/.field-shake 搭配使用。 */
+        .field.err .ctl, .field.err textarea { border-color: var(--danger-color, #dc2626); background: #fff5f5; }
+        /* .ctl 預設是固定高度（var(--h)）的單行輸入框，套到 <textarea> 上
+           時要讓高度跟著 rows 走、可以垂直調整，不要被壓成一行——規則13
+           新增共用規則，之前只有 .product-name-desc-row 這個頁面範圍限定
+           的版本，這裡補一份全站通用的。 */
+        textarea.ctl { height: auto; min-height: 90px; padding: 0.55rem 0.7rem; line-height: 1.6; resize: vertical; }
+        /* 「點一下插入游標位置的代碼」小晶片（催款公版視窗的
+           {LINE名字}/{天數}/{明細}），虛線框＋主色字——跟 .chip-f（篩選用
+           的選取晶片）、.tag（可移除標籤）是不同語意，不要混用。 */
+        .chip-token { border: 1px dashed var(--primary); background: var(--primary-soft); color: var(--primary); border-radius: 8px; padding: 3px 9px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .chip-token:hover { background: var(--primary); color: #fff; }
 
         /* ---- 數字加減（限購用） ---- */
         .stepper { height: var(--h); display: inline-flex; align-items: center; border: 1px solid var(--border-color); border-radius: var(--r); overflow: hidden; }
@@ -3583,6 +3598,23 @@
         .rmt-lnk { border: 0; background: none; color: var(--primary); font-weight: 700; cursor: pointer; font-size: 12px; padding: 0; }
         .rmt-placeholder { background: var(--surface-color); border: 1px dashed var(--border-color); border-radius: 14px; padding: 40px; text-align: center; color: var(--muted); font-weight: 700; }
 
+        /* 「催款公版」按鈕疊在「尚未匯款」統計卡右上角——.stat 本身是
+           <button>，不能再包一層按鈕，用外層 .rmt-card-wrap 當定位容器，
+           兩顆按鈕變成互不包含的兄弟節點，點編輯鈕不會連帶觸發底下
+           篩選卡片的 onclick。 */
+        .rmt-card-wrap { position: relative; }
+        /* 驗收第 1280px 退件：原本只留 2.6rem，電腦版加了左側選單（260px）
+           之後可用寬度比模板窄，6 個卡片均分下「催款公版」圖示＋文字按鈕
+           實際寬度（約 85px）會蓋到卡片標籤文字「尚未匯款」——改成留足
+           6.5rem，並把按鈕本身字級/間距稍微收緊，兩邊一起讓出空間，
+           1280px／1920px 都不會疊字。 */
+        .rmt-card-wrap .stat { padding-right: 6.5rem; }
+        .rmt-tpl-btn { position: absolute; top: 6px; right: 6px; z-index: 2; padding: 0 0.55rem; font-size: 11.5px; gap: 4px; }
+        .rmt-tpl-btn .isvg { width: 13px; height: 13px; }
+        /* 每位訂購者名字旁邊的「催款」按鈕——沿用既有 .btn/.btn-sm，不另外
+           刻一次性樣式；只補跟名字的間距。 */
+        .rmt-remind-btn { margin-left: 6px; vertical-align: middle; }
+
         /* 匯款申報／付款名單小視窗——沿用 .modal-overlay/.modal-content/
            .modal-header/.modal-body/.modal-footer（手機版會自動變成由下
            往上滑出的 bottom sheet，見既有 @media max-width:720px 規則），
@@ -3664,6 +3696,11 @@
             #section-community-preorder-window .rmt-cards .stat.on { padding: 6px 7px; }
             #section-community-preorder-window .rmt-cards .stat .lbl { font-size: 11px; white-space: nowrap; }
             #section-community-preorder-window .rmt-cards .stat .num { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            /* 「催款公版」按鈕手機版只留筆圖示，不能壓到下面的金額數字
+               （.stat .num）——縮成一顆小方塊貼右上角，不放文字。 */
+            .rmt-card-wrap .stat { padding-right: 7px; }
+            .rmt-tpl-btn { width: 22px; height: 22px; padding: 0; justify-content: center; top: 4px; right: 4px; }
+            .rmt-tpl-btn .rmt-tpl-btn-label { display: none; }
             .rmt-c1 { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
             .rmt-c1.open { border-color: var(--bd2, #f4c6d6); box-shadow: 0 2px 10px rgba(229,115,155,.10); }
             .rmt-c1-h { padding: 10px; display: grid; gap: 8px; cursor: pointer; }
@@ -20868,6 +20905,16 @@
         let preorderRemitSeriesModal = null; // seriesId
         let preorderRemitManual = null; // { customerId, sel:{}, bank, last5, amount, amountTouched, deduct, note, back, saving }
         let preorderRemitBindModal = null; // { customerName, query, results, loading, selectedUserId, saving, error, showErr }
+        // 「催款文字」——公版文字＋預設天數（存 preorder-remittance-settings，
+        // 全後台共用），以及目前開著的「催款公版」編輯視窗／某一位客人的
+        // 催款文字視窗。這是給老闆娘複製貼到 LINE/IG 的純文字小工具，不是
+        // 推播，不要跟 preorder-push-settings 那組通知開關混在一起。
+        const PREORDER_REMINDER_TEMPLATE_DEFAULT = '{LINE名字}您好，目前預購系統尚有以下商品尚未匯款，請於{天數}日內匯款完成\n可點選下方圖文選單中的「預購下單」顯示明細\n\n{明細}';
+        const PREORDER_REMINDER_DAYS_DEFAULT = 2;
+        let preorderRemitReminderTemplate = PREORDER_REMINDER_TEMPLATE_DEFAULT;
+        let preorderRemitReminderDefaultDays = PREORDER_REMINDER_DAYS_DEFAULT;
+        let preorderRemitTplModal = null; // { tpl, days, tried, saving }
+        let preorderRemitReminderModal = null; // { customerId, customerName, unbound, days, text, tried }
         const PREORDER_REMIT_ITEM_STATUS = {
             pending: ['待採購', 'warn'], confirmed: ['已買到', 'ok'], arrived: ['已到貨', 'info'],
             unavailable: ['未買到', 'bad'], cancelled: ['已取消', 'gray']
@@ -21341,6 +21388,8 @@
                 preorderRemitCells = result.cells || [];
                 preorderRemitDeductionAmount = result.deductionAmount ?? 20;
                 preorderRemitPendingCount = result.pendingRemittanceCount || 0;
+                preorderRemitReminderTemplate = typeof result.reminderTemplate === 'string' && result.reminderTemplate.trim() ? result.reminderTemplate : PREORDER_REMINDER_TEMPLATE_DEFAULT;
+                preorderRemitReminderDefaultDays = Number.isInteger(result.reminderDefaultDays) && result.reminderDefaultDays > 0 ? result.reminderDefaultDays : PREORDER_REMINDER_DAYS_DEFAULT;
                 preorderRemitLoaded = true;
             } catch (error) {
                 console.error(error);
@@ -21528,7 +21577,7 @@
                         : `<button class="btn btn-sm btn-secondary" type="button" onclick="openPreorderRemitModal('${g.id}',null,event)">匯款紀錄</button>`);
                 h += `<div class="rmt-g rmt-r rmt-l1 ${open ? 'open' : ''}" onclick="preorderRemitToggle('${key}')">
                     <div><button class="rmt-exp" type="button">${open ? '▼' : '▶'}</button></div>
-                    <div><span class="nm">${escapeHtml(g.name)}</span>${g.unbound ? `<span class="pw-unbound-tag">沒連LINE</span>` : ''}<span class="sub">${escapeHtml(g.sub)}</span></div>
+                    <div><span class="nm">${escapeHtml(g.name)}</span>${a.owe > 0 ? `<button class="btn btn-sm rmt-remind-btn" type="button" title="催款" aria-label="催款" onclick="openPreorderRemitReminderModal('${g.id}',event)"><svg class="isvg"><use href="#i-chat"></use></svg>催款</button>` : ''}${g.unbound ? `<span class="pw-unbound-tag">沒連LINE</span>` : ''}<span class="sub">${escapeHtml(g.sub)}</span></div>
                     <div class="rmt-num">${g.items.length} 個系列</div>
                     ${preorderRemitNumCellsHtml(a, false, null)}
                     <div>${preorderRemitAggStateHtml(a)}</div>
@@ -21593,7 +21642,7 @@
                     : (n
                         ? `<button class="btn btn-sm" style="background:var(--rv-bg);color:var(--rv-fg);" type="button" onclick="openPreorderRemitModal('${g.id}',null,event)">待核對匯款 <span class="badge" style="background:var(--rv-fg);">${n}</span></button>`
                         : `<button class="btn btn-sm btn-secondary" type="button" onclick="openPreorderRemitModal('${g.id}',null,event)">匯款紀錄</button>`);
-                return `<div class="rmt-c1 ${open ? 'open' : ''}"><div class="rmt-c1-h"><div class="rmt-c1-t"><span class="nm">${escapeHtml(g.name)}${g.unbound ? `<span class="pw-unbound-tag">沒連LINE</span>` : ''}<small>${escapeHtml(g.sub)}</small></span>${preorderRemitAggStateHtml(a)}</div>${preorderRemitMoneyGridHtml(a)}<div class="rmt-c1-f"><span class="meta">${g.items.length} 個系列・${a.items} 件・預留 −${storefrontMoney(a.ded)}</span>${btn}</div></div>
+                return `<div class="rmt-c1 ${open ? 'open' : ''}"><div class="rmt-c1-h"><div class="rmt-c1-t"><span class="nm">${escapeHtml(g.name)}${g.unbound ? `<span class="pw-unbound-tag">沒連LINE</span>` : ''}<small>${escapeHtml(g.sub)}</small></span>${a.owe > 0 ? `<button class="btn btn-sm rmt-remind-btn" type="button" title="催款" aria-label="催款" onclick="openPreorderRemitReminderModal('${g.id}',event)"><svg class="isvg"><use href="#i-chat"></use></svg>催款</button>` : ''}${preorderRemitAggStateHtml(a)}</div>${preorderRemitMoneyGridHtml(a)}<div class="rmt-c1-f"><span class="meta">${g.items.length} 個系列・${a.items} 件・預留 −${storefrontMoney(a.ded)}</span>${btn}</div></div>
                 <button class="rmt-bar" type="button" onclick="preorderRemitToggle('${key}')"><span>系列 ${g.items.length} 個</span><span>${open ? '收合 ▲' : '展開 ▼'}</span></button>
                 ${open ? `<div class="rmt-c2wrap">${g.items.map(x => preorderRemitC2Html(x, x.seriesName, x.seriesDeadline ? '收單 ' + x.seriesDeadline : '', 'cs:' + g.id + x.seriesId)).join('')}</div>` : ''}</div>`;
             }).join('');
@@ -23199,7 +23248,7 @@
                 ${preorderRemitCardHtml('all', '應收合計', storefrontMoney(overall.payable), (mobile ? '已扣預留 ' : '已扣賣貨便預留 ') + storefrontMoney(overall.ded), 'var(--text)', curFilter)}
                 ${preorderRemitCardHtml('paid', '已收', storefrontMoney(overall.got), (overall.states.paid || 0) + (mobile ? ' 個系列' : ' 筆系列'), 'var(--ok-fg)', curFilter)}
                 ${preorderRemitCardHtml('review', '核對中', storefrontMoney(overall.rv), mobile ? (preorderRemitPendingCount + ' 筆申報') : (preorderRemitPendingCount + ' 筆申報待核對（' + (overall.states.review || 0) + ' 個系列）'), 'var(--rv-fg)', curFilter)}
-                ${preorderRemitCardHtml('unpaid', '尚未匯款', storefrontMoney(overall.owe), (overall.states.unpaid || 0) + (mobile ? ' 個系列' : ' 筆系列'), 'var(--warn-fg)', curFilter)}
+                ${preorderRemitCardHtml('unpaid', '尚未匯款', storefrontMoney(overall.owe), (overall.states.unpaid || 0) + (mobile ? ' 個系列' : ' 筆系列'), 'var(--warn-fg)', curFilter, preorderRemitTplBtnHtml())}
                 ${preorderRemitCardHtml('wait', '還不能匯款', waitCount + ' 筆', mobile ? '還有待採購' : '系列裡還有待採購', 'var(--muted)', curFilter)}
                 ${preorderRemitCardHtml('none', '不用付款', (overall.states.none || 0) + ' 筆', mobile ? '未買到／取消' : '全部未買到／已取消', 'var(--muted)', curFilter)}
             </div>`;
@@ -23226,17 +23275,279 @@
         function renderPreorderWindowModalRoot() {
             const modalRoot = document.getElementById('preorder-window-remittance-modal-root');
             if (!modalRoot) return;
-            const remitPart = preorderRemitLoaded ? (preorderRemitModalHtml() + preorderRemitSeriesModalHtml() + preorderRemitManualHtml() + preorderRemitBindModalHtml()) : '';
+            const remitPart = preorderRemitLoaded ? (preorderRemitModalHtml() + preorderRemitSeriesModalHtml() + preorderRemitManualHtml() + preorderRemitBindModalHtml() + preorderRemitTplModalHtml() + preorderRemitReminderModalHtml()) : '';
             modalRoot.innerHTML = remitPart + preorderBudanAdminModalHtml() + preorderSplitPartialModalHtml();
         }
-        function preorderRemitCardHtml(key, label, value, sub, color, curFilter) {
-            return `<button class="stat ${curFilter === key ? 'on' : ''}" type="button" onclick="setPreorderRemitFilterCard('${key}')"><div class="lbl">${escapeHtml(label)}</div><div class="num" style="color:${color}">${value}</div><div class="sub">${escapeHtml(sub)}</div></button>`;
+        function preorderRemitCardHtml(key, label, value, sub, color, curFilter, extraBtnHtml) {
+            const btn = `<button class="stat ${curFilter === key ? 'on' : ''}" type="button" onclick="setPreorderRemitFilterCard('${key}')"><div class="lbl">${escapeHtml(label)}</div><div class="num" style="color:${color}">${value}</div><div class="sub">${escapeHtml(sub)}</div></button>`;
+            // extraBtnHtml（目前只有「尚未匯款」卡片的「催款公版」按鈕）跟
+            // 篩選用的 .stat 是兄弟節點、不是巢狀——.stat 本身是 <button>，
+            // 瀏覽器不允許按鈕裡再包按鈕，疊在同一個 .rmt-card-wrap 容器裡
+            // 用絕對定位，點了不會連帶觸發底下的篩選。
+            if (!extraBtnHtml) return btn;
+            return `<div class="rmt-card-wrap">${btn}${extraBtnHtml}</div>`;
         }
         function setPreorderRemitFilterCard(key) {
             const sel = document.getElementById('preorder-remit-status-filter');
             if (!sel) return;
             sel.value = sel.value === key ? 'all' : key;
             renderPreorderRemitContent();
+        }
+
+        // ==== 催款文字：公版（存資料庫，全後台共用）＋每位客人各自一份 ====
+        function preorderRemitTplBtnHtml() {
+            return `<button class="btn btn-sm rmt-tpl-btn" type="button" title="催款公版" aria-label="催款公版" onclick="openPreorderRemitTplModal(event)"><svg class="isvg"><use href="#i-edit"></use></svg><span class="rmt-tpl-btn-label">催款公版</span></button>`;
+        }
+        function openPreorderRemitTplModal(ev) {
+            if (ev) ev.stopPropagation();
+            preorderRemitTplModal = { tpl: preorderRemitReminderTemplate, days: String(preorderRemitReminderDefaultDays), tried: false, saving: false };
+            renderPreorderWindowModalRoot();
+        }
+        function closePreorderRemitTplModal() {
+            preorderRemitTplModal = null;
+            renderPreorderWindowModalRoot();
+        }
+        function preorderRemitTplSetTpl(value) {
+            if (!preorderRemitTplModal) return;
+            preorderRemitTplModal.tpl = value;
+        }
+        function preorderRemitTplSetDays(value) {
+            if (!preorderRemitTplModal) return;
+            preorderRemitTplModal.days = value.replace(/[^0-9]/g, '');
+        }
+        // 把代碼插在目前游標位置，不是永遠接在文字最後面——跟既有
+        // ins()/preorderBatch 系列「插入代碼」小工具同一種做法。
+        function preorderRemitTplInsertToken(token) {
+            const m = preorderRemitTplModal;
+            if (!m) return;
+            const el = document.getElementById('preorderRemitTplTextarea');
+            if (!el) { m.tpl += token; renderPreorderWindowModalRoot(); return; }
+            const start = el.selectionStart ?? el.value.length;
+            const end = el.selectionEnd ?? el.value.length;
+            m.tpl = el.value.slice(0, start) + token + el.value.slice(end);
+            renderPreorderWindowModalRoot();
+            requestAnimationFrame(() => {
+                const next = document.getElementById('preorderRemitTplTextarea');
+                if (next) { next.focus(); next.setSelectionRange(start + token.length, start + token.length); }
+            });
+        }
+        function preorderRemitTplRestoreDefault() {
+            if (!preorderRemitTplModal) return;
+            preorderRemitTplModal.tpl = PREORDER_REMINDER_TEMPLATE_DEFAULT;
+            preorderRemitTplModal.days = String(PREORDER_REMINDER_DAYS_DEFAULT);
+            renderPreorderWindowModalRoot();
+        }
+        function preorderRemitTplShake() {
+            const sheet = document.querySelector('.rmt-tpl-shake-target');
+            if (sheet) { sheet.classList.add('field-shake'); setTimeout(() => { if (sheet) sheet.classList.remove('field-shake'); }, 450); }
+        }
+        function preorderRemitTplDaysInvalid(days) {
+            const n = Number(days);
+            return !(days !== '' && Number.isInteger(n) && n > 0);
+        }
+        async function savePreorderRemitTpl() {
+            const m = preorderRemitTplModal;
+            if (!m || m.saving) return;
+            const tplEmpty = !m.tpl.trim();
+            const daysInvalid = preorderRemitTplDaysInvalid(m.days);
+            if (tplEmpty || daysInvalid) {
+                m.tried = true;
+                renderPreorderWindowModalRoot();
+                preorderRemitTplShake();
+                return;
+            }
+            m.saving = true;
+            renderPreorderWindowModalRoot();
+            try {
+                const response = await fetch('/api/backend/community/preorder-remittance-settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ reminderTemplate: m.tpl, reminderDefaultDays: Number(m.days) }),
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '儲存失敗，請稍後再試。');
+                preorderRemitReminderTemplate = typeof result.settings?.reminderTemplate === 'string' ? result.settings.reminderTemplate : m.tpl;
+                preorderRemitReminderDefaultDays = Number.isInteger(result.settings?.reminderDefaultDays) ? result.settings.reminderDefaultDays : Number(m.days);
+                preorderRemitTplModal = null;
+                renderPreorderWindowModalRoot();
+                showToast('已儲存催款公版', 'success');
+            } catch (error) {
+                if (preorderRemitTplModal) { preorderRemitTplModal.saving = false; renderPreorderWindowModalRoot(); }
+                showToast(error.message || '儲存失敗，請稍後再試。', 'error');
+            }
+        }
+        function preorderRemitTplModalHtml() {
+            const m = preorderRemitTplModal;
+            if (!m) return '';
+            const tplErr = m.tried && !m.tpl.trim();
+            const daysErr = m.tried && preorderRemitTplDaysInvalid(m.days);
+            return `<div class="modal-overlay active" onclick="if(event.target===this)closePreorderRemitTplModal()"><div class="modal-content rmt-tpl-shake-target" role="dialog" aria-modal="true">
+                <div class="modal-header"><h3>催款公版</h3><button class="close-btn" type="button" aria-label="關閉" onclick="closePreorderRemitTplModal()"><svg class="isvg"><use href="#i-x"></use></svg></button></div>
+                <div class="modal-body">
+                    <div class="field ${tplErr ? 'err' : ''}">
+                        <label class="lbl">公版文字<span class="req">*</span></label>
+                        <textarea id="preorderRemitTplTextarea" class="ctl" rows="7" ${m.saving ? 'disabled' : ''} oninput="preorderRemitTplSetTpl(this.value)">${escapeHtml(m.tpl)}</textarea>
+                        ${tplErr ? '<small class="field-err-text">公版文字為必填</small>' : ''}
+                    </div>
+                    <div class="field">
+                        <span class="lbl">點一下插入游標目前位置（發送時自動換成實際內容）</span>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <button class="chip-token" type="button" onclick="preorderRemitTplInsertToken('{LINE名字}')">{LINE名字}</button>
+                            <button class="chip-token" type="button" onclick="preorderRemitTplInsertToken('{天數}')">{天數}</button>
+                            <button class="chip-token" type="button" onclick="preorderRemitTplInsertToken('{明細}')">{明細}</button>
+                        </div>
+                    </div>
+                    <div class="field ${daysErr ? 'err' : ''}" style="max-width:180px;">
+                        <label class="lbl">預設天數<span class="req">*</span></label>
+                        <div style="display:flex;align-items:center;gap:0.5rem;">
+                            <input class="ctl w-s" type="number" min="1" step="1" inputmode="numeric" ${m.saving ? 'disabled' : ''} value="${escapeHtml(m.days)}" oninput="preorderRemitTplSetDays(this.value)">
+                            <span style="font-size:12px;color:var(--muted);">日</span>
+                        </div>
+                        ${daysErr ? '<small class="field-err-text">預設天數為必填</small>' : ''}
+                    </div>
+                    <p class="rmt-note" style="padding:0;">{明細} 會帶入：每個尚未匯款的系列、商品單價 × 數量、商品合計、扣賣貨便預留、應匯；有兩個系列以上再加一行「總共應匯」，數字跟表格的「未收」是同一套算法，不會對不起來。</p>
+                </div>
+                <div class="modal-footer"><button class="btn btn-secondary" type="button" ${m.saving ? 'disabled' : ''} onclick="preorderRemitTplRestoreDefault()">恢復預設</button><button class="btn btn-secondary" type="button" ${m.saving ? 'disabled' : ''} onclick="closePreorderRemitTplModal()">取消</button><button class="btn btn-primary" type="button" ${m.saving ? 'disabled' : ''} onclick="savePreorderRemitTpl()">${m.saving ? '儲存中...' : '儲存'}</button></div>
+            </div></div>`;
+        }
+
+        // ---- 某一位客人的催款文字（公版＋這位客人尚未匯款的系列明細帶入，
+        // 只改這一次、不會寫回公版）----
+        // 「明細」只列這位客人可以匯款、還沒匯的系列——跟表格「未收」欄
+        // 同一套判斷（state==='unpaid'），商品明細只列計入金額的那些件
+        // （不含待採購/已取消/未買到、也不含這系列裡已經核對中或核准過的
+        // 舊商品），完全沿用 x.items 已經算好的 dim/status/payStatus，不
+        // 自己另外重判一次。
+        function preorderRemitUnpaidCellsForCustomer(customerId) {
+            return preorderRemitCells.filter(c => c.customerId === customerId && c.state === 'unpaid');
+        }
+        function preorderRemitDetailItemsForCell(x) {
+            return x.items.filter(i => !i.dim && i.status !== 'pending' && i.payStatus === 'unpaid');
+        }
+        function preorderRemitDetailText(customerId) {
+            const cells = preorderRemitUnpaidCellsForCustomer(customerId);
+            if (!cells.length) return '';
+            const blocks = cells.map(x => {
+                const items = preorderRemitDetailItemsForCell(x);
+                const itemLines = items.map(i => `${i.name}${i.spec ? '（' + i.spec + '）' : ''}　${storefrontMoney(i.unitPrice)} × ${i.quantity} = ${storefrontMoney(i.unitPrice * i.quantity)}`).join('\n');
+                return `【${x.seriesName}】\n${itemLines}\n商品合計 ${storefrontMoney(x.subtotal)}，扣賣貨便預留 −${storefrontMoney(x.deduction)}，應匯 ${storefrontMoney(x.payable)}`;
+            });
+            let text = blocks.join('\n\n');
+            // 總共應匯直接加總這批「尚未匯款」系列的 payable——跟表格這位
+            // 客人那一列「未收」用的是同一個 preorderRemitAgg().owe，不是
+            // 另外重算一次，兩邊數字保證對得起來。
+            if (cells.length > 1) {
+                const total = preorderRemitAgg(cells).owe;
+                text += `\n\n總共應匯 ${storefrontMoney(total)}`;
+            }
+            return text;
+        }
+        function preorderRemitBuildReminderText(customerId, days) {
+            const cell0 = preorderRemitCells.find(c => c.customerId === customerId);
+            const unbound = cell0 ? !!cell0.unbound : false;
+            const lineName = unbound ? '' : (cell0 ? cell0.customerName : '');
+            const detail = preorderRemitDetailText(customerId);
+            return (preorderRemitReminderTemplate || '').split('{LINE名字}').join(lineName).split('{天數}').join(String(days)).split('{明細}').join(detail);
+        }
+        function openPreorderRemitReminderModal(customerId, ev) {
+            if (ev) ev.stopPropagation();
+            const cell0 = preorderRemitCells.find(c => c.customerId === customerId);
+            const days = preorderRemitReminderDefaultDays;
+            preorderRemitReminderModal = {
+                customerId,
+                customerName: cell0 ? cell0.customerName : '',
+                unbound: cell0 ? !!cell0.unbound : false,
+                days: String(days),
+                text: preorderRemitBuildReminderText(customerId, days),
+                tried: false,
+            };
+            renderPreorderWindowModalRoot();
+        }
+        function closePreorderRemitReminderModal() {
+            preorderRemitReminderModal = null;
+            renderPreorderWindowModalRoot();
+        }
+        function preorderRemitReminderSetDays(value) {
+            const m = preorderRemitReminderModal;
+            if (!m) return;
+            m.days = value.replace(/[^0-9]/g, '');
+            // 改天數即時重算文字，不用使用者自己按什麼按鈕。
+            m.text = preorderRemitBuildReminderText(m.customerId, m.days || '0');
+            renderPreorderWindowModalRoot();
+            requestAnimationFrame(() => {
+                const el = document.getElementById('preorderRemitReminderDaysInput');
+                if (el) { el.focus(); const pos = el.value.length; el.setSelectionRange(pos, pos); }
+            });
+        }
+        function preorderRemitReminderSetText(value) {
+            const m = preorderRemitReminderModal;
+            if (!m) return;
+            m.text = value;
+        }
+        function preorderRemitReminderShake() {
+            const sheet = document.querySelector('.rmt-reminder-shake-target');
+            if (sheet) { sheet.classList.add('field-shake'); setTimeout(() => { if (sheet) sheet.classList.remove('field-shake'); }, 450); }
+        }
+        async function copyPreorderRemitReminder() {
+            const m = preorderRemitReminderModal;
+            if (!m) return;
+            if (preorderRemitTplDaysInvalid(m.days)) {
+                m.tried = true;
+                renderPreorderWindowModalRoot();
+                preorderRemitReminderShake();
+                return;
+            }
+            const text = m.text;
+            let copied = false;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                    copied = true;
+                }
+            } catch (error) { console.error(error); }
+            if (!copied) {
+                // navigator.clipboard 在非 https／舊瀏覽器／沒有使用者互動的
+                // 情境下可能失敗，fallback 用隱藏 textarea + execCommand('copy')。
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.top = '-9999px';
+                    ta.style.left = '-9999px';
+                    document.body.appendChild(ta);
+                    ta.focus();
+                    ta.select();
+                    copied = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                } catch (error) { console.error(error); copied = false; }
+            }
+            preorderRemitReminderModal = null;
+            renderPreorderWindowModalRoot();
+            showToast(copied ? '已複製，貼到 LINE 就可以了' : '複製失敗，請手動選取文字複製', copied ? 'success' : 'error');
+        }
+        function preorderRemitReminderModalHtml() {
+            const m = preorderRemitReminderModal;
+            if (!m) return '';
+            const daysErr = m.tried && preorderRemitTplDaysInvalid(m.days);
+            return `<div class="modal-overlay active" onclick="if(event.target===this)closePreorderRemitReminderModal()"><div class="modal-content rmt-reminder-shake-target" role="dialog" aria-modal="true">
+                <div class="modal-header"><h3>催款文字・${escapeHtml(m.customerName || '')}</h3><button class="close-btn" type="button" aria-label="關閉" onclick="closePreorderRemitReminderModal()"><svg class="isvg"><use href="#i-x"></use></svg></button></div>
+                <div class="modal-body">
+                    <div class="field ${daysErr ? 'err' : ''}" style="max-width:220px;">
+                        <label class="lbl">請於幾日內匯款<span class="req">*</span></label>
+                        <div style="display:flex;align-items:center;gap:0.5rem;">
+                            <input id="preorderRemitReminderDaysInput" class="ctl w-s" type="number" min="1" step="1" inputmode="numeric" value="${escapeHtml(m.days)}" oninput="preorderRemitReminderSetDays(this.value)">
+                            <span style="font-size:12px;color:var(--muted);">日</span>
+                        </div>
+                        ${daysErr ? '<small class="field-err-text">天數為必填</small>' : ''}
+                    </div>
+                    ${m.unbound ? `<div class="alert info"><svg class="isvg"><use href="#i-info"></use></svg><span>這位客人沒連 LINE，名字留空，複製後自己貼到 IG 等聊天。</span></div>` : ''}
+                    <div class="field">
+                        <label class="lbl">要複製的文字（可以直接改）</label>
+                        <textarea id="preorderRemitReminderTextarea" class="ctl" rows="14" oninput="preorderRemitReminderSetText(this.value)">${escapeHtml(m.text)}</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer"><span class="meta" style="margin-right:auto;font-size:12px;color:var(--muted);">只改這一次，不會改到公版</span><button class="btn btn-secondary" type="button" onclick="closePreorderRemitReminderModal()">關閉</button><button class="btn btn-primary" type="button" onclick="copyPreorderRemitReminder()"><svg class="isvg"><use href="#i-copy"></use></svg>複製</button></div>
+            </div></div>`;
         }
 
         function communityOrderQueryString() {
