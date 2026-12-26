@@ -1257,6 +1257,12 @@
         .pl-it tr.dim td { color: #b3aab7; }
         .pl-it select { height: 26px; border: 1px solid var(--border-color); border-radius: 6px; padding: 0 4px; }
         .pl-rem { display: flex; gap: 4px 12px; flex-wrap: wrap; background: #fdf7f9; border: 1px solid var(--border-color); border-radius: 8px; padding: 6px 8px; margin-bottom: 6px; font-size: 11.5px; }
+        /* 2026-12-27「編輯舊單」視窗：單價/數量輸入框，跟 .pl-it 既有的
+           緊湊表格風格（高度26px的 select）配成一對，沒有另外發明一套
+           表格樣式；紅框/淺紅底沿用 .pwbd-field.err .ctl 同樣的
+           --danger-color/#fff5f5，不是新顏色。 */
+        .pl-edit-num { width: 64px; height: 26px; border: 1px solid var(--border-color); border-radius: 6px; padding: 0 4px; text-align: center; font-size: 12.5px; }
+        .pl-edit-num.err { border-color: var(--danger-color); background: #fff5f5; }
         .pl-mser { background: #fff; border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 0.6rem; overflow: hidden; }
         .pl-mser-h { display: flex; align-items: center; gap: 6px; padding: 0.55rem 0.7rem; font-weight: 900; cursor: pointer; }
         .pl-mser-h .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -21824,6 +21830,7 @@
         let preorderLegacyBindModal = null;
         let preorderLegacyRemitModal = null;
         let preorderLegacyImportModal = null;
+        let preorderLegacyEditModal = null;
 
         async function loadPreorderLegacyData() {
             if (preorderLegacyLoading) return;
@@ -21856,12 +21863,27 @@
             return preorderLegacyData.flatMap(s => s.cus.map(c => ({ ...c, s })));
         }
         function preorderLegacyFindCus(id) {
+            // 2026-12-27 修正：原本直接 return 內層迴圈的原始物件，沒有
+            // 像 preorderLegacyAllCus() 一樣附上所屬系列 s，呼叫端只要用
+            // 到 c.s（例如編輯舊單視窗要顯示系列名稱）就會整個炸掉
+            // （TypeError: Cannot read properties of undefined）。這裡
+            // 比照 preorderLegacyAllCus() 的寫法，一律附上 s，其餘既有
+            // 呼叫端（登記匯款相關）沒用到 c.s，多這個欄位不影響。
             for (const s of preorderLegacyData) {
                 for (const c of s.cus) {
-                    if (c.id === id) return c;
+                    if (c.id === id) return { ...c, s };
                 }
             }
             return null;
+        }
+        // 「扣賣貨便預留」統一用這支算：不同舊系列／私人訂購歷史上扣法不
+        // 完全一樣（有的整組固定扣$20，私人訂購是每件各扣$20），匯入時
+        // 就是直接信賴試算表給的 payable，不是用「-$20」公式反推——所以
+        // 這裡反過來，用「現有 subtotal 跟現有 payable 的差」當這張訂單
+        // 真正適用的預留金額，舊單表格／催款文字／「編輯舊單」視窗全部
+        // 共用這一支，不要各自重算一套公式。
+        function preorderLegacyDeduction(subtotal, payable) {
+            return Math.max(0, subtotal - payable);
         }
         function preorderLegacyRemitPill(remit) {
             if (remit === 'paid') return ['已匯款', 'ok'];
@@ -21961,7 +21983,7 @@
             const blocks = cells.map(c => {
                 const items = preorderLegacyDetailItemsForCell(c);
                 const itemLines = items.map(i => `${i.n}　${storefrontMoney(i.p)} × ${i.q} = ${storefrontMoney(i.p * i.q)}`).join('\n');
-                const deduction = Math.max(0, c.subtotal - c.payable);
+                const deduction = preorderLegacyDeduction(c.subtotal, c.payable);
                 return `【${c.s.name}】\n${itemLines}\n商品合計 ${storefrontMoney(c.subtotal)}，扣賣貨便預留 −${storefrontMoney(deduction)}，應匯 ${storefrontMoney(c.payable)}`;
             });
             let text = blocks.join('\n\n');
@@ -21992,10 +22014,11 @@
         function preorderLegacyActsHtml(c) {
             const bindBtn = c.bound ? '' : `<button class="btn btn-sm btn-secondary" type="button" onclick="openPreorderLegacyBind('${escapeHtml(c.name).replace(/'/g, "\\'")}')">綁定LINE</button>`;
             const remitBtn = c.remit === 'unpaid' ? `<button class="btn btn-sm btn-secondary" type="button" onclick="openPreorderLegacyRemit('${c.id}')">登記匯款</button>` : '';
-            return `<div class="acts" style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;">${bindBtn}${remitBtn}</div>`;
+            const editBtn = `<button class="ibtn edit" type="button" title="編輯舊單" aria-label="編輯舊單" onclick="openPreorderLegacyEdit('${c.id}')"><svg class="isvg"><use href="#i-edit"></use></svg></button>`;
+            return `<div class="acts" style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;">${bindBtn}${remitBtn}${editBtn}</div>`;
         }
         function preorderLegacyItemsTableHtml(c) {
-            const deduction = Math.max(0, c.subtotal - c.payable);
+            const deduction = preorderLegacyDeduction(c.subtotal, c.payable);
             const rem = `<div class="pl-rem"><span>商品合計 <b>${storefrontMoney(c.subtotal)}</b></span><span>扣賣貨便預留 <b>−${storefrontMoney(deduction)}</b></span><span>應匯 <b style="color:var(--primary-color)">${storefrontMoney(c.payable)}</b></span>${c.remit === 'paid' ? `<span class="preorder-meta">匯款備註：舊單匯入（試算表）</span>` : ''}</div>`;
             const rows = c.items.map(item => `<tr class="${item.st === 'unavailable' ? 'dim' : ''}"><td class="l">${escapeHtml(item.n)}</td><td>${item.q}</td><td>${storefrontMoney(item.p)}</td><td><b>${item.st === 'unavailable' ? storefrontMoney(0) : storefrontMoney(item.q * item.p)}</b></td><td>${preorderLegacyStatusSelectHtml(item.id, item.q, item.st)}</td></tr>`).join('');
             return `${rem}<table class="pl-it"><thead><tr><th class="l">商品</th><th>數量</th><th>單價</th><th>小計</th><th>採購狀態</th></tr></thead><tbody>${rows}</tbody></table>`;
@@ -22015,14 +22038,14 @@
                 const subtotalAll = g.cus.reduce((a, c) => a + c.subtotal, 0);
                 const groupBindBtn = groupMode === 'cust' && g.cus.length && !g.cus[0].bound
                     ? `<div class="acts" style="display:flex;justify-content:center;"><button class="btn btn-sm btn-secondary" type="button" onclick="openPreorderLegacyBind('${escapeHtml(g.cus[0].name).replace(/'/g, "\\'")}')">綁定LINE</button></div>` : '';
-                let html = `<div class="pl-g pl-r pl-l1 ${open ? 'open' : ''}"><div><button class="pl-exp" type="button" onclick="preorderLegacyToggleSeries('${g.key}')">${open ? '▾' : '▸'}</button></div><div${groupMode === 'series' ? ` title="${escapeHtml(g.title)}"` : ''}>${groupMode === 'series' ? escapeHtml(g.title) + g.titleTag : `<span class="pl-nm-row">${preorderLegacyNameCellHtml(g.cus[0])}${preorderLegacyRemindBtnHtml(g.cus[0].name)}</span>`}</div><div class="pl-num">${g.cus.length}</div><div class="pl-num">${itemCount}</div><div class="pl-num">${storefrontMoney(subtotalAll)}</div><div class="pl-num mu">−${storefrontMoney(Math.max(0, subtotalAll - total))}</div><div class="pl-num pay">${storefrontMoney(total)}</div><div class="pl-num" style="color:var(--ok-fg)">${storefrontMoney(got)}</div><div class="pl-num" style="color:var(--warn-fg)">${storefrontMoney(total - got)}</div><div></div><div>${groupMode === 'cust' ? groupBindBtn : ''}</div></div>`;
+                let html = `<div class="pl-g pl-r pl-l1 ${open ? 'open' : ''}"><div><button class="pl-exp" type="button" onclick="preorderLegacyToggleSeries('${g.key}')">${open ? '▾' : '▸'}</button></div><div${groupMode === 'series' ? ` title="${escapeHtml(g.title)}"` : ''}>${groupMode === 'series' ? escapeHtml(g.title) + g.titleTag : `<span class="pl-nm-row">${preorderLegacyNameCellHtml(g.cus[0])}${preorderLegacyRemindBtnHtml(g.cus[0].name)}</span>`}</div><div class="pl-num">${g.cus.length}</div><div class="pl-num">${itemCount}</div><div class="pl-num">${storefrontMoney(subtotalAll)}</div><div class="pl-num mu">−${storefrontMoney(preorderLegacyDeduction(subtotalAll, total))}</div><div class="pl-num pay">${storefrontMoney(total)}</div><div class="pl-num" style="color:var(--ok-fg)">${storefrontMoney(got)}</div><div class="pl-num" style="color:var(--warn-fg)">${storefrontMoney(total - got)}</div><div></div><div>${groupMode === 'cust' ? groupBindBtn : ''}</div></div>`;
                 if (open) {
                     html += g.cus.map(c => {
                         const copen = preorderLegacyOpenCust.has(c.id);
                         const [pl, pc] = preorderLegacyRemitPill(c.remit);
                         const itemCount2 = c.items.reduce((x, i) => x + i.q, 0);
                         const leftTitle = groupMode === 'series' ? '' : `${escapeHtml(c.s.name)}<span class="pl-old-tag">舊系列</span>`;
-                        return `<div class="pl-g pl-r pl-l2 ${copen ? 'open' : ''}"><div><button class="pl-exp" type="button" onclick="preorderLegacyToggleCust('${c.id}')">${copen ? '▾' : '▸'}</button></div><div${groupMode === 'cust' ? ` title="${escapeHtml(c.s.name)}"` : ''}>${groupMode === 'series' ? `<span class="pl-nm-row">${preorderLegacyNameCellHtml(c)}${preorderLegacyRemindBtnHtml(c.name)}</span>` : leftTitle}</div><div></div><div class="pl-num">${itemCount2}</div><div class="pl-num">${storefrontMoney(c.subtotal)}</div><div class="pl-num mu">−${storefrontMoney(Math.max(0, c.subtotal - c.payable))}</div><div class="pl-num pay">${storefrontMoney(c.payable)}</div><div class="pl-num" style="color:var(--ok-fg)">${c.remit === 'paid' ? storefrontMoney(c.payable) : '—'}</div><div class="pl-num" style="color:var(--warn-fg)">${c.remit === 'unpaid' ? storefrontMoney(c.payable) : '—'}</div><div><span class="pill ${pc}">${pl}</span></div><div>${preorderLegacyActsHtml(c)}</div></div>`
+                        return `<div class="pl-g pl-r pl-l2 ${copen ? 'open' : ''}"><div><button class="pl-exp" type="button" onclick="preorderLegacyToggleCust('${c.id}')">${copen ? '▾' : '▸'}</button></div><div${groupMode === 'cust' ? ` title="${escapeHtml(c.s.name)}"` : ''}>${groupMode === 'series' ? `<span class="pl-nm-row">${preorderLegacyNameCellHtml(c)}${preorderLegacyRemindBtnHtml(c.name)}</span>` : leftTitle}</div><div></div><div class="pl-num">${itemCount2}</div><div class="pl-num">${storefrontMoney(c.subtotal)}</div><div class="pl-num mu">−${storefrontMoney(preorderLegacyDeduction(c.subtotal, c.payable))}</div><div class="pl-num pay">${storefrontMoney(c.payable)}</div><div class="pl-num" style="color:var(--ok-fg)">${c.remit === 'paid' ? storefrontMoney(c.payable) : '—'}</div><div class="pl-num" style="color:var(--warn-fg)">${c.remit === 'unpaid' ? storefrontMoney(c.payable) : '—'}</div><div><span class="pill ${pc}">${pl}</span></div><div>${preorderLegacyActsHtml(c)}</div></div>`
                             + (copen ? `<div class="pl-l3">${preorderLegacyItemsTableHtml(c)}</div>` : '');
                     }).join('');
                 }
@@ -22301,6 +22324,183 @@
             </div></div>`;
         }
 
+        // ---- 2026-12-27 新增：「編輯舊單」視窗＋刪除 --------------------
+        // 一筆舊單＝一位客人×一個舊系列（跟後端 update/delete_preorder_
+        // legacy_order 的粒度一致）。商品狀態的 UI 只給「已買到／未買到／
+        // 已取消」三個選項（比既有 PREORDER_LEGACY_STATUS_OPTIONS 的
+        // pending/confirmed/arrived/unavailable 四個少，是這個視窗故意的
+        // 簡化，不是另外定義一套新狀態）：「已買到」在存檔時視原本是不是
+        // arrived 轉成 confirmed 或 arrived（arrivedOriginally 記住開視窗
+        // 當下的原始值，不受這次編輯過程中選來選去影響）；如果商品原本是
+        // pending（還沒人決定），下拉多一個「採購中（未確定）」暫時選項，
+        // 不逼老闆娘一定要在這三個裡面選一個，沒動過就照原樣送出，動過
+        // 之後這個暫時選項就消失。
+        // 「扣賣貨便預留」開視窗當下用 preorderLegacyDeduction() 算一次
+        // 固定下來（不是重新套「-$20」公式），編輯過程中改商品只會讓
+        // 「應匯」= 新商品合計 − 這個固定的預留，商品合計／預留／應匯三
+        // 個數字的呈現跟舊單表格、催款文字共用同一套（deduction 這支
+        // 函式），不是另外寫一份算法。
+        function preorderLegacyEditComputeTotals(m) {
+            const subtotal = m.items.reduce((sum, item) => {
+                if (item.uiStatus === 'unavailable' || item.uiStatus === 'cancelled') return sum;
+                return sum + Number(item.unitPrice || 0) * Number(item.quantity || 0);
+            }, 0);
+            return { subtotal, payable: Math.max(0, subtotal - m.deduction) };
+        }
+        function openPreorderLegacyEdit(orderId) {
+            const c = preorderLegacyFindCus(orderId);
+            if (!c) return;
+            preorderLegacyEditModal = {
+                orderId,
+                customerName: c.name,
+                seriesName: c.s.name,
+                deduction: preorderLegacyDeduction(c.subtotal, c.payable),
+                remitStatus: c.remit,
+                remitNote: c.note || '',
+                items: c.items.map(item => ({
+                    id: item.id,
+                    name: item.n,
+                    unitPrice: String(Math.round(item.p)),
+                    quantity: String(item.q),
+                    uiStatus: item.st === 'arrived' ? 'confirmed' : item.st,
+                    arrivedOriginally: item.st === 'arrived',
+                })),
+                tried: false,
+                saving: false,
+                deleting: false,
+                error: '',
+            };
+            renderPreorderLegacyModalRoot();
+        }
+        function closePreorderLegacyEdit() {
+            preorderLegacyEditModal = null;
+            renderPreorderLegacyModalRoot();
+        }
+        function preorderLegacyEditSetItemField(idx, field, value) {
+            const m = preorderLegacyEditModal;
+            if (!m || !m.items[idx]) return;
+            m.items[idx][field] = value.replace(/\D/g, '');
+            renderPreorderLegacyModalRoot();
+            const el = document.getElementById('plEditItem' + idx + '_' + field);
+            if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+        }
+        function preorderLegacyEditSetItemStatus(idx, value) {
+            const m = preorderLegacyEditModal;
+            if (!m || !m.items[idx]) return;
+            m.items[idx].uiStatus = value;
+            renderPreorderLegacyModalRoot();
+        }
+        function preorderLegacyEditSetRemit(value) {
+            if (!preorderLegacyEditModal) return;
+            preorderLegacyEditModal.remitStatus = value;
+            renderPreorderLegacyModalRoot();
+        }
+        async function preorderLegacyEditConfirm() {
+            const m = preorderLegacyEditModal;
+            if (!m || m.saving || m.deleting) return;
+            const hasBadItem = m.items.some(item => item.unitPrice === '' || item.quantity === '');
+            if (hasBadItem) {
+                m.tried = true;
+                renderPreorderLegacyModalRoot();
+                const sheet = document.querySelector('.pl-edit-shake-target');
+                if (sheet) { sheet.classList.add('field-shake'); setTimeout(() => sheet.classList.remove('field-shake'), 450); }
+                return;
+            }
+            m.saving = true;
+            m.error = '';
+            renderPreorderLegacyModalRoot();
+            const { payable } = preorderLegacyEditComputeTotals(m);
+            try {
+                const res = await fetch(`/api/backend/community/preorder-legacy/${m.orderId}`, {
+                    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        items: m.items.map(item => ({
+                            itemId: item.id,
+                            unitPrice: Number(item.unitPrice || 0),
+                            quantity: Number(item.quantity || 0),
+                            status: item.uiStatus === 'confirmed' && item.arrivedOriginally ? 'arrived' : item.uiStatus,
+                        })),
+                        remitStatus: m.remitStatus,
+                        remitNote: m.remitNote,
+                        payable,
+                    }),
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || '儲存失敗，請稍後再試。');
+                preorderLegacyEditModal = null;
+                renderPreorderLegacyModalRoot();
+                showToast('已儲存', 'success');
+                await loadPreorderLegacyData();
+            } catch (error) {
+                m.saving = false;
+                m.error = error.message || '儲存失敗，請稍後再試。';
+                renderPreorderLegacyModalRoot();
+            }
+        }
+        async function preorderLegacyEditDelete() {
+            const m = preorderLegacyEditModal;
+            if (!m || m.saving || m.deleting) return;
+            if (!confirm(`確定要刪除 ${m.customerName} 的「${m.seriesName}」舊單嗎？刪除後無法復原`)) return;
+            m.deleting = true;
+            m.error = '';
+            renderPreorderLegacyModalRoot();
+            try {
+                const res = await fetch(`/api/backend/community/preorder-legacy/${m.orderId}`, { method: 'DELETE' });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || '刪除失敗，請稍後再試。');
+                preorderLegacyEditModal = null;
+                renderPreorderLegacyModalRoot();
+                showToast('已刪除', 'success');
+                await loadPreorderLegacyData();
+            } catch (error) {
+                m.deleting = false;
+                m.error = error.message || '刪除失敗，請稍後再試。';
+                renderPreorderLegacyModalRoot();
+            }
+        }
+        function preorderLegacyEditStatusSelectHtml(idx, item) {
+            const opts = [['confirmed', '已買到'], ['unavailable', '未買到'], ['cancelled', '已取消']];
+            if (item.uiStatus === 'pending') opts.unshift(['pending', '採購中（未確定）']);
+            return `<select onchange="preorderLegacyEditSetItemStatus(${idx},this.value)">${opts.map(([v, t]) => `<option value="${v}" ${item.uiStatus === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+        }
+        function preorderLegacyEditModalHtml() {
+            const m = preorderLegacyEditModal;
+            if (!m) return '';
+            const { subtotal, payable } = preorderLegacyEditComputeTotals(m);
+            const rows = m.items.map((item, idx) => {
+                const excluded = item.uiStatus === 'unavailable' || item.uiStatus === 'cancelled';
+                const lineTotal = excluded ? 0 : Number(item.unitPrice || 0) * Number(item.quantity || 0);
+                const priceBad = m.tried && item.unitPrice === '';
+                const qtyBad = m.tried && item.quantity === '';
+                return `<tr class="${excluded ? 'dim' : ''}">
+                    <td class="l">${escapeHtml(item.name)}</td>
+                    <td><input class="pl-edit-num ${priceBad ? 'err' : ''}" id="plEditItem${idx}_unitPrice" inputmode="numeric" value="${escapeHtml(item.unitPrice)}" oninput="preorderLegacyEditSetItemField(${idx},'unitPrice',this.value)">${priceBad ? '<br><small class="field-err-text">必填</small>' : ''}</td>
+                    <td><input class="pl-edit-num ${qtyBad ? 'err' : ''}" id="plEditItem${idx}_quantity" inputmode="numeric" value="${escapeHtml(item.quantity)}" oninput="preorderLegacyEditSetItemField(${idx},'quantity',this.value)">${qtyBad ? '<br><small class="field-err-text">必填</small>' : ''}</td>
+                    <td>${preorderLegacyEditStatusSelectHtml(idx, item)}</td>
+                    <td><b>${storefrontMoney(lineTotal)}</b></td>
+                </tr>`;
+            }).join('');
+            const remitOpts = [['unpaid', '尚未匯款'], ['paid', '已匯款'], ['cod', '取貨付款'], ['cancelled', '已取消']];
+            return `<div class="modal-overlay active" onclick="if(event.target===this)closePreorderLegacyEdit()"><div class="modal-content pl-edit-shake-target" style="max-width:620px;" role="dialog" aria-modal="true">
+                <div class="modal-header"><h3>編輯舊單</h3><button class="close-btn" type="button" aria-label="關閉" onclick="closePreorderLegacyEdit()"><svg class="isvg"><use href="#i-x"></use></svg></button></div>
+                <div class="modal-body">
+                    <p class="preorder-meta">${escapeHtml(m.customerName)}｜${escapeHtml(m.seriesName)}</p>
+                    <div style="overflow-x:auto;"><table class="pl-it" style="min-width:480px;"><thead><tr><th class="l">商品</th><th>單價</th><th>數量</th><th>狀態</th><th>小計</th></tr></thead><tbody>${rows}</tbody></table></div>
+                    <div class="pwbd-field" style="margin-top:8px;"><span class="lab">匯款狀態</span><select class="ctl" onchange="preorderLegacyEditSetRemit(this.value)">${remitOpts.map(([v, t]) => `<option value="${v}" ${m.remitStatus === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+                    <div class="pwbd-field"><span class="lab">備註（選填）</span><input class="ctl" value="${escapeHtml(m.remitNote)}" oninput="preorderLegacyEditModal.remitNote=this.value"></div>
+                    <div class="pl-rem"><span>商品合計 <b>${storefrontMoney(subtotal)}</b></span><span>扣賣貨便預留 <b>−${storefrontMoney(m.deduction)}</b></span><span>應匯 <b style="color:var(--primary-color)">${storefrontMoney(payable)}</b></span></div>
+                    ${m.error ? `<p class="field-err-text">${escapeHtml(m.error)}</p>` : ''}
+                </div>
+                <div class="modal-footer" style="justify-content:space-between;">
+                    <button class="btn btn-danger" type="button" ${m.deleting || m.saving ? 'disabled' : ''} onclick="preorderLegacyEditDelete()">${m.deleting ? '<svg class="isvg"><use href="#i-trash"></use></svg> 刪除中...' : '<svg class="isvg"><use href="#i-trash"></use></svg> 刪除這筆訂單'}</button>
+                    <div style="display:flex;gap:8px;">
+                        <button class="btn btn-secondary" type="button" onclick="closePreorderLegacyEdit()">取消</button>
+                        <button class="btn btn-primary" type="button" ${m.saving || m.deleting ? 'disabled' : ''} onclick="preorderLegacyEditConfirm()">${m.saving ? '儲存中...' : '儲存'}</button>
+                    </div>
+                </div>
+            </div></div>`;
+        }
+
         // ---- 「匯入舊單」：選檔 → 預覽 → 確認匯入 → 進度 → 完成 ----
         function openPreorderLegacyImport() {
             preorderLegacyImportModal = { step: 'file', fileName: '', rows: null, groups: null, tried: false, preview: null, previewing: false, result: null, importing: false, error: '' };
@@ -22454,6 +22654,7 @@
             root.innerHTML = preorderLegacyImportModal ? preorderLegacyImportModalHtml()
                 : preorderLegacyRemitModal ? preorderLegacyRemitModalHtml()
                 : preorderLegacyBindModal ? preorderLegacyBindModalHtml()
+                : preorderLegacyEditModal ? preorderLegacyEditModalHtml()
                 : '';
         }
 
