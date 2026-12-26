@@ -1199,16 +1199,25 @@
            68～98px 太窄，被 .pl-r>div 的 overflow:hidden+ellipsis 裁成
            「$14,…」看不到完整數字；同時第一欄用 minmax(170px,1.4fr) 會
            把所有變寬的空間都吃掉，其餘欄位永遠卡在同一個固定 px，螢幕
-           越寬問題越明顯。改法：第一欄（舊系列/訂購者名稱）固定給
-           160px（放得下大部分系列名稱，太長的用 ellipsis+title 顯示
-           完整名稱，不讓它繼續吃剩餘空間）；其餘 9 個「數字欄」（客人、
-           件數、商品合計、預留、應匯、已收、未收、匯款、操作）一律用
-           minmax(76px, 1fr) 平均分配剩下的寬度──1280px 容器（約954px
-           可用）扣掉 26+160=186px，剩 768px 分 9 份每欄約 85px，比
-           76px 下限寬，6 位數金額＋負號／千分位符號都放得下，不會被裁；
-           螢幕變寬（1440/1920px）這 9 欄等比例一起變寬，不會變成只有
-           第一欄在長大。 */
-        .pl-g { display: grid; grid-template-columns: 26px 190px repeat(9, minmax(76px, 1fr)); align-items: center; }
+           越寬問題越明顯。改法：其餘 9 個「數字欄」（客人、件數、商品
+           合計、預留、應匯、已收、未收、匯款、操作）一律用
+           minmax(96px, 1fr) 平均分配剩下的寬度，螢幕變寬（1440/1920px）
+           這 9 欄等比例一起變寬，不會變成只有第一欄在長大。第一欄原本
+           固定 160px（後來因為加了「催款」按鈕調成 190px）：2026-12-27
+           第二輪改成讀 CSS 變數 --pl-name-w（見下方 JS 量測說明），
+           190px 只當作變數還沒被設定時的備援下限。
+           2026-12-27 第三輪修正（迴歸）：第一輪把下限設 76px 是在第一欄
+           固定寬度的前提下量出來的安全值；改成自動撐寬後，畫面上只要
+           出現一個夠長的名稱（例如撐到 630px+），1280/1440px 容器扣掉
+           第一欄剩下的空間就不夠分給 9 欄各 76px，grid 會讓這 9 欄全部
+           卡在 76px 下限（不會再長大），但 6 位數金額（如 $146,830，含
+           $跟千分位逗號共8碼）實際要約83px才放得下，76px 還是會被
+           ellipsis 裁成「$146,…」──不是視窗邊緣裁切，是欄位內部文字
+           被裁掉，捲到最右邊一樣會看到。改成 96px（83px 需求＋一點緩
+           衝），這 9 欄無論名稱欄撐多寬，最小都保證放得下 6 位數金額；
+           名稱欄本身還是用 --pl-name-w 自動撐寬＋.pl-tree 既有的
+           overflow-x:auto 橫向捲動，不受影響。 */
+        .pl-g { display: grid; grid-template-columns: 26px var(--pl-name-w, 190px) repeat(9, minmax(96px, 1fr)); align-items: center; }
         .pl-th { background: #fdf5f8; border-bottom: 1px solid var(--border-color); font-size: 11.5px; font-weight: 900; color: var(--text-muted); height: 36px; }
         .pl-th > div, .pl-r > div { padding: 0 6px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .pl-th > div:nth-child(2), .pl-r > div:nth-child(2) { text-align: left; }
@@ -1216,12 +1225,24 @@
            單行的系列/訂購者名稱用，放了按鈕的 .pl-nm-row（姓名+催款鈕）
            改成可以換行，不要讓按鈕被裁成省略號或跟名字疊在一起；只用
            :has() 精準只影響「這一格真的有按鈕」的列，其餘沒有按鈕的名稱
-           欄（例如系列標題列）維持原本的單行省略號+title，不受影響。
-           欄寬同時從 160px 加大到 190px，讓「姓名＋催款」放得下。 */
+           欄（例如系列標題列）維持原本的單行省略號+title，不受影響。 */
         .pl-r > div:nth-child(2):has(.pl-nm-row) { white-space: normal; overflow: visible; text-overflow: clip; }
         .pl-nm-row { display: flex; align-items: flex-start; gap: 6px; flex-wrap: wrap; }
         .pl-nm-row .rmt-remind-btn { margin-top: 1px; }
         .pl-mser-h .nm.has-remind { white-space: normal; overflow: visible; text-overflow: clip; }
+        /* 2026-12-27 第二輪修正：固定 190px 不夠放完整的長系列名稱，使用
+           者要求第一欄改成「依目前畫面上最長的名稱自動加寬，不出現
+           …」。CSS grid 本身做不到「跨多個各自獨立 .pl-g 的欄寬自動取
+           最大值又彼此對齊」，改用 JS（preorderLegacyFitNameColumn()，
+           每次 renderPreorderLegacyContent() 重新渲染後都會呼叫一次）
+           量測目前畫面上所有名稱欄（含二層）的實際內容寬度，取最大值
+           寫進 .pl-tree 的 CSS 變數 --pl-name-w，所有 .pl-g（表頭／一層
+           ／二層）都讀同一個變數，寬度永遠一致、永遠對齊；190px 只是
+           JS 還沒跑之前（或量到的值比它小時）的下限/備援值。其餘 9 欄
+           維持 minmax(96px, 1fr)（見下方第三輪修正說明，下限從76px調到
+           96px 才放得下6位數金額）平均分配剩下的寬度不變；最左欄變寬後
+           放不下全部欄位時，靠 .pl-tree 既有的 overflow-x:auto 橫向
+           捲動，不會反過來擠壓其他欄或被截斷。 */
         .pl-r { border-bottom: 1px solid var(--border-color); min-height: 44px; }
         .pl-l1 { font-weight: 900; } .pl-l1.open { background: #fdeaf1; }
         .pl-l2 { background: #fdf7f9; } .pl-l2.open { background: #fbeef3; }
@@ -22038,6 +22059,38 @@
             }).join('');
             return sections || '<div class="empty-state">沒有符合的舊單</div>';
         }
+        // 2026-12-27 第二輪：第一欄（舊系列/訂購者名稱）改成依目前畫面上
+        // 最長的名稱自動加寬，跟 CSS 變數 --pl-name-w 搭配（見上面 .pl-g
+        // 的 CSS 註解）。每個 .pl-g > div:nth-child(2) 都是裸 <div>（本身
+        // 沒有 class），padding／二層縮排都是靠父層 class 的後代選擇器套
+        // 用，量測用的探針元素沒有那層祖先結構，所以量完文字本身寬度後
+        // 用同樣的常數（左右 padding 各6px、.pl-l2 縮排24px）手動補回去，
+        // 不整段複製 DOM 結構（那樣還要另外處理 .pl-nm-row 的 flex-wrap，
+        // 更容易漏東西）。探針元素是共用、重複使用的單一節點，不會每次
+        // 渲染都新增/刪除 DOM。
+        function preorderLegacyFitNameColumn(root) {
+            const tree = root && root.querySelector('.pl-tree');
+            if (!tree) return;
+            const cells = tree.querySelectorAll('.pl-g > div:nth-child(2)');
+            if (!cells.length) return;
+            let probe = document.getElementById('pl-name-probe');
+            if (!probe) {
+                probe = document.createElement('div');
+                probe.id = 'pl-name-probe';
+                probe.style.cssText = 'position:fixed;left:-9999px;top:-9999px;visibility:hidden;white-space:nowrap;width:auto;pointer-events:none;';
+                document.body.appendChild(probe);
+            }
+            let max = 0;
+            cells.forEach(el => {
+                probe.innerHTML = el.innerHTML;
+                const nmRow = probe.querySelector('.pl-nm-row');
+                if (nmRow) nmRow.style.flexWrap = 'nowrap';
+                let w = probe.getBoundingClientRect().width + 12;
+                if (el.parentElement && el.parentElement.classList.contains('pl-l2')) w += 24;
+                if (w > max) max = w;
+            });
+            tree.style.setProperty('--pl-name-w', Math.max(190, Math.ceil(max) + 4) + 'px');
+        }
         function preorderLegacyToggleSeries(key) {
             if (preorderLegacyOpenSeries.has(key)) preorderLegacyOpenSeries.delete(key);
             else preorderLegacyOpenSeries.add(key);
@@ -22072,6 +22125,7 @@
             content.innerHTML = preorderRemitIsMobile()
                 ? preorderLegacyMobHtml(list, preorderLegacyBy)
                 : preorderLegacyDeskHtml(list, preorderLegacyBy);
+            preorderLegacyFitNameColumn(content);
         }
 
         // ---- 舊單「綁定LINE」：跟「幫客人補單」匯款頁那組是分開的兩份
