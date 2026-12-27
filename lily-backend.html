@@ -23178,6 +23178,11 @@
         function openPreorderBudanAdmin() {
             preorderBudanAdmin = { custQuery: '', custUserId: null, custName: '', dropdownOpen: false, rows: [preorderBudanAdminNewRow()], tried: false, saving: false, error: '' };
             renderPreorderWindowModalRoot();
+            // 系列選單資料原本只在進「客人補單」分頁時載入；從其他分頁直接按
+            // 「幫客人補單」時系列會是空的，這裡沒載過就先載，載完再重畫視窗。
+            if (!preorderBudanLoaded) {
+                loadPreorderBudanData().then(() => { if (preorderBudanAdmin) renderPreorderWindowModalRoot(); });
+            }
         }
         function closePreorderBudanAdmin() {
             preorderBudanAdmin = null;
