@@ -23375,7 +23375,7 @@
             const series = r.seriesId ? preorderBudanSeriesOptions.find(s => s.id === r.seriesId) : null;
             const product = r.mode === 'existing' ? preorderBudanFindProduct(r.productId) : null;
             const left = r.mode === 'existing'
-                ? `<div class="pwbd-thumb" style="background-image:url('${escapeHtml((product && product.imageUrl) || '')}')"></div>`
+                ? `<div class="pwbd-thumb" style="background-image:url('${escapeHtml((product && (product.image || product.imageUrl)) || '')}')"></div>`
                 : `<button type="button" class="pwbd-up" style="${r.photoUrl ? `background-image:url('${escapeHtml(r.photoUrl)}')` : ''}" onclick="document.getElementById('pwbdAdminFile${r.k}').click()">${r.uploading ? '…' : (r.photoUrl ? '' : '<svg class="isvg"><use href="#i-camera"></use></svg>')}<input type="file" id="pwbdAdminFile${r.k}" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="preorderBudanAdminFileChange(${r.k},this)"></button>`;
             let what;
             if (r.mode === 'existing') {
