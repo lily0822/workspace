@@ -4975,6 +4975,7 @@
                     <h2 class="page-title">預購訂單</h2>
                     <div class="toolbar">
                         <button class="btn btn-old" id="preorder-legacy-import-btn" type="button" style="display:none;" onclick="openPreorderLegacyImport()"><i class="fa-solid fa-file-arrow-up"></i><span class="btn-label"> 匯入舊單</span></button>
+                        <button class="btn btn-danger" id="preorder-legacy-clear-btn" type="button" style="display:none;" onclick="openPreorderLegacyClear()"><svg class="isvg"><use href="#i-trash"></use></svg><span class="btn-label"> 清空舊單</span></button>
                         <button class="btn btn-primary" type="button" onclick="openPreorderBudanAdmin()"><i class="fa-solid fa-plus"></i><span class="btn-label"> 幫客人補單</span></button>
                         <button class="btn btn-secondary" id="preorder-remit-review-btn" type="button" onclick="openPreorderRemitReviewShortcut()"><i class="fa-solid fa-money-check-dollar"></i><span class="btn-label"> 匯款核對</span><span class="badge" id="preorder-remit-pending-badge" style="display:none;"></span></button>
                         <button class="btn btn-secondary" type="button" onclick="refreshPreorderWindow()"><i class="fa-solid fa-rotate"></i><span class="btn-label"> 刷新</span></button>
@@ -21220,6 +21221,10 @@
             document.getElementById('preorder-window-content').style.display = isLegacy ? 'none' : '';
             document.getElementById('preorder-legacy-panel').style.display = isLegacy ? '' : 'none';
             document.getElementById('preorder-legacy-import-btn').style.display = isLegacy ? '' : 'none';
+            // 「清空舊單」在舊單畫面才看得到；有沒有任何舊單（決定要不要
+            // 隱藏）交給 renderPreorderLegacyContent() 每次重新渲染時一併
+            // 判斷，這裡只處理「現在是不是舊單分頁」這一層。
+            preorderLegacyUpdateClearBtnVisibility(isLegacy);
             if (isRemit) {
                 if (!preorderRemitLoaded) loadPreorderRemitData();
                 else renderPreorderRemitContent();
@@ -21863,6 +21868,7 @@
         let preorderLegacyRemitModal = null;
         let preorderLegacyImportModal = null;
         let preorderLegacyEditModal = null;
+        let preorderLegacyClearModal = null; // { preview:{customerCount,orderCount,seriesCount}|null, loadingPreview, confirmText, tried, saving, error }
 
         async function loadPreorderLegacyData() {
             if (preorderLegacyLoading) return;
@@ -22156,7 +22162,17 @@
             else preorderLegacyOpenCust.add(id);
             renderPreorderLegacyContent();
         }
+        // 「清空舊單」按鈕只在（1）目前就是舊單分頁、且（2）確實有舊單
+        // 資料時才顯示；兩個呼叫點各自只知道其中一個條件，用這支小函式
+        // 統一判斷，避免切分頁跟資料重新整理各自維護一份邏輯導致不同步。
+        function preorderLegacyUpdateClearBtnVisibility(isOnLegacyTab) {
+            const btn = document.getElementById('preorder-legacy-clear-btn');
+            if (!btn) return;
+            const onLegacy = isOnLegacyTab !== undefined ? isOnLegacyTab : (preorderWindowView === 'legacy');
+            btn.style.display = (onLegacy && preorderLegacyData.length > 0) ? '' : 'none';
+        }
         function renderPreorderLegacyContent() {
+            preorderLegacyUpdateClearBtnVisibility();
             const all = preorderLegacyAllCus();
             const list = all.filter(preorderLegacyMatch);
             const sumPaid = all.filter(c => c.remit === 'paid').reduce((a, c) => a + c.payable, 0);
@@ -22539,6 +22555,104 @@
             </div></div>`;
         }
 
+        // ---- 「清空舊單」：確認視窗打開當下即時向伺服器要筆數（不是用
+        // 畫面上已經載入的 preorderLegacyData 算，避免跟資料庫目前真正
+        // 的筆數不同步），輸入「清空」才真的送出，確認視窗跟其他必填
+        // 驗證一樣：按鈕不鎖，按確認才檢查，錯了晃視窗＋紅框＋小紅字。----
+        function openPreorderLegacyClear() {
+            preorderLegacyClearModal = { preview: null, loadingPreview: true, confirmText: '', tried: false, saving: false, error: '' };
+            renderPreorderLegacyModalRoot();
+            (async () => {
+                try {
+                    const response = await fetch('/api/backend/community/preorder-legacy/clear/preview', { cache: 'no-store' });
+                    const result = await response.json().catch(() => null);
+                    if (!response.ok || !result?.ok) throw new Error(result?.error || '讀取失敗，請稍後再試。');
+                    if (!preorderLegacyClearModal) return; // 讀取期間視窗被關掉了
+                    preorderLegacyClearModal.preview = {
+                        customerCount: result.customerCount || 0,
+                        orderCount: result.orderCount || 0,
+                        seriesCount: result.seriesCount || 0,
+                    };
+                } catch (error) {
+                    if (preorderLegacyClearModal) preorderLegacyClearModal.error = error.message || '讀取失敗，請稍後再試。';
+                } finally {
+                    if (preorderLegacyClearModal) preorderLegacyClearModal.loadingPreview = false;
+                    renderPreorderLegacyModalRoot();
+                }
+            })();
+        }
+        function closePreorderLegacyClear() {
+            preorderLegacyClearModal = null;
+            renderPreorderLegacyModalRoot();
+        }
+        function preorderLegacyClearSetConfirmText(value) {
+            if (!preorderLegacyClearModal) return;
+            preorderLegacyClearModal.confirmText = value;
+        }
+        function preorderLegacyClearShake() {
+            const sheet = document.querySelector('.pl-clear-shake-target');
+            if (sheet) { sheet.classList.add('field-shake'); setTimeout(() => { if (sheet) sheet.classList.remove('field-shake'); }, 450); }
+        }
+        async function confirmPreorderLegacyClear() {
+            const m = preorderLegacyClearModal;
+            if (!m || m.saving) return;
+            if (!m.preview) {
+                showToast('筆數還在讀取中，請稍後再試', 'error');
+                return;
+            }
+            if (m.confirmText !== '清空') {
+                m.tried = true;
+                renderPreorderLegacyModalRoot();
+                preorderLegacyClearShake();
+                return;
+            }
+            m.saving = true;
+            m.error = '';
+            renderPreorderLegacyModalRoot();
+            try {
+                const response = await fetch('/api/backend/community/preorder-legacy/clear/confirm', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ confirm: '清空' }),
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '清空失敗，請稍後再試。');
+                preorderLegacyClearModal = null;
+                preorderLegacyData = [];
+                renderPreorderLegacyModalRoot();
+                showToast('已清空舊單，可以重新匯入', 'success');
+                await loadPreorderLegacyData();
+            } catch (error) {
+                if (preorderLegacyClearModal) { preorderLegacyClearModal.saving = false; renderPreorderLegacyModalRoot(); }
+                showToast(error.message || '清空失敗，請稍後再試。', 'error');
+            }
+        }
+        function preorderLegacyClearModalHtml() {
+            const m = preorderLegacyClearModal;
+            if (!m) return '';
+            const confirmErr = m.tried && m.confirmText !== '清空';
+            const previewText = m.loadingPreview
+                ? '讀取中...'
+                : m.preview
+                    ? `會刪除全部舊單：${m.preview.customerCount} 位客人、${m.preview.orderCount} 筆訂單、${m.preview.seriesCount} 個舊系列，刪除後無法復原。現在的預購訂單不受影響。`
+                    : (m.error || '讀取失敗，請稍後再試。');
+            return `<div class="modal-overlay active" onclick="if(event.target===this)closePreorderLegacyClear()"><div class="modal-content pl-clear-shake-target" role="dialog" aria-modal="true">
+                <div class="modal-header"><h3>清空舊單</h3><button class="close-btn" type="button" aria-label="關閉" onclick="closePreorderLegacyClear()"><svg class="isvg"><use href="#i-x"></use></svg></button></div>
+                <div class="modal-body">
+                    <p class="preorder-meta">${escapeHtml(previewText)}</p>
+                    <div class="pwbd-field ${confirmErr ? 'err' : ''}" style="margin-top:8px;">
+                        <span class="lab">請輸入「清空」確認</span>
+                        <input class="ctl" type="text" ${m.saving ? 'disabled' : ''} value="${escapeHtml(m.confirmText)}" oninput="preorderLegacyClearSetConfirmText(this.value)">
+                        ${confirmErr ? '<small class="field-err-text">請輸入「清空」</small>' : ''}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" ${m.saving ? 'disabled' : ''} onclick="closePreorderLegacyClear()">取消</button>
+                    <button class="btn btn-danger" type="button" ${m.saving ? 'disabled' : ''} onclick="confirmPreorderLegacyClear()">${m.saving ? '<svg class="isvg"><use href="#i-trash"></use></svg> 處理中...' : '<svg class="isvg"><use href="#i-trash"></use></svg> 確認清空'}</button>
+                </div>
+            </div></div>`;
+        }
+
         // ---- 「匯入舊單」：選檔 → 預覽 → 確認匯入 → 進度 → 完成 ----
         function openPreorderLegacyImport() {
             preorderLegacyImportModal = { step: 'file', fileName: '', rows: null, groups: null, tried: false, preview: null, previewing: false, result: null, importing: false, error: '' };
@@ -22693,6 +22807,7 @@
                 : preorderLegacyRemitModal ? preorderLegacyRemitModalHtml()
                 : preorderLegacyBindModal ? preorderLegacyBindModalHtml()
                 : preorderLegacyEditModal ? preorderLegacyEditModalHtml()
+                : preorderLegacyClearModal ? preorderLegacyClearModalHtml()
                 : (preorderRemitTplModal && preorderRemitTplModal.mode === 'legacy') ? preorderRemitTplModalHtml()
                 : '';
         }
