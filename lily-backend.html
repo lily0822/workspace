@@ -3640,17 +3640,26 @@
            兩顆按鈕變成互不包含的兄弟節點，點編輯鈕不會連帶觸發底下
            篩選卡片的 onclick。 */
         .rmt-card-wrap { position: relative; }
-        /* 驗收第 1280px 退件：原本只留 2.6rem，電腦版加了左側選單（260px）
-           之後可用寬度比模板窄，6 個卡片均分下「催款公版」圖示＋文字按鈕
-           實際寬度（約 85px）會蓋到卡片標籤文字「尚未匯款」——改成留足
-           6.5rem，並把按鈕本身字級/間距稍微收緊，兩邊一起讓出空間，
-           1280px／1920px 都不會疊字。 */
-        .rmt-card-wrap .stat { padding-right: 6.5rem; }
+        /* 2026-12-27 驗收發現手機版 390px 真的 bug：.stat/.pl-card 原本
+           是 .rmt-cards/.pl-cards（display:grid, repeat(6,1fr)）的直接
+           子項，CSS Grid 預設 justify-items/align-items:stretch 會讓
+           「grid item 本身」自動撐滿格子寬度，不需要額外 width:100%。
+           但疊按鈕這招把 .rmt-card-wrap 改成真正的 grid item，.stat／
+           .pl-card 退化成普通 div 底下的子元素，不再享有 grid 的 stretch
+           待遇，寬度變回看內容決定（button 預設 inline-block 式自動
+           寬）。.stat 本來就另外有 `button.stat { display:block;
+           width:100% }` 這條全域規則頂著，所以沒出現這個問題；.pl-card
+           沒有對應規則，電腦版因為右側留了 6.5rem/8rem padding把按鈕
+           撐得夠寬，看起來剛好貼齊是巧合，手機版 padding 只有 7px，
+           button 寬度沒被撐開，貼邊的「催款公版」按鈕因此飄在卡片外
+           面。這裡統一直接補 width:100%，不靠 padding 巧合撐滿，
+           電腦/手機都適用，不用另外在 media query 裡補一次。 */
+        .rmt-card-wrap .stat { padding-right: 6.5rem; width: 100%; }
         /* 🗂舊單「尚未匯款」卡片用的是 .pl-card（跟匯款分頁的 .stat 是
            不同 class，但 .pl-cards 也是 repeat(6,1fr) 同樣的六欄格狀），
            疊的按鈕文字「舊單催款公版」比「催款公版」多兩個字，多留一點
            寬度避免蓋到卡片標籤「尚未匯款」。 */
-        .rmt-card-wrap .pl-card { padding-right: 8rem; }
+        .rmt-card-wrap .pl-card { padding-right: 8rem; width: 100%; }
         .rmt-tpl-btn { position: absolute; top: 6px; right: 6px; z-index: 2; padding: 0 0.55rem; font-size: 11.5px; gap: 4px; }
         .rmt-tpl-btn .isvg { width: 13px; height: 13px; }
         /* 每位訂購者名字旁邊的「催款」按鈕——沿用既有 .btn/.btn-sm，不另外
