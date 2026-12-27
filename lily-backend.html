@@ -1144,6 +1144,9 @@
         /* Modals */
         .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(15, 23, 42, 0.5); display: none; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(4px); }
         .modal-overlay.active { display: flex; animation: fadeIn 0.2s ease; }
+        /* 視窗已開著時重畫（改欄位）不要重播打開動畫，不然看起來像整個視窗重整；晃動驗證不受影響 */
+        .modal-overlay.active.no-anim { animation: none; }
+        .modal-overlay.no-anim .modal-content:not(.field-shake) { animation: none; transform: none; opacity: 1; }
         .modal-content { background: var(--surface-color); border-radius: 1rem; width: 100%; max-width: 600px; max-height: 90vh; display: flex; flex-direction: column; box-shadow: none; border: 1px solid var(--border-color); transform: translateY(20px); animation: slideUp 0.3s ease forwards; }
         .modal-content.large { max-width: 1000px; }
         .modal-header { padding: 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
@@ -23767,7 +23770,14 @@
             // id="preorderRemitTplTextarea"。
             const tplPart = (preorderRemitTplModal && preorderRemitTplModal.mode === 'remit') ? preorderRemitTplModalHtml() : '';
             const remitPart = preorderRemitLoaded ? (preorderRemitModalHtml() + preorderRemitSeriesModalHtml() + preorderRemitManualHtml() + preorderRemitBindModalHtml() + tplPart) : '';
+            const pwKeep = [...modalRoot.querySelectorAll('.modal-overlay.active')].map(o => { const b = o.querySelector('.modal-body'); return { id: o.id || '', top: b ? b.scrollTop : 0 }; });
             modalRoot.innerHTML = remitPart + preorderBudanAdminModalHtml() + preorderSplitPartialModalHtml();
+            if (pwKeep.length) modalRoot.querySelectorAll('.modal-overlay.active').forEach((o, i) => {
+                o.classList.add('no-anim');
+                const k = pwKeep.find(x => x.id && x.id === o.id) || pwKeep[i];
+                const b = o.querySelector('.modal-body');
+                if (k && b) b.scrollTop = k.top;
+            });
         }
         function preorderRemitCardHtml(key, label, value, sub, color, curFilter, extraBtnHtml) {
             const btn = `<button class="stat ${curFilter === key ? 'on' : ''}" type="button" onclick="setPreorderRemitFilterCard('${key}')"><div class="lbl">${escapeHtml(label)}</div><div class="num" style="color:${color}">${value}</div><div class="sub">${escapeHtml(sub)}</div></button>`;
