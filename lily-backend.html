@@ -3646,6 +3646,11 @@
            6.5rem，並把按鈕本身字級/間距稍微收緊，兩邊一起讓出空間，
            1280px／1920px 都不會疊字。 */
         .rmt-card-wrap .stat { padding-right: 6.5rem; }
+        /* 🗂舊單「尚未匯款」卡片用的是 .pl-card（跟匯款分頁的 .stat 是
+           不同 class，但 .pl-cards 也是 repeat(6,1fr) 同樣的六欄格狀），
+           疊的按鈕文字「舊單催款公版」比「催款公版」多兩個字，多留一點
+           寬度避免蓋到卡片標籤「尚未匯款」。 */
+        .rmt-card-wrap .pl-card { padding-right: 8rem; }
         .rmt-tpl-btn { position: absolute; top: 6px; right: 6px; z-index: 2; padding: 0 0.55rem; font-size: 11.5px; gap: 4px; }
         .rmt-tpl-btn .isvg { width: 13px; height: 13px; }
         /* 每位訂購者名字旁邊的「催款」按鈕——沿用既有 .btn/.btn-sm，不另外
@@ -3736,6 +3741,7 @@
             /* 「催款公版」按鈕手機版只留筆圖示，不能壓到下面的金額數字
                （.stat .num）——縮成一顆小方塊貼右上角，不放文字。 */
             .rmt-card-wrap .stat { padding-right: 7px; }
+            .rmt-card-wrap .pl-card { padding-right: 7px; }
             .rmt-tpl-btn { width: 22px; height: 22px; padding: 0; justify-content: center; top: 4px; right: 4px; }
             .rmt-tpl-btn .rmt-tpl-btn-label { display: none; }
             .rmt-c1 { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
@@ -20950,7 +20956,26 @@
         const PREORDER_REMINDER_DAYS_DEFAULT = 2;
         let preorderRemitReminderTemplate = PREORDER_REMINDER_TEMPLATE_DEFAULT;
         let preorderRemitReminderDefaultDays = PREORDER_REMINDER_DAYS_DEFAULT;
-        let preorderRemitTplModal = null; // { tpl, days, tried, saving }
+        // 2026-12-27：🗂舊單畫面的催款公版跟這裡的匯款分頁公版分開存
+        // （各自改各自的，互不影響）。preorderLegacyReminderTemplateRaw
+        // 是 null 代表使用者還沒在「舊單催款公版」視窗存過，這種情況下
+        // 「有效」公版文字要即時 mirror 當下的 preorderRemitReminderTemplate
+        // （不是存檔當下的快照）——effective 值一律透過
+        // preorderLegacyEffectiveReminderTemplate() 取得，不要直接讀這個
+        // raw 變數。preorderLegacyReminderDefaultDays 的預設值是固定的 2
+        // （不 mirror 匯款分頁的天數），所以不需要 null 哨兵。
+        const PREORDER_LEGACY_REMINDER_DAYS_DEFAULT = 2;
+        let preorderLegacyReminderTemplateRaw = null;
+        let preorderLegacyReminderDefaultDays = PREORDER_LEGACY_REMINDER_DAYS_DEFAULT;
+        function preorderLegacyEffectiveReminderTemplate() {
+            return (preorderLegacyReminderTemplateRaw && preorderLegacyReminderTemplateRaw.trim())
+                ? preorderLegacyReminderTemplateRaw
+                : preorderRemitReminderTemplate;
+        }
+        // 「催款公版」視窗現在同時給匯款分頁（mode:'remit'）和舊單畫面
+        // （mode:'legacy'）共用——同一個視窗元件、同一套開關/儲存/驗證
+        // 邏輯，只有標題、預填值、儲存時打的欄位不同，不另外刻一份。
+        let preorderRemitTplModal = null; // { mode:'remit'|'legacy', tpl, days, tried, saving }
         const PREORDER_REMIT_ITEM_STATUS = {
             pending: ['待採購', 'warn'], confirmed: ['已買到', 'ok'], arrived: ['已到貨', 'info'],
             unavailable: ['未買到', 'bad'], cancelled: ['已取消', 'gray']
@@ -21426,6 +21451,13 @@
                 preorderRemitPendingCount = result.pendingRemittanceCount || 0;
                 preorderRemitReminderTemplate = typeof result.reminderTemplate === 'string' && result.reminderTemplate.trim() ? result.reminderTemplate : PREORDER_REMINDER_TEMPLATE_DEFAULT;
                 preorderRemitReminderDefaultDays = Number.isInteger(result.reminderDefaultDays) && result.reminderDefaultDays > 0 ? result.reminderDefaultDays : PREORDER_REMINDER_DAYS_DEFAULT;
+                // legacyReminderTemplate 從後端來的時候，null／空字串都代表
+                // 「使用者還沒獨立存過」，保留 null，effective 值交給
+                // preorderLegacyEffectiveReminderTemplate() 即時 mirror；
+                // 不要在這裡就 fallback 成預設公版字串（會提前把 mirror 行為
+                // 凍結成快照，使用者改了匯款分頁公版後舊單那邊就不會跟著動）。
+                preorderLegacyReminderTemplateRaw = typeof result.legacyReminderTemplate === 'string' && result.legacyReminderTemplate.trim() ? result.legacyReminderTemplate : null;
+                preorderLegacyReminderDefaultDays = Number.isInteger(result.legacyReminderDays) && result.legacyReminderDays > 0 ? result.legacyReminderDays : PREORDER_LEGACY_REMINDER_DAYS_DEFAULT;
                 preorderRemitLoaded = true;
             } catch (error) {
                 console.error(error);
@@ -21999,7 +22031,7 @@
             const bound = rep ? !!rep.bound : false;
             const lineName = bound ? (rep.lineName || '') : '';
             const detail = preorderLegacyDetailText(name);
-            return (preorderRemitReminderTemplate || '').split('{LINE名字}').join(lineName).split('{天數}').join(String(preorderRemitReminderDefaultDays)).split('{明細}').join(detail);
+            return (preorderLegacyEffectiveReminderTemplate() || '').split('{LINE名字}').join(lineName).split('{天數}').join(String(preorderLegacyReminderDefaultDays)).split('{明細}').join(detail);
         }
         async function copyPreorderLegacyReminder(name, ev) {
             if (ev) ev.stopPropagation();
@@ -22140,7 +22172,13 @@
                 ['cancelled', '已取消', all.filter(c => c.remit === 'cancelled').length + ' 組', '不用付款'],
             ];
             const cardsEl = document.getElementById('preorder-legacy-cards');
-            if (cardsEl) cardsEl.innerHTML = cards.map(([k, l, v, s]) => `<button class="pl-card ${preorderLegacyFilter === k ? 'on' : ''}" type="button" onclick="preorderLegacyCardClick('${k}')"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></button>`).join('');
+            if (cardsEl) cardsEl.innerHTML = cards.map(([k, l, v, s]) => {
+                const btn = `<button class="pl-card ${preorderLegacyFilter === k ? 'on' : ''}" type="button" onclick="preorderLegacyCardClick('${k}')"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></button>`;
+                // 「✎ 舊單催款公版」疊在「尚未匯款」卡片右上角，跟匯款分頁
+                // 「✎ 催款公版」疊在 .stat 上同一套做法（.rmt-card-wrap +
+                // 絕對定位），共用同一顆 .rmt-tpl-btn 按鈕元件。
+                return k === 'unpaid' ? `<div class="rmt-card-wrap">${btn}${preorderLegacyTplBtnHtml()}</div>` : btn;
+            }).join('');
             const hint = document.getElementById('preorder-legacy-by-hint');
             if (hint) hint.textContent = (preorderLegacyBy === 'series' ? '舊系列 → 客人 → 商品' : '客人 → 舊系列 → 商品') + `・顯示 ${list.length} 組`;
             const content = document.getElementById('preorder-legacy-content');
@@ -22655,6 +22693,7 @@
                 : preorderLegacyRemitModal ? preorderLegacyRemitModalHtml()
                 : preorderLegacyBindModal ? preorderLegacyBindModalHtml()
                 : preorderLegacyEditModal ? preorderLegacyEditModalHtml()
+                : (preorderRemitTplModal && preorderRemitTplModal.mode === 'legacy') ? preorderRemitTplModalHtml()
                 : '';
         }
 
@@ -23593,7 +23632,12 @@
         function renderPreorderWindowModalRoot() {
             const modalRoot = document.getElementById('preorder-window-remittance-modal-root');
             if (!modalRoot) return;
-            const remitPart = preorderRemitLoaded ? (preorderRemitModalHtml() + preorderRemitSeriesModalHtml() + preorderRemitManualHtml() + preorderRemitBindModalHtml() + preorderRemitTplModalHtml()) : '';
+            // preorderRemitTplModal 現在是匯款分頁／舊單畫面共用的同一個
+            // 狀態物件，用 mode 分流只在屬於自己的那個 modal-root 渲染，
+            // 不然兩邊的 root 會同時畫出一樣的 modal-overlay、出現重複
+            // id="preorderRemitTplTextarea"。
+            const tplPart = (preorderRemitTplModal && preorderRemitTplModal.mode === 'remit') ? preorderRemitTplModalHtml() : '';
+            const remitPart = preorderRemitLoaded ? (preorderRemitModalHtml() + preorderRemitSeriesModalHtml() + preorderRemitManualHtml() + preorderRemitBindModalHtml() + tplPart) : '';
             modalRoot.innerHTML = remitPart + preorderBudanAdminModalHtml() + preorderSplitPartialModalHtml();
         }
         function preorderRemitCardHtml(key, label, value, sub, color, curFilter, extraBtnHtml) {
@@ -23613,17 +23657,35 @@
         }
 
         // ==== 催款文字：公版（存資料庫，全後台共用）＋每位客人各自一份 ====
+        // 2026-12-27：同一個視窗元件現在給匯款分頁、🗂舊單畫面共用，用
+        // preorderRemitTplModal.mode（'remit'/'legacy'）決定要讀/存哪一組
+        // 欄位、渲染到哪個 modal-root，不是另外寫一份一樣的視窗程式碼。
+        function preorderRemitTplModalRootRender() {
+            renderPreorderWindowModalRoot();
+            renderPreorderLegacyModalRoot();
+        }
         function preorderRemitTplBtnHtml() {
             return `<button class="btn btn-sm rmt-tpl-btn" type="button" title="催款公版" aria-label="催款公版" onclick="openPreorderRemitTplModal(event)"><svg class="isvg"><use href="#i-edit"></use></svg><span class="rmt-tpl-btn-label">催款公版</span></button>`;
         }
+        function preorderLegacyTplBtnHtml() {
+            return `<button class="btn btn-sm rmt-tpl-btn" type="button" title="舊單催款公版" aria-label="舊單催款公版" onclick="openPreorderLegacyTplModal(event)"><svg class="isvg"><use href="#i-edit"></use></svg><span class="rmt-tpl-btn-label">舊單催款公版</span></button>`;
+        }
         function openPreorderRemitTplModal(ev) {
             if (ev) ev.stopPropagation();
-            preorderRemitTplModal = { tpl: preorderRemitReminderTemplate, days: String(preorderRemitReminderDefaultDays), tried: false, saving: false };
-            renderPreorderWindowModalRoot();
+            preorderRemitTplModal = { mode: 'remit', tpl: preorderRemitReminderTemplate, days: String(preorderRemitReminderDefaultDays), tried: false, saving: false };
+            preorderRemitTplModalRootRender();
+        }
+        // 第一次打開（使用者還沒獨立存過舊單公版）時，文字預填成「目前」
+        // 的匯款分頁公版——用 preorderLegacyEffectiveReminderTemplate()
+        // 取即時 mirror 的值，不是存檔當下的快照。
+        function openPreorderLegacyTplModal(ev) {
+            if (ev) ev.stopPropagation();
+            preorderRemitTplModal = { mode: 'legacy', tpl: preorderLegacyEffectiveReminderTemplate(), days: String(preorderLegacyReminderDefaultDays), tried: false, saving: false };
+            preorderRemitTplModalRootRender();
         }
         function closePreorderRemitTplModal() {
             preorderRemitTplModal = null;
-            renderPreorderWindowModalRoot();
+            preorderRemitTplModalRootRender();
         }
         function preorderRemitTplSetTpl(value) {
             if (!preorderRemitTplModal) return;
@@ -23639,21 +23701,22 @@
             const m = preorderRemitTplModal;
             if (!m) return;
             const el = document.getElementById('preorderRemitTplTextarea');
-            if (!el) { m.tpl += token; renderPreorderWindowModalRoot(); return; }
+            if (!el) { m.tpl += token; preorderRemitTplModalRootRender(); return; }
             const start = el.selectionStart ?? el.value.length;
             const end = el.selectionEnd ?? el.value.length;
             m.tpl = el.value.slice(0, start) + token + el.value.slice(end);
-            renderPreorderWindowModalRoot();
+            preorderRemitTplModalRootRender();
             requestAnimationFrame(() => {
                 const next = document.getElementById('preorderRemitTplTextarea');
                 if (next) { next.focus(); next.setSelectionRange(start + token.length, start + token.length); }
             });
         }
         function preorderRemitTplRestoreDefault() {
-            if (!preorderRemitTplModal) return;
-            preorderRemitTplModal.tpl = PREORDER_REMINDER_TEMPLATE_DEFAULT;
-            preorderRemitTplModal.days = String(PREORDER_REMINDER_DAYS_DEFAULT);
-            renderPreorderWindowModalRoot();
+            const m = preorderRemitTplModal;
+            if (!m) return;
+            m.tpl = PREORDER_REMINDER_TEMPLATE_DEFAULT;
+            m.days = String(m.mode === 'legacy' ? PREORDER_LEGACY_REMINDER_DAYS_DEFAULT : PREORDER_REMINDER_DAYS_DEFAULT);
+            preorderRemitTplModalRootRender();
         }
         function preorderRemitTplShake() {
             const sheet = document.querySelector('.rmt-tpl-shake-target');
@@ -23670,27 +23733,36 @@
             const daysInvalid = preorderRemitTplDaysInvalid(m.days);
             if (tplEmpty || daysInvalid) {
                 m.tried = true;
-                renderPreorderWindowModalRoot();
+                preorderRemitTplModalRootRender();
                 preorderRemitTplShake();
                 return;
             }
+            const isLegacy = m.mode === 'legacy';
             m.saving = true;
-            renderPreorderWindowModalRoot();
+            preorderRemitTplModalRootRender();
             try {
+                const payload = isLegacy
+                    ? { legacyReminderTemplate: m.tpl, legacyReminderDays: Number(m.days) }
+                    : { reminderTemplate: m.tpl, reminderDefaultDays: Number(m.days) };
                 const response = await fetch('/api/backend/community/preorder-remittance-settings', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ reminderTemplate: m.tpl, reminderDefaultDays: Number(m.days) }),
+                    body: JSON.stringify(payload),
                 });
                 const result = await response.json().catch(() => null);
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '儲存失敗，請稍後再試。');
-                preorderRemitReminderTemplate = typeof result.settings?.reminderTemplate === 'string' ? result.settings.reminderTemplate : m.tpl;
-                preorderRemitReminderDefaultDays = Number.isInteger(result.settings?.reminderDefaultDays) ? result.settings.reminderDefaultDays : Number(m.days);
+                if (isLegacy) {
+                    preorderLegacyReminderTemplateRaw = typeof result.settings?.legacyReminderTemplate === 'string' && result.settings.legacyReminderTemplate.trim() ? result.settings.legacyReminderTemplate : m.tpl;
+                    preorderLegacyReminderDefaultDays = Number.isInteger(result.settings?.legacyReminderDays) ? result.settings.legacyReminderDays : Number(m.days);
+                } else {
+                    preorderRemitReminderTemplate = typeof result.settings?.reminderTemplate === 'string' ? result.settings.reminderTemplate : m.tpl;
+                    preorderRemitReminderDefaultDays = Number.isInteger(result.settings?.reminderDefaultDays) ? result.settings.reminderDefaultDays : Number(m.days);
+                }
                 preorderRemitTplModal = null;
-                renderPreorderWindowModalRoot();
-                showToast('已儲存催款公版', 'success');
+                preorderRemitTplModalRootRender();
+                showToast(isLegacy ? '已儲存舊單催款公版' : '已儲存催款公版', 'success');
             } catch (error) {
-                if (preorderRemitTplModal) { preorderRemitTplModal.saving = false; renderPreorderWindowModalRoot(); }
+                if (preorderRemitTplModal) { preorderRemitTplModal.saving = false; preorderRemitTplModalRootRender(); }
                 showToast(error.message || '儲存失敗，請稍後再試。', 'error');
             }
         }
@@ -23699,8 +23771,9 @@
             if (!m) return '';
             const tplErr = m.tried && !m.tpl.trim();
             const daysErr = m.tried && preorderRemitTplDaysInvalid(m.days);
+            const title = m.mode === 'legacy' ? '舊單催款公版' : '催款公版';
             return `<div class="modal-overlay active" onclick="if(event.target===this)closePreorderRemitTplModal()"><div class="modal-content rmt-tpl-shake-target" role="dialog" aria-modal="true">
-                <div class="modal-header"><h3>催款公版</h3><button class="close-btn" type="button" aria-label="關閉" onclick="closePreorderRemitTplModal()"><svg class="isvg"><use href="#i-x"></use></svg></button></div>
+                <div class="modal-header"><h3>${title}</h3><button class="close-btn" type="button" aria-label="關閉" onclick="closePreorderRemitTplModal()"><svg class="isvg"><use href="#i-x"></use></svg></button></div>
                 <div class="modal-body">
                     <div class="field ${tplErr ? 'err' : ''}">
                         <label class="lbl">公版文字<span class="req">*</span></label>
