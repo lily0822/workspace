@@ -4109,7 +4109,7 @@
         .lsv-filter-row .lsv-search-box { display: flex; align-items: center; gap: 0.4rem; }
         .lsv-filter-row .lsv-search-box .ctl { width: 240px; }
         .lsv-tabs { display: inline-flex; background: #f0eaf1; border-radius: 10px; padding: 3px; gap: 2px; margin: 0 0 0.75rem; }
-        .lsv-tabs button { border: 0; background: transparent; border-radius: 8px; height: 32px; padding: 0 16px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap; font-family: inherit; }
+        .lsv-tabs button { border: 0; background: transparent; border-radius: 8px; height: 28px; padding: 0 14px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap; font-family: inherit; }
         .lsv-tabs button.on { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
         .lsv-count-line { color: var(--muted); font-size: 0.8rem; margin: 0 0 0.75rem; }
         .lsv-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.75rem; margin-bottom: 0.85rem; }
@@ -4134,14 +4134,21 @@
            跨欄「分組列」（tr.gh，colspan 全欄），不是另外包一層卡片／
            各自開一張小表；點分組列整列展開/收合該客人的訂單列，不是
            用 max-height 動畫（模板是直接整列不渲染），這裡沿用同樣做法。 */
+        /* 模板裡 .ot tr.gh td 前段看起來是粉底（var(--pri-s)），但檔案
+           後段「新風格」 override 區塊又蓋掉一次：實際渲染是白底＋下方
+           1px 虛線（border-bottom:1px dashed），hover 才變淡粉；金額也
+           不是純文字，是 .meta[style]>span 這條規則把 amt() 吐出來的
+           inline-style span 轉成淺粉圓角晶片。驗收小幫手直接用瀏覽器
+           getComputedStyle 核對過，這裡照「最終渲染結果」（override 後）
+           做，不是照前半段看起來像的樣子。 */
         .lsv-table tr.gh { cursor: pointer; }
-        .lsv-table tr.gh td { background: var(--sidebar-active); text-align: left; white-space: normal; padding: 10px 12px; }
-        .lsv-table tr.gh:hover td { background: var(--sidebar-active); }
+        .lsv-table tr.gh td { background: #fff; border-bottom: 1px dashed var(--lsv-bd); text-align: left; white-space: normal; padding: 10px 12px; }
+        .lsv-table tr.gh:hover td { background: var(--lsv-soft); }
         .lsv-gh-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
         .lsv-gh-name { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 14px; font-weight: 700; }
         .lsv-gh-meta { font-weight: 400; color: var(--lsv-th); font-size: 12px; }
-        .lsv-gh-amts { flex: 1 1 auto; display: flex; flex-wrap: wrap; font-weight: 700; font-size: 12.5px; }
-        .lsv-amt { margin-right: 14px; white-space: nowrap; }
+        .lsv-gh-amts { flex: 1 1 auto; display: flex; flex-wrap: wrap; }
+        .lsv-amt { display: inline-block; background: var(--lsv-soft); border: 1px solid var(--lsv-bd); border-radius: 999px; padding: 2px 10px; margin: 2px 6px 2px 0; font-size: 12px; font-weight: 600; white-space: nowrap; }
         .lsv-amt.pri { color: var(--primary-color); }
         .lsv-amt.ok { color: var(--ok-fg); }
         .lsv-amt.rv { color: var(--rv-fg); }
