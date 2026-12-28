@@ -4135,9 +4135,120 @@
         .lsv-amt.rv { color: var(--rv-fg); }
         .lsv-amt.warn { color: var(--warn-fg); }
         .lsv-amt.owed { color: #9a5b1f; }
+        /* 手機版篩選列「購買狀態/類型/付款狀態」三個下拉包了一層
+           .clmm-filter3（見 clmRenderFilterRow），桌面版用 display:contents
+           讓這層 div 不影響原本 flex 排版（三顆照舊跟場次/搜尋框同一行
+           自然換行），只有下面 @media(max-width:720px) 裡才讓它變成真正
+           的 3 欄 grid（照模板 .r3）。 */
+        .clmm-filter3 { display: contents; }
         @media (max-width: 720px) {
             .lsv-filter-row .lsv-search-box .ctl { width: auto; flex: 1 1 auto; }
             .lsv-cards { grid-template-columns: repeat(2, 1fr); }
+        }
+        /* ===== 社群連線訂單合併頁手機版（2026-12-29 階段四）=====
+           照 .tmp-livestream-merge-templates/mobile.html 的卡片／底部
+           視窗結構做，範圍限定在 #section-community-livestream-orders
+           （＋匯款核對/登記匯款兩個既有視窗）底下；新 class 一律加
+           clmm- 前綴，避免跟其他頁面同名 class（.card/.chip/.money 等）
+           混在一起。桌面版（這個 media query 之外）完全不變。登記匯款
+           視窗本來就是單欄 .form-group 表單，套用全站既有的「彈窗手機版
+           變底部視窗」規則（見本檔案 @media(max-width:720px) 內
+           .modal-overlay/.modal-content 那組規則）就已經正常，不用
+           另外改；只有「匯款核對」視窗的 8 欄表格在手機寬度放不下，
+           改用卡片（.clmm-kc）。 */
+        @media (max-width: 720px) {
+            #section-community-livestream-orders .lsv-toolbar .btn-label,
+            #section-community-livestream-orders .lsv-filter-row .btn .btn-label { display: none; }
+            #section-community-livestream-orders .lsv-tabs { display: flex; width: 100%; }
+            #section-community-livestream-orders .lsv-tabs button { flex: 1 1 0; padding: 0 4px; }
+            #section-community-livestream-orders .clmm-filter3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+            #section-community-livestream-orders .clmm-filter3 .ctl { width: 100%; padding: 0 6px; font-size: 12px; }
+            #section-community-livestream-orders .rmt-cards { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; }
+            #section-community-livestream-orders .rmt-cards .stat { padding: 7px 8px; min-width: 0; overflow: hidden; }
+            #section-community-livestream-orders .rmt-cards .stat.on { padding: 6px 7px; }
+            #section-community-livestream-orders .rmt-cards .stat .lbl { font-size: 11px; white-space: nowrap; }
+            #section-community-livestream-orders .rmt-cards .stat .num { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            #section-community-livestream-orders .rmt-cards .stat .sub { font-size: 10px; }
+
+            /* 商品卡（照時間／按客人兩分頁共用，照模板 itemCard） */
+            #section-community-livestream-orders .clmm-ic { background: #fff; border: 1px solid var(--lsv-bd); border-radius: 12px; padding: 9px; display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; box-shadow: var(--lsv-shadow); }
+            #section-community-livestream-orders .clmm-ic.sel { border-color: var(--primary-color); background: var(--lsv-soft); box-shadow: 0 0 0 2px var(--sidebar-active); }
+            #section-community-livestream-orders .clmm-ic > .ck { margin-top: 18px; flex-shrink: 0; }
+            #section-community-livestream-orders .clmm-im { width: 52px; height: 52px; border-radius: 10px; flex-shrink: 0; object-fit: cover; background: var(--lsv-soft); }
+            #section-community-livestream-orders .clmm-ic .clmm-b { flex: 1; min-width: 0; display: grid; gap: 3px; }
+            #section-community-livestream-orders .clmm-ic .clmm-n { font-size: 13px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            #section-community-livestream-orders .clmm-ic .clmm-o { font-size: 11.5px; color: var(--muted); }
+            #section-community-livestream-orders .clmm-ic .clmm-o b { color: var(--text); }
+            #section-community-livestream-orders .clmm-ic .clmm-a { display: flex; gap: 6px; align-items: center; margin-top: 3px; flex-wrap: wrap; }
+            #section-community-livestream-orders .clmm-ic .clmm-a2 { display: flex; gap: 6px; flex-wrap: wrap; }
+            #section-community-livestream-orders .clmm-ic .clmm-sp { flex: 1; }
+            #section-community-livestream-orders .clmm-qin { width: 64px; height: 32px; text-align: center; padding: 0 4px; border: 1px solid var(--lsv-bd); border-radius: 8px; font-weight: 700; font-size: 12.5px; font-family: inherit; }
+            #section-community-livestream-orders .clmm-qin.dirty { border-color: var(--primary-color); box-shadow: 0 0 0 2px var(--sidebar-active); }
+            #section-community-livestream-orders .clmm-ic .clmm-sub { font-size: 13.5px; font-weight: 700; }
+            #section-community-livestream-orders .clmm-ic .clmm-sub s { color: var(--muted); font-weight: 400; font-size: 11px; }
+            #section-community-livestream-orders .clmm-bulk { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
+            #section-community-livestream-orders .clmm-bulk .clmm-all { display: flex; gap: 4px; align-items: center; font-size: 12px; font-weight: 700; margin-right: auto; }
+
+            /* 客人卡（按客人／匯款分頁共用外殼，照模板 c1/c1-h/money/c2wrap/c2/c3） */
+            #section-community-livestream-orders .clmm-c1 { background: #fff; border: 1px solid var(--lsv-bd); border-radius: 14px; margin-bottom: 10px; overflow: hidden; box-shadow: var(--lsv-shadow); }
+            #section-community-livestream-orders .clmm-c1.open { border-color: var(--lsv-bd-strong); }
+            #section-community-livestream-orders .clmm-c1-h { padding: 10px; display: grid; gap: 8px; cursor: pointer; }
+            #section-community-livestream-orders .clmm-c1-t { display: flex; align-items: center; gap: 8px; }
+            #section-community-livestream-orders .clmm-c1-t .clmm-nm { font-size: 14px; font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            #section-community-livestream-orders .clmm-money { display: grid; border: 1px solid var(--lsv-bd); border-radius: 10px; overflow: hidden; }
+            #section-community-livestream-orders .clmm-money.m4 { grid-template-columns: repeat(4, 1fr); }
+            #section-community-livestream-orders .clmm-money.m3 { grid-template-columns: repeat(3, 1fr); }
+            #section-community-livestream-orders .clmm-money > div { padding: 5px 4px; text-align: center; border-left: 1px solid var(--lsv-bd); min-width: 0; }
+            #section-community-livestream-orders .clmm-money.m4 > div:nth-child(4n+1),
+            #section-community-livestream-orders .clmm-money.m3 > div:nth-child(3n+1) { border-left: 0; }
+            #section-community-livestream-orders .clmm-money.m3 > div:nth-child(n+4) { border-top: 1px solid var(--lsv-bd); }
+            #section-community-livestream-orders .clmm-money .clmm-k { font-size: 10.5px; color: var(--lsv-th); font-weight: 600; }
+            #section-community-livestream-orders .clmm-money .clmm-v { font-size: 13px; font-weight: 900; white-space: nowrap; }
+            #section-community-livestream-orders .clmm-c1-f { display: flex; align-items: center; gap: 6px; padding: 0 10px 10px; flex-wrap: wrap; }
+            #section-community-livestream-orders .clmm-c2wrap { background: #fffbfc; padding: 8px; display: grid; gap: 8px; border-top: 1px dashed var(--lsv-bd); }
+            #section-community-livestream-orders .clmm-c2wrap .clmm-ic { margin-bottom: 0; }
+            #section-community-livestream-orders .clmm-c2 { background: #fff; border: 1px solid var(--lsv-bd); border-radius: 10px; overflow: hidden; }
+            #section-community-livestream-orders .clmm-c2.open { border-color: var(--lsv-bd-strong); }
+            #section-community-livestream-orders .clmm-c2-h { padding: 8px; display: grid; gap: 6px; cursor: pointer; }
+            #section-community-livestream-orders .clmm-calc { display: flex; gap: 10px; font-size: 12px; flex-wrap: wrap; }
+            #section-community-livestream-orders .clmm-c3 { border-top: 1px dashed var(--lsv-bd); padding: 8px; display: grid; gap: 8px; background: #fffbfc; }
+
+            /* 每次匯款一個區塊（照模板 rb） */
+            #section-community-livestream-orders .clmm-rb { background: #fff; border: 1px solid var(--lsv-bd); border-radius: 10px; overflow: hidden; }
+            #section-community-livestream-orders .clmm-rb.p { border-color: #e9d5ff; }
+            #section-community-livestream-orders .clmm-rb.rest { background: #fafafa; }
+            #section-community-livestream-orders .clmm-rb-h { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 8px 10px 4px; font-size: 13px; }
+            #section-community-livestream-orders .clmm-rb-i { display: flex; justify-content: space-between; align-items: center; padding: 0 10px; font-size: 12.5px; min-height: 34px; flex-wrap: wrap; gap: 4px; }
+            #section-community-livestream-orders .clmm-amt { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+            #section-community-livestream-orders .clmm-rb-items { border-top: 1px dashed var(--lsv-bd); padding: 4px 10px; }
+            #section-community-livestream-orders .clmm-it { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 5px 0; border-bottom: 1px dashed var(--lsv-bd); }
+            #section-community-livestream-orders .clmm-it:last-child { border-bottom: 0; }
+            #section-community-livestream-orders .clmm-it .clmm-im { width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0; }
+            #section-community-livestream-orders .clmm-it .clmm-b { flex: 1; min-width: 0; }
+            #section-community-livestream-orders .clmm-it .clmm-n { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            #section-community-livestream-orders .clmm-it.dim { opacity: .5; }
+            #section-community-livestream-orders .clmm-rb-f { border-top: 1px dashed var(--lsv-bd); padding: 8px 10px; display: grid; gap: 8px; background: #fffbfc; }
+            #section-community-livestream-orders .clmm-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+            #section-community-livestream-orders .clmm-rb-a { padding: 8px 10px; border-top: 1px dashed var(--lsv-bd); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+            #section-community-livestream-orders .clmm-sumline { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; font-weight: 700; padding: 6px 4px; }
+
+            /* 匯款核對視窗卡片（照模板 kc，取代桌面版 8 欄表格） */
+            #communityRemitReviewModal .clmm-kc { border: 1px solid var(--lsv-bd); border-radius: 12px; overflow: hidden; margin-bottom: 8px; }
+            #communityRemitReviewModal .clmm-kc.mis { border-color: #fca5a5; box-shadow: inset 3px 0 0 var(--bad-fg); }
+            #communityRemitReviewModal .clmm-kc-t { display: flex; gap: 6px; align-items: center; padding: 9px 10px 4px; cursor: pointer; }
+            #communityRemitReviewModal .clmm-kc-t .clmm-nm { flex: 1; font-size: 13.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            #communityRemitReviewModal .clmm-kc-i { display: flex; justify-content: space-between; padding: 0 10px 4px 32px; font-size: 12px; color: var(--muted); flex-wrap: wrap; gap: 2px 8px; }
+            #communityRemitReviewModal .clmm-kc-m { display: grid; grid-template-columns: 1fr 1.3fr auto auto; gap: 6px; align-items: center; padding: 6px 10px 9px; border-top: 1px dashed var(--lsv-bd); margin-top: 4px; }
+            #communityRemitReviewModal .clmm-kc-m .clmm-k { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+            #communityRemitReviewModal .clmm-kc-b { display: flex; gap: 6px; }
+            #communityRemitReviewModal .clmm-kc-d { border-top: 1px dashed var(--lsv-bd); background: #fffbfc; padding: 6px 10px; }
+            #communityRemitReviewModal .clmm-kc-dh, #communityRemitReviewModal .clmm-kc-dr { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 4px; align-items: center; text-align: center; font-size: 12px; }
+            #communityRemitReviewModal .clmm-kc-dh { font-size: 11px; color: var(--muted); font-weight: 900; padding-bottom: 4px; border-bottom: 1px solid var(--lsv-bd); }
+            #communityRemitReviewModal .clmm-kc-dr { padding: 5px 0; border-bottom: 1px dashed var(--lsv-bd); }
+            #communityRemitReviewModal .clmm-kc-dr .clmm-l { display: flex; align-items: center; gap: 6px; text-align: left; font-weight: 700; min-width: 0; }
+            #communityRemitReviewModal .clmm-kc-dr .clmm-im { width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0; }
+            #communityRemitReviewModal .clmm-kc-dr.tot { border-bottom: 0; font-weight: 900; color: var(--primary-color); }
+            #communityRemitReviewModal .seg { flex-wrap: wrap; }
         }
     </style>
 </head>
@@ -17009,6 +17120,14 @@
         }
         window.clmRefresh = clmRefresh;
 
+        // 階段四（手機版四分頁＋匯款核對/登記匯款底部視窗）：跟全站既有的
+        // window.matchMedia('(max-width: 720px)') 判斷慣例一致（搜尋
+        // window.matchMedia('(max-width: 720px)') 可以看到其他頁面也是
+        // 用同一個斷點切換渲染邏輯，不是這裡發明的新做法）。
+        function clmIsMobile() {
+            return window.matchMedia('(max-width: 720px)').matches;
+        }
+
         function clmRenderShell() {
             clmRenderToolbar();
             clmRenderFilterRow();
@@ -17090,7 +17209,7 @@
             const buySel = `<select class="ctl" aria-label="購買狀態" onchange="clmSetFilter('fb', this.value)"><option value="all">全部購買狀態</option><option value="no"${CLM.fb === 'no' ? ' selected' : ''}>未購買</option><option value="oos"${CLM.fb === 'oos' ? ' selected' : ''}>缺貨</option><option value="part"${CLM.fb === 'part' ? ' selected' : ''}>部分買到</option><option value="yes"${CLM.fb === 'yes' ? ' selected' : ''}>已購買</option></select>`;
             const kindSel = `<select class="ctl" aria-label="類型" onchange="clmSetFilter('fk', this.value)"><option value="all">全部類型</option><option value="general"${CLM.fk === 'general' ? ' selected' : ''}>一般商品</option><option value="gacha"${CLM.fk === 'gacha' ? ' selected' : ''}>扭蛋</option></select>`;
             const paySel = `<select class="ctl" aria-label="付款狀態" onchange="clmSetFilter('fp', this.value)"><option value="all">全部付款狀態</option><option value="unpaid"${CLM.fp === 'unpaid' ? ' selected' : ''}>尚未匯款</option><option value="confirming"${CLM.fp === 'confirming' ? ' selected' : ''}>核對中</option><option value="paid"${CLM.fp === 'paid' ? ' selected' : ''}>已匯款</option><option value="none"${CLM.fp === 'none' ? ' selected' : ''}>不用付款</option></select>`;
-            const extra = (CLM.view === 'time' || CLM.view === 'cust') ? `${buySel}${kindSel}${paySel}` : '';
+            const extra = (CLM.view === 'time' || CLM.view === 'cust') ? `<div class="clmm-filter3">${buySel}${kindSel}${paySel}</div>` : '';
             el.innerHTML = `
                 <select class="ctl lsv-session" aria-label="場次" onchange="clmSetSession(this.value)">${clmSessionOptionsHtml()}</select>
                 ${extra}
@@ -17224,12 +17343,62 @@
             if (countEl) countEl.textContent = `共 ${orders.length} 筆訂單・${customerCount} 位客人下單・總金額 ${clmMoney(totalAmount)}`;
             if (!orders.length) return '<div class="empty-state">沒有符合條件的社群連線訂單</div>';
             const selCount = Object.values(CLM.sel).filter(Boolean).length;
+            if (clmIsMobile()) return clmRenderTimeViewMobile(orders, selCount);
             const allChecked = orders.length > 0 && orders.every((o) => CLM.sel[o.id]);
             const rows = orders.map((o) => clmOrderRowHtml(o)).join('');
             return `${clmBulkBarHtml(selCount)}<div class="lsv-table-wrap"><table class="lsv-table">
                 ${clmTableHeadHtml(allChecked)}
                 <tbody>${rows}</tbody>
             </table></div>`;
+        }
+
+        // ===== 手機版（階段四）：照時間／按客人兩分頁的商品卡＋客人卡 =====
+        // 照 .tmp-livestream-merge-templates/mobile.html 的 itemCard/
+        // custSum/orderViewM；桌面版的資料載入／篩選／API 呼叫（
+        // clmFilteredOrders、clmSetPurchased、clmSetPurchasedFromInput、
+        // clmToggleSelect、clmSelectAllFiltered、clmBulkSetBuy、
+        // clmMarkRefunded、clmUnmarkRefunded）全部照原樣沿用，這裡只是
+        // 另外輸出卡片 HTML，不是另一套資料或另一套 API。
+        function clmOrderCardHtml(o, showCust) {
+            const qty = Number(o.quantity || 1);
+            const buy = clmBuyState(o.purchasedQuantity, qty);
+            const buyLabel = CLM_BUY[buy];
+            const payChip = o.paymentChip || { label: '—', tone: 'pending' };
+            const payTone = CLM_PAY_TONE[payChip.tone] || 'gray';
+            const bq = o.purchasedQuantity == null ? qty : o.purchasedQuantity;
+            const unit = o.unitPrice == null ? 0 : Number(o.unitPrice);
+            const img = o.photoUrl
+                ? `<img class="clmm-im" src="${escapeHtml(o.photoUrl)}" alt="">`
+                : `<span class="clmm-im" style="background:var(--lsv-soft);display:inline-block;"></span>`;
+            const checked = CLM.sel[o.id] ? 'checked' : '';
+            return `<div class="clmm-ic ${CLM.sel[o.id] ? 'sel' : ''}">
+                <input type="checkbox" class="ck" aria-label="勾選" ${checked} onchange="clmToggleSelect('${o.id}', this.checked)">
+                ${img}
+                <div class="clmm-b">
+                    <div class="clmm-n">${escapeHtml(o.productName || '（未命名商品）')}</div>
+                    ${showCust ? `<div class="clmm-o"><b>${clmCustomerName(o.binding, o.lineDisplayName)}</b></div>` : ''}
+                    <div class="clmm-o">${o.unitPrice == null ? '未定' : clmMoney(unit)} × ${qty}・${escapeHtml(clmFormatTime(o.createdAt))}</div>
+                    <div class="clmm-a">
+                        <button type="button" class="ibtn ok ${o.purchasedQuantity === qty ? 'sel' : ''}" title="全部買到" aria-label="全部買到" onclick="clmSetPurchased('${o.id}', ${qty})"><svg class="isvg"><use href="#i-check"></use></svg></button>
+                        <button type="button" class="ibtn bad ${o.purchasedQuantity === 0 ? 'sel' : ''}" title="缺貨" aria-label="缺貨" onclick="clmSetPurchased('${o.id}', 0)"><svg class="isvg"><use href="#i-x"></use></svg></button>
+                        <input class="clmm-qin" type="number" min="0" max="${qty}" placeholder="買到" value="${o.purchasedQuantity == null ? '' : o.purchasedQuantity}" data-order-id="${o.id}" data-qty="${qty}" aria-label="買到數量" onchange="clmSetPurchasedFromInput(this)">
+                        <span class="clmm-sp"></span>
+                        <b class="clmm-sub">${bq !== qty ? `<s>${clmMoney(unit * qty)}</s> ` : ''}${clmMoney(unit * bq)}</b>
+                    </div>
+                    <div class="clmm-a2"><span class="pill ${buyLabel[1]}">${buyLabel[0]}</span><span class="pill ${payTone}" title="${escapeHtml(payChip.label)}">${escapeHtml(payChip.label)}</span></div>
+                </div>
+            </div>`;
+        }
+        function clmBulkBarMobileHtml(orders, selCount) {
+            const allChecked = orders.length > 0 && orders.every((o) => CLM.sel[o.id]);
+            return `<div class="clmm-bulk">
+                <label class="clmm-all"><input type="checkbox" class="ck" aria-label="全選目前顯示的訂單" ${allChecked ? 'checked' : ''} onchange="clmSelectAllFiltered(this.checked)"> 全選</label>
+                <button type="button" class="btn btn-sm btn-secondary" onclick="clmBulkSetBuy('yes')" ${selCount ? '' : 'disabled style="opacity:.5"'}>勾選的改「已購買」</button>
+                <button type="button" class="btn btn-sm btn-secondary" onclick="clmBulkSetBuy('oos')" ${selCount ? '' : 'disabled style="opacity:.5"'}>勾選的改「缺貨」</button>
+            </div><div class="lsv-count-line" style="margin:0 0 8px;">已選 ${selCount} 件</div>`;
+        }
+        function clmRenderTimeViewMobile(orders, selCount) {
+            return clmBulkBarMobileHtml(orders, selCount) + orders.map((o) => clmOrderCardHtml(o, true)).join('');
         }
 
         // 按客人：跟模板一樣是「同一張表」裡每位客人先插一列可點擊的
@@ -17255,6 +17424,7 @@
             // 在這個情境下改成一場一場分開標記）。
             const canMarkRefund = CLM.sessionId !== 'all';
             const selCount = Object.values(CLM.sel).filter(Boolean).length;
+            if (clmIsMobile()) return clmRenderCustomerViewMobile(orders, selCount, groups, summaryByUserId, canMarkRefund);
             const body = groups.map((group) => {
                 const summary = summaryByUserId.get(group.lineUserId) || { totalAmount: 0, confirmedRemittanceAmount: 0, pendingRemittanceAmount: 0, diffAmount: 0, owedTotal: 0, refundDueTotal: 0 };
                 // 預設展開（照模板 custHead 的 V.open[k]!==false）；收合是
@@ -17293,6 +17463,40 @@
                 <tbody>${body}</tbody>
             </table></div>
             <div class="lsv-count-line">賣貨便預留／應匯這兩欄下一階段（SQL／RPC 補齊扣款規則後）才會是正確金額，目前先顯示商品小計。</div>`;
+        }
+        function clmRenderCustomerViewMobile(orders, selCount, groups, summaryByUserId, canMarkRefund) {
+            const cards = groups.map((group) => {
+                const summary = summaryByUserId.get(group.lineUserId) || { totalAmount: 0, confirmedRemittanceAmount: 0, pendingRemittanceAmount: 0, diffAmount: 0, owedTotal: 0, refundDueTotal: 0 };
+                const open = !CLM.closedCustomers.has(group.lineUserId);
+                const hasRefundDue = group.orders.some((o) => Number(o.refundDue || 0) > 0);
+                const hasRefunded = group.orders.some((o) => Boolean(o.refundedAt));
+                const actions = (canMarkRefund && (hasRefundDue || hasRefunded)) ? `
+                    ${hasRefundDue ? `<button type="button" class="btn btn-sm btn-secondary" onclick="event.stopPropagation(); clmMarkRefunded(${quoteJs(group.lineUserId)}, ${quoteJs(group.lineDisplayName)})">標記已退款</button>` : ''}
+                    ${hasRefunded ? `<button type="button" class="btn btn-sm btn-secondary" onclick="event.stopPropagation(); clmUnmarkRefunded(${quoteJs(group.lineUserId)}, ${quoteJs(group.lineDisplayName)})">取消標記</button>` : ''}
+                ` : '';
+                const rowsHtml = open ? group.orders.slice().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).map((o) => clmOrderCardHtml(o, false)).join('') : '';
+                return `<div class="clmm-c1 ${open ? 'open' : ''}">
+                    <div class="clmm-c1-h" onclick="clmToggleCustomer(${quoteJs(group.lineUserId)})">
+                        <div class="clmm-c1-t"><span class="chev-toggle ${open ? 'open' : ''}"><svg class="isvg"><use href="#i-chev"></use></svg></span><span class="clmm-nm">${clmCustomerName(summary.binding || group.binding, group.lineDisplayName)}</span><span class="meta">${group.orders.length} 件</span></div>
+                        <div class="clmm-money m4">
+                            <div><div class="clmm-k">訂單總額</div><div class="clmm-v">${clmMoney(summary.totalAmount)}</div></div>
+                            <div><div class="clmm-k">賣貨便預留</div><div class="clmm-v" style="color:var(--warn-fg)">—</div></div>
+                            <div><div class="clmm-k">應匯</div><div class="clmm-v" style="color:var(--primary-color)">${clmMoney(summary.totalAmount)}</div></div>
+                            <div><div class="clmm-k">已核對</div><div class="clmm-v" style="color:var(--ok-fg)">${clmMoney(summary.confirmedRemittanceAmount)}</div></div>
+                        </div>
+                        <div class="clmm-money m4">
+                            <div><div class="clmm-k">未確認</div><div class="clmm-v" style="color:var(--rv-fg)">${clmMoney(summary.pendingRemittanceAmount)}</div></div>
+                            <div><div class="clmm-k">差額</div><div class="clmm-v">${clmMoney(summary.diffAmount)}</div></div>
+                            <div><div class="clmm-k">待收</div><div class="clmm-v">${clmMoney(summary.owedTotal)}</div></div>
+                            <div><div class="clmm-k">應退</div><div class="clmm-v" style="color:#9a5b1f">${clmMoney(summary.refundDueTotal)}</div></div>
+                        </div>
+                    </div>
+                    ${actions ? `<div class="clmm-c1-f">${actions}</div>` : ''}
+                    ${open ? `<div class="clmm-c2wrap">${rowsHtml || '<div class="empty-state">沒有商品</div>'}</div>` : ''}
+                </div>`;
+            }).join('');
+            return clmBulkBarMobileHtml(orders, selCount) + cards
+                + `<div class="lsv-count-line">賣貨便預留／應匯這兩欄下一階段（SQL／RPC 補齊扣款規則後）才會是正確金額，目前先顯示商品小計。</div>`;
         }
         window.clmToggleCustomer = (lineUserId) => {
             if (CLM.closedCustomers.has(lineUserId)) CLM.closedCustomers.delete(lineUserId);
@@ -17551,6 +17755,7 @@
             const data = CLM.remitData || { customers: [], totals: null };
             if (cardsEl) cardsEl.innerHTML = clmRemitCardsHtml(data.totals);
             const specificSession = Boolean(communityRemittancesFilters.sessionId);
+            if (clmIsMobile()) { clmRenderRemitBodyMobile(data, specificSession, treeEl, countEl); return; }
             const rowsHtml = [];
             const shownCustomerIds = new Set();
             const shownSessionIds = new Set();
@@ -17615,35 +17820,44 @@
             const qtyText = order.unitPrice === null ? '—' : `${clmMoney(order.unitPrice)}×${order.quantity}`;
             return `<td class="l">${thumb} ${escapeHtml(order.productName || '商品')} <span class="meta">${qtyText}</span></td>`;
         }
-        function clmRemitEditRowHtml(r, colspan) {
+        // 改金額／退回表單的「內容」跟「外層容器」拆開：桌面版表格裡要包
+        // <tr><td colspan>，手機版卡片（.clmm-rb-f）裡不能包表格標籤，兩邊
+        // 共用同一份欄位/按鈕 HTML（同一份 CLM.remitEditing/remitRejectingId
+        // 狀態、同一組 clmRemitSetEditAmount/clmRemitSaveEdit 等動作函式），
+        // 不是另外刻一份表單邏輯。
+        function clmRemitEditFieldsHtml(r) {
             const editing = CLM.remitEditing && CLM.remitEditing.id === r.id ? CLM.remitEditing : null;
             if (!editing) return '';
             const bad = editing.tried && clmRemitEditInvalid(editing.amount);
-            return `<tr class="sub"><td colspan="${colspan}" style="padding:10px;">
-                <div class="rmt-amt-edit" data-rid="${r.id}">
-                    <div class="field ${bad ? 'err' : ''}">
-                        <label class="lbl">申報金額<span class="req">*</span></label>
-                        <input class="ctl" style="width:140px;" type="number" min="1" max="1000000" step="1" inputmode="numeric" ${editing.saving ? 'disabled' : ''} value="${escapeHtml(editing.amount)}" oninput="clmRemitSetEditAmount(this.value)">
-                        ${bad ? '<small class="field-err-text">金額要是 1～1,000,000 的正整數</small>' : ''}
-                    </div>
-                    <div class="field">
-                        <label class="lbl">備註（選填）</label>
-                        <input class="ctl" style="width:220px;" ${editing.saving ? 'disabled' : ''} placeholder="例如：客人打錯，實際匯 500" value="${escapeHtml(editing.note)}" oninput="clmRemitSetEditNote(this.value)">
-                    </div>
-                    <div style="display:flex;gap:6px;">
-                        <button type="button" class="btn btn-sm btn-secondary" ${editing.saving ? 'disabled' : ''} onclick="clmRemitCancelEdit()">取消</button>
-                        <button type="button" class="btn btn-sm btn-primary" ${editing.saving ? 'disabled' : ''} onclick="clmRemitSaveEdit()">${editing.saving ? '儲存中...' : '儲存'}</button>
-                    </div>
+            return `<div class="rmt-amt-edit" data-rid="${r.id}">
+                <div class="field ${bad ? 'err' : ''}">
+                    <label class="lbl">申報金額<span class="req">*</span></label>
+                    <input class="ctl" style="width:140px;" type="number" min="1" max="1000000" step="1" inputmode="numeric" ${editing.saving ? 'disabled' : ''} value="${escapeHtml(editing.amount)}" oninput="clmRemitSetEditAmount(this.value)">
+                    ${bad ? '<small class="field-err-text">金額要是 1～1,000,000 的正整數</small>' : ''}
                 </div>
-            </td></tr>`;
+                <div class="field">
+                    <label class="lbl">備註（選填）</label>
+                    <input class="ctl" style="width:220px;" ${editing.saving ? 'disabled' : ''} placeholder="例如：客人打錯，實際匯 500" value="${escapeHtml(editing.note)}" oninput="clmRemitSetEditNote(this.value)">
+                </div>
+                <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-sm btn-secondary" ${editing.saving ? 'disabled' : ''} onclick="clmRemitCancelEdit()">取消</button>
+                    <button type="button" class="btn btn-sm btn-primary" ${editing.saving ? 'disabled' : ''} onclick="clmRemitSaveEdit()">${editing.saving ? '儲存中...' : '儲存'}</button>
+                </div>
+            </div>`;
+        }
+        function clmRemitRejectFieldsHtml(r) {
+            if (CLM.remitRejectingId !== r.id) return '';
+            return `<input class="ctl" style="flex:1;min-width:200px;" placeholder="退回原因（選填，例如：金額不符）" value="${escapeHtml(CLM.remitRejectReason[r.id] || '')}" oninput="clmRemitSetRejectReason(${quoteJs(r.id)}, this.value)">
+                <button type="button" class="btn btn-sm btn-secondary" onclick="clmRemitCancelReject()">取消</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="clmRemitConfirmReject(${quoteJs(r.id)})">確定退回</button>`;
+        }
+        function clmRemitEditRowHtml(r, colspan) {
+            const html = clmRemitEditFieldsHtml(r);
+            return html ? `<tr class="sub"><td colspan="${colspan}" style="padding:10px;">${html}</td></tr>` : '';
         }
         function clmRemitRejectRowHtml(r, colspan) {
-            if (CLM.remitRejectingId !== r.id) return '';
-            return `<tr class="sub"><td colspan="${colspan}" style="padding:10px;display:flex;gap:6px;flex-wrap:wrap;">
-                <input class="ctl" style="flex:1;min-width:200px;" placeholder="退回原因（選填，例如：金額不符）" value="${escapeHtml(CLM.remitRejectReason[r.id] || '')}" oninput="clmRemitSetRejectReason(${quoteJs(r.id)}, this.value)">
-                <button type="button" class="btn btn-sm btn-secondary" onclick="clmRemitCancelReject()">取消</button>
-                <button type="button" class="btn btn-sm btn-danger" onclick="clmRemitConfirmReject(${quoteJs(r.id)})">確定退回</button>
-            </td></tr>`;
+            const html = clmRemitRejectFieldsHtml(r);
+            return html ? `<tr class="sub"><td colspan="${colspan}" style="padding:10px;display:flex;gap:6px;flex-wrap:wrap;">${html}</td></tr>` : '';
         }
         // 單一客人×場次格的明細表：第 N 次匯款合併儲存格（同一筆匯款涵蓋
         // 幾件商品，匯款／核對狀態／銀行／末五碼／金額／時間／操作這幾欄
@@ -17700,6 +17914,110 @@
             </table></div>${summary}`;
         }
         function clmRemitCellDetailHtml(cell) { return clmRemitDetailTableHtml(cell); }
+
+        // ===== 手機版（階段四）：匯款分頁客人/場次卡片＋「第N次匯款」
+        // 區塊（.clmm-rb），取代桌面版的 .lsv-table/tr.gh 樹狀表＋
+        // clmRemitDetailTableHtml 的 rowspan 明細表。資料來源、篩選、
+        // 展開狀態（CLM.remitOpenCustomers/remitOpenSessions）、改金額／
+        // 退回／核對完成那組動作函式全部跟桌面版共用，只是另外輸出卡片
+        // HTML，照模板 remBlocks/remViewM。 =====
+        function clmRemitItemLineMobile(order, dim) {
+            if (!order) return `<div class="clmm-it${dim ? ' dim' : ''}"><div class="clmm-b"><span class="meta">（沒有對應的商品）</span></div></div>`;
+            const img = order.photoUrl
+                ? `<img class="clmm-im" src="${escapeHtml(order.photoUrl)}" alt="">`
+                : `<span class="clmm-im" style="background:var(--lsv-soft);display:inline-block;"></span>`;
+            const qtyText = order.unitPrice === null ? '—' : `${clmMoney(order.unitPrice)} × ${order.quantity}`;
+            return `<div class="clmm-it${dim ? ' dim' : ''}">${img}<div class="clmm-b"><div class="clmm-n">${escapeHtml(order.productName || '商品')}</div><div class="clmm-o">${qtyText}</div></div></div>`;
+        }
+        function clmRemitBlocksMobile(cell) {
+            if (!cell.remittances.length && !cell.unassignedOrders.length) return '<div class="empty-state">（沒有資料）</div>';
+            const parts = [];
+            cell.remittances.forEach((r) => {
+                const statusPill = CLM_REMIT_STATUS_PILL[r.status] || CLM_REMIT_STATUS_PILL.pending;
+                const pending = r.status === 'pending';
+                const rejected = r.status === 'rejected';
+                const its = r.orders.length ? r.orders : [null];
+                const metaLine = pending
+                    ? `申報 ${escapeHtml(storefrontDateTime(r.submittedAt))}`
+                    : (r.originalAmount !== null && r.originalAmount !== undefined
+                        ? `客人填 ${clmMoney(r.originalAmount)}${r.amountEditNote ? '・' + escapeHtml(r.amountEditNote) : ''}`
+                        : `申報 ${escapeHtml(storefrontDateTime(r.submittedAt))}`);
+                const editBlock = (pending && CLM.remitEditing && CLM.remitEditing.id === r.id) ? `<div class="clmm-rb-f">${clmRemitEditFieldsHtml(r)}</div>` : '';
+                const rejectBlock = (pending && CLM.remitRejectingId === r.id) ? `<div class="clmm-rb-f" style="display:flex;gap:6px;flex-wrap:wrap;">${clmRemitRejectFieldsHtml(r)}</div>` : '';
+                const actionsBlock = (pending && CLM.remitRejectingId !== r.id)
+                    ? `<div class="clmm-rb-a"><button type="button" class="btn btn-sm btn-secondary" style="color:var(--bad-fg);border-color:#f3c9c9;" onclick="clmRemitStartReject(${quoteJs(r.id)}, event)">退回</button><button type="button" class="btn btn-sm btn-primary" onclick="clmRemitApprove(${quoteJs(r.id)}, event)">核對完成</button></div>`
+                    : '';
+                const rejectedReasonLine = (!pending && rejected && r.rejectedReason) ? `<div class="meta" style="padding:0 10px 8px;">退回原因：${escapeHtml(r.rejectedReason)}</div>` : '';
+                parts.push(`<div class="clmm-rb ${pending ? 'p' : ''}">
+                    <div class="clmm-rb-h"><b>第 ${r.seq} 次匯款</b><span class="pill ${statusPill[1]}">${statusPill[0]}</span>${r.dedApplied ? `<span class="pill warn">賣貨便預留 ${clmMoney(20)}</span>` : ''}</div>
+                    <div class="clmm-rb-i"><span>${escapeHtml(r.bankName || '—')}${r.isBankAnomaly ? ' ⚠' : ''}・末五碼 <b>${escapeHtml(r.accountLast5 || '—')}</b></span><span class="clmm-amt"><b>${clmMoney(r.amount || 0)}</b>${pending ? `<button type="button" class="ibtn edit" title="改申報金額" aria-label="改申報金額" onclick="clmRemitStartEdit(${quoteJs(r.id)}, ${Number(r.amount) || 0}, event)"><svg class="isvg"><use href="#i-edit"></use></svg></button>` : ''}</span></div>
+                    <div class="meta" style="padding:0 10px 6px;">${metaLine}</div>
+                    ${editBlock}
+                    <div class="clmm-rb-items">${its.map((o) => clmRemitItemLineMobile(o, rejected)).join('')}</div>
+                    ${rejectBlock}${actionsBlock}${rejectedReasonLine}
+                </div>`);
+            });
+            if (cell.unassignedOrders.length) {
+                parts.push(`<div class="clmm-rb rest"><div class="clmm-rb-h"><b>${cell.remittances.length ? '還沒匯款' : '尚未匯款'}</b><span class="meta">${cell.unassignedOrders.length} 件</span></div><div class="clmm-rb-items">${cell.unassignedOrders.map((o) => clmRemitItemLineMobile(o, false)).join('')}</div></div>`);
+            }
+            parts.push(`<div class="clmm-sumline"><span>商品小計 ${clmMoney(cell.subtotal)}</span><span>預留 <b style="color:var(--warn-fg)">${cell.dedAmount ? '−' + clmMoney(cell.dedAmount) : '—'}</b></span><span>應匯 <b style="color:var(--primary-color)">${clmMoney(cell.payable)}</b></span><span>已收 <b style="color:var(--ok-fg)">${clmMoney(cell.paidAmount)}</b></span>${cell.pendingAmount ? `<span>核對中 <b style="color:var(--rv-fg)">${clmMoney(cell.pendingAmount)}</b></span>` : ''}${cell.owedAmount ? `<span>還差 <b style="color:var(--warn-fg)">${clmMoney(cell.owedAmount)}</b></span>` : ''}${cell.refundAmount ? `<span>應退 <b style="color:var(--bad-fg)">${clmMoney(cell.refundAmount)}</b></span>` : ''}</div>`);
+            return parts.join('');
+        }
+        function clmRemitMoneyGridMobile(agg) {
+            return `<div class="clmm-money m3">
+                <div><div class="clmm-k">商品金額</div><div class="clmm-v">${clmMoney(agg.subtotal)}</div></div>
+                <div><div class="clmm-k">賣貨便預留</div><div class="clmm-v" style="color:var(--warn-fg)">${agg.ded ? '−' + clmMoney(agg.ded) : '—'}</div></div>
+                <div><div class="clmm-k">應匯</div><div class="clmm-v" style="color:var(--primary-color)">${clmMoney(agg.payable)}</div></div>
+                <div><div class="clmm-k">已收</div><div class="clmm-v" style="color:var(--ok-fg)">${agg.paid ? clmMoney(agg.paid) : '—'}</div></div>
+                <div><div class="clmm-k">核對中</div><div class="clmm-v" style="color:var(--rv-fg)">${agg.pending ? clmMoney(agg.pending) : '—'}</div></div>
+                <div><div class="clmm-k">未收</div><div class="clmm-v" style="color:var(--warn-fg)">${agg.owed ? clmMoney(agg.owed) : '—'}</div></div>
+            </div>`;
+        }
+        function clmRenderRemitBodyMobile(data, specificSession, treeEl, countEl) {
+            const shownCustomerIds = new Set();
+            const shownSessionIds = new Set();
+            let shownCells = 0;
+            const cards = [];
+            data.customers.forEach((customer) => {
+                const cells = customer.sessions.filter(clmRemitCellMatchesPf);
+                if (!cells.length) return;
+                shownCustomerIds.add(customer.lineUserId);
+                cells.forEach((cell) => { shownCells += 1; if (cell.sessionId) shownSessionIds.add(cell.sessionId); });
+                const custKey = customer.lineUserId;
+                const custOpen = CLM.remitOpenCustomers.has(custKey);
+                const agg = clmRemitAggCells(cells);
+                const [aggLabel, aggTone] = clmRemitStatePill(agg);
+                let inner = '';
+                if (custOpen) {
+                    if (specificSession) {
+                        inner = `<div class="clmm-c3">${clmRemitBlocksMobile(cells[0])}</div>`;
+                    } else {
+                        inner = `<div class="clmm-c2wrap">${cells.map((cell) => {
+                            const sessKey = cell.sessionId || '_';
+                            const openKey = `${custKey}::${sessKey}`;
+                            const sessOpen = CLM.remitOpenSessions.has(openKey);
+                            const [stLabel, stTone] = clmRemitStatePillForState(cell.state);
+                            return `<div class="clmm-c2 ${sessOpen ? 'open' : ''}">
+                                <div class="clmm-c2-h" onclick="clmRemitToggleSession(${quoteJs(openKey)})">
+                                    <div class="clmm-c1-t"><span class="chev-toggle ${sessOpen ? 'open' : ''}"><svg class="isvg"><use href="#i-chev"></use></svg></span><span class="clmm-nm" style="font-size:13px;">${escapeHtml(clmRemitSessionLabel(cell.sessionId))}</span><span class="pill ${stTone}">${stLabel}</span></div>
+                                    <div class="clmm-calc"><span>應匯 <b style="color:var(--primary-color)">${clmMoney(cell.payable)}</b></span><span>已收 <b style="color:var(--ok-fg)">${clmMoney(cell.paidAmount)}</b></span>${cell.pendingAmount ? `<span>核對中 <b style="color:var(--rv-fg)">${clmMoney(cell.pendingAmount)}</b></span>` : ''}${cell.owedAmount ? `<span>未收 <b style="color:var(--warn-fg)">${clmMoney(cell.owedAmount)}</b></span>` : ''}</div>
+                                </div>
+                                ${sessOpen ? `<div class="clmm-c3">${clmRemitBlocksMobile(cell)}</div>` : ''}
+                            </div>`;
+                        }).join('')}</div>`;
+                    }
+                }
+                cards.push(`<div class="clmm-c1 ${custOpen ? 'open' : ''}">
+                    <div class="clmm-c1-h" onclick="clmRemitToggleCustomer(${quoteJs(custKey)})">
+                        <div class="clmm-c1-t"><span class="chev-toggle ${custOpen ? 'open' : ''}"><svg class="isvg"><use href="#i-chev"></use></svg></span><span class="clmm-nm">${clmCustomerName(customer.binding, customer.lineDisplayName)}</span><span class="pill ${aggTone}">${aggLabel}</span></div>
+                        ${clmRemitMoneyGridMobile(agg)}
+                    </div>
+                    ${inner}
+                </div>`);
+            });
+            if (countEl) countEl.textContent = data.totals ? `共 ${shownCustomerIds.size} 位客人・${shownSessionIds.size} 場・${shownCells} 格（客人×場次）` : '';
+            treeEl.innerHTML = cards.length ? cards.join('') : '<div class="empty-state">沒有符合條件的匯款紀錄</div>';
+        }
 
         // ---- 改金額／退回／核對完成：主樹跟「匯款核對」視窗共用同一份
         // CLM.remitEditing/remitRejectingId 狀態＋同一組動作函式，兩邊
@@ -17829,6 +18147,7 @@
             }).join('')}</div>`;
             const rows = clmRemitPendingRows(CLM.remitReviewBank);
             if (!rows.length) { el.innerHTML = bankTabs + '<div class="empty-state">目前沒有待核對的匯款</div>'; return; }
+            if (clmIsMobile()) { clmRenderRemitReviewModalBodyMobile(el, bankTabs, rows); return; }
             const body = rows.map(({ customer, sessionId, remittance: r }) => {
                 const open = CLM.remitReviewOpen.has(r.id);
                 const detailRow = open ? `<tr><td colspan="8" style="background:var(--lsv-soft);text-align:left;">${communityRemittanceOrdersDetailHtml(r.orders)}</td></tr>` : '';
@@ -17847,6 +18166,30 @@
                 <thead><tr><th style="width:40px;"></th><th class="l">客人</th><th>銀行</th><th>末五碼</th><th>申報時間</th><th>系統金額</th><th>申報金額</th><th>操作</th></tr></thead>
                 <tbody>${body}</tbody>
             </table></div>`;
+        }
+        // 手機版（階段四）：8 欄表格在 390px 寬放不下，改用卡片（照模板
+        // allSheet 的 .kc），資料／動作函式跟桌面版同一份，只是不同排版。
+        function clmRenderRemitReviewModalBodyMobile(el, bankTabs, rows) {
+            const cards = rows.map(({ customer, sessionId, remittance: r }) => {
+                const open = CLM.remitReviewOpen.has(r.id);
+                const diff = Number(r.amount || 0) - Number(r.systemCalculatedTotal || 0);
+                const editBlock = (CLM.remitEditing && CLM.remitEditing.id === r.id) ? `<div class="clmm-rb-f">${clmRemitEditFieldsHtml(r)}</div>` : '';
+                const rejectBlock = (CLM.remitRejectingId === r.id) ? `<div class="clmm-rb-f" style="display:flex;gap:6px;flex-wrap:wrap;">${clmRemitRejectFieldsHtml(r)}</div>` : '';
+                const detailBlock = open ? `<div class="clmm-kc-d">${communityRemittanceOrdersDetailHtml(r.orders)}</div>` : '';
+                return `<div class="clmm-kc ${diff ? 'mis' : ''}">
+                    <div class="clmm-kc-t" onclick="clmToggleRemitReviewOpen('${r.id}')"><span class="chev-toggle ${open ? 'open' : ''}"><svg class="isvg"><use href="#i-chev"></use></svg></span><span class="clmm-nm">${clmCustomerName(customer.binding, customer.lineDisplayName)}</span><span class="pill rv">核對中</span></div>
+                    <div class="clmm-kc-i"><span>第 ${r.seq} 次・${escapeHtml(clmRemitSessionLabel(sessionId))}</span><span class="meta">${escapeHtml(storefrontDateTime(r.submittedAt))}</span></div>
+                    <div class="clmm-kc-i" style="padding-left:32px;align-items:center;">${communityRemittanceBankSelectHtml(r.id, r.bankName, r.isBankAnomaly)}<b>末五碼 ${escapeHtml(r.accountLast5 || '—')}</b></div>
+                    <div class="clmm-kc-m">
+                        <div><div class="clmm-k">系統金額</div><b style="color:var(--primary-color)">${clmMoney(r.systemCalculatedTotal)}</b></div>
+                        <div><div class="clmm-k">申報金額</div><span class="clmm-amt"><b>${clmMoney(r.amount || 0)}</b><button type="button" class="ibtn edit" title="改申報金額" aria-label="改申報金額" onclick="clmRemitStartEdit(${quoteJs(r.id)}, ${Number(r.amount) || 0}, event)"><svg class="isvg"><use href="#i-edit"></use></svg></button></span></div>
+                        <div>${diff ? `<span class="pill bad">${diff > 0 ? '多' : '少'} ${clmMoney(Math.abs(diff))}</span>` : '<span class="pill ok">相符</span>'}</div>
+                        <div class="clmm-kc-b"><button type="button" class="ibtn ok" title="核對完成" aria-label="核對完成" onclick="clmRemitApprove(${quoteJs(r.id)}, event)"><svg class="isvg"><use href="#i-check"></use></svg></button><button type="button" class="ibtn bad" title="退回" aria-label="退回" onclick="clmRemitStartReject(${quoteJs(r.id)}, event)"><svg class="isvg"><use href="#i-x"></use></svg></button></div>
+                    </div>
+                    ${editBlock}${rejectBlock}${detailBlock}
+                </div>`;
+            }).join('');
+            el.innerHTML = bankTabs + cards;
         }
         window.clmToggleRemitReviewOpen = (id) => {
             if (CLM.remitReviewOpen.has(id)) CLM.remitReviewOpen.delete(id);
