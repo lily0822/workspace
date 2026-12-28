@@ -4127,18 +4127,26 @@
         .lsv-table tbody tr:hover td { background: var(--lsv-soft); }
         .lsv-table tbody tr.sel td { background: #fff3f7; }
         .lsv-table .lsv-im { width: 56px; height: 56px; border-radius: 10px; display: inline-block; vertical-align: middle; margin-right: 10px; object-fit: cover; background: var(--lsv-soft); }
-        .lsv-chip { display: inline-block; background: var(--lsv-soft); border: 1px solid var(--lsv-bd); border-radius: 999px; padding: 2px 10px; margin: 2px 6px 2px 0; font-size: 12px; font-weight: 600; white-space: nowrap; }
         .lsv-bulkbar { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
         .lsv-bq { display: inline-flex; gap: 4px; align-items: center; justify-content: center; }
         .lsv-qin { width: 58px; height: 28px; border: 1px solid var(--lsv-bd); border-radius: 8px; text-align: center; font-weight: 700; font-size: 12.5px; font-family: inherit; }
-        .lsv-customer-group { border: 1px solid var(--lsv-bd); border-radius: 14px; box-shadow: var(--lsv-shadow); margin-bottom: 0.85rem; background: #fff; }
-        .lsv-customer-head { display: flex; align-items: center; gap: 0.6rem; padding: 0.8rem 1rem; cursor: pointer; flex-wrap: wrap; background: none; border: 0; width: 100%; text-align: left; font-family: inherit; }
-        .lsv-customer-head:hover { background: var(--lsv-soft); }
-        .lsv-customer-name { font-size: 14px; font-weight: 700; }
-        .lsv-customer-amounts { display: flex; flex-wrap: wrap; gap: 0.2rem; }
-        .lsv-customer-actions { padding: 0 1rem 0.7rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
-        .lsv-customer-body { border-top: 1px dashed var(--lsv-bd); background: #fffbfc; padding: 0; max-height: 0; overflow: hidden; }
-        .lsv-customer-group.open .lsv-customer-body { padding: 0.7rem 1rem 1rem; max-height: none; overflow: visible; }
+        /* 按客人：跟模板一樣是同一張 .lsv-table 裡插入一列可點擊的
+           跨欄「分組列」（tr.gh，colspan 全欄），不是另外包一層卡片／
+           各自開一張小表；點分組列整列展開/收合該客人的訂單列，不是
+           用 max-height 動畫（模板是直接整列不渲染），這裡沿用同樣做法。 */
+        .lsv-table tr.gh { cursor: pointer; }
+        .lsv-table tr.gh td { background: var(--sidebar-active); text-align: left; white-space: normal; padding: 10px 12px; }
+        .lsv-table tr.gh:hover td { background: var(--sidebar-active); }
+        .lsv-gh-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+        .lsv-gh-name { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 14px; font-weight: 700; }
+        .lsv-gh-meta { font-weight: 400; color: var(--lsv-th); font-size: 12px; }
+        .lsv-gh-amts { flex: 1 1 auto; display: flex; flex-wrap: wrap; font-weight: 700; font-size: 12.5px; }
+        .lsv-amt { margin-right: 14px; white-space: nowrap; }
+        .lsv-amt.pri { color: var(--primary-color); }
+        .lsv-amt.ok { color: var(--ok-fg); }
+        .lsv-amt.rv { color: var(--rv-fg); }
+        .lsv-amt.warn { color: var(--warn-fg); }
+        .lsv-amt.owed { color: #9a5b1f; }
         @media (max-width: 720px) {
             .lsv-filter-row .lsv-search-box .ctl { width: auto; flex: 1 1 auto; }
             .lsv-cards { grid-template-columns: repeat(2, 1fr); }
@@ -16912,7 +16920,9 @@
             fk: 'all', // 類型
             fp: 'all', // 付款狀態
             sel: {},
-            openCustomers: new Set(),
+            // 按客人預設全部展開（照模板 custHead 的 V.open[k]!==false 邏輯），
+            // 這裡存的是「使用者手動收合過」的客人清單，不是「展開過」的。
+            closedCustomers: new Set(),
         };
         const CLM_BUY = { no: ['未購買', 'gray'], oos: ['缺貨', 'bad'], part: ['部分買到', 'warn'], yes: ['已購買', 'ok'] };
         // paymentChip（livestream-pricing.ts 的 computeLivestreamSettlement）
@@ -17086,7 +17096,11 @@
             }).slice().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
         }
 
-        function clmOrderRowHtml(o, showCustomer) {
+        // 商品、客人兩欄固定一起出現（照模板 orderRow：按客人分頁的列也一樣
+        // 帶客人欄，不是像舊稿那樣因為標頭已經顯示客人就把這欄拿掉——模板
+        // 「照時間」「按客人」兩分頁共用同一張表／同一份表頭，只有 tbody
+        // 內容（要不要插分組列）不同，這裡拿掉原本的 showCustomer 參數。
+        function clmOrderRowHtml(o) {
             const buy = clmBuyState(o.purchasedQuantity, o.quantity);
             const buyLabel = CLM_BUY[buy];
             const payChip = o.paymentChip || { label: '—', tone: 'pending' };
@@ -17094,11 +17108,10 @@
             const subtotal = o.unitPrice == null ? null : Number(o.unitPrice) * Number(o.quantity || 1);
             const checked = CLM.sel[o.id] ? 'checked' : '';
             const img = o.photoUrl ? `<img class="lsv-im" src="${escapeHtml(o.photoUrl)}" alt="">` : `<span class="lsv-im"></span>`;
-            const custCell = showCustomer ? `<td class="l">${clmCustomerName(o.binding, o.lineDisplayName)}</td>` : '';
             return `<tr class="${CLM.sel[o.id] ? 'sel' : ''}" data-order-id="${o.id}">
                 <td><input type="checkbox" class="ck" aria-label="勾選" ${checked} onchange="clmToggleSelect('${o.id}', this.checked)"></td>
                 <td class="l">${img}${escapeHtml(o.productName || '（未命名商品）')}</td>
-                ${custCell}
+                <td class="l">${clmCustomerName(o.binding, o.lineDisplayName)}</td>
                 <td>${o.unitPrice == null ? '未定' : clmMoney(o.unitPrice)}</td>
                 <td>${o.quantity}</td>
                 <td>${subtotal == null ? '—' : clmMoney(subtotal)}</td>
@@ -17160,6 +17173,21 @@
             }
         };
 
+        // 「照時間」「按客人」照模板共用同一份表頭（10 欄，商品／客人兩欄
+        // 標題置中、資料左靠），不是各自建表。
+        function clmTableHeadHtml(allChecked) {
+            return `<thead><tr><th style="width:40px;"><input type="checkbox" class="ck" aria-label="全選目前顯示的訂單" ${allChecked ? 'checked' : ''} onchange="clmSelectAllFiltered(this.checked)"></th><th>商品</th><th>客人</th><th>單價</th><th>數量</th><th>小計</th><th>買到</th><th>下單時間</th><th>購買狀態</th><th>付款</th></tr></thead>`;
+        }
+        // 勾選的改「已購買／缺貨」照模板：沒勾東西時兩顆按鈕都要
+        // disabled+半透明，不是一直可以按。
+        function clmBulkBarHtml(selCount) {
+            return `<div class="lsv-bulkbar">
+                <button class="btn btn-sm btn-secondary" type="button" onclick="clmBulkSetBuy('yes')" ${selCount ? '' : 'disabled style="opacity:.5"'}>勾選的改「已購買」</button>
+                <button class="btn btn-sm btn-secondary" type="button" onclick="clmBulkSetBuy('oos')" ${selCount ? '' : 'disabled style="opacity:.5"'}>勾選的改「缺貨」</button>
+                <span class="lsv-count-line" style="margin:0;">已選 ${selCount} 件</span>
+            </div>`;
+        }
+
         function clmRenderTimeView() {
             const orders = clmFilteredOrders();
             const totalAmount = orders.reduce((sum, o) => sum + Number(o.unitPrice || 0) * Number(o.quantity || 1), 0);
@@ -17168,19 +17196,18 @@
             if (countEl) countEl.textContent = `共 ${orders.length} 筆訂單・${customerCount} 位客人下單・總金額 ${clmMoney(totalAmount)}`;
             if (!orders.length) return '<div class="empty-state">沒有符合條件的社群連線訂單</div>';
             const selCount = Object.values(CLM.sel).filter(Boolean).length;
-            const bulkBar = `<div class="lsv-bulkbar">
-                <button class="btn btn-sm btn-secondary" type="button" onclick="clmBulkSetBuy('yes')">勾選的改「已購買」</button>
-                <button class="btn btn-sm btn-secondary" type="button" onclick="clmBulkSetBuy('oos')">勾選的改「缺貨」</button>
-                <span class="lsv-count-line" style="margin:0;">已選 ${selCount} 件</span>
-            </div>`;
             const allChecked = orders.length > 0 && orders.every((o) => CLM.sel[o.id]);
-            const rows = orders.map((o) => clmOrderRowHtml(o, true)).join('');
-            return `${bulkBar}<div class="lsv-table-wrap"><table class="lsv-table">
-                <thead><tr><th style="width:40px;"><input type="checkbox" class="ck" aria-label="全選目前顯示的訂單" ${allChecked ? 'checked' : ''} onchange="clmSelectAllFiltered(this.checked)"></th><th class="l">商品</th><th>客人</th><th>單價</th><th>數量</th><th>小計</th><th>買到</th><th>下單時間</th><th>購買狀態</th><th>付款</th></tr></thead>
+            const rows = orders.map((o) => clmOrderRowHtml(o)).join('');
+            return `${clmBulkBarHtml(selCount)}<div class="lsv-table-wrap"><table class="lsv-table">
+                ${clmTableHeadHtml(allChecked)}
                 <tbody>${rows}</tbody>
             </table></div>`;
         }
 
+        // 按客人：跟模板一樣是「同一張表」裡每位客人先插一列可點擊的
+        // 跨欄分組列（tr.gh），展開時才接著插該客人的訂單列；不是每位
+        // 客人各自一張卡片＋各自一張表（舊稿那樣結構跟模板不符，階段二
+        // 快檢後改掉）。
         function clmRenderCustomerView() {
             const orders = clmFilteredOrders();
             const totalAmount = orders.reduce((sum, o) => sum + Number(o.unitPrice || 0) * Number(o.quantity || 1), 0);
@@ -17199,49 +17226,49 @@
             // 才能正確歸屬扣款，這裡先不讓按（階段五一起檢討要不要讓後台
             // 在這個情境下改成一場一場分開標記）。
             const canMarkRefund = CLM.sessionId !== 'all';
+            const selCount = Object.values(CLM.sel).filter(Boolean).length;
             const body = groups.map((group) => {
                 const summary = summaryByUserId.get(group.lineUserId) || { totalAmount: 0, confirmedRemittanceAmount: 0, pendingRemittanceAmount: 0, diffAmount: 0, owedTotal: 0, refundDueTotal: 0 };
-                const open = CLM.openCustomers.has(group.lineUserId);
+                // 預設展開（照模板 custHead 的 V.open[k]!==false）；收合是
+                // 使用者自己點掉的才記進 CLM.closedCustomers。
+                const open = !CLM.closedCustomers.has(group.lineUserId);
                 const hasRefundDue = group.orders.some((o) => Number(o.refundDue || 0) > 0);
                 const hasRefunded = group.orders.some((o) => Boolean(o.refundedAt));
-                const actions = (canMarkRefund && (hasRefundDue || hasRefunded)) ? `<div class="lsv-customer-actions">
+                const actions = (canMarkRefund && (hasRefundDue || hasRefunded)) ? `
                     ${hasRefundDue ? `<button type="button" class="btn btn-sm btn-secondary" onclick="event.stopPropagation(); clmMarkRefunded(${quoteJs(group.lineUserId)}, ${quoteJs(group.lineDisplayName)})">標記已退款</button>` : ''}
                     ${hasRefunded ? `<button type="button" class="btn btn-sm btn-secondary" onclick="event.stopPropagation(); clmUnmarkRefunded(${quoteJs(group.lineUserId)}, ${quoteJs(group.lineDisplayName)})">取消標記</button>` : ''}
-                </div>` : '';
-                const rows = group.orders.slice().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).map((o) => clmOrderRowHtml(o, false)).join('');
-                return `<div class="lsv-customer-group ${open ? 'open' : ''}">
-                    <button type="button" class="lsv-customer-head" onclick="clmToggleCustomer(${quoteJs(group.lineUserId)})">
-                        <span class="lsv-customer-name">${clmCustomerName(summary.binding || group.binding, group.lineDisplayName)}</span>
-                        <span class="lsv-customer-amounts">
-                            <span class="lsv-chip">訂單總額 ${clmMoney(summary.totalAmount)}</span>
-                            <span class="lsv-chip">賣貨便預留 —</span>
-                            <span class="lsv-chip">應匯 ${clmMoney(summary.totalAmount)}</span>
-                            <span class="lsv-chip">已核對 ${clmMoney(summary.confirmedRemittanceAmount)}</span>
-                            <span class="lsv-chip">未確認 ${clmMoney(summary.pendingRemittanceAmount)}</span>
-                            <span class="lsv-chip">差額 ${clmMoney(summary.diffAmount)}</span>
-                            <span class="lsv-chip">待收 ${clmMoney(summary.owedTotal)}</span>
-                            <span class="lsv-chip">應退 ${clmMoney(summary.refundDueTotal)}</span>
-                        </span>
-                        <svg class="isvg chev-toggle ${open ? 'open' : ''}"><use href="#i-chev"></use></svg>
-                    </button>
-                    ${actions}
-                    <div class="lsv-customer-body">
-                        <div class="lsv-bulkbar">
-                            <button class="btn btn-sm btn-secondary" type="button" onclick="clmBulkSetBuy('yes')">勾選的改「已購買」</button>
-                            <button class="btn btn-sm btn-secondary" type="button" onclick="clmBulkSetBuy('oos')">勾選的改「缺貨」</button>
+                ` : '';
+                const headerRow = `<tr class="gh" onclick="clmToggleCustomer(${quoteJs(group.lineUserId)})">
+                    <td colspan="10">
+                        <div class="lsv-gh-row">
+                            <span class="lsv-gh-name"><svg class="isvg chev-toggle ${open ? 'open' : ''}"><use href="#i-chev"></use></svg> ${clmCustomerName(summary.binding || group.binding, group.lineDisplayName)} <span class="lsv-gh-meta">${group.orders.length} 件</span></span>
+                            <span class="lsv-gh-amts">
+                                <span class="lsv-amt">訂單總額 <b>${clmMoney(summary.totalAmount)}</b></span>
+                                <span class="lsv-amt warn">賣貨便預留 <b>—</b></span>
+                                <span class="lsv-amt pri">應匯 <b>${clmMoney(summary.totalAmount)}</b></span>
+                                <span class="lsv-amt ok">已核對 <b>${clmMoney(summary.confirmedRemittanceAmount)}</b></span>
+                                <span class="lsv-amt rv">未確認 <b>${clmMoney(summary.pendingRemittanceAmount)}</b></span>
+                                <span class="lsv-amt">差額 <b>${clmMoney(summary.diffAmount)}</b></span>
+                                <span class="lsv-amt owed">待收 <b>${clmMoney(summary.owedTotal)}</b></span>
+                                <span class="lsv-amt owed">應退 <b>${clmMoney(summary.refundDueTotal)}</b></span>
+                            </span>
+                            ${actions}
                         </div>
-                        <div class="lsv-table-wrap"><table class="lsv-table">
-                            <thead><tr><th style="width:40px;"></th><th class="l">商品</th><th>單價</th><th>數量</th><th>小計</th><th>買到</th><th>下單時間</th><th>購買狀態</th><th>付款</th></tr></thead>
-                            <tbody>${rows}</tbody>
-                        </table></div>
-                    </div>
-                </div>`;
+                    </td>
+                </tr>`;
+                const rows = open ? group.orders.slice().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).map((o) => clmOrderRowHtml(o)).join('') : '';
+                return headerRow + rows;
             }).join('');
-            return `${body}<div class="lsv-count-line">賣貨便預留／應匯這兩欄下一階段（SQL／RPC 補齊扣款規則後）才會是正確金額，目前先顯示商品小計。</div>`;
+            const allChecked = orders.length > 0 && orders.every((o) => CLM.sel[o.id]);
+            return `${clmBulkBarHtml(selCount)}<div class="lsv-table-wrap"><table class="lsv-table">
+                ${clmTableHeadHtml(allChecked)}
+                <tbody>${body}</tbody>
+            </table></div>
+            <div class="lsv-count-line">賣貨便預留／應匯這兩欄下一階段（SQL／RPC 補齊扣款規則後）才會是正確金額，目前先顯示商品小計。</div>`;
         }
         window.clmToggleCustomer = (lineUserId) => {
-            if (CLM.openCustomers.has(lineUserId)) CLM.openCustomers.delete(lineUserId);
-            else CLM.openCustomers.add(lineUserId);
+            if (CLM.closedCustomers.has(lineUserId)) CLM.closedCustomers.delete(lineUserId);
+            else CLM.closedCustomers.add(lineUserId);
             clmRenderShell();
         };
         // 標記已退款／取消標記：直接打跟舊版同一組既有 API（mark-refunded／
