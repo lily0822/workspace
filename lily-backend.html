@@ -607,18 +607,11 @@
            兩個功能的樣式調整互相牽動（這份卡片沒有照片，版面比訂單卡片
            簡單，純文字＋三個可編輯欄位）。 */
         .community-remittances-filterbar { gap: 0.4rem; }
-        /* 篩選卡這輪對齊 remit-overview.html 模板：電腦寬度場次＋銀行
-           （3fr/2fr）與搜尋列（輸入框＋放大鏡／✕）左右並排同一行，見
-           下方 @media (min-width: 641px)；手機寬度（預設，≤640px）維持
-           上下疊，場次／銀行同一行、搜尋列下一行。圓角／邊框統一改用
-           跟全站輸入框一致的 0.625rem（10px），顏色換成共用變數，不再
-           寫死色碼；搜尋鈕尺寸從 38px 改成模板指定的 40px。 */
-        .community-remittances-filter-card { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.85rem; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 1rem; }
-        .community-remittances-filter-selects { display: grid; grid-template-columns: 3fr 2fr; gap: 0.5rem; min-width: 0; }
-        .community-remittances-filter-select { min-width: 0; cursor: pointer; }
-        .community-remittances-filter-select:focus { outline: 2px solid var(--primary-color); outline-offset: 1px; }
-        .community-remittances-search-row { display: flex; gap: 0.5rem; min-width: 0; }
-        .community-remittances-search-row input { flex: 1 1 auto; min-width: 0; }
+        /* 篩選卡（場次/銀行/搜尋）階段三合併進社群連線訂單合併頁的共用
+           篩選列（clmRenderFilterRow 的 remit 分支，用 .ctl／.lsv-* 那套
+           class），原本這份獨立版「匯款紀錄」頁自己的
+           .community-remittances-filter-card／-filter-selects／
+           -filter-select／-search-row 連同它所屬的靜態 HTML 一起移除。 */
         .community-remittances-count-line { margin: 0.35rem 0; font-size: 0.78rem; font-weight: 500; color: var(--text-muted); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
         .community-remittances-active-filter-note { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--primary-color); }
         .community-remittances-clear-filter-btn { border: none; background: none; color: var(--primary-color); font-weight: 700; text-decoration: underline; cursor: pointer; font-size: inherit; padding: 0; }
@@ -2859,15 +2852,13 @@
             :is(.table-wrapper, .preorder-series-product-wrapper) .product-variant-view-table td.v-spec { min-width: 90px; }
         }
 
-        /* 匯款紀錄頁改版——這輪新增的版面只在這個頁籤生效（用
-           #section-community-livestream-remittances 或新 class 範圍住），
-           不影響其他頁面既有的手機版版面。斷點用使用者指定的 640px，
-           跟上面全站共用的 720px 斷點故意分開、各自管各自的規則。 */
+        /* 匯款紀錄頁改版——這輪新增的版面只在這個頁籤生效，不影響其他頁面
+           既有的手機版版面。斷點用使用者指定的 640px，跟上面全站共用的
+           720px 斷點故意分開、各自管各自的規則。原本專屬於獨立版「匯款
+           紀錄」頁 toolbar 的 #section-community-livestream-remittances
+           規則，在合併進社群連線訂單合併頁、拿掉那個獨立 section 之後
+           已經移除；底下這些卡片/清單樣式本身沒有綁定那個 id，繼續沿用。 */
         @media (max-width: 640px) {
-            #section-community-livestream-remittances .page-header .toolbar { grid-template-columns: repeat(3, minmax(0,1fr)) !important; gap: 0.35rem; }
-            #section-community-livestream-remittances .page-header .toolbar .btn { padding: 0.4rem 0.3rem; }
-            #section-community-livestream-remittances .page-header .toolbar .btn-label { font-size: 12px; }
-
             .community-remittances-overview-row1 { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 1rem; box-shadow: 0 2px 8px rgba(190, 24, 93, 0.05); padding: 0.6rem 0.4rem; }
             .community-remittances-overview-card { background: transparent; border-radius: 0.6rem; padding: 0.3rem 0.1rem; align-items: center; text-align: center; gap: 0.05rem; }
             .community-remittances-overview-card.is-active { background: var(--cr-ov-bg); }
@@ -2896,16 +2887,6 @@
                維持跟桌機一樣大小，不用額外調整。 */
             .community-remittances-summary-row { gap: 0.5rem; }
             .community-remittances-summary { gap: 0.15rem 0.7rem; font-size: 0.74rem; }
-        }
-
-        /* 篩選卡在電腦寬度改成模板的 2 欄並排（場次＋銀行 | 搜尋列），
-           跟上面 @media (max-width: 640px) 手機版「上下疊」分開管，兩個
-           斷點剛好互補、沒有重疊範圍（640px 以下用手機版，641px 以上
-           用這裡）。 */
-        @media (min-width: 641px) {
-            .community-remittances-filter-card { flex-direction: row; align-items: center; gap: 0.85rem; border: none; background: transparent; padding: 1rem 0; }
-            .community-remittances-filter-selects { flex: 3 1 0; }
-            .community-remittances-search-row { flex: 2 1 0; }
         }
 
         /* ===================================================================
@@ -4352,7 +4333,6 @@
                     <div class="submenu-item" data-module-item-key="community-fulfillment" onclick="openTab('community-fulfillment', '面交管理')">面交管理</div>
                     <div class="submenu-item" data-module-item-key="community-livestream-sessions" onclick="openTab('community-livestream-sessions', '連線場次')">連線場次</div>
                     <div class="submenu-item" data-module-item-key="community-livestream-orders" onclick="openTab('community-livestream-orders', '社群連線訂單')">社群連線訂單</div>
-                    <div class="submenu-item" data-module-item-key="community-livestream-remittances" onclick="openTab('community-livestream-remittances', '匯款紀錄')">匯款紀錄</div>
                     <div class="submenu-item" data-module-item-key="community-wishes" onclick="openTab('community-wishes', '許願清單')">許願清單</div>
                 </div>
             </div>
@@ -4908,44 +4888,6 @@
                 <div id="clm-body"></div>
             </div>
             <div id="clm-modal-root"></div>
-
-            <!-- Community Livestream Remittances Section (客人回報匯款紀錄，獨立於上方的社群連線訂單；階段三會被合併頁的「匯款」分頁取代並移除) -->
-            <div id="section-community-livestream-remittances" class="section-container">
-                <div class="page-header">
-                    <h2 class="page-title">匯款紀錄</h2>
-                    <div class="toolbar">
-                        <button class="btn btn-secondary" type="button" onclick="openCommunityRemittanceManualAddModal()"><i class="fa-solid fa-plus"></i><span class="btn-label"> 新增匯款紀錄</span></button>
-                        <button class="btn btn-secondary" type="button" onclick="exportCommunityLivestreamRemittances()"><i class="fa-solid fa-file-arrow-down"></i><span class="btn-label"> 匯出 Excel</span></button>
-                        <button class="btn btn-secondary" type="button" onclick="loadCommunityLivestreamRemittances()"><i class="fa-solid fa-rotate"></i><span class="btn-label"> 刷新</span></button>
-                    </div>
-                </div>
-                <div class="community-remittances-filter-card">
-                    <div class="community-remittances-filter-selects">
-                        <select id="community-remittances-session-filter" class="ctl community-remittances-filter-select" aria-label="場次" onchange="applyCommunityRemittancesFilters()">
-                            <option value="">全部場次</option>
-                        </select>
-                        <select id="community-remittances-bank-filter" class="ctl community-remittances-filter-select" aria-label="銀行" onchange="applyCommunityRemittancesFilters()">
-                            <option value="">全部</option>
-                            <option value="zhongxin">中信</option>
-                            <option value="fubon">富邦</option>
-                            <option value="cathay">國泰</option>
-                            <option value="anomaly">異常</option>
-                        </select>
-                    </div>
-                    <div class="community-remittances-search-row">
-                        <input class="ctl" id="community-remittances-search" type="search" placeholder="暱稱、IG、LINE 名稱" aria-label="搜尋" onkeydown="handleCommunityRemittancesSearchKey(event)">
-                        <button class="ibtn search-go" type="button" onclick="applyCommunityRemittancesFilters()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
-                        <button class="ibtn clear" type="button" onclick="clearCommunityRemittancesFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
-                    </div>
-                </div>
-                <div id="community-remittances-overview" class="community-remittances-overview"></div>
-                <div id="community-remittances-count-line" class="community-remittances-count-line">
-                    <span id="community-remittances-total-count-text">共 0 人</span>
-                </div>
-                <div id="community-remittances-list" class="community-remittances-list">
-                    <div class="empty-state">尚未載入匯款紀錄</div>
-                </div>
-            </div>
 
             <!-- LINE 許願牆：客人端打關鍵字開的「許願池」，後台這裡是管理清單。
                  這輪整頁重新設計（移除「隱藏」功能，改成「打勾完成/刪除」），
@@ -7134,6 +7076,24 @@
         </div>
     </div>
 
+    <!-- 匯款核對小視窗（社群連線訂單合併頁，匯款分頁階段三）：跨客人攤平
+         列出目前還沒核對的匯款申報，核對/改金額/查看明細都是呼叫既有
+         「匯款紀錄」頁那組真實函式，不是另一套資料。 -->
+    <div class="modal-overlay" id="communityRemitReviewModal">
+        <div class="modal-content large" style="max-width:860px;">
+            <div class="modal-header">
+                <h3><svg class="isvg"><use href="#i-check"></use></svg> 匯款核對</h3>
+                <button class="close-btn" type="button" onclick="clmCloseRemitReviewModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
+            </div>
+            <div class="modal-body">
+                <div id="clm-remit-review-body"><div class="empty-state">讀取中...</div></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="clmCloseRemitReviewModal()">關閉</button>
+            </div>
+        </div>
+    </div>
+
     <div class="modal-overlay" id="communityLineIdentityEditModal">
         <div class="modal-content" style="max-width:420px;">
             <div class="modal-header">
@@ -7748,7 +7708,6 @@
             if(name === 'community-fulfillment') { loadCommunityMeetupSlots(); loadCommunityMeetupRequests(); loadCommunityPendingSummary(); }
             if(name === 'community-livestream-sessions') loadCommunityLivestreamSessions();
             if(name === 'community-livestream-orders') { clmInit(); }
-            if(name === 'community-livestream-remittances') { loadCommunityRemittancesSessionOptions().then(() => loadCommunityLivestreamRemittances()); }
             if(name === 'community-wishes') loadCommunityWishesSessionOptions().then(() => loadCommunityWishes());
             if(name === 'community-preorder-window') { loadPreorderWindowOrders(); loadPreorderRemitData(); }
             if(name === 'community-line-identities') { loadCommunityLineIdentities(); loadCommunityOrderGateSetting(); }
@@ -16930,6 +16889,9 @@
             // 按客人預設全部展開（照模板 custHead 的 V.open[k]!==false 邏輯），
             // 這裡存的是「使用者手動收合過」的客人清單，不是「展開過」的。
             closedCustomers: new Set(),
+            // 匯款核對視窗裡哪幾筆匯款展開看商品明細（跟 closedCustomers
+            // 一樣是純前端狀態，不用重打 API）。
+            remitReviewOpen: new Set(),
         };
         const CLM_BUY = { no: ['未購買', 'gray'], oos: ['缺貨', 'bad'], part: ['部分買到', 'warn'], yes: ['已購買', 'ok'] };
         // paymentChip（livestream-pricing.ts 的 computeLivestreamSettlement）
@@ -17024,7 +16986,12 @@
             }
         }
 
+        // 匯款分頁不需要 clmLoadOrders/clmLoadCustomerSummaries（那是
+        // 照時間／按客人兩個分頁用的），這裡提早 return 省兩支多餘的
+        // API；真正的資料改由 clmRenderShell() 的 remit 分支去打既有的
+        // loadCommunityLivestreamRemittances()（見下方）。
         async function clmRefresh() {
+            if (CLM.view === 'remit') { clmRenderShell(); return; }
             await Promise.all([clmLoadOrders(), clmLoadCustomerSummaries()]);
             clmRenderShell();
         }
@@ -17038,8 +17005,19 @@
             if (!body) return;
             if (CLM.view === 'time') body.innerHTML = clmRenderTimeView();
             else if (CLM.view === 'cust') body.innerHTML = clmRenderCustomerView();
-            else if (CLM.view === 'remit') body.innerHTML = clmRenderPlaceholder('匯款分頁（階段三開發中）', '統計卡、匯款申報核對視窗與登記匯款視窗下一階段上線，敬請期待。');
-            else body.innerHTML = clmRenderPlaceholder('開賣場（功能細節還在討論）', '之後在這裡選好場次，按一下就幫這場的客人開好賣場。要放哪些資料、怎麼開、開完怎麼通知客人，還沒定案。');
+            else if (CLM.view === 'remit') {
+                // 階段三：匯款分頁直接重用既有「匯款紀錄」頁的真實資料/函式
+                // （communityLivestreamRemittanceCustomers／
+                // loadCommunityLivestreamRemittances／
+                // renderCommunityLivestreamRemittances／
+                // renderCommunityRemittancesOverview 等），只是容器搬進這個
+                // 分頁、外層換新風格；不是照模板假資料那套「一場一格」的
+                // 樹狀表重寫一份（那套畫面背後沒有真正的後端資料/規則可以
+                // 支撐，詳見給實作者文字／回報）。
+                body.innerHTML = clmRenderRemitView();
+                clmSyncRemitSession();
+                loadCommunityLivestreamRemittances();
+            } else body.innerHTML = clmRenderPlaceholder('開賣場（功能細節還在討論）', '之後在這裡選好場次，按一下就幫這場的客人開好賣場。要放哪些資料、怎麼開、開完怎麼通知客人，還沒定案。');
         }
 
         function clmRenderToolbar() {
@@ -17051,7 +17029,13 @@
                 <button class="btn btn-secondary" type="button" onclick="openCommunityLivestreamBankInfoModal()"><svg class="isvg"><use href="#i-bank"></use></svg><span class="btn-label"> 收款帳號設定</span></button>
                 <button class="btn btn-secondary" type="button" onclick="clmRefresh()"><svg class="isvg"><use href="#i-refresh"></use></svg><span class="btn-label"> 刷新</span></button>`;
             const refreshOnly = `<button class="btn btn-secondary" type="button" onclick="clmRefresh()"><svg class="isvg"><use href="#i-refresh"></use></svg><span class="btn-label"> 刷新</span></button>`;
-            const remitBtns = `<button class="btn btn-primary" type="button" disabled title="階段三開發中"><svg class="isvg"><use href="#i-plus"></use></svg><span class="btn-label"> 登記匯款</span></button>${refreshOnly}`;
+            // 登記匯款／匯出 Excel 直接沿用既有「匯款紀錄」頁同名按鈕打的
+            // 那兩支真實函式（openCommunityRemittanceManualAddModal／
+            // exportCommunityLivestreamRemittances），不是新功能。
+            const remitBtns = `
+                <button class="btn btn-primary" type="button" onclick="openCommunityRemittanceManualAddModal()"><svg class="isvg"><use href="#i-plus"></use></svg><span class="btn-label"> 登記匯款</span></button>
+                <button class="btn btn-secondary" type="button" onclick="exportCommunityLivestreamRemittances()"><svg class="isvg"><use href="#i-download"></use></svg><span class="btn-label"> 匯出 Excel</span></button>
+                ${refreshOnly}`;
             el.innerHTML = (CLM.view === 'time' || CLM.view === 'cust') ? settingsBtns : (CLM.view === 'remit' ? remitBtns : refreshOnly);
         }
 
@@ -17066,6 +17050,33 @@
         function clmRenderFilterRow() {
             const el = document.getElementById('clm-filter-row');
             if (!el) return;
+            // 匯款分頁的場次改用這組共用下拉（跟照時間／按客人同一顆），
+            // 不再用「匯款紀錄」頁原本自己的場次下拉——銀行篩選／搜尋則
+            // 照舊沿用那頁的真實 id／函式（applyCommunityRemittancesFilters／
+            // clearCommunityRemittancesFilters／handleCommunityRemittancesSearchKey），
+            // 只是外層容器換成這排共用篩選列。
+            if (CLM.view === 'remit') {
+                const bankSel = `<select id="community-remittances-bank-filter" class="ctl" aria-label="銀行" onchange="applyCommunityRemittancesFilters()">
+                    <option value="">全部銀行</option>
+                    <option value="zhongxin">中信</option>
+                    <option value="fubon">富邦</option>
+                    <option value="cathay">國泰</option>
+                    <option value="anomaly">異常</option>
+                </select>`;
+                const pendingCount = clmRemitPendingCount();
+                el.innerHTML = `
+                    <select class="ctl lsv-session" aria-label="場次" onchange="clmSetSession(this.value)">${clmSessionOptionsHtml()}</select>
+                    ${bankSel}
+                    <span class="lsv-spacer"></span>
+                    <div class="lsv-search-box">
+                        <input class="ctl" id="community-remittances-search" type="search" placeholder="暱稱、IG、LINE 名稱" aria-label="搜尋" onkeydown="handleCommunityRemittancesSearchKey(event)">
+                        <button class="ibtn search-go" type="button" onclick="applyCommunityRemittancesFilters()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                        <button class="ibtn clear" type="button" onclick="clearCommunityRemittancesFilters()" title="清除（場次不變）" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                    </div>
+                    <button class="btn btn-secondary" type="button" id="clm-remit-review-btn" onclick="clmOpenRemitReviewModal()"><svg class="isvg"><use href="#i-check"></use></svg><span class="btn-label"> 匯款核對</span>${pendingCount ? `<span class="badge">${pendingCount}</span>` : ''}</button>
+                `;
+                return;
+            }
             const buySel = `<select class="ctl" aria-label="購買狀態" onchange="clmSetFilter('fb', this.value)"><option value="all">全部購買狀態</option><option value="no"${CLM.fb === 'no' ? ' selected' : ''}>未購買</option><option value="oos"${CLM.fb === 'oos' ? ' selected' : ''}>缺貨</option><option value="part"${CLM.fb === 'part' ? ' selected' : ''}>部分買到</option><option value="yes"${CLM.fb === 'yes' ? ' selected' : ''}>已購買</option></select>`;
             const kindSel = `<select class="ctl" aria-label="類型" onchange="clmSetFilter('fk', this.value)"><option value="all">全部類型</option><option value="general"${CLM.fk === 'general' ? ' selected' : ''}>一般商品</option><option value="gacha"${CLM.fk === 'gacha' ? ' selected' : ''}>扭蛋</option></select>`;
             const paySel = `<select class="ctl" aria-label="付款狀態" onchange="clmSetFilter('fp', this.value)"><option value="all">全部付款狀態</option><option value="unpaid"${CLM.fp === 'unpaid' ? ' selected' : ''}>尚未匯款</option><option value="confirming"${CLM.fp === 'confirming' ? ' selected' : ''}>核對中</option><option value="paid"${CLM.fp === 'paid' ? ' selected' : ''}>已匯款</option><option value="none"${CLM.fp === 'none' ? ' selected' : ''}>不用付款</option></select>`;
@@ -17326,6 +17337,138 @@
                 <div style="color:var(--muted); max-width:480px; line-height:1.8;">${escapeHtml(desc)}</div>
             </div>`;
         }
+
+        /* ===== 匯款分頁（階段三）=====
+           這個分頁不是另一套新功能，是把既有「匯款紀錄」獨立頁籤（見下面
+           ===== 匯款紀錄 ===== 區塊，communityLivestreamRemittanceCustomers／
+           loadCommunityLivestreamRemittances／renderCommunityLivestreamRemittances／
+           renderCommunityRemittancesOverview／communityRemittance* 系列函式）
+           整個搬進這個分頁，外層容器換成新風格、場次改用這頁共用的下拉，
+           其餘（銀行篩選、搜尋、總覽卡片、每人一張卡的匯款清單、核對／
+           刪除／改金額、登記匯款、匯出 Excel）完全沿用既有真實資料/函式，
+           沒有重寫結算邏輯——這批資料牽涉實際金流，照既有已經在用的程式
+           走風險最低。clmRenderRemitView() 只負責吐出跟原本一樣的容器
+           （id 完全相同），實際內容由 loadCommunityLivestreamRemittances()
+           自己填，這裡不重複寫一份渲染邏輯。 */
+        function clmRenderRemitView() {
+            return `
+                <div id="community-remittances-overview" class="community-remittances-overview"></div>
+                <div id="community-remittances-count-line" class="community-remittances-count-line">
+                    <span id="community-remittances-total-count-text">共 0 人</span>
+                </div>
+                <div id="community-remittances-list" class="community-remittances-list">
+                    <div class="empty-state">匯款紀錄讀取中...</div>
+                </div>
+            `;
+        }
+
+        // 場次改用這個分頁共用的 CLM.sessionId／CLM.sessions，不再用
+        // 「匯款紀錄」頁原本自己的 loadCommunityRemittancesSessionOptions()
+        // （那支找的 #community-remittances-session-filter 已經拿掉了）。
+        // CLM.sessionId === ''（目前連線／最近一場）時，直接沿用那支既有
+        // 函式自己的判斷規則（communityRemittancesResolveDefaultSessionId：
+        // 優先 isActive，否則挑時間最近的一場），不依賴 clmLoadOrders() 才會
+        // 算出來的 CLM.appliedSessionId——避免使用者一開始就切到匯款分頁、
+        // 從沒載入過訂單分頁時，appliedSessionId 還是 null 导致誤判成
+        // 「未分場次」。這兩套「目前連線/最近一場」判斷邏輯跟後端
+        // getCurrentOrMostRecentSession()（isActive 優先，其次最近啟用過
+        // 的）略有差異（這支是 isActive 優先，其次開始時間最近的），正常
+        // 情況（有設定「開放中」場次）兩邊會一致，只有「完全沒有開放中
+        // 場次」這種邊緣情況可能選到不同場次——沿用既有判斷，不在這次
+        // 一併處理，跟階段五一起檢討。
+        // CLM 共用下拉跟「匯款紀錄」API 的場次慣例不是同一套，要翻譯一次：
+        //   CLM.sessionId === ''（目前連線／最近一場，自動判斷）
+        //     → 用既有 communityRemittancesResolveDefaultSessionId 解析出
+        //       實際場次 id 再查（這支 API 沒有「自動判斷」這個概念，一定
+        //       要給具體 id 或空字串）。
+        //   CLM.sessionId === 'all'（CLM 共用下拉的「全部場次」）
+        //     → 這支 API 的慣例是「空字串＝不篩選／全部場次」，不是字面上
+        //       的 'all'，要轉成空字串，否則會被當成查不到的場次 id。
+        //   'unassigned' 跟明確場次 id：兩邊慣例一致，直接照搬。
+        function clmSyncRemitSession() {
+            communityRemittancesSessionNameById = new Map(CLM.sessions.map((s) => [String(s.id), s.name]));
+            communityRemittancesSessionOptionsLoaded = true;
+            if (CLM.sessionId === '') {
+                communityRemittancesFilters.sessionId = communityRemittancesResolveDefaultSessionId(CLM.sessions);
+            } else if (CLM.sessionId === 'all') {
+                communityRemittancesFilters.sessionId = '';
+            } else {
+                communityRemittancesFilters.sessionId = CLM.sessionId;
+            }
+        }
+
+        // 「匯款核對」小視窗：跨客人、攤平列出目前（依場次/銀行/搜尋篩選
+        // 後）所有還沒核對的匯款申報，最早申報的排最前面（照模板說明文字）。
+        // 不是另一套資料來源，直接從 communityLivestreamRemittanceCustomers
+        // 挑出 reviewedAt 是空的那幾筆——跟每位客人卡片上看到的是同一批
+        // 真實資料。
+        function clmRemitPendingList() {
+            const rows = [];
+            communityLivestreamRemittanceCustomers.forEach((customer) => {
+                (customer.remittances || []).forEach((remittance) => {
+                    if (!remittance.reviewedAt) rows.push({ customer, remittance });
+                });
+            });
+            rows.sort((a, b) => (a.remittance.submittedAt < b.remittance.submittedAt ? -1 : 1));
+            return rows;
+        }
+        function clmRemitPendingCount() {
+            return clmRemitPendingList().length;
+        }
+        // 每次真實的 renderCommunityLivestreamRemittances() 重畫之後（不管
+        // 是一般載入、搜尋/篩選、還是核對/改金額/刪除/登記匯款之後的
+        // silent 重撈）都呼叫這兩支，讓「匯款核對」按鈕上的待核對筆數跟
+        // 視窗開著時的內容保持最新，不用每個動作個別處理一次。
+        function clmUpdateRemitReviewBadge() {
+            const btn = document.getElementById('clm-remit-review-btn');
+            if (!btn) return;
+            const n = clmRemitPendingCount();
+            btn.innerHTML = `<svg class="isvg"><use href="#i-check"></use></svg><span class="btn-label"> 匯款核對</span>${n ? `<span class="badge">${n}</span>` : ''}`;
+        }
+        function clmRefreshRemitReviewModalIfOpen() {
+            const modal = document.getElementById('communityRemitReviewModal');
+            if (modal && modal.classList.contains('active')) clmRenderRemitReviewModalBody();
+        }
+        function clmRenderRemitReviewModalBody() {
+            const el = document.getElementById('clm-remit-review-body');
+            if (!el) return;
+            const rows = clmRemitPendingList();
+            if (!rows.length) { el.innerHTML = '<div class="empty-state">目前沒有待核對的匯款</div>'; return; }
+            const body = rows.map(({ customer, remittance: r }) => {
+                const open = CLM.remitReviewOpen.has(r.id);
+                const sessionName = r.sessionId ? (communityRemittancesSessionNameById.get(r.sessionId) || '場次讀取中…') : '未分場次';
+                const detailRow = open ? `<tr><td colspan="9" style="background:var(--lsv-soft);text-align:left;">${communityRemittanceOrdersDetailHtml(r.orders)}</td></tr>` : '';
+                return `<tr>
+                    <td><button type="button" class="ibtn expand${open ? ' open' : ''}" aria-label="展開/收合明細" onclick="clmToggleRemitReviewOpen('${r.id}')"><svg class="isvg"><use href="#i-chev"></use></svg></button></td>
+                    <td class="l">${clmCustomerName(customer.binding, customer.lineDisplayName)}</td>
+                    <td>${communityRemittanceBankSelectHtml(r.id, r.bankName, r.isBankAnomaly)}</td>
+                    <td>${escapeHtml(r.accountLast5 || '—')}</td>
+                    <td>${escapeHtml(storefrontDateTime(r.submittedAt))}</td>
+                    <td>${escapeHtml(sessionName)}</td>
+                    <td>${clmMoney(r.systemCalculatedTotal)}</td>
+                    <td${r.mismatch ? ' style="color:var(--bad-fg);font-weight:700;"' : ''}><input class="lsv-qin" style="width:84px;" type="number" min="0" step="1" placeholder="未填寫" value="${r.amount === null ? '' : Number(r.amount)}" onchange="patchCommunityLivestreamRemittance('${r.id}', { amount: this.value === '' ? null : Number(this.value) })">${r.mismatch ? ' ⚠' : ''}</td>
+                    <td><button type="button" class="ibtn ok" title="核對完成" aria-label="核對完成" onclick="toggleCommunityRemittanceReviewed('${r.id}', true)"><svg class="isvg"><use href="#i-check"></use></svg></button></td>
+                </tr>${detailRow}`;
+            }).join('');
+            el.innerHTML = `<div class="lsv-table-wrap"><table class="lsv-table">
+                <thead><tr><th style="width:40px;"></th><th class="l">客人</th><th>銀行</th><th>末五碼</th><th>申報時間</th><th>場次</th><th>系統金額</th><th>申報金額</th><th>核對</th></tr></thead>
+                <tbody>${body}</tbody>
+            </table></div>`;
+        }
+        window.clmToggleRemitReviewOpen = (id) => {
+            if (CLM.remitReviewOpen.has(id)) CLM.remitReviewOpen.delete(id);
+            else CLM.remitReviewOpen.add(id);
+            clmRenderRemitReviewModalBody();
+        };
+        function clmOpenRemitReviewModal() {
+            clmRenderRemitReviewModalBody();
+            document.getElementById('communityRemitReviewModal')?.classList.add('active');
+        }
+        window.clmOpenRemitReviewModal = clmOpenRemitReviewModal;
+        function clmCloseRemitReviewModal() {
+            document.getElementById('communityRemitReviewModal')?.classList.remove('active');
+        }
+        window.clmCloseRemitReviewModal = clmCloseRemitReviewModal;
 
         // ===== 連線場次管理 =====
         // Asia/Taipei 固定 UTC+8、沒有日光節約時間——直接用 +08:00 偏移量
@@ -19190,9 +19333,14 @@
                 list.innerHTML = communityRemittancesOverviewFilter
                     ? `<div class="empty-state">${escapeHtml(communityRemittanceOverviewFilterLabel(communityRemittancesOverviewFilter))}目前沒有人</div>`
                     : '<div class="empty-state">沒有符合條件的匯款紀錄</div>';
-                return;
+            } else {
+                list.innerHTML = filtered.map(communityRemittanceCustomerBlockHtml).join('');
             }
-            list.innerHTML = filtered.map(communityRemittanceCustomerBlockHtml).join('');
+            // 合併頁「匯款核對」按鈕上的待核對筆數＋核對小視窗（如果正開著）
+            // 都要跟著這次重畫同步更新；這兩支定義在合併頁那邊，獨立版舊頁
+            // 還留著的狀態下這兩支函式不存在，所以用 typeof 守一下。
+            if (typeof clmUpdateRemitReviewBadge === 'function') clmUpdateRemitReviewBadge();
+            if (typeof clmRefreshRemitReviewModalIfOpen === 'function') clmRefreshRemitReviewModalIfOpen();
         }
 
         function toggleCommunityRemittanceCustomerExpanded(lineUserId) {
@@ -19250,7 +19398,11 @@
 
         function applyCommunityRemittancesFilters() {
             communityRemittancesFilters.q = document.getElementById('community-remittances-search')?.value.trim() || '';
-            communityRemittancesFilters.sessionId = document.getElementById('community-remittances-session-filter')?.value || '';
+            // 合併頁之後場次改用共用的 #community-livestream-session（只有在
+            // 還留著獨立版的 #community-remittances-session-filter 時才讀它，
+            // 避免合併頁沒有這個元素時被誤蓋成空字串導致場次跑掉）。
+            const sessionSelect = document.getElementById('community-remittances-session-filter');
+            if (sessionSelect) communityRemittancesFilters.sessionId = sessionSelect.value || '';
             communityRemittancesFilters.bank = document.getElementById('community-remittances-bank-filter')?.value || '';
             loadCommunityLivestreamRemittances();
         }
@@ -19258,7 +19410,8 @@
         function clearCommunityRemittancesFilters() {
             communityRemittancesFilters.q = '';
             communityRemittancesFilters.bank = '';
-            communityRemittancesFilters.sessionId = '';
+            // 場次不在這裡清掉：合併頁的場次是跟其他分頁共用的下拉，「清除」
+            // 只清搜尋字跟銀行篩選，不應該連場次一起跳回預設值。
             communityRemittancesOverviewFilter = '';
             loadCommunityLivestreamRemittances();
         }
@@ -21384,7 +21537,7 @@
         function openCommunityTabDeepLinkIfRequested() {
             const target = new URLSearchParams(window.location.search).get('communityTab');
             if (target === 'orders') openTab('community-livestream-orders', '社群連線訂單');
-            else if (target === 'remittances') openTab('community-livestream-remittances', '匯款紀錄');
+            else if (target === 'remittances') { CLM.view = 'remit'; openTab('community-livestream-orders', '社群連線訂單'); }
             else if (target === 'preorder-window') openTab('community-preorder-window', '預購訂單');
         }
         window.addEventListener('DOMContentLoaded', openCommunityTabDeepLinkIfRequested);
