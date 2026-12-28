@@ -4087,6 +4087,62 @@
            i-refresh 圖形加一個旋轉動畫，不用另外畫一個新 symbol。 */
         .isvg-spin { animation: isvg-spin 0.8s linear infinite; }
         @keyframes isvg-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* ===== 後台新風格共用樣式（lsv- 前綴）=====
+           社群連線訂單／匯款紀錄合併頁（2026-12-28）第一個採用，寫成
+           共用 class（不限定單一 #section-...），之後其他頁要套用同一套
+           視覺直接用這組，不要另外抄一份——規則說明見
+           docs/backend-ui-standard.md 第 10 節。取代原本限定在
+           #section-community-livestream-orders 底下、只對舊頁結構生效的
+           94 行改版 CSS（合併頁整段換掉舊頁 DOM，那組選不到任何元素了，
+           清掉不留死 CSS）。 */
+        :root { --lsv-bd: #f1dfe7; --lsv-bd-strong: #f2bfd2; --lsv-soft: #fff7fa; --lsv-th: #6b6073; --lsv-shadow: 0 1px 2px rgba(160, 70, 105, 0.06), 0 4px 14px rgba(160, 70, 105, 0.05); }
+        .lsv-toolbar { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
+        .lsv-toolbar .btn.btn-secondary { background: var(--surface-color); border: 1px solid var(--lsv-bd); color: var(--text); box-shadow: 0 1px 1px rgba(160, 70, 105, 0.04); }
+        .lsv-toolbar .btn.btn-secondary i,
+        .lsv-toolbar .btn.btn-secondary .isvg { color: var(--primary-hover); }
+        .lsv-toolbar .btn.btn-secondary:hover { background: var(--sidebar-active); border-color: var(--lsv-bd-strong); }
+        .lsv-filterbar { background: var(--surface-color); border: 1px solid var(--lsv-bd); border-radius: 14px; padding: 0.85rem 1rem; box-shadow: var(--lsv-shadow); margin: 0.6rem 0 0.85rem; }
+        .lsv-filter-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+        .lsv-filter-row .lsv-session { min-width: 260px; }
+        .lsv-filter-row .lsv-spacer { flex: 1 1 auto; }
+        .lsv-filter-row .lsv-search-box { display: flex; align-items: center; gap: 0.4rem; }
+        .lsv-filter-row .lsv-search-box .ctl { width: 240px; }
+        .lsv-tabs { display: inline-flex; background: #f0eaf1; border-radius: 10px; padding: 3px; gap: 2px; margin: 0 0 0.75rem; }
+        .lsv-tabs button { border: 0; background: transparent; border-radius: 8px; height: 32px; padding: 0 16px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap; font-family: inherit; }
+        .lsv-tabs button.on { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+        .lsv-count-line { color: var(--muted); font-size: 0.8rem; margin: 0 0 0.75rem; }
+        .lsv-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.75rem; margin-bottom: 0.85rem; }
+        .lsv-card { background: #fff; border: 1px solid var(--lsv-bd); border-radius: 12px; padding: 0.6rem 0.75rem; box-shadow: var(--lsv-shadow); cursor: pointer; text-align: left; transition: border-color .15s; font-family: inherit; }
+        .lsv-card:hover { border-color: var(--lsv-bd-strong); }
+        .lsv-card.on { border: 2px solid var(--primary-color); background: var(--lsv-soft); padding: calc(0.6rem - 1px) calc(0.75rem - 1px); box-shadow: 0 0 0 2px var(--sidebar-active); }
+        .lsv-card .lsv-card-l { font-size: 12px; color: var(--muted); font-weight: 700; }
+        .lsv-card .lsv-card-v { font-size: 20px; font-weight: 700; margin-top: 2px; }
+        .lsv-card .lsv-card-s { font-size: 11px; color: var(--muted); }
+        .lsv-table-wrap { background: #fff; border: 1px solid var(--lsv-bd); border-radius: 14px; box-shadow: var(--lsv-shadow); overflow: auto; }
+        .lsv-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        .lsv-table th { background: #fbeef3; color: var(--lsv-th); font-weight: 600; font-size: 12.5px; padding: 9px 8px; border-bottom: 1px solid var(--lsv-bd); text-align: center; white-space: nowrap; }
+        .lsv-table td { padding: 8px; border-bottom: 1px solid var(--lsv-bd); text-align: center; white-space: nowrap; }
+        .lsv-table td.l, .lsv-table th.l { text-align: left; }
+        .lsv-table tbody tr:hover td { background: var(--lsv-soft); }
+        .lsv-table tbody tr.sel td { background: #fff3f7; }
+        .lsv-table .lsv-im { width: 56px; height: 56px; border-radius: 10px; display: inline-block; vertical-align: middle; margin-right: 10px; object-fit: cover; background: var(--lsv-soft); }
+        .lsv-chip { display: inline-block; background: var(--lsv-soft); border: 1px solid var(--lsv-bd); border-radius: 999px; padding: 2px 10px; margin: 2px 6px 2px 0; font-size: 12px; font-weight: 600; white-space: nowrap; }
+        .lsv-bulkbar { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+        .lsv-bq { display: inline-flex; gap: 4px; align-items: center; justify-content: center; }
+        .lsv-qin { width: 58px; height: 28px; border: 1px solid var(--lsv-bd); border-radius: 8px; text-align: center; font-weight: 700; font-size: 12.5px; font-family: inherit; }
+        .lsv-customer-group { border: 1px solid var(--lsv-bd); border-radius: 14px; box-shadow: var(--lsv-shadow); margin-bottom: 0.85rem; background: #fff; }
+        .lsv-customer-head { display: flex; align-items: center; gap: 0.6rem; padding: 0.8rem 1rem; cursor: pointer; flex-wrap: wrap; background: none; border: 0; width: 100%; text-align: left; font-family: inherit; }
+        .lsv-customer-head:hover { background: var(--lsv-soft); }
+        .lsv-customer-name { font-size: 14px; font-weight: 700; }
+        .lsv-customer-amounts { display: flex; flex-wrap: wrap; gap: 0.2rem; }
+        .lsv-customer-actions { padding: 0 1rem 0.7rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+        .lsv-customer-body { border-top: 1px dashed var(--lsv-bd); background: #fffbfc; padding: 0; max-height: 0; overflow: hidden; }
+        .lsv-customer-group.open .lsv-customer-body { padding: 0.7rem 1rem 1rem; max-height: none; overflow: visible; }
+        @media (max-width: 720px) {
+            .lsv-filter-row .lsv-search-box .ctl { width: auto; flex: 1 1 auto; }
+            .lsv-cards { grid-template-columns: repeat(2, 1fr); }
+        }
     </style>
 </head>
 <body>
@@ -4210,6 +4266,12 @@
             </symbol>
             <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </symbol>
+            <!-- i-bank：收款帳號設定（社群連線訂單／匯款紀錄合併頁新增，
+                 docs/backend-ui-standard.md 圖示清單規則 13 同步新增一列）。
+                 圖形照 .tmp-livestream-merge-templates 裡的 i-bank。 -->
+            <symbol id="i-bank" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 21h18"/><path d="M5 18h14"/><path d="M6 18v-7M10 18v-7M14 18v-7M18 18v-7"/><path d="M12 3 21 8H3z"/>
             </symbol>
         </defs>
     </svg>
@@ -4814,78 +4876,25 @@
                 </div>
             </div>
 
+            <!-- 社群連線訂單／匯款紀錄合併頁（2026-12-28 階段二：電腦版
+                 「照時間」「按客人」兩分頁先上，結構＋既有欄位讀寫先對齊
+                 模板；「匯款」「賣貨便預留」分頁/金額等階段三～五再補。
+                 模板：.tmp-livestream-merge-templates/desktop.html。 -->
             <div id="section-community-livestream-orders" class="section-container">
                 <div class="page-header">
                     <h2 class="page-title">社群連線訂單</h2>
-                    <div class="toolbar community-livestream-toolbar">
-                        <button class="btn btn-secondary" type="button" onclick="openCommunityLivestreamKeywordModal()"><i class="fa-solid fa-key"></i><span class="btn-label"> 關鍵字設定</span></button>
-                        <button class="btn btn-secondary" type="button" onclick="openCommunityLivestreamReplyTemplateSettingsModal()"><i class="fa-solid fa-comment-dots"></i><span class="btn-label"> 訊息文案設定</span></button>
-                        <button class="btn btn-secondary" type="button" onclick="openCommunityLivestreamBankInfoModal()"><i class="fa-solid fa-building-columns"></i><span class="btn-label"> 收款帳號設定</span></button>
-                        <button class="btn btn-secondary" type="button" onclick="document.getElementById('community-livestream-excel-upload').click()"><svg class="isvg"><use href="#i-excel"></use></svg><span class="btn-label"> 匯入</span></button>
-                        <input type="file" id="community-livestream-excel-upload" accept=".xlsx, .xls" style="display:none;" onchange="handleCommunityLivestreamExcelUpload(event)">
-                        <button class="btn btn-secondary" type="button" onclick="exportCommunityLivestreamOrders()"><i class="fa-solid fa-file-arrow-down"></i><span class="btn-label"> 匯出 Excel</span></button>
-                        <button class="btn btn-secondary" type="button" onclick="loadCommunityLivestreamOrders()"><i class="fa-solid fa-rotate"></i><span class="btn-label"> 刷新</span></button>
-                        <button class="btn btn-secondary" type="button" id="community-livestream-bulk-edit-toggle-btn" onclick="toggleCommunityLivestreamBulkEdit()"><i class="fa-solid fa-list-check"></i><span class="btn-label"> 批次編輯</span></button>
-                        <button class="btn btn-primary" type="button" id="community-livestream-bulk-edit-save-btn" onclick="saveCommunityLivestreamBulkEditChanges(this)" style="display:none;" disabled><i class="fa-solid fa-floppy-disk"></i><span class="btn-label"> 保存全部修改</span></button>
-                        <button class="btn btn-secondary" type="button" id="community-livestream-customer-view-toggle-btn" onclick="toggleCommunityLivestreamCustomerView()"><i class="fa-solid fa-users"></i><span class="btn-label"> 依客人統計</span></button>
-                    </div>
+                    <div class="toolbar lsv-toolbar" id="clm-toolbar"></div>
                 </div>
-                <div class="backend-member-filterbar community-livestream-filterbar">
-                    <div class="backend-member-filter-row">
-                        <div class="backend-member-filter-field" style="min-width:180px;">
-                            <select class="ctl" id="community-livestream-session-filter" aria-label="場次" onchange="applyCommunityLivestreamFilters()">
-                                <option value="">載入中...</option>
-                            </select>
-                        </div>
-                        <div class="backend-member-filter-field community-livestream-search-row" style="min-width:220px;">
-                            <input class="ctl" id="community-livestream-search" type="search" placeholder="LINE 名稱、暱稱、IG、商品名" aria-label="搜尋" onkeydown="handleCommunityLivestreamSearchKey(event)">
-                            <button class="ibtn search-go community-livestream-search-btn" type="button" onclick="applyCommunityLivestreamFilters()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
-                        </div>
-                        <button class="ibtn clear" type="button" onclick="clearCommunityLivestreamFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
-                    </div>
-                    <div class="community-livestream-quick-filters">
-                        <button type="button" class="community-livestream-filter-btn" data-filter="purchaseStatus:not_bought" onclick="toggleCommunityLivestreamQuickFilter('purchaseStatus', 'not_bought')">未購買</button>
-                        <button type="button" class="community-livestream-filter-btn" data-filter="purchaseStatus:bought" onclick="toggleCommunityLivestreamQuickFilter('purchaseStatus', 'bought')">已購買</button>
-                        <button type="button" class="community-livestream-filter-btn" data-filter="productCategory:general" onclick="toggleCommunityLivestreamQuickFilter('productCategory', 'general')">一般商品</button>
-                        <button type="button" class="community-livestream-filter-btn" data-filter="productCategory:gacha" onclick="toggleCommunityLivestreamQuickFilter('productCategory', 'gacha')">扭蛋</button>
-                        <!-- 「無法辨識價格」快篩按鈕這輪移除（只拿掉這顆按鈕，
-                             unrecognizedOnly 這個篩選狀態／判斷邏輯完全沒動，
-                             見 communityLivestreamFilters.unrecognizedOnly 與
-                             相關程式碼，之後如果要恢復只要把這顆按鈕加回來）。 -->
-                    </div>
-                    <div class="community-livestream-batch-bar">
-                        <div class="community-livestream-batch-group">
-                            <label for="community-livestream-batch-payment-value">匯款</label>
-                            <select class="ctl" id="community-livestream-batch-payment-value">
-                                <option value="unpaid">未付款</option>
-                                <option value="confirming">確認中</option>
-                                <option value="paid">已付款</option>
-                            </select>
-                            <button class="btn btn-sm btn-primary" type="button" id="community-livestream-batch-payment-btn" onclick="applyCommunityLivestreamBatchPaymentStatus()" disabled aria-label="套用匯款狀態到已選項目"><i class="fa-solid fa-check"></i></button>
-                        </div>
-                        <button class="ibtn trash" type="button" id="community-livestream-batch-delete-btn" onclick="applyCommunityLivestreamBatchDelete(this)" disabled title="刪除已選項目" aria-label="刪除已選項目"><svg class="isvg"><use href="#i-trash"></use></svg></button>
-                    </div>
+                <div class="lsv-filterbar">
+                    <div class="lsv-filter-row" id="clm-filter-row"></div>
                 </div>
-                <div id="community-livestream-settlement-stats" class="community-livestream-settlement-stats"></div>
-                <div id="community-livestream-result-count" class="community-livestream-count-line">
-                    <span><span id="community-livestream-total-count-text">共 0 筆</span>・<span id="community-livestream-selected-count">已選 0 筆</span></span>
-                    <span class="community-livestream-count-controls">
-                        <select class="ctl" id="community-livestream-sort-order" aria-label="排序方式" onchange="setCommunityLivestreamSortOrder(this.value)">
-                            <option value="desc">下單時間：最新在前</option>
-                            <option value="asc">下單時間：最舊在前</option>
-                        </select>
-                        <label class="community-livestream-select-all">
-                            <input type="checkbox" id="community-livestream-select-all-checkbox" aria-label="全選目前顯示的社群連線訂單" onchange="toggleCommunityLivestreamSelectAll(this.checked)">
-                            全選
-                        </label>
-                    </span>
-                </div>
-                <div id="community-livestream-list" class="community-livestream-list">
-                    <div class="empty-state">尚未載入社群連線訂單</div>
-                </div>
+                <div class="lsv-tabs" id="clm-tabs"></div>
+                <div class="lsv-count-line" id="clm-count-line"></div>
+                <div id="clm-body"></div>
             </div>
+            <div id="clm-modal-root"></div>
 
-            <!-- Community Livestream Remittances Section (客人回報匯款紀錄，獨立於上方的社群連線訂單) -->
+            <!-- Community Livestream Remittances Section (客人回報匯款紀錄，獨立於上方的社群連線訂單；階段三會被合併頁的「匯款」分頁取代並移除) -->
             <div id="section-community-livestream-remittances" class="section-container">
                 <div class="page-header">
                     <h2 class="page-title">匯款紀錄</h2>
@@ -7723,7 +7732,7 @@
             if(name === 'community-orders') { renderCommunityBatchValueOptions(); loadCommunityOrders(); loadCommunityNotebookMeta(); loadCommunityImportBatches(); loadCommunityRemittances(); loadCommunityShipmentRequests(); loadCommunityPendingSummary(); loadCommunityLineTemplates(); loadCommunityLineNotifications(); }
             if(name === 'community-fulfillment') { loadCommunityMeetupSlots(); loadCommunityMeetupRequests(); loadCommunityPendingSummary(); }
             if(name === 'community-livestream-sessions') loadCommunityLivestreamSessions();
-            if(name === 'community-livestream-orders') { loadCommunityLivestreamSessionOptions(); loadCommunityLivestreamOrders(); }
+            if(name === 'community-livestream-orders') { clmInit(); }
             if(name === 'community-livestream-remittances') { loadCommunityRemittancesSessionOptions().then(() => loadCommunityLivestreamRemittances()); }
             if(name === 'community-wishes') loadCommunityWishesSessionOptions().then(() => loadCommunityWishes());
             if(name === 'community-preorder-window') { loadPreorderWindowOrders(); loadPreorderRemitData(); }
@@ -16876,6 +16885,412 @@
             } catch (error) {
                 console.error(error);
             }
+        }
+
+        /* ===== 社群連線訂單／匯款紀錄合併頁（2026-12-28 階段二）=====
+           照模板 .tmp-livestream-merge-templates/desktop.html 的結構／
+           算法，接上真正的 /api/backend/community/livestream-* API（不是
+           假資料），跟上面既有的 communityLivestream* 系列函式／全域變數
+           完全分開、互不影響（舊的「匯款紀錄」獨立頁籤階段三才會被取代
+           拿掉，在那之前兩套並存）。這階段只做「照時間」「按客人」兩個
+           分頁；「匯款」「開賣場」先放佔位內容，階段三／四再補上。
+           「賣貨便預留」「應匯」這兩個需要新 RPC 才有正確數字的欄位，
+           這階段先顯示商品小計（不扣預留），階段五會把 SQL／RPC 改好後
+           再補上正確金額，同步 LINE 客人端；「一次匯款只能匯一場」目前
+           後端其實沒有真的擋住，也記在階段五要修（見交給實作者文字）。 */
+        const CLM = {
+            view: 'time', // 'time' | 'cust' | 'remit' | 'store'
+            sessions: [],
+            sessionId: '', // '' = 當下連線／最近一場（預設）；'all'；'unassigned'；明確 id
+            appliedSessionId: null,
+            appliedSessionName: null,
+            orders: [],
+            customerSummaries: [],
+            q: '',
+            qd: '',
+            fb: 'all', // 購買狀態
+            fk: 'all', // 類型
+            fp: 'all', // 付款狀態
+            sel: {},
+            openCustomers: new Set(),
+        };
+        const CLM_BUY = { no: ['未購買', 'gray'], oos: ['缺貨', 'bad'], part: ['部分買到', 'warn'], yes: ['已購買', 'ok'] };
+        // paymentChip（livestream-pricing.ts 的 computeLivestreamSettlement）
+        // 的 tone 對應共用 .pill 色票；這裡不重算付款狀態，直接信任 GET
+        // 路由已經算好的結果，避免跟後端邏輯兜不攏。
+        const CLM_PAY_TONE = { pending: 'warn', paid: 'ok', attention: 'warn', confirming: 'rv' };
+
+        function clmBuyState(purchasedQuantity, quantity) {
+            if (purchasedQuantity === null || purchasedQuantity === undefined) return 'no';
+            const p = Number(purchasedQuantity);
+            if (p === 0) return 'oos';
+            if (p < Number(quantity)) return 'part';
+            return 'yes';
+        }
+        // 客人名稱一律「暱稱（LINE 名稱）」；沒有暱稱用 IG；都沒有只顯示
+        // LINE 名稱（規格三-5），跟既有 communityBindingLineHtml 那種
+        // 徽章＋副標籤版型分開寫，這裡要的是模板那種單行括號格式。
+        function clmCustomerName(binding, lineDisplayName) {
+            const line = String(lineDisplayName || 'LINE 使用者');
+            if (binding && binding.value) {
+                const label = binding.type === 'ig' ? ('@' + binding.value) : binding.value;
+                return `${escapeHtml(label)}（${escapeHtml(line)}）`;
+            }
+            return escapeHtml(line);
+        }
+        function clmMoney(n) { return storefrontMoney(Number(n || 0)); }
+        function clmFormatTime(iso) {
+            if (!iso) return '';
+            const d = new Date(new Date(iso).getTime() + 8 * 60 * 60 * 1000);
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(d.getUTCMonth() + 1)}/${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+        }
+        // 付款狀態分組，給篩選下拉＋付款欄用——直接讀 GET 路由已經算好的
+        // paymentChip.label 文字分組，不是另一套獨立算法（階段五統一改
+        // 賣貨便預留規則時，這支也要跟著核對一次文字是否還對得上）。
+        function clmPaymentGroup(order) {
+            const label = (order.paymentChip && order.paymentChip.label) || '';
+            if (label === '已申報（核對中）') return 'confirming';
+            if (label === '不需匯款' || label === '價格未定') return 'none';
+            if (label === '已匯款' || label.indexOf('預計退款') === 0 || label.indexOf('已退款') === 0) return 'paid';
+            return 'unpaid'; // 未匯款／需補款 NT$x
+        }
+
+        async function clmInit() {
+            await clmLoadSessions();
+            await clmRefresh();
+        }
+        window.clmInit = clmInit;
+
+        async function clmLoadSessions() {
+            try {
+                const response = await fetch('/api/backend/community/livestream-sessions', { cache: 'no-store' });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '場次讀取失敗。');
+                CLM.sessions = Array.isArray(result.sessions) ? result.sessions : [];
+            } catch (error) {
+                console.error(error);
+                CLM.sessions = [];
+            }
+        }
+
+        async function clmLoadOrders() {
+            const params = new URLSearchParams();
+            if (CLM.sessionId) params.set('sessionId', CLM.sessionId);
+            if (CLM.q) params.set('q', CLM.q);
+            if (CLM.fk !== 'all') params.set('productCategory', CLM.fk);
+            try {
+                const response = await fetch(`/api/backend/community/livestream-orders?${params.toString()}`, { cache: 'no-store' });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '社群連線訂單讀取失敗。');
+                CLM.orders = Array.isArray(result.orders) ? result.orders : [];
+                CLM.appliedSessionId = result.appliedSessionId || null;
+                CLM.appliedSessionName = result.appliedSessionName || null;
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || '社群連線訂單讀取失敗，請稍後再試', 'error');
+                CLM.orders = [];
+            }
+        }
+
+        async function clmLoadCustomerSummaries() {
+            const params = new URLSearchParams();
+            if (CLM.sessionId) params.set('sessionId', CLM.sessionId);
+            try {
+                const response = await fetch(`/api/backend/community/livestream-customer-summary?${params.toString()}`, { cache: 'no-store' });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '依客人統計讀取失敗。');
+                CLM.customerSummaries = Array.isArray(result.customers) ? result.customers : [];
+            } catch (error) {
+                console.error(error);
+                CLM.customerSummaries = [];
+            }
+        }
+
+        async function clmRefresh() {
+            await Promise.all([clmLoadOrders(), clmLoadCustomerSummaries()]);
+            clmRenderShell();
+        }
+        window.clmRefresh = clmRefresh;
+
+        function clmRenderShell() {
+            clmRenderToolbar();
+            clmRenderFilterRow();
+            clmRenderTabs();
+            const body = document.getElementById('clm-body');
+            if (!body) return;
+            if (CLM.view === 'time') body.innerHTML = clmRenderTimeView();
+            else if (CLM.view === 'cust') body.innerHTML = clmRenderCustomerView();
+            else if (CLM.view === 'remit') body.innerHTML = clmRenderPlaceholder('匯款分頁（階段三開發中）', '統計卡、匯款申報核對視窗與登記匯款視窗下一階段上線，敬請期待。');
+            else body.innerHTML = clmRenderPlaceholder('開賣場（功能細節還在討論）', '之後在這裡選好場次，按一下就幫這場的客人開好賣場。要放哪些資料、怎麼開、開完怎麼通知客人，還沒定案。');
+        }
+
+        function clmRenderToolbar() {
+            const el = document.getElementById('clm-toolbar');
+            if (!el) return;
+            const settingsBtns = `
+                <button class="btn btn-secondary" type="button" onclick="openCommunityLivestreamKeywordModal()"><i class="fa-solid fa-key"></i><span class="btn-label"> 關鍵字設定</span></button>
+                <button class="btn btn-secondary" type="button" onclick="openCommunityLivestreamReplyTemplateSettingsModal()"><i class="fa-solid fa-comment-dots"></i><span class="btn-label"> 訊息文案設定</span></button>
+                <button class="btn btn-secondary" type="button" onclick="openCommunityLivestreamBankInfoModal()"><svg class="isvg"><use href="#i-bank"></use></svg><span class="btn-label"> 收款帳號設定</span></button>
+                <button class="btn btn-secondary" type="button" onclick="clmRefresh()"><svg class="isvg"><use href="#i-refresh"></use></svg><span class="btn-label"> 刷新</span></button>`;
+            const refreshOnly = `<button class="btn btn-secondary" type="button" onclick="clmRefresh()"><svg class="isvg"><use href="#i-refresh"></use></svg><span class="btn-label"> 刷新</span></button>`;
+            const remitBtns = `<button class="btn btn-primary" type="button" disabled title="階段三開發中"><svg class="isvg"><use href="#i-plus"></use></svg><span class="btn-label"> 登記匯款</span></button>${refreshOnly}`;
+            el.innerHTML = (CLM.view === 'time' || CLM.view === 'cust') ? settingsBtns : (CLM.view === 'remit' ? remitBtns : refreshOnly);
+        }
+
+        function clmSessionOptionsHtml() {
+            const opts = [`<option value=""${!CLM.sessionId ? ' selected' : ''}>目前連線／最近一場（自動判斷）</option>`];
+            CLM.sessions.forEach((s) => opts.push(`<option value="${s.id}"${CLM.sessionId === s.id ? ' selected' : ''}>${escapeHtml(s.name)}</option>`));
+            opts.push(`<option value="unassigned"${CLM.sessionId === 'unassigned' ? ' selected' : ''}>未分場次（舊資料）</option>`);
+            opts.push(`<option value="all"${CLM.sessionId === 'all' ? ' selected' : ''}>全部場次</option>`);
+            return opts.join('');
+        }
+
+        function clmRenderFilterRow() {
+            const el = document.getElementById('clm-filter-row');
+            if (!el) return;
+            const buySel = `<select class="ctl" aria-label="購買狀態" onchange="clmSetFilter('fb', this.value)"><option value="all">全部購買狀態</option><option value="no"${CLM.fb === 'no' ? ' selected' : ''}>未購買</option><option value="oos"${CLM.fb === 'oos' ? ' selected' : ''}>缺貨</option><option value="part"${CLM.fb === 'part' ? ' selected' : ''}>部分買到</option><option value="yes"${CLM.fb === 'yes' ? ' selected' : ''}>已購買</option></select>`;
+            const kindSel = `<select class="ctl" aria-label="類型" onchange="clmSetFilter('fk', this.value)"><option value="all">全部類型</option><option value="general"${CLM.fk === 'general' ? ' selected' : ''}>一般商品</option><option value="gacha"${CLM.fk === 'gacha' ? ' selected' : ''}>扭蛋</option></select>`;
+            const paySel = `<select class="ctl" aria-label="付款狀態" onchange="clmSetFilter('fp', this.value)"><option value="all">全部付款狀態</option><option value="unpaid"${CLM.fp === 'unpaid' ? ' selected' : ''}>尚未匯款</option><option value="confirming"${CLM.fp === 'confirming' ? ' selected' : ''}>核對中</option><option value="paid"${CLM.fp === 'paid' ? ' selected' : ''}>已匯款</option><option value="none"${CLM.fp === 'none' ? ' selected' : ''}>不用付款</option></select>`;
+            const extra = (CLM.view === 'time' || CLM.view === 'cust') ? `${buySel}${kindSel}${paySel}` : '';
+            el.innerHTML = `
+                <select class="ctl lsv-session" aria-label="場次" onchange="clmSetSession(this.value)">${clmSessionOptionsHtml()}</select>
+                ${extra}
+                <span class="lsv-spacer"></span>
+                <div class="lsv-search-box">
+                    <input class="ctl" id="clm-search-input" type="search" placeholder="LINE 名稱、暱稱、IG、商品名" aria-label="搜尋" value="${escapeHtml(CLM.qd)}" oninput="CLM.qd=this.value" onkeydown="if(event.key==='Enter'){clmApplySearch();}">
+                    <button class="ibtn search-go" type="button" onclick="clmApplySearch()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
+                    <button class="ibtn clear" type="button" onclick="clmClearFilters()" title="清除（場次不變）" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
+                </div>
+                <button class="btn btn-secondary" type="button" disabled title="階段三開發中"><svg class="isvg"><use href="#i-check"></use></svg><span class="btn-label"> 匯款核對</span></button>
+            `;
+        }
+        window.clmSetSession = (value) => { CLM.sessionId = value; clmRefresh(); };
+        window.clmSetFilter = (key, value) => { CLM[key] = value; clmRenderShell(); };
+        window.clmApplySearch = () => { CLM.q = CLM.qd; clmRefresh(); };
+        window.clmClearFilters = () => { CLM.qd = ''; CLM.q = ''; CLM.fb = 'all'; CLM.fk = 'all'; CLM.fp = 'all'; clmRefresh(); };
+
+        function clmRenderTabs() {
+            const el = document.getElementById('clm-tabs');
+            if (!el) return;
+            const tabs = [['time', '照時間'], ['cust', '按客人'], ['remit', '匯款'], ['store', '開賣場']];
+            el.innerHTML = tabs.map(([k, label]) => `<button type="button" class="${CLM.view === k ? 'on' : ''}" onclick="clmSetView('${k}')">${label}</button>`).join('');
+        }
+        window.clmSetView = (view) => { CLM.view = view; clmRenderShell(); };
+
+        function clmFilteredOrders() {
+            return CLM.orders.filter((o) => {
+                if (CLM.fb !== 'all' && clmBuyState(o.purchasedQuantity, o.quantity) !== CLM.fb) return false;
+                if (CLM.fp !== 'all' && clmPaymentGroup(o) !== CLM.fp) return false;
+                return true;
+            }).slice().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+        }
+
+        function clmOrderRowHtml(o, showCustomer) {
+            const buy = clmBuyState(o.purchasedQuantity, o.quantity);
+            const buyLabel = CLM_BUY[buy];
+            const payChip = o.paymentChip || { label: '—', tone: 'pending' };
+            const payTone = CLM_PAY_TONE[payChip.tone] || 'gray';
+            const subtotal = o.unitPrice == null ? null : Number(o.unitPrice) * Number(o.quantity || 1);
+            const checked = CLM.sel[o.id] ? 'checked' : '';
+            const img = o.photoUrl ? `<img class="lsv-im" src="${escapeHtml(o.photoUrl)}" alt="">` : `<span class="lsv-im"></span>`;
+            const custCell = showCustomer ? `<td class="l">${clmCustomerName(o.binding, o.lineDisplayName)}</td>` : '';
+            return `<tr class="${CLM.sel[o.id] ? 'sel' : ''}" data-order-id="${o.id}">
+                <td><input type="checkbox" class="ck" aria-label="勾選" ${checked} onchange="clmToggleSelect('${o.id}', this.checked)"></td>
+                <td class="l">${img}${escapeHtml(o.productName || '（未命名商品）')}</td>
+                ${custCell}
+                <td>${o.unitPrice == null ? '未定' : clmMoney(o.unitPrice)}</td>
+                <td>${o.quantity}</td>
+                <td>${subtotal == null ? '—' : clmMoney(subtotal)}</td>
+                <td>
+                    <div class="lsv-bq">
+                        <button type="button" class="ibtn ok ${o.purchasedQuantity === o.quantity ? 'sel' : ''}" title="全部買到" aria-label="全部買到" onclick="clmSetPurchased('${o.id}', ${o.quantity})"><svg class="isvg"><use href="#i-check"></use></svg></button>
+                        <button type="button" class="ibtn bad ${o.purchasedQuantity === 0 ? 'sel' : ''}" title="缺貨" aria-label="缺貨" onclick="clmSetPurchased('${o.id}', 0)"><svg class="isvg"><use href="#i-x"></use></svg></button>
+                        <input class="lsv-qin" type="number" min="0" max="${o.quantity}" placeholder="—" value="${o.purchasedQuantity == null ? '' : o.purchasedQuantity}" data-order-id="${o.id}" data-qty="${o.quantity}" aria-label="買到數量" onchange="clmSetPurchasedFromInput(this)">
+                    </div>
+                </td>
+                <td>${escapeHtml(clmFormatTime(o.createdAt))}</td>
+                <td><span class="pill ${buyLabel[1]}">${buyLabel[0]}</span></td>
+                <td><span class="pill ${payTone}" title="${escapeHtml(payChip.label)}">${escapeHtml(payChip.label)}</span></td>
+            </tr>`;
+        }
+
+        async function clmPatchOrder(orderId, patch) {
+            try {
+                const response = await fetch(`/api/backend/community/livestream-orders/${orderId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(patch),
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '更新失敗。');
+                showToast('已儲存', 'success');
+                await clmRefresh();
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || '更新失敗，請稍後再試', 'error');
+                clmRenderShell();
+            }
+        }
+        window.clmSetPurchased = (orderId, value) => clmPatchOrder(orderId, { purchasedQuantity: value });
+        window.clmSetPurchasedFromInput = (input) => {
+            const qty = Number(input.dataset.qty || 0);
+            const raw = input.value.trim();
+            const value = raw === '' ? null : Math.max(0, Math.min(qty, parseInt(raw, 10) || 0));
+            clmPatchOrder(input.dataset.orderId, { purchasedQuantity: value });
+        };
+        window.clmToggleSelect = (orderId, checked) => { CLM.sel[orderId] = checked; clmRenderShell(); };
+        window.clmSelectAllFiltered = (checked) => { clmFilteredOrders().forEach((o) => { CLM.sel[o.id] = checked; }); clmRenderShell(); };
+        window.clmBulkSetBuy = async (kind) => {
+            const ids = Object.keys(CLM.sel).filter((id) => CLM.sel[id]);
+            if (!ids.length) { showToast('請先勾選商品', 'error'); return; }
+            const targets = CLM.orders.filter((o) => ids.includes(o.id));
+            try {
+                await Promise.all(targets.map((o) => fetch(`/api/backend/community/livestream-orders/${o.id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ purchasedQuantity: kind === 'yes' ? o.quantity : 0 }),
+                })));
+                CLM.sel = {};
+                showToast(`已把 ${targets.length} 件改成「${kind === 'yes' ? '已購買' : '缺貨'}」`, 'success');
+                await clmRefresh();
+            } catch (error) {
+                console.error(error);
+                showToast('批次更新失敗，請稍後再試', 'error');
+            }
+        };
+
+        function clmRenderTimeView() {
+            const orders = clmFilteredOrders();
+            const totalAmount = orders.reduce((sum, o) => sum + Number(o.unitPrice || 0) * Number(o.quantity || 1), 0);
+            const customerCount = new Set(orders.map((o) => o.lineUserId)).size;
+            const countEl = document.getElementById('clm-count-line');
+            if (countEl) countEl.textContent = `共 ${orders.length} 筆訂單・${customerCount} 位客人下單・總金額 ${clmMoney(totalAmount)}`;
+            if (!orders.length) return '<div class="empty-state">沒有符合條件的社群連線訂單</div>';
+            const selCount = Object.values(CLM.sel).filter(Boolean).length;
+            const bulkBar = `<div class="lsv-bulkbar">
+                <button class="btn btn-sm btn-secondary" type="button" onclick="clmBulkSetBuy('yes')">勾選的改「已購買」</button>
+                <button class="btn btn-sm btn-secondary" type="button" onclick="clmBulkSetBuy('oos')">勾選的改「缺貨」</button>
+                <span class="lsv-count-line" style="margin:0;">已選 ${selCount} 件</span>
+            </div>`;
+            const allChecked = orders.length > 0 && orders.every((o) => CLM.sel[o.id]);
+            const rows = orders.map((o) => clmOrderRowHtml(o, true)).join('');
+            return `${bulkBar}<div class="lsv-table-wrap"><table class="lsv-table">
+                <thead><tr><th style="width:40px;"><input type="checkbox" class="ck" aria-label="全選目前顯示的訂單" ${allChecked ? 'checked' : ''} onchange="clmSelectAllFiltered(this.checked)"></th><th class="l">商品</th><th>客人</th><th>單價</th><th>數量</th><th>小計</th><th>買到</th><th>下單時間</th><th>購買狀態</th><th>付款</th></tr></thead>
+                <tbody>${rows}</tbody>
+            </table></div>`;
+        }
+
+        function clmRenderCustomerView() {
+            const orders = clmFilteredOrders();
+            const totalAmount = orders.reduce((sum, o) => sum + Number(o.unitPrice || 0) * Number(o.quantity || 1), 0);
+            const byCustomer = new Map();
+            orders.forEach((o) => {
+                const key = o.lineUserId || o.id;
+                if (!byCustomer.has(key)) byCustomer.set(key, { lineUserId: o.lineUserId, lineDisplayName: o.lineDisplayName, binding: o.binding, orders: [] });
+                byCustomer.get(key).orders.push(o);
+            });
+            const countEl = document.getElementById('clm-count-line');
+            if (countEl) countEl.textContent = `共 ${orders.length} 筆訂單・${byCustomer.size} 位客人下單・總金額 ${clmMoney(totalAmount)}`;
+            if (!byCustomer.size) return '<div class="empty-state">沒有符合條件的社群連線訂單</div>';
+            const summaryByUserId = new Map(CLM.customerSummaries.map((c) => [c.lineUserId, c]));
+            const groups = [...byCustomer.values()].sort((a, b) => String(a.lineDisplayName).localeCompare(String(b.lineDisplayName), 'zh-Hant'));
+            // 「全部場次」時一次退款動作會橫跨好幾場，RPC 需要單一場次 id
+            // 才能正確歸屬扣款，這裡先不讓按（階段五一起檢討要不要讓後台
+            // 在這個情境下改成一場一場分開標記）。
+            const canMarkRefund = CLM.sessionId !== 'all';
+            const body = groups.map((group) => {
+                const summary = summaryByUserId.get(group.lineUserId) || { totalAmount: 0, confirmedRemittanceAmount: 0, pendingRemittanceAmount: 0, diffAmount: 0, owedTotal: 0, refundDueTotal: 0 };
+                const open = CLM.openCustomers.has(group.lineUserId);
+                const hasRefundDue = group.orders.some((o) => Number(o.refundDue || 0) > 0);
+                const hasRefunded = group.orders.some((o) => Boolean(o.refundedAt));
+                const actions = (canMarkRefund && (hasRefundDue || hasRefunded)) ? `<div class="lsv-customer-actions">
+                    ${hasRefundDue ? `<button type="button" class="btn btn-sm btn-secondary" onclick="event.stopPropagation(); clmMarkRefunded(${quoteJs(group.lineUserId)}, ${quoteJs(group.lineDisplayName)})">標記已退款</button>` : ''}
+                    ${hasRefunded ? `<button type="button" class="btn btn-sm btn-secondary" onclick="event.stopPropagation(); clmUnmarkRefunded(${quoteJs(group.lineUserId)}, ${quoteJs(group.lineDisplayName)})">取消標記</button>` : ''}
+                </div>` : '';
+                const rows = group.orders.slice().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).map((o) => clmOrderRowHtml(o, false)).join('');
+                return `<div class="lsv-customer-group ${open ? 'open' : ''}">
+                    <button type="button" class="lsv-customer-head" onclick="clmToggleCustomer(${quoteJs(group.lineUserId)})">
+                        <span class="lsv-customer-name">${clmCustomerName(summary.binding || group.binding, group.lineDisplayName)}</span>
+                        <span class="lsv-customer-amounts">
+                            <span class="lsv-chip">訂單總額 ${clmMoney(summary.totalAmount)}</span>
+                            <span class="lsv-chip">賣貨便預留 —</span>
+                            <span class="lsv-chip">應匯 ${clmMoney(summary.totalAmount)}</span>
+                            <span class="lsv-chip">已核對 ${clmMoney(summary.confirmedRemittanceAmount)}</span>
+                            <span class="lsv-chip">未確認 ${clmMoney(summary.pendingRemittanceAmount)}</span>
+                            <span class="lsv-chip">差額 ${clmMoney(summary.diffAmount)}</span>
+                            <span class="lsv-chip">待收 ${clmMoney(summary.owedTotal)}</span>
+                            <span class="lsv-chip">應退 ${clmMoney(summary.refundDueTotal)}</span>
+                        </span>
+                        <svg class="isvg chev-toggle ${open ? 'open' : ''}"><use href="#i-chev"></use></svg>
+                    </button>
+                    ${actions}
+                    <div class="lsv-customer-body">
+                        <div class="lsv-bulkbar">
+                            <button class="btn btn-sm btn-secondary" type="button" onclick="clmBulkSetBuy('yes')">勾選的改「已購買」</button>
+                            <button class="btn btn-sm btn-secondary" type="button" onclick="clmBulkSetBuy('oos')">勾選的改「缺貨」</button>
+                        </div>
+                        <div class="lsv-table-wrap"><table class="lsv-table">
+                            <thead><tr><th style="width:40px;"></th><th class="l">商品</th><th>單價</th><th>數量</th><th>小計</th><th>買到</th><th>下單時間</th><th>購買狀態</th><th>付款</th></tr></thead>
+                            <tbody>${rows}</tbody>
+                        </table></div>
+                    </div>
+                </div>`;
+            }).join('');
+            return `${body}<div class="lsv-count-line">賣貨便預留／應匯這兩欄下一階段（SQL／RPC 補齊扣款規則後）才會是正確金額，目前先顯示商品小計。</div>`;
+        }
+        window.clmToggleCustomer = (lineUserId) => {
+            if (CLM.openCustomers.has(lineUserId)) CLM.openCustomers.delete(lineUserId);
+            else CLM.openCustomers.add(lineUserId);
+            clmRenderShell();
+        };
+        // 標記已退款／取消標記：直接打跟舊版同一組既有 API（mark-refunded／
+        // unmark-refunded，沿用 202610290003 migration 的兩支 RPC），只是
+        // 這裡自己管理 CLM.sessionId、重繪新版畫面，不沿用舊版
+        // markCommunityLivestreamCustomerRefunded 那組函式（它們內部會去
+        // 操作舊頁才有的 DOM／全域變數，混用容易兜不起來）。
+        window.clmMarkRefunded = async (lineUserId, label) => {
+            if (!confirm(`確定要把「${label || '這位客人'}」目前應退款的項目標記為已退款嗎？若這筆之前已經標記過，這次會再累加一次退款金額。`)) return;
+            try {
+                const response = await fetch('/api/backend/community/livestream-orders/mark-refunded', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lineUserId, sessionId: CLM.sessionId }),
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '標記失敗。');
+                showToast(`已標記 ${result.count ?? 0} 筆為已退款`, 'success');
+                await clmRefresh();
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || '標記失敗，請稍後再試', 'error');
+            }
+        };
+        window.clmUnmarkRefunded = async (lineUserId, label) => {
+            if (!confirm(`確定要取消「${label || '這位客人'}」的退款標記嗎？取消標記會還原到標記退款之前的狀態（所有累計的退款標記一併取消）。`)) return;
+            try {
+                const response = await fetch('/api/backend/community/livestream-orders/unmark-refunded', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lineUserId, sessionId: CLM.sessionId }),
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.ok) throw new Error(result?.error || '取消標記失敗。');
+                showToast(`已取消 ${result.count ?? 0} 筆退款標記`, 'success');
+                await clmRefresh();
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || '取消標記失敗，請稍後再試', 'error');
+            }
+        };
+
+        function clmRenderPlaceholder(title, desc) {
+            const countEl = document.getElementById('clm-count-line');
+            if (countEl) countEl.textContent = CLM.appliedSessionName || '';
+            return `<div class="empty-state" style="padding:48px 20px; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center;">
+                <div style="font-size:16px; font-weight:700;">${escapeHtml(title)}</div>
+                <div style="color:var(--muted); max-width:480px; line-height:1.8;">${escapeHtml(desc)}</div>
+            </div>`;
         }
 
         // ===== 連線場次管理 =====
