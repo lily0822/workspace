@@ -4102,6 +4102,16 @@
         .lsv-card .lsv-card-s { font-size: 11px; color: var(--muted); }
         .lsv-table-wrap { background: #fff; border: 1px solid var(--lsv-bd); border-radius: 14px; box-shadow: var(--lsv-shadow); overflow: auto; }
         .lsv-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        /* 2026-12-29 退件修正：匯款明細表（clmRemitDetailTableHtml，照模板
+           l3()／.l3t）每個客人×場次各自是一張獨立的 <table>，沒有欄寬
+           規則時每張表都照自己那張表的內容自動分配欄寬，不同客人的欄
+           寬因此對不齊（老闆娘驗收發現的問題）。照模板 .l3t{table-layout:
+           fixed} + colgroup 固定比例，讓每一張表不管內容都用同一組欄寬。 */
+        .lsv-table.lsv-table-fixed { table-layout: fixed; }
+        .lsv-table.lsv-table-fixed td { word-break: break-word; }
+        .lsv-table.lsv-table-fixed td.l { white-space: normal; }
+        .lsv-table tr.mis td { background: #fff1f2; }
+        .lsv-table tr.mis td:first-child { box-shadow: inset 3px 0 0 var(--bad-fg); }
         .lsv-table th { background: #fbeef3; color: var(--lsv-th); font-weight: 600; font-size: 12.5px; padding: 9px 8px; border-bottom: 1px solid var(--lsv-bd); text-align: center; white-space: nowrap; }
         .lsv-table td { padding: 8px; border-bottom: 1px solid var(--lsv-bd); text-align: center; white-space: nowrap; }
         .lsv-table td.l, .lsv-table th.l { text-align: left; }
@@ -17926,8 +17936,9 @@
                 ${cell.owedAmount ? `<span>還差 <span style="color:var(--warn-fg)">${clmMoney(cell.owedAmount)}</span></span>` : ''}
                 ${cell.refundAmount ? `<span>應退 <span style="color:var(--bad-fg)">${clmMoney(cell.refundAmount)}</span></span>` : ''}
             </div>`;
-            return `<div class="lsv-table-wrap"><table class="lsv-table" style="font-size:12.5px;">
-                <thead><tr><th style="width:110px;">匯款</th><th class="l">商品</th><th>核對狀態</th><th>銀行</th><th>末五碼</th><th>匯款金額</th><th>申報時間</th><th>操作</th></tr></thead>
+            return `<div class="lsv-table-wrap"><table class="lsv-table lsv-table-fixed" style="font-size:12.5px;">
+                <colgroup><col style="width:130px;"><col style="width:28%;"><col><col><col><col style="width:180px;"><col><col style="width:190px;"></colgroup>
+                <thead><tr><th>匯款</th><th class="l">商品</th><th>核對狀態</th><th>銀行</th><th>末五碼</th><th>匯款金額</th><th>申報時間</th><th>操作</th></tr></thead>
                 <tbody>${rows.join('')}</tbody>
             </table></div>${summary}`;
         }
@@ -18168,8 +18179,14 @@
             if (clmIsMobile()) { clmRenderRemitReviewModalBodyMobile(el, bankTabs, rows); return; }
             const body = rows.map(({ customer, sessionId, remittance: r }) => {
                 const open = CLM.remitReviewOpen.has(r.id);
-                const detailRow = open ? `<tr><td colspan="8" style="background:var(--lsv-soft);text-align:left;">${communityRemittanceOrdersDetailHtml(r.orders)}</td></tr>` : '';
-                return `<tr>
+                // 2026-12-29 退件修正：模板 allModal 每一列都有「比對」欄
+                // （金額相符／不符，不符時整列標紅，tr.mis），手機版卡片
+                // 已經有同樣的 diff 判斷（見下面 …Mobile 那支），桌面版這裡
+                // 之前漏掉了，兩邊補齊同一套邏輯。
+                const diff = Number(r.amount || 0) - Number(r.systemCalculatedTotal || 0);
+                const matchCell = diff ? `<span class="pill bad">${diff > 0 ? '多' : '少'} ${clmMoney(Math.abs(diff))}</span>` : '<span class="pill ok">相符</span>';
+                const detailRow = open ? `<tr><td colspan="9" style="background:var(--lsv-soft);text-align:left;">${communityRemittanceOrdersDetailHtml(r.orders)}</td></tr>` : '';
+                return `<tr class="${diff ? 'mis' : ''}">
                     <td><button type="button" class="ibtn expand${open ? ' open' : ''}" aria-label="展開/收合明細" onclick="clmToggleRemitReviewOpen('${r.id}')"><svg class="isvg"><use href="#i-chev"></use></svg></button></td>
                     <td class="l">${clmCustomerName(customer.binding, customer.lineDisplayName)}<div class="meta">第 ${r.seq} 次・${escapeHtml(clmRemitSessionLabel(sessionId))}</div></td>
                     <td>${communityRemittanceBankSelectHtml(r.id, r.bankName, r.isBankAnomaly)}</td>
@@ -18177,11 +18194,12 @@
                     <td class="meta">${escapeHtml(storefrontDateTime(r.submittedAt))}</td>
                     <td>${clmMoney(r.systemCalculatedTotal)}</td>
                     <td class="num">${clmMoney(r.amount || 0)}<button type="button" class="ibtn edit" style="margin-left:4px;" title="改申報金額" aria-label="改申報金額" onclick="clmRemitStartEdit(${quoteJs(r.id)}, ${Number(r.amount) || 0}, event)"><svg class="isvg"><use href="#i-edit"></use></svg></button></td>
+                    <td>${matchCell}</td>
                     <td><div class="acts"><button type="button" class="ibtn bad" title="退回" aria-label="退回" onclick="clmRemitStartReject(${quoteJs(r.id)}, event)"><svg class="isvg"><use href="#i-x"></use></svg></button><button type="button" class="ibtn ok" title="核對完成" aria-label="核對完成" onclick="clmRemitApprove(${quoteJs(r.id)}, event)"><svg class="isvg"><use href="#i-check"></use></svg></button></div></td>
-                </tr>${clmRemitEditRowHtml(r, 8)}${clmRemitRejectRowHtml(r, 8)}${detailRow}`;
+                </tr>${clmRemitEditRowHtml(r, 9)}${clmRemitRejectRowHtml(r, 9)}${detailRow}`;
             }).join('');
             el.innerHTML = bankTabs + `<div class="lsv-table-wrap"><table class="lsv-table">
-                <thead><tr><th style="width:40px;"></th><th class="l">客人</th><th>銀行</th><th>末五碼</th><th>申報時間</th><th>系統金額</th><th>申報金額</th><th>操作</th></tr></thead>
+                <thead><tr><th style="width:40px;"></th><th class="l">客人</th><th>銀行</th><th>末五碼</th><th>申報時間</th><th>系統金額</th><th>申報金額</th><th>比對</th><th>操作</th></tr></thead>
                 <tbody>${body}</tbody>
             </table></div>`;
         }
