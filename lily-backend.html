@@ -4272,6 +4272,13 @@
         @media (max-width: 720px) {
             #section-community-livestream-orders .lsv-toolbar .btn-label,
             #section-community-livestream-orders .lsv-filter-row .btn .btn-label { display: none; }
+            /* 2026-12-29 退件修正（第三輪，驗收小幫手抓到）：上面這條隱藏
+               按鈕文字的規則只照模板適用照時間／按客人（手機版工具列 4 顆
+               都是純圖示）；匯款分頁模板手機版「登記匯款」「匯款核對」
+               兩顆都保留完整文字＋圖示（只有「刷新」是純圖示），這裡
+               针對這兩顆單獨還原文字，不要整頁通殺。 */
+            #section-community-livestream-orders #clm-remit-add-btn .btn-label,
+            #section-community-livestream-orders #clm-remit-review-btn .btn-label { display: inline; }
             #section-community-livestream-orders .lsv-tabs { display: flex; width: 100%; }
             #section-community-livestream-orders .lsv-tabs button { flex: 1 1 0; padding: 0 4px; }
             #section-community-livestream-orders .clmm-filter3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
@@ -16898,7 +16905,7 @@
             // 模板這個分頁只有「登記匯款＋刷新」兩顆按鈕，登記匯款要是
             // 實心主色（.btn-primary，不是看起來像不能按的 outline）。
             const remitBtns = `
-                <button class="btn btn-primary" type="button" onclick="openCommunityRemittanceManualAddModal()"><svg class="isvg"><use href="#i-plus"></use></svg><span class="btn-label"> 登記匯款</span></button>
+                <button class="btn btn-primary" id="clm-remit-add-btn" type="button" onclick="openCommunityRemittanceManualAddModal()"><svg class="isvg"><use href="#i-plus"></use></svg><span class="btn-label"> 登記匯款</span></button>
                 ${refreshOnly}`;
             el.innerHTML = (CLM.view === 'time' || CLM.view === 'cust') ? settingsBtns : (CLM.view === 'remit' ? remitBtns : refreshOnly);
         }
@@ -17669,7 +17676,11 @@
         }
         function clmRemitRejectRowHtml(r, colspan) {
             const html = clmRemitRejectFieldsHtml(r);
-            return html ? `<tr class="sub"><td colspan="${colspan}" style="padding:10px;display:flex;gap:6px;flex-wrap:wrap;">${html}</td></tr>` : '';
+            // 2026-12-29 退件修正（第三輪）：驗收小幫手截圖抓到 <td colspan>
+            // 直接 display:flex 會讓瀏覽器算欄寬時整欄跑掉（「比對」「核對」
+            // 兩欄消失、數字溢出視窗），改成欄位內容包一層 <div> 才套
+            // flex，<td> 本身維持一般儲存格版面。
+            return html ? `<tr class="sub"><td colspan="${colspan}" style="padding:10px;"><div style="display:flex;gap:6px;flex-wrap:wrap;">${html}</div></td></tr>` : '';
         }
         // 單一客人×場次格的明細表：第 N 次匯款合併儲存格（同一筆匯款涵蓋
         // 幾件商品，匯款／核對狀態／銀行／末五碼／金額／時間／操作這幾欄
