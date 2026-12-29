@@ -519,7 +519,6 @@
         .community-livestream-keyword-toggle { border: 1px solid var(--border-color); border-radius: 999px; background: var(--gray-bg); color: var(--text-muted); font-size: 0.72rem; font-weight: 900; padding: 0.2rem 0.7rem; cursor: pointer; flex-shrink: 0; transition: all .15s ease; }
         .community-livestream-keyword-toggle.active { background: #dcfce7; border-color: #86efac; color: var(--success-hover); }
         .community-livestream-keyword-textarea-disabled { opacity: 0.5; }
-        .community-livestream-filterbar { gap: 0.4rem; }
 
         /* 網站功能開關——左上角的 iOS 風格滑動開關是唯一真正可點擊的
            主開關，右邊的文字膠囊純顯示用，不能再單獨點擊切換。整體
@@ -562,27 +561,8 @@
         .community-livestream-filter-btn { border: 1px solid var(--border-color); border-radius: 999px; background: var(--surface-color); color: var(--text-dark); font-size: 0.76rem; font-weight: 500; padding: 0.4rem 0.85rem; cursor: pointer; transition: all .15s ease; }
         .community-livestream-filter-btn:hover { border-color: var(--primary-color); }
         .community-livestream-filter-btn.active { background: var(--sidebar-active); border-color: var(--primary-color); color: var(--primary-color); font-weight: 700; }
-        .community-livestream-list { display: grid; gap: 0.75rem; margin-top: 0.35rem; }
-        /* 卡片這輪對齊模板：圓角 14px、無陰影、邊框改用共用變數（模板
-           卡片本來就不用陰影，見 backend-style.html .card）。 */
-        .community-livestream-card { display: grid; gap: 0.6rem; border: 1px solid var(--border-color); border-radius: 0.875rem; background: var(--surface-color); padding: 0.85rem; }
-        /* 卡片改版：商品名稱＋編輯/刪除獨立成最上面一行，永遠顯示（不會
-           被展開/收合切換隱藏——舊版這兩顆按鈕原本跟在
-           .community-livestream-summary 底下，展開編輯區時連同整個摘要
-           區一起被 display:none 蓋掉，等於展開後反而找不到按鈕收合回去）。 */
-        .community-livestream-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
-        .community-livestream-card-title { flex: 1; min-width: 0; font-size: 0.86rem; font-weight: 700; color: var(--text-dark); overflow-wrap: break-word; line-height: 1.35; }
-        .community-livestream-card-top { display: grid; grid-template-columns: 110px 1fr; gap: 0.75rem; align-items: stretch; }
-        .community-livestream-card-main { display: grid; gap: 0.4rem; min-width: 0; }
-        .community-livestream-card-header { display: flex; gap: 0.5rem; align-items: flex-start; flex-wrap: wrap; }
         .community-livestream-thumb { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 0.75rem; object-fit: cover; border: 1px solid var(--border-color); background: var(--gray-bg); cursor: pointer; }
         .community-livestream-thumb-placeholder { width: 100%; aspect-ratio: 1 / 1; border-radius: 0.75rem; border: 1px solid var(--border-color); background: var(--gray-bg); display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 1.8rem; }
-        /* 社群暱稱這輪拿掉不顯示（純展示用的客人身份只留 LINE 顯示
-           名稱），時間移到照片下方——header 現在只剩這一行文字 +
-           右側的購買勾勾按鈕，不再是「暱稱＋時間」那兩層結構，所以
-           舊的 .community-livestream-customer/-row/-time 三條規則整組
-           換成下面這條單一文字樣式。 */
-        .community-livestream-customer-name { flex: 1; min-width: 0; font-size: 0.78rem; font-weight: 800; color: var(--text); overflow-wrap: break-word; }
         /* 社群綁定：暱稱／@IG＋類型標籤＋LINE 名稱，三個既有顯示客人名稱
            的地方（社群連線訂單卡片／依客人統計／匯款紀錄）共用這組樣式。 */
         .community-binding-line { display: inline-flex; align-items: center; gap: 0.3rem; flex-wrap: wrap; }
@@ -596,128 +576,12 @@
         .community-identity-flag-badge { display: inline-block; margin-left: 0.4rem; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
         .community-identity-flag-badge.pending { background: var(--status-topup-bg); color: var(--status-topup-fg); }
         .community-identity-flag-badge.collision { background: var(--status-review-bg); color: var(--status-review-fg); }
-        /* 「買到幾個」輸入框——取代原本二元的「標記已購買」打勾按鈕，
-           放在卡片頭跟展開表單各一個（跟數量/單價同一套雙處同步手法）。 */
-        .community-livestream-purchased-qty-wrap { display: inline-flex; align-items: center; gap: 0.3rem; flex-shrink: 0; }
-        .community-livestream-purchased-qty-wrap label { font-size: 0.68rem; font-weight: 500; color: var(--text-muted); white-space: nowrap; }
-        .community-livestream-summary-purchased-qty-input { width: 60px; min-height: 28px; border: 1px solid var(--border-color); border-radius: 0.5rem; padding: 0.15rem 0.3rem; font-size: 0.8rem; font-weight: 500; color: var(--text-dark); outline: none; text-align: center; }
-        .community-livestream-summary-purchased-qty-input:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(217, 70, 126, 0.12); }
-        .community-livestream-thumb-time { display: block; margin-top: 0.3rem; font-size: 0.68rem; font-weight: 500; color: var(--text-muted); text-align: center; }
-        .community-livestream-product-input { width: 100%; min-height: 34px; border: 1px solid var(--border-color); border-radius: 0.6rem; padding: 0.35rem 0.6rem; font-size: 0.82rem; font-weight: 500; color: var(--text-dark); outline: none; }
-        .community-livestream-product-input:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(217, 70, 126, 0.12); }
-        /* 「尚未輸入單價」警示：這輪改成淺紅底小標籤（沿用匯款頁缺貨/
-           異常的色票 --cr-notbought-*），比照模板「異常用淺紅底」的風格，
-           不再是單純一行紅字。 */
-        .community-livestream-unrecognized { display: inline-block; color: var(--cr-notbought-fg); background: var(--cr-notbought-bg); border: 1px solid var(--cr-notbought-border); border-radius: 0.4rem; padding: 0.1rem 0.4rem; font-size: 0.7rem; font-weight: 700; margin-top: 0.2rem; }
-        /* 這輪新增「買到幾個」欄位，從 3 欄改成 2x2——4 欄在窄螢幕容易
-           擠在一起，這個頁籤沒有專用的窄螢幕 media query，2 欄排版在
-           各種寬度都比較安全。 */
-        .community-livestream-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
-        .community-livestream-field { display: grid; gap: 0.2rem; }
-        .community-livestream-field label { font-size: 0.68rem; font-weight: 500; color: var(--text-muted); }
-        .community-livestream-field input[type="number"] { width: 100%; min-height: 34px; border: 1px solid var(--border-color); border-radius: 0.6rem; padding: 0.35rem 0.5rem; font-size: 0.82rem; font-weight: 500; color: var(--text-dark); outline: none; }
-        .community-livestream-total { font-size: 0.9rem; font-weight: 700; color: var(--primary-color); font-variant-numeric: tabular-nums; }
-        .community-livestream-status-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-        .community-livestream-notes-input { width: 100%; min-height: 34px; border: 1px solid var(--border-color); border-radius: 0.6rem; padding: 0.35rem 0.6rem; font-size: 0.8rem; font-weight: 500; color: var(--text-dark); outline: none; }
-        .community-livestream-thumb-wrap { position: relative; flex-shrink: 0; align-self: start; }
-        .community-livestream-select-checkbox { position: absolute; top: 0.4rem; left: 0.4rem; width: 20px; height: 20px; z-index: 1; cursor: pointer; accent-color: var(--primary-color); box-shadow: 0 0 0 2px white; border-radius: 0.3rem; }
         /* 扭蛋照片：商品圖左下角的相機鈕／已上傳後的小縮圖，只有扭蛋訂單
            才會出現（見 buildCommunityLivestreamOrderCardHtml 的
            gachaBadgeHtml）。按鈕本身做到 36px 觸控區（手機好點），上傳
            後換成的小縮圖維持原本「約34px」的視覺大小不變。 */
         .community-livestream-gacha-badge-btn { position: absolute; left: 5px; bottom: 5px; width: 36px; height: 36px; border-radius: 50%; background: #fff; border: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); display: flex; align-items: center; justify-content: center; color: var(--primary-color); font-size: 1rem; cursor: pointer; z-index: 2; padding: 0; }
         .community-livestream-gacha-badge-thumb { position: absolute; left: 5px; bottom: 5px; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); cursor: pointer; z-index: 2; }
-        .community-livestream-batch-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 0.45rem; padding-top: 0.45rem; border-top: 1px solid var(--border-color); }
-        .community-livestream-batch-group { display: flex; align-items: center; gap: 0.35rem; }
-        .community-livestream-batch-group label { font-size: 0.76rem; font-weight: 500; color: var(--text-muted); }
-        .community-livestream-batch-group select { min-height: 32px; border: 1px solid var(--border-color); border-radius: 0.6rem; padding: 0.25rem 0.4rem; font-size: 0.78rem; font-weight: 500; color: var(--text-dark); }
-        .community-livestream-batch-group .btn { min-width: 32px; padding: 0.3rem 0.5rem; }
-        .community-livestream-count-line { margin: 0.35rem 0; font-size: 0.78rem; font-weight: 500; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
-        .community-livestream-count-controls { display: inline-flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
-        .community-livestream-count-controls select { min-height: 30px; border: 1px solid var(--border-color); border-radius: 0.6rem; padding: 0.2rem 0.4rem; font-size: 0.76rem; font-weight: 500; color: var(--text-dark); }
-        .community-livestream-select-all { display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; color: var(--text-dark); user-select: none; }
-        .community-livestream-card-actions { display: flex; gap: 0.35rem; margin-left: auto; flex-shrink: 0; }
-        /* 搜尋輸入框＋搜尋按鈕這輪合併成同一個 .backend-member-filter-field，
-           讓兩者在手機版的 2 欄篩選 grid 裡佔同一格、水平排在一起（輸入框
-           在左、按鈕在右），不會被 grid 拆到不同格或互相擠壞；桌面版維持
-           跟以前一樣左右排列，只是外層多包了一層 div。手機版專屬的方形/
-           粉紅底樣式在下面 @media (max-width: 720px) 裡設定。 */
-        .community-livestream-search-row { display: flex !important; gap: 0.5rem; align-items: stretch; }
-        .community-livestream-search-row input { flex: 1 1 auto; min-width: 0; }
-        .community-livestream-summary { display: grid; gap: 0.3rem; }
-        /* 卡片改版：灰色小字只顯示客人的社群暱稱（沒有綁定時退回 LINE
-           顯示名稱，見 communityLivestreamWhoText），拿掉綠色「社群暱稱」
-           標籤跟 LINE 名稱那行——跟 .community-binding-line（依客人統計／
-           匯款紀錄共用）是故意分開的獨立樣式，不要共用。 */
-        .community-livestream-who { font-size: 0.72rem; font-weight: 500; color: var(--text-muted); overflow-wrap: break-word; }
-        .community-livestream-summary-product { font-size: 0.82rem; font-weight: 700; color: var(--text-dark); }
-        .community-livestream-summary-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.8rem; font-weight: 500; color: var(--text-dark); }
-        .community-livestream-summary-price-input { width: 64px; min-height: 28px; border: 1px solid var(--border-color); border-radius: 0.5rem; padding: 0.15rem 0.35rem; font-size: 0.8rem; font-weight: 500; color: var(--text-dark); outline: none; text-align: center; }
-        .community-livestream-summary-price-input:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(217, 70, 126, 0.12); }
-        /* 卡片改版：一般模式下摘要區的數量改成純文字（不可編輯，永遠顯示
-           下單數量，不受買到幾個影響；要改數量按右上角鉛筆展開編輯區）；
-           批次編輯模式下這個欄位要維持可編輯（批次調整數量本來就是在
-           摘要區直接改、不用展開每一張卡片），所以保留原本的輸入框
-           樣式，渲染時依 communityLivestreamBulkEditEnabled 二選一。 */
-        .community-livestream-summary-qty-text { min-width: 14px; text-align: center; font-size: 0.8rem; font-weight: 500; color: var(--text-dark); }
-        .community-livestream-summary-qty-input { width: 46px; min-height: 28px; border: 1px solid var(--border-color); border-radius: 0.5rem; padding: 0.15rem 0.3rem; font-size: 0.8rem; font-weight: 500; color: var(--text-dark); outline: none; text-align: center; }
-        .community-livestream-summary-qty-input:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(217, 70, 126, 0.12); }
-        /* 卡片改版：✓ 全部買到／✗ 缺貨／「買到 N」自填，三顆都呼叫既有的
-           買到幾個寫入函式，不是新 API；ok/bad 是顏色基底，.active 是
-           「目前就是這個狀態」的實心高亮（見 communityLivestreamPurchasedQtyActionJs）。 */
-        .community-livestream-buy-actions-row { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
-        /* ok/bad 的綠／紅這輪刻意保留原本色號，不改成 --cr-reviewed-fg／
-           --cr-notbought-fg（數值不同），理由跟上面 icon-btn.danger 一樣：
-           這是「買到／缺貨」狀態色，不是危險操作，但一樣希望保留原本
-           的辨識度，不確定是否要跟著統一，留給使用者決定。 */
-        .community-livestream-buy-btn { width: 30px; height: 30px; flex-shrink: 0; border-radius: 0.55rem; border: 1px solid var(--border-color); background: var(--surface-color); display: inline-flex; align-items: center; justify-content: center; font-size: 0.82rem; cursor: pointer; padding: 0; }
-        .community-livestream-buy-btn.ok { color: var(--success-hover); }
-        .community-livestream-buy-btn.bad { color: var(--danger-hover); }
-        .community-livestream-buy-btn.ok.active { background: var(--success-color); border-color: var(--success-color); color: #fff; }
-        .community-livestream-buy-btn.bad.active { background: var(--danger-color); border-color: var(--danger-color); color: #fff; }
-        /* 批次編輯模式下，數量/單價改成先暫存、不立即送出——用邊框變色
-           標示「這格有未儲存的修改」，刻意放在這兩條 :focus 規則之後，
-           選擇器權重相同時靠後者覆蓋前者，所以離開焦點後 dirty 邊框
-           還是會蓋掉原本粉色邊框，不需要 !important。 */
-        .community-livestream-field-dirty { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15); }
-        .community-livestream-summary-notes { font-size: 0.74rem; font-weight: 500; color: var(--text-muted); }
-        /* 總金額那行（數量×單價=總價）這輪拆出去獨立一行，不跟狀態小
-           圓點擠在同一行——這條新的「第二行」左邊放兩個小圓點、右邊
-           靠 .community-livestream-card-actions 既有的 margin-left:auto
-           把編輯/刪除兩顆按鈕推到最右邊（直接重用同一顆 class，不用
-           另外寫一份按鈕群組樣式）。flex-wrap 避免窄螢幕擠不下時整行
-           被撐出卡片外框，而是自然換行。 */
-        .community-livestream-summary-status-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-        .community-livestream-summary-pills { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; min-width: 0; }
-        .community-livestream-mini-pill { display: inline-flex; align-items: center; border-radius: 999px; padding: 0.16rem 0.55rem; font-size: 0.68rem; font-weight: 500; color: var(--text-dark); }
-        .community-livestream-full { display: none; }
-        .community-livestream-card.expanded .community-livestream-full { display: grid; gap: 0.6rem; margin-top: 0.1rem; }
-        .community-livestream-card.expanded .community-livestream-summary { display: none; }
-        /* 「依客人統計」手風琴——每個客人一個區塊，標頭永遠顯示、預設
-           收合，點了才展開看到底下的訂單卡片（直接重用上面的
-           .community-livestream-card，長得一模一樣）。 */
-        .community-livestream-customer-group { border: 1px solid var(--border-color); border-radius: 0.875rem; background: var(--surface-color); overflow: hidden; }
-        .community-livestream-customer-group-header { width: 100%; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; padding: 0.75rem 0.85rem; border: none; background: none; cursor: pointer; text-align: left; font-family: inherit; }
-        .community-livestream-customer-group-name { font-size: 0.84rem; font-weight: 700; color: var(--text-dark); flex-shrink: 0; }
-        .community-livestream-customer-group-amounts { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; font-size: 0.74rem; font-weight: 500; color: var(--text-muted); flex: 1; min-width: 0; font-variant-numeric: tabular-nums; }
-        .community-livestream-customer-group-actions { display: flex; gap: 0.5rem; padding: 0 0.85rem 0.6rem; }
-        .community-livestream-customer-group-chevron { margin-left: auto; flex-shrink: 0; color: var(--text-muted); transition: transform .15s ease; }
-        .community-livestream-customer-group-chevron.open { transform: rotate(180deg); }
-        .community-livestream-customer-group-body { display: none; padding: 0 0.85rem 0.85rem; }
-        .community-livestream-customer-group-body.open { display: block; }
-        /* 第3輪新增：頂部「待補款／應退款」統計列這輪從純文字改成白底
-           卡片＋淺底深字數字（比照模板 .stat／匯款頁總覽卡），數字/條件
-           完全不變，只是 renderCommunityLivestreamOrders 改用 innerHTML
-           組出下面這兩顆卡片而不是一行文字（見該函式）；沒有任何待補款
-           或應退款時這個區塊整個是空的，跟原來行為一樣。顏色沿用既有的
-           --status-topup-fg/bg、--status-refund-fg/bg（跟匯款頁的
-           --cr-owed-fg/bg、--cr-refund-fg/bg 是同一套數值）。 */
-        .community-livestream-settlement-stats { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.35rem 0; }
-        .community-livestream-settlement-stat { flex: 1 1 160px; min-width: 140px; display: flex; flex-direction: column; gap: 0.15rem; padding: 0.55rem 0.85rem; border: 1.5px solid var(--border-color); border-radius: 0.875rem; background: var(--surface-color); }
-        .community-livestream-settlement-stat-label { display: flex; align-items: center; gap: 0.35rem; font-size: 0.76rem; font-weight: 500; color: var(--text-muted); }
-        .community-livestream-settlement-stat-label::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex-shrink: 0; }
-        .community-livestream-settlement-stat-value { font-size: 1.05rem; font-weight: 700; color: var(--c); font-variant-numeric: tabular-nums; }
-        .community-livestream-settlement-stat-amount { font-size: 0.72rem; font-weight: 500; color: var(--c); font-variant-numeric: tabular-nums; }
         /* 匯款紀錄頁籤——獨立於上面的社群連線訂單一套 class，視覺風格
            刻意比照（粉色系卡片/快篩按鈕），但不共用同一批 class，避免
            兩個功能的樣式調整互相牽動（這份卡片沒有照片，版面比訂單卡片
@@ -1147,24 +1011,12 @@
                只留圖示——文字仍留在 DOM 裡，螢幕閱讀器讀得到，不是整個拿掉。 */
             .backend-member-filter-field { min-width: 0 !important; flex: 1 1 120px; }
             .backend-member-filter-row .btn-label { display: none; }
-            /* 社群連線訂單頂部工具列（關鍵字設定/文案設定/收款帳號設定/
-               匯入/匯出/重新整理/批次編輯/依客人統計，共 8 顆）：窄螢幕下
-               只留圖示，並把預設的 2 欄 grid（.page-header .toolbar）蓋成
-               4 欄，變成每排 4 顆、共 2 排，而不是每排 2 顆、4 排。文字
-               一樣包在 .btn-label 裡隱藏，不是整個拿掉。 */
-            .community-livestream-toolbar .btn-label { display: none; }
             /* 集運帳表「編輯/發票/貨況」三顆：桌機版是圖示+文字，手機版
                縮回純圖示32px正方形（後台統一元件改版 第④段，跟上面幾條
                .btn-label隱藏規則同一個既有慣例，只是這次額外把按鈕本身
                也縮成固定正方形，不是只隱藏文字跟著.btn-sm自然寬度縮）。 */
             .btn-action-square { width: 32px; height: 32px; min-width: 32px; padding: 0; justify-content: center; }
             .btn-action-square .btn-label { display: none; }
-            .page-header .toolbar.community-livestream-toolbar { grid-template-columns: repeat(4, minmax(0,1fr)) !important; }
-            /* 搜尋輸入框＋搜尋按鈕這輪合併進同一格（見上面桌面版 CSS），
-               手機上按鈕改成跟輸入框同高的圓角正方形、只留白色放大鏡圖示
-               （.btn-primary 本來就是粉紅底白字，不用再蓋顏色），不會再
-               被輸入框的寬度擠到換行或蓋住。 */
-            .community-livestream-search-btn { flex: 0 0 auto; aspect-ratio: 1 / 1; width: auto; min-width: 0; padding: 0; }
             /* .storefront-order-search-row／-search-input／-table 在這個斷點
                的版面與欄寬，實際生效的是下面另一個同樣 max-width:720px 的
                全站共用 media query（.storefront-order-search-row 的 grid
@@ -4416,8 +4268,10 @@
             #section-community-livestream-orders .clmm-qin.dirty { border-color: var(--primary-color); box-shadow: 0 0 0 2px var(--sidebar-active); }
             #section-community-livestream-orders .clmm-ic .clmm-sub { font-size: 13.5px; font-weight: 700; white-space: nowrap; }
             #section-community-livestream-orders .clmm-ic .clmm-sub s { color: var(--muted); font-weight: 400; font-size: 11px; }
-            #section-community-livestream-orders .clmm-bulk { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
+            #section-community-livestream-orders .clmm-bulk { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+            #section-community-livestream-orders .clmm-bulk .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
             #section-community-livestream-orders .clmm-bulk .clmm-all { display: flex; gap: 4px; align-items: center; font-size: 12px; font-weight: 700; margin-right: auto; }
+            #section-community-livestream-orders .clmm-bulk .row .ctl { flex: 1 1 auto; min-width: 120px; }
 
             /* 客人卡（按客人／匯款分頁共用外殼，照模板 c1/c1-h/money/c2wrap/c2/c3） */
             #section-community-livestream-orders .clmm-c1 { background: #fff; border: 1px solid var(--lsv-bd); border-radius: 14px; margin-bottom: 10px; overflow: hidden; box-shadow: var(--lsv-shadow); }
@@ -17002,58 +16856,6 @@
             }
         }
 
-        // ===== 社群連線訂單 (LINE 圖片下單) — 全新獨立功能，不共用 communityOrders 資料 =====
-        let communityLivestreamOrders = [];
-        const communityLivestreamFilters = { q: '', purchaseStatus: '', productCategory: '', unrecognizedOnly: false, sessionId: '' };
-        // 階段二（結算模型）新增的兩個布林快篩，跟 unrecognizedOnly 共用
-        // 同一套「切換開關」UI 邏輯（見 writeCommunityLivestreamFilterInputs/
-        // toggleCommunityLivestreamQuickFilter）。
-        const COMMUNITY_LIVESTREAM_BOOLEAN_FILTER_FIELDS = new Set(['unrecognizedOnly']);
-        let communityLivestreamSessionOptionsLoaded = false;
-        let communityLivestreamImportRows = [];
-        let communitySelectedLivestreamIds = new Set();
-        // 批次編輯模式：跟上面「選取 checkbox + 批次改狀態」那組「批次」
-        // 是完全不同的兩件事（那組是「挑幾筆、套用同一個值」；這組是
-        // 「每筆各自暫存自己的數量/單價修改，最後一次送出」），函式/變數
-        // 刻意不叫 communityLivestreamBatch* 以免跟既有的
-        // applyCommunityLivestreamBatchPaymentStatus 那組搞混。開啟時，
-        // 數量/單價/買到幾個輸入框的 onchange 改呼叫
-        // stageCommunityLivestreamFieldChange 把修改暫存進這個 Map（key
-        // 是 order id，value 是 { quantity?, unitPrice?, purchasedQuantity? }），
-        // 不是立即 PATCH；畫面上用 .community-livestream-field-dirty
-        // 標示哪些欄位還沒存檔。
-        let communityLivestreamBulkEditEnabled = false;
-        const communityLivestreamBulkEditChanges = new Map();
-        // 「依客人統計」檢視：純前端把已載入的 communityLivestreamOrders
-        // 依 lineUserId 分組顯示，另外打一支新端點拿每人的 4 個金額
-        // （訂單總額/已核對/未確認/差額）當手風琴標頭。展開哪些客人
-        // 用這個 Set 記住，整份重繪也不會跑掉（跟 openIds 的 DOM-scrape
-        // 寫法不同，這裡本來就有獨立的狀態來源，不需要每次重繪前去
-        // DOM 裡反查）。
-        let communityLivestreamCustomerViewEnabled = false;
-        let communityLivestreamCustomerSummaries = [];
-        const communityLivestreamExpandedCustomerIds = new Set();
-        // 依下單時間排序，純前端排序（不改 API/不加 query 參數）——'desc'
-        // 最新在前是預設值，跟後端 GET .../livestream-orders 原本就用的
-        // order('created_at', { ascending: false }) 一致，所以第一次載入
-        // 不用額外排序就已經是對的；只有客人切到「最舊在前」才需要真的
-        // 重新排一次。搜尋/篩選之後套用同一份排序，因為排序是
-        // renderCommunityLivestreamOrders() 每次重繪都會做，不是只在
-        // 載入當下做一次。
-        let communityLivestreamSortOrder = 'desc';
-
-        function sortCommunityLivestreamOrders() {
-            communityLivestreamOrders.sort((a, b) => {
-                const ta = new Date(a.createdAt || 0).getTime();
-                const tb = new Date(b.createdAt || 0).getTime();
-                return communityLivestreamSortOrder === 'asc' ? ta - tb : tb - ta;
-            });
-        }
-
-        function setCommunityLivestreamSortOrder(value) {
-            communityLivestreamSortOrder = value === 'asc' ? 'asc' : 'desc';
-            renderCommunityLivestreamOrders();
-        }
         // 購買狀態這輪簡化為兩態（拿掉「確認中」），匯款狀態維持三態——
         // 自助匯款申報流程會把付款中的訂單設成 confirming。
         const COMMUNITY_LIVESTREAM_PURCHASE_OPTIONS = [
@@ -17065,60 +16867,6 @@
             { value: 'confirming', label: '確認中' },
             { value: 'paid', label: '已付款' }
         ];
-
-        function communityLivestreamStatusTone(value) {
-            // 統一色彩規範：完成＝綠ok、等待付款/處理中＝橘warn、異常/缺貨
-            // ＝紅bad。原本「未付款(unpaid)」被分到紅色，跟「等待付款」
-            // 該用橘色的規範不符，這輪改到跟 confirming（確認中）同一組。
-            if (['bought', 'paid'].includes(value)) return 'community-status-green';
-            if (value === 'not_bought') return 'community-status-red';
-            return 'community-status-yellow';
-        }
-
-        // fieldClass 是 'community-livestream-status-select-purchase'/'-payment'，
-        // 給 applyCommunityLivestreamStatusToCard() 之後用來精準抓到這個
-        // <select>（不靠 DOM 順序/index，這張卡片裡有兩個同樣結構的
-        // select）。重新上色改成完全交給 patchCommunityLivestreamStatus
-        // 統一處理（成功才真的改、失敗要復原），onchange 不再像以前那樣
-        // 自己 inline 立即改 className。
-        function communityLivestreamStatusSelect(options, current, onchange, fieldClass) {
-            return `<select class="community-order-status-select ${fieldClass} ${communityLivestreamStatusTone(current)}" onchange="${onchange}">
-                ${options.map(option => `<option value="${option.value}" ${option.value === current ? 'selected' : ''}>${option.label}</option>`).join('')}
-            </select>`;
-        }
-
-        function communityLivestreamQueryString() {
-            const params = new URLSearchParams();
-            if (communityLivestreamFilters.q) params.set('q', communityLivestreamFilters.q);
-            if (communityLivestreamFilters.purchaseStatus) params.set('purchaseStatus', communityLivestreamFilters.purchaseStatus);
-            if (communityLivestreamFilters.productCategory) params.set('productCategory', communityLivestreamFilters.productCategory);
-            if (communityLivestreamFilters.unrecognizedOnly) params.set('unrecognizedOnly', '1');
-            if (communityLivestreamFilters.sessionId) params.set('sessionId', communityLivestreamFilters.sessionId);
-            const qs = params.toString();
-            return qs ? `?${qs}` : '';
-        }
-
-        // 場次下拉選單：空字串＝交給後端用「當下連線／最近一場」當預設值
-        // （見後端 getCurrentOrMostRecentSession），"unassigned" 對應舊資料
-        // （session_id is null）。只載入一次，重新整理訂單列表不用重打。
-        async function loadCommunityLivestreamSessionOptions() {
-            const select = document.getElementById('community-livestream-session-filter');
-            if (!select || communityLivestreamSessionOptionsLoaded) return;
-            try {
-                const response = await fetch('/api/backend/community/livestream-sessions', { cache: 'no-store' });
-                const result = await response.json().catch(() => null);
-                if (!response.ok || !result?.ok) throw new Error(result?.error || '場次讀取失敗。');
-                const sessions = result.sessions || [];
-                select.innerHTML = `
-                    <option value="">目前連線（自動判斷）</option>
-                    ${sessions.map(session => `<option value="${session.id}">${escapeHtml(session.name)}</option>`).join('')}
-                    <option value="unassigned">未分場次（舊資料）</option>
-                `;
-                communityLivestreamSessionOptionsLoaded = true;
-            } catch (error) {
-                console.error(error);
-            }
-        }
 
         /* ===== 社群連線訂單／匯款紀錄合併頁（2026-12-28 階段二）=====
            照模板 .tmp-livestream-merge-templates/desktop.html 的結構／
@@ -17144,6 +16892,8 @@
             fb: 'all', // 購買狀態
             fk: 'all', // 類型
             fp: 'all', // 付款狀態
+            sort: 'desc', // 下單時間排序：desc=最新在前（預設，照模板）／asc=最舊在前
+            bpay: '', // 整批改付款狀態下拉目前選的值（照模板 V.bpay）
             sel: {},
             // 按客人預設全部展開（照模板 custHead 的 V.open[k]!==false 邏輯），
             // 這裡存的是「使用者手動收合過」的客人清單，不是「展開過」的。
@@ -17275,7 +17025,16 @@
         // loadCommunityLivestreamRemittances()（見下方）。
         async function clmRefresh() {
             if (CLM.view === 'remit') { clmRenderShell(); return; }
-            await Promise.all([clmLoadOrders(), clmLoadCustomerSummaries()]);
+            // 2026-12-30 修正：照時間／按客人／開賣場也要能正確顯示「匯款
+            // 核對」按鈕的待核對筆數徽章（照模板，不分分頁），而且「按
+            // 客人」標頭的賣貨便預留／應匯要用這份資料算真正的金額（見
+            // clmCustomerDedPayable）——所以不管目前在哪個分頁，背景都要
+            // 把 CLM.remitData 準備好。clmLoadRemitData 直接操作
+            // #clm-remit-cards/#clm-remit-tree，目前分頁不是匯款分頁時
+            // 這兩個元素不存在，函式會自己提早 return，不會誤寫到別的
+            // 分頁畫面。
+            clmSyncRemitSession();
+            await Promise.all([clmLoadOrders(), clmLoadCustomerSummaries(), clmLoadRemitData({ silent: true })]);
             clmRenderShell();
         }
         window.clmRefresh = clmRefresh;
@@ -17385,7 +17144,18 @@
             const buySel = `<select class="ctl" aria-label="購買狀態" onchange="clmSetFilter('fb', this.value)"><option value="all">全部購買狀態</option><option value="no"${CLM.fb === 'no' ? ' selected' : ''}>未購買</option><option value="oos"${CLM.fb === 'oos' ? ' selected' : ''}>缺貨</option><option value="part"${CLM.fb === 'part' ? ' selected' : ''}>部分買到</option><option value="yes"${CLM.fb === 'yes' ? ' selected' : ''}>已購買</option></select>`;
             const kindSel = `<select class="ctl" aria-label="類型" onchange="clmSetFilter('fk', this.value)"><option value="all">全部類型</option><option value="general"${CLM.fk === 'general' ? ' selected' : ''}>一般商品</option><option value="gacha"${CLM.fk === 'gacha' ? ' selected' : ''}>扭蛋</option></select>`;
             const paySel = `<select class="ctl" aria-label="付款狀態" onchange="clmSetFilter('fp', this.value)"><option value="all">全部付款狀態</option><option value="unpaid"${CLM.fp === 'unpaid' ? ' selected' : ''}>尚未匯款</option><option value="confirming"${CLM.fp === 'confirming' ? ' selected' : ''}>核對中</option><option value="paid"${CLM.fp === 'paid' ? ' selected' : ''}>已匯款</option><option value="none"${CLM.fp === 'none' ? ' selected' : ''}>不用付款</option></select>`;
-            const extra = (CLM.view === 'time' || CLM.view === 'cust') ? `<div class="clmm-filter3">${buySel}${kindSel}${paySel}</div>` : '';
+            // 排序（照模板「下單時間：最新在前／最舊在前」）：純前端排序，
+            // 不加 query 參數，跟 clmFilteredOrders() 的排序邏輯共用同一個
+            // CLM.sort 狀態。
+            const sortSel = `<select class="ctl" aria-label="排序" onchange="clmSetFilter('sort', this.value)"><option value="desc"${CLM.sort === 'desc' ? ' selected' : ''}>下單時間：最新在前</option><option value="asc"${CLM.sort === 'asc' ? ' selected' : ''}>下單時間：最舊在前</option></select>`;
+            const extra = (CLM.view === 'time' || CLM.view === 'cust') ? `<div class="clmm-filter3">${buySel}${kindSel}${paySel}${sortSel}</div>` : '';
+            // 2026-12-30 修正：模板的「匯款核對」按鈕（含待核對筆數徽章）
+            // 不分分頁，照時間／按客人也要能點開同一個視窗，不是只有匯款
+            // 分頁才有——之前這裡留了一顆永遠 disabled 的佔位按鈕（「階段三
+            // 開發中」字樣），跟模板不符，改成跟匯款分頁同一顆真的按鈕
+            // （沿用同一個 id，讓 clmUpdateRemitReviewBadge() 不管目前在
+            // 哪個分頁都找得到、能正確更新徽章數字）。
+            const pendingCount = clmRemitPendingCount();
             el.innerHTML = `
                 <select class="ctl lsv-session" aria-label="場次" onchange="clmSetSession(this.value)">${clmSessionOptionsHtml()}</select>
                 ${extra}
@@ -17395,7 +17165,7 @@
                     <button class="ibtn search-go" type="button" onclick="clmApplySearch()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
                     <button class="ibtn clear" type="button" onclick="clmClearFilters()" title="清除（場次不變）" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                 </div>
-                <button class="btn btn-secondary" type="button" disabled title="階段三開發中"><svg class="isvg"><use href="#i-check"></use></svg><span class="btn-label"> 匯款核對</span></button>
+                <button class="btn btn-rv" type="button" id="clm-remit-review-btn" onclick="clmOpenRemitReviewModal()"><svg class="isvg"><use href="#i-check"></use></svg><span class="btn-label"> 匯款核對</span>${pendingCount ? `<span class="badge">${pendingCount}</span>` : ''}</button>
             `;
         }
         window.clmSetSession = (value) => { CLM.sessionId = value; clmRefresh(); };
@@ -17411,18 +17181,40 @@
         }
         window.clmSetView = (view) => { CLM.view = view; clmRenderShell(); };
 
+        // 排序照模板 orderList()：desc（最新在前，預設）／asc（最舊在前），
+        // 下單時間相同時用 id 當 tiebreak（新 id 比較大代表比較晚建立）。
         function clmFilteredOrders() {
             return CLM.orders.filter((o) => {
                 if (CLM.fb !== 'all' && clmBuyState(o.purchasedQuantity, o.quantity) !== CLM.fb) return false;
                 if (CLM.fp !== 'all' && clmPaymentGroup(o) !== CLM.fp) return false;
                 return true;
-            }).slice().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+            }).slice().sort((a, b) => {
+                if (a.createdAt === b.createdAt) return CLM.sort === 'asc' ? String(a.id).localeCompare(String(b.id)) : String(b.id).localeCompare(String(a.id));
+                return CLM.sort === 'asc' ? (a.createdAt < b.createdAt ? -1 : 1) : (a.createdAt < b.createdAt ? 1 : -1);
+            });
         }
 
         // 商品、客人兩欄固定一起出現（照模板 orderRow：按客人分頁的列也一樣
         // 帶客人欄，不是像舊稿那樣因為標頭已經顯示客人就把這欄拿掉——模板
         // 「照時間」「按客人」兩分頁共用同一張表／同一份表頭，只有 tbody
         // 內容（要不要插分組列）不同，這裡拿掉原本的 showCustomer 參數。
+        // 商品欄縮圖點一下放大（沒照片顯示空圖框，不能點）；扭蛋商品圖
+        // 右下角疊一顆徽章——有照片是縮圖（點了用既有扭蛋照片預覽視窗，
+        // 可以換一張／移除）、沒照片是相機鈕（點了直接開檔案選取）。這組
+        // 徽章沿用既有 openCommunityLivestreamGachaResultPicker/Preview
+        // 兩支函式（已經改成讀 CLM.orders／呼叫 clmRefresh()，不是舊版
+        // 那份已經拿掉的清單資料），不是另外寫一套扭蛋邏輯。
+        function clmProdImgHtml(o, cls) {
+            const imCls = cls || 'lsv-im';
+            const img = o.photoUrl
+                ? `<img class="${imCls}" src="${escapeHtml(o.photoUrl)}" alt="" style="cursor:zoom-in;" onclick="event.stopPropagation(); openImagePreview(${quoteJs(o.photoUrl)}, ${quoteJs(o.productName || '')}, ${quoteJs(o.productName || '')})">`
+                : `<span class="${imCls}"${imCls === 'clmm-im' ? ' style="background:var(--lsv-soft);display:inline-block;"' : ''}></span>`;
+            if (o.category !== 'gacha') return `<span style="position:relative;display:inline-block;vertical-align:middle;">${img}</span>`;
+            const badge = o.gachaResultImageUrl
+                ? `<img class="community-livestream-gacha-badge-thumb" src="${escapeHtml(o.gachaResultImageUrl)}" alt="扭蛋照片" loading="lazy" onclick="event.stopPropagation(); openCommunityLivestreamGachaResultPreview(${quoteJs(o.id)})">`
+                : `<button type="button" class="community-livestream-gacha-badge-btn" aria-label="上傳扭蛋照片" title="上傳扭蛋照片" onclick="event.stopPropagation(); openCommunityLivestreamGachaResultPicker(${quoteJs(o.id)})"><svg class="isvg"><use href="#i-camera"></use></svg></button>`;
+            return `<span style="position:relative;display:inline-block;vertical-align:middle;">${img}${badge}</span>`;
+        }
         function clmOrderRowHtml(o) {
             const buy = clmBuyState(o.purchasedQuantity, o.quantity);
             const buyLabel = CLM_BUY[buy];
@@ -17430,10 +17222,9 @@
             const payTone = CLM_PAY_TONE[payChip.tone] || 'gray';
             const subtotal = o.unitPrice == null ? null : Number(o.unitPrice) * Number(o.quantity || 1);
             const checked = CLM.sel[o.id] ? 'checked' : '';
-            const img = o.photoUrl ? `<img class="lsv-im" src="${escapeHtml(o.photoUrl)}" alt="">` : `<span class="lsv-im"></span>`;
             return `<tr class="${CLM.sel[o.id] ? 'sel' : ''}" data-order-id="${o.id}">
                 <td><input type="checkbox" class="ck" aria-label="勾選" ${checked} onchange="clmToggleSelect('${o.id}', this.checked)"></td>
-                <td class="l">${img}${escapeHtml(o.productName || '（未命名商品）')}</td>
+                <td class="l">${clmProdImgHtml(o)}${escapeHtml(o.productName || '（未命名商品）')}${o.category === 'gacha' ? ' <span class="pill" style="background:#ffebf1;color:#a84b6c;">扭蛋</span>' : ''}${o.notes ? `<div class="meta">備註：${escapeHtml(o.notes)}</div>` : ''}</td>
                 <td class="l">${clmCustomerName(o.binding, o.lineDisplayName)}</td>
                 <td>${o.unitPrice == null ? '未定' : clmMoney(o.unitPrice)}</td>
                 <td>${o.quantity}</td>
@@ -17448,8 +17239,11 @@
                 <td>${escapeHtml(clmFormatTime(o.createdAt))}</td>
                 <td><span class="pill ${buyLabel[1]}">${buyLabel[0]}</span></td>
                 <td><span class="pill ${payTone}" title="${escapeHtml(payChip.label)}">${escapeHtml(payChip.label)}</span></td>
+                <td><div class="acts">${clmEditBtnHtml(o.id)}${clmTrashBtnHtml([o.id])}</div></td>
             </tr>`;
         }
+        const clmEditBtnHtml = (id) => `<button type="button" class="ibtn edit" title="編輯訂單" aria-label="編輯訂單" onclick="event.stopPropagation(); clmOpenEditOrder('${id}')"><svg class="isvg"><use href="#i-edit"></use></svg></button>`;
+        const clmTrashBtnHtml = (ids) => `<button type="button" class="ibtn trash" title="刪除訂單" aria-label="刪除訂單" onclick="event.stopPropagation(); clmAskDeleteOrders(${JSON.stringify(ids)})"><svg class="isvg"><use href="#i-trash"></use></svg></button>`;
 
         async function clmPatchOrder(orderId, patch) {
             try {
@@ -17477,6 +17271,31 @@
         };
         window.clmToggleSelect = (orderId, checked) => { CLM.sel[orderId] = checked; clmRenderShell(); };
         window.clmSelectAllFiltered = (checked) => { clmFilteredOrders().forEach((o) => { CLM.sel[o.id] = checked; }); clmRenderShell(); };
+        function clmSelectedIds() { return Object.keys(CLM.sel).filter((id) => CLM.sel[id]); }
+        window.clmSelectedIds = clmSelectedIds;
+        // 整批套用付款狀態——跟 clmBulkSetBuy 同一套「平行 PATCH 每一筆」
+        // 做法，接的是真實存在的 paymentStatus 欄位（見上面
+        // clmBulkPaySelectHtml 的註解：沒有「改回自動算」選項）。
+        window.clmBulkApplyPay = async () => {
+            const ids = clmSelectedIds();
+            if (!ids.length) return;
+            if (!CLM.bpay) { showToast('請先選要改成的付款狀態', 'error'); return; }
+            const label = (COMMUNITY_LIVESTREAM_PAYMENT_OPTIONS.find((o) => o.value === CLM.bpay) || {}).label || CLM.bpay;
+            try {
+                await Promise.all(ids.map((id) => fetch(`/api/backend/community/livestream-orders/${encodeURIComponent(id)}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ paymentStatus: CLM.bpay }),
+                })));
+                CLM.sel = {};
+                CLM.bpay = '';
+                showToast(`已把 ${ids.length} 件付款狀態改成「${label}」`, 'success');
+                await clmRefresh();
+            } catch (error) {
+                console.error(error);
+                showToast('批次更新失敗，請稍後再試', 'error');
+            }
+        };
         window.clmBulkSetBuy = async (kind) => {
             const ids = Object.keys(CLM.sel).filter((id) => CLM.sel[id]);
             if (!ids.length) { showToast('請先勾選商品', 'error'); return; }
@@ -17496,17 +17315,173 @@
             }
         };
 
-        // 「照時間」「按客人」照模板共用同一份表頭（10 欄，商品／客人兩欄
-        // 標題置中、資料左靠），不是各自建表。
-        function clmTableHeadHtml(allChecked) {
-            return `<thead><tr><th style="width:40px;"><input type="checkbox" class="ck" aria-label="全選目前顯示的訂單" ${allChecked ? 'checked' : ''} onchange="clmSelectAllFiltered(this.checked)"></th><th>商品</th><th>客人</th><th>單價</th><th>數量</th><th>小計</th><th>買到</th><th>下單時間</th><th>購買狀態</th><th>付款</th></tr></thead>`;
+        // ===== 編輯訂單視窗（照模板 editModal）=====
+        // 動態注入 #clm-modal-root（一開始是空的，這裡才真的派上用場），
+        // 跟其他固定寫在 HTML 裡的 modal 不同，因為內容依訂單而定。存檔
+        // 直接呼叫既有的 clmPatchOrder（同一支 PATCH + clmRefresh()），
+        // 不重寫一套 API 呼叫。
+        CLM.editOrder = null; // {id,name,category,qty,unitPrice,notes,tried}
+        function clmEditOrderErrors(m) {
+            return {
+                name: !String(m.name || '').trim(),
+                qty: !/^\d+$/.test(String(m.qty)) || Number(m.qty) <= 0,
+                unitPrice: m.unitPrice !== '' && !/^\d+$/.test(String(m.unitPrice)),
+            };
         }
-        // 勾選的改「已購買／缺貨」照模板：沒勾東西時兩顆按鈕都要
+        window.clmOpenEditOrder = (id) => {
+            const o = CLM.orders.find((x) => x.id === id);
+            if (!o) return;
+            CLM.editOrder = {
+                id,
+                name: o.productName || '',
+                category: o.category === 'gacha' ? 'gacha' : 'general',
+                qty: String(o.quantity || 1),
+                unitPrice: o.unitPrice === null || o.unitPrice === undefined ? '' : String(o.unitPrice),
+                notes: o.notes || '',
+                customerUnitPrice: o.customerUnitPrice ?? null,
+                tried: false,
+            };
+            clmRenderEditOrderModal();
+        };
+        window.clmCloseEditOrder = () => { CLM.editOrder = null; document.getElementById('clm-modal-root').innerHTML = ''; };
+        window.clmSaveEditOrder = async () => {
+            const m = CLM.editOrder;
+            if (!m) return;
+            m.tried = true;
+            const err = clmEditOrderErrors(m);
+            if (Object.values(err).some(Boolean)) {
+                clmRenderEditOrderModal();
+                const el = document.getElementById('clm-edit-order-modal-content');
+                if (el) { el.classList.add('field-shake'); setTimeout(() => el.classList.remove('field-shake'), 450); }
+                return;
+            }
+            const patch = {
+                productName: m.name.trim(),
+                category: m.category,
+                quantity: Number(m.qty),
+                unitPrice: m.unitPrice === '' ? null : Number(m.unitPrice),
+                notes: m.notes.trim(),
+            };
+            CLM.editOrder = null;
+            document.getElementById('clm-modal-root').innerHTML = '';
+            await clmPatchOrder(m.id, patch);
+        };
+        function clmRenderEditOrderModal() {
+            const root = document.getElementById('clm-modal-root');
+            if (!root) return;
+            const m = CLM.editOrder;
+            if (!m) { root.innerHTML = ''; return; }
+            const o = CLM.orders.find((x) => x.id === m.id) || {};
+            const err = m.tried ? clmEditOrderErrors(m) : {};
+            const custPriceHint = m.customerUnitPrice != null ? `客人填的單價：${clmMoney(m.customerUnitPrice)}` : '';
+            const gachaBox = m.category === 'gacha' ? `<div class="field">
+                <label class="lbl">扭蛋結果照片</label>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    ${o.gachaResultImageUrl
+                        ? `<img src="${escapeHtml(o.gachaResultImageUrl)}" alt="" style="width:64px;height:64px;border-radius:10px;object-fit:cover;cursor:zoom-in;" onclick="openCommunityLivestreamGachaResultPreview(${quoteJs(m.id)})">
+                           <button type="button" class="btn btn-sm btn-secondary" onclick="openCommunityLivestreamGachaResultPicker(${quoteJs(m.id)})"><svg class="isvg"><use href="#i-camera"></use></svg> 換一張</button>
+                           <button type="button" class="btn btn-sm btn-secondary" style="color:var(--bad-fg);" onclick="removeCommunityLivestreamGachaResultImage(${quoteJs(m.id)})">移除照片</button>`
+                        : `<span class="community-livestream-thumb-placeholder" style="width:64px;height:64px;"><i class="fa-regular fa-image"></i></span>
+                           <button type="button" class="btn btn-sm btn-secondary" onclick="openCommunityLivestreamGachaResultPicker(${quoteJs(m.id)})"><svg class="isvg"><use href="#i-camera"></use></svg> 上傳照片</button>`}
+                </div>
+            </div>` : '';
+            root.innerHTML = `<div class="modal-overlay active" onclick="if (event.target === this) clmCloseEditOrder()">
+                <div class="modal-content" id="clm-edit-order-modal-content" style="max-width:520px;">
+                    <div class="modal-header"><h3><svg class="isvg"><use href="#i-edit"></use></svg> 編輯訂單</h3><button class="close-btn" type="button" onclick="clmCloseEditOrder()"><svg class="isvg"><use href="#i-x"></use></svg></button></div>
+                    <div class="modal-body">
+                        <div class="field"><label class="lbl">商品名稱<span class="req">*</span></label><input class="ctl${err.name ? ' field-shake' : ''}" value="${escapeHtml(m.name)}" oninput="CLM.editOrder.name=this.value">${err.name ? '<small class="field-err-text">商品名稱為必填</small>' : ''}</div>
+                        <div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                            <div class="field"><label class="lbl">分類</label><select class="ctl" onchange="CLM.editOrder.category=this.value; clmRenderEditOrderModal();"><option value="general"${m.category === 'general' ? ' selected' : ''}>一般商品</option><option value="gacha"${m.category === 'gacha' ? ' selected' : ''}>扭蛋</option></select></div>
+                            <div class="field"><label class="lbl">訂購數量<span class="req">*</span></label><input class="ctl${err.qty ? ' field-shake' : ''}" inputmode="numeric" value="${escapeHtml(m.qty)}" oninput="CLM.editOrder.qty=this.value.replace(/\\D/g,'');this.value=CLM.editOrder.qty">${err.qty ? '<small class="field-err-text">訂購數量為必填</small>' : ''}</div>
+                        </div>
+                        <div class="field"><label class="lbl">單價（賣家確認價，留空就用客人填的價）</label><input class="ctl${err.unitPrice ? ' field-shake' : ''}" inputmode="numeric" placeholder="${custPriceHint}" value="${escapeHtml(m.unitPrice)}" oninput="CLM.editOrder.unitPrice=this.value.replace(/\\D/g,'');this.value=CLM.editOrder.unitPrice">${err.unitPrice ? '<small class="field-err-text">單價要是數字</small>' : (custPriceHint ? `<small class="meta">${escapeHtml(custPriceHint)}</small>` : '')}</div>
+                        <div class="field"><label class="lbl">備註</label><textarea class="ctl" rows="2" oninput="CLM.editOrder.notes=this.value">${escapeHtml(m.notes)}</textarea></div>
+                        ${gachaBox}
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" type="button" style="color:var(--bad-fg);margin-right:auto;" onclick="clmAskDeleteOrders(['${m.id}'])"><svg class="isvg"><use href="#i-trash"></use></svg> 刪除這筆</button>
+                        <button class="btn btn-secondary" type="button" onclick="clmCloseEditOrder()">取消</button>
+                        <button class="btn btn-primary" type="button" onclick="clmSaveEditOrder()">儲存</button>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // ===== 刪除訂單確認視窗（照模板 delModal：單筆／整批都先跳確認，
+        // 已核對會提醒……這裡是訂單，不是匯款，提醒文字對應模板訂單版本） =====
+        CLM.deleteOrderIds = null;
+        window.clmAskDeleteOrders = (ids) => {
+            if (!ids || !ids.length) return;
+            CLM.deleteOrderIds = ids;
+            clmRenderDeleteOrderModal();
+        };
+        window.clmCloseDeleteOrderModal = () => { CLM.deleteOrderIds = null; document.getElementById('clm-modal-root').innerHTML = ''; };
+        window.clmConfirmDeleteOrders = async () => {
+            const ids = CLM.deleteOrderIds;
+            if (!ids || !ids.length) return;
+            document.getElementById('clm-modal-root').innerHTML = '';
+            CLM.deleteOrderIds = null;
+            try {
+                const results = await Promise.all(ids.map((id) => fetch(`/api/backend/community/livestream-orders/${encodeURIComponent(id)}`, { method: 'DELETE' }).then((r) => r.ok)));
+                const okCount = results.filter(Boolean).length;
+                ids.forEach((id) => { delete CLM.sel[id]; });
+                if (CLM.editOrder && ids.includes(CLM.editOrder.id)) CLM.editOrder = null;
+                if (okCount === ids.length) showToast(ids.length > 1 ? `已刪除 ${okCount} 筆訂單` : '已刪除', 'success');
+                else showToast(`刪除完成：成功 ${okCount} 筆，失敗 ${ids.length - okCount} 筆`, 'error');
+                await clmRefresh();
+            } catch (error) {
+                console.error(error);
+                showToast('刪除失敗，請稍後再試', 'error');
+            }
+        };
+        function clmRenderDeleteOrderModal() {
+            const root = document.getElementById('clm-modal-root');
+            if (!root) return;
+            const ids = CLM.deleteOrderIds;
+            if (!ids || !ids.length) { root.innerHTML = ''; return; }
+            const items = ids.map((id) => CLM.orders.find((o) => o.id === id)).filter(Boolean);
+            const lines = items.slice(0, 5).map((o) => `・${escapeHtml(clmCustomerName(o.binding, o.lineDisplayName))}：${escapeHtml(o.productName || '')} ×${o.quantity}`).join('<br>') + (items.length > 5 ? `<br>…還有 ${items.length - 5} 筆` : '');
+            root.innerHTML = `<div class="modal-overlay active" onclick="if (event.target === this) clmCloseDeleteOrderModal()">
+                <div class="modal-content" style="max-width:480px;">
+                    <div class="modal-header"><h3><svg class="isvg"><use href="#i-trash"></use></svg> 刪除 ${items.length} 筆訂單</h3><button class="close-btn" type="button" onclick="clmCloseDeleteOrderModal()"><svg class="isvg"><use href="#i-x"></use></svg></button></div>
+                    <div class="modal-body">
+                        <div>確定要刪除下面 ${items.length} 筆訂單嗎？刪除後無法復原。</div>
+                        <div class="meta" style="line-height:1.8;">${lines}</div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" type="button" onclick="clmCloseDeleteOrderModal()">取消</button>
+                        <button class="btn btn-danger" type="button" onclick="clmConfirmDeleteOrders()">確定刪除</button>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // 「照時間」「按客人」照模板共用同一份表頭（11 欄，商品／客人兩欄
+        // 標題置中、資料左靠，最後一欄「操作」放編輯／刪除），不是各自建表。
+        function clmTableHeadHtml(allChecked) {
+            return `<thead><tr><th style="width:40px;"><input type="checkbox" class="ck" aria-label="全選目前顯示的訂單" ${allChecked ? 'checked' : ''} onchange="clmSelectAllFiltered(this.checked)"></th><th>商品</th><th>客人</th><th>單價</th><th>數量</th><th>小計</th><th>買到</th><th>下單時間</th><th>購買狀態</th><th>付款</th><th>操作</th></tr></thead>`;
+        }
+        // 整批付款狀態下拉——只能選「未付款／確認中／已付款」三個真的存在
+        // 的資料庫值（COMMUNITY_LIVESTREAM_PAYMENT_OPTIONS）。模板另外有
+        // 一個「改回照匯款自動算」選項，但目前 paymentStatus 這個欄位在
+        // 真實資料庫裡沒有「沒有手動覆蓋」這個狀態可以代表、一定是這三
+        // 個值其中之一，所以這個選項沒有做（已回報協調者，等她決定要不
+        // 要新增欄位），下拉只保留模板原本就有、資料庫也支援的三個選項。
+        function clmBulkPaySelectHtml(disabled) {
+            return `<select class="ctl sm" ${disabled ? 'disabled style="opacity:.5"' : ''} onchange="CLM.bpay=this.value" style="height:28px;font-size:12px;">
+                <option value="">付款狀態改成…</option>
+                ${COMMUNITY_LIVESTREAM_PAYMENT_OPTIONS.map((opt) => `<option value="${opt.value}" ${CLM.bpay === opt.value ? 'selected' : ''}>${escapeHtml(opt.label)}</option>`).join('')}
+            </select>`;
+        }
+        // 勾選的改「已購買／缺貨」「刪除勾選」照模板：沒勾東西時全部按鈕都要
         // disabled+半透明，不是一直可以按。
         function clmBulkBarHtml(selCount) {
             return `<div class="lsv-bulkbar">
                 <button class="btn btn-sm btn-secondary" type="button" onclick="clmBulkSetBuy('yes')" ${selCount ? '' : 'disabled style="opacity:.5"'}>勾選的改「已購買」</button>
                 <button class="btn btn-sm btn-secondary" type="button" onclick="clmBulkSetBuy('oos')" ${selCount ? '' : 'disabled style="opacity:.5"'}>勾選的改「缺貨」</button>
+                ${clmBulkPaySelectHtml(!selCount)}
+                <button class="btn btn-sm btn-secondary" type="button" onclick="clmBulkApplyPay()" ${selCount ? '' : 'disabled style="opacity:.5"'}>套用</button>
+                <button class="btn btn-sm btn-secondary" type="button" style="color:var(--bad-fg);border-color:#fecaca;" onclick="clmAskDeleteOrders(clmSelectedIds())" ${selCount ? '' : 'disabled style="opacity:.5"'}><svg class="isvg"><use href="#i-trash"></use></svg> 刪除勾選</button>
                 <span class="lsv-count-line" style="margin:0;">已選 ${selCount} 件</span>
             </div>`;
         }
@@ -17543,9 +17518,7 @@
             const payTone = CLM_PAY_TONE[payChip.tone] || 'gray';
             const bq = o.purchasedQuantity == null ? qty : o.purchasedQuantity;
             const unit = o.unitPrice == null ? 0 : Number(o.unitPrice);
-            const img = o.photoUrl
-                ? `<img class="clmm-im" src="${escapeHtml(o.photoUrl)}" alt="">`
-                : `<span class="clmm-im" style="background:var(--lsv-soft);display:inline-block;"></span>`;
+            const img = clmProdImgHtml(o, 'clmm-im');
             const checked = CLM.sel[o.id] ? 'checked' : '';
             return `<div class="clmm-ic ${CLM.sel[o.id] ? 'sel' : ''}">
                 <div class="clmm-hd">
@@ -17561,8 +17534,12 @@
                 <div class="clmm-mid">
                     ${img}
                     <div class="clmm-b">
-                        <div class="clmm-n">${escapeHtml(o.productName || '（未命名商品）')}</div>
+                        <div style="display:flex;align-items:flex-start;gap:6px;">
+                            <div class="clmm-n" style="flex:1;min-width:0;">${escapeHtml(o.productName || '（未命名商品）')}${o.category === 'gacha' ? ' <span class="pill" style="background:#ffebf1;color:#a84b6c;">扭蛋</span>' : ''}</div>
+                            <div style="display:flex;gap:4px;flex-shrink:0;">${clmEditBtnHtml(o.id)}${clmTrashBtnHtml([o.id])}</div>
+                        </div>
                         ${showCust ? `<div class="clmm-o"><b>${clmCustomerName(o.binding, o.lineDisplayName)}</b></div>` : ''}
+                        ${o.notes ? `<div class="clmm-o">備註：${escapeHtml(o.notes)}</div>` : ''}
                         <div class="clmm-pr">
                             <span class="clmm-o">${escapeHtml(clmFormatTime(o.createdAt))}・${o.unitPrice == null ? '未定' : clmMoney(unit)} × ${qty}</span>
                             <b class="clmm-sub">${bq !== qty ? `<s>${clmMoney(unit * qty)}</s> ` : ''}${clmMoney(unit * bq)}</b>
@@ -17574,9 +17551,10 @@
         function clmBulkBarMobileHtml(orders, selCount) {
             const allChecked = orders.length > 0 && orders.every((o) => CLM.sel[o.id]);
             return `<div class="clmm-bulk">
-                <label class="clmm-all"><input type="checkbox" class="ck" aria-label="全選目前顯示的訂單" ${allChecked ? 'checked' : ''} onchange="clmSelectAllFiltered(this.checked)"> 全選</label>
+                <div class="row"><label class="clmm-all"><input type="checkbox" class="ck" aria-label="全選目前顯示的訂單" ${allChecked ? 'checked' : ''} onchange="clmSelectAllFiltered(this.checked)"> 全選</label>
                 <button type="button" class="btn btn-sm btn-secondary" onclick="clmBulkSetBuy('yes')" ${selCount ? '' : 'disabled style="opacity:.5"'}>勾選的改「已購買」</button>
-                <button type="button" class="btn btn-sm btn-secondary" onclick="clmBulkSetBuy('oos')" ${selCount ? '' : 'disabled style="opacity:.5"'}>勾選的改「缺貨」</button>
+                <button type="button" class="btn btn-sm btn-secondary" onclick="clmBulkSetBuy('oos')" ${selCount ? '' : 'disabled style="opacity:.5"'}>勾選的改「缺貨」</button></div>
+                <div class="row">${clmBulkPaySelectHtml(!selCount)}<button type="button" class="btn btn-sm btn-secondary" onclick="clmBulkApplyPay()" ${selCount ? '' : 'disabled style="opacity:.5"'}>套用</button><button type="button" class="btn btn-sm btn-secondary" style="color:var(--bad-fg);border-color:#fecaca;" onclick="clmAskDeleteOrders(clmSelectedIds())" ${selCount ? '' : 'disabled style="opacity:.5"'}><svg class="isvg"><use href="#i-trash"></use></svg> 刪除勾選</button></div>
             </div><div class="lsv-count-line" style="margin:0 0 8px;">已選 ${selCount} 件</div>`;
         }
         function clmRenderTimeViewMobile(orders, selCount) {
@@ -17587,6 +17565,21 @@
         // 跨欄分組列（tr.gh），展開時才接著插該客人的訂單列；不是每位
         // 客人各自一張卡片＋各自一張表（舊稿那樣結構跟模板不符，階段二
         // 快檢後改掉）。
+        // 「按客人」標頭的賣貨便預留／應匯：照模板 custSum 是把這位客人
+        // 名下每一場（cs(c,s)）的 ded／payable 加總，真正的扣款規則在
+        // livestream-remittances 那支 API 已經算好（clmRemitData 的
+        // customers[].sessions[].dedAmount/payable，跟匯款分頁同一份
+        // 資料），這裡直接拿來加總，不要在前端另外重算一套。只加總目前
+        // 場次篩選範圍內（CLM.sessionId==='all' 就是全部場次）的格子，
+        // 跟商品清單本身的場次篩選一致。找不到這位客人的資料（還沒載入
+        // 或完全沒有匯款紀錄）就回傳 null，呼叫端顯示「—」。
+        function clmCustomerDedPayable(lineUserId) {
+            const customer = (CLM.remitData?.customers || []).find((c) => c.lineUserId === lineUserId);
+            if (!customer) return null;
+            const cells = customer.sessions.filter((cell) => CLM.sessionId === 'all' || cell.sessionId === CLM.sessionId || (!cell.sessionId && CLM.sessionId === 'unassigned'));
+            if (!cells.length) return null;
+            return cells.reduce((a, cell) => ({ ded: a.ded + Number(cell.dedAmount || 0), payable: a.payable + Number(cell.payable || 0) }), { ded: 0, payable: 0 });
+        }
         function clmRenderCustomerView() {
             const orders = clmFilteredOrders();
             const totalAmount = orders.reduce((sum, o) => sum + Number(o.unitPrice || 0) * Number(o.quantity || 1), 0);
@@ -17618,14 +17611,15 @@
                     ${hasRefundDue ? `<button type="button" class="btn btn-sm btn-secondary" onclick="event.stopPropagation(); clmMarkRefunded(${quoteJs(group.lineUserId)}, ${quoteJs(group.lineDisplayName)})">標記已退款</button>` : ''}
                     ${hasRefunded ? `<button type="button" class="btn btn-sm btn-secondary" onclick="event.stopPropagation(); clmUnmarkRefunded(${quoteJs(group.lineUserId)}, ${quoteJs(group.lineDisplayName)})">取消標記</button>` : ''}
                 ` : '';
+                const dp = clmCustomerDedPayable(group.lineUserId);
                 const headerRow = `<tr class="gh" onclick="clmToggleCustomer(${quoteJs(group.lineUserId)})">
                     <td colspan="10">
                         <div class="lsv-gh-row">
                             <span class="lsv-gh-name"><svg class="isvg chev-toggle ${open ? 'open' : ''}"><use href="#i-chev"></use></svg> ${clmCustomerName(summary.binding || group.binding, group.lineDisplayName)} <span class="lsv-gh-meta">${group.orders.length} 件</span></span>
                             <span class="lsv-gh-amts">
                                 <span class="lsv-amt">訂單總額 <b>${clmMoney(summary.totalAmount)}</b></span>
-                                <span class="lsv-amt warn">賣貨便預留 <b>—</b></span>
-                                <span class="lsv-amt pri">應匯 <b>${clmMoney(summary.totalAmount)}</b></span>
+                                <span class="lsv-amt warn">賣貨便預留 <b>${dp && dp.ded ? '−' + clmMoney(dp.ded) : '—'}</b></span>
+                                <span class="lsv-amt pri">應匯 <b>${clmMoney(dp ? dp.payable : summary.totalAmount)}</b></span>
                                 <span class="lsv-amt ok">已核對 <b>${clmMoney(summary.confirmedRemittanceAmount)}</b></span>
                                 <span class="lsv-amt rv">未確認 <b>${clmMoney(summary.pendingRemittanceAmount)}</b></span>
                                 <span class="lsv-amt">差額 <b>${clmMoney(summary.diffAmount)}</b></span>
@@ -17643,8 +17637,7 @@
             return `${clmBulkBarHtml(selCount)}<div class="lsv-table-wrap"><table class="lsv-table">
                 ${clmTableHeadHtml(allChecked)}
                 <tbody>${body}</tbody>
-            </table></div>
-            <div class="lsv-count-line">賣貨便預留／應匯這兩欄下一階段（SQL／RPC 補齊扣款規則後）才會是正確金額，目前先顯示商品小計。</div>`;
+            </table></div>`;
         }
         function clmRenderCustomerViewMobile(orders, selCount, groups, summaryByUserId, canMarkRefund) {
             const cards = groups.map((group) => {
@@ -17656,14 +17649,15 @@
                     ${hasRefundDue ? `<button type="button" class="btn btn-sm btn-secondary" onclick="event.stopPropagation(); clmMarkRefunded(${quoteJs(group.lineUserId)}, ${quoteJs(group.lineDisplayName)})">標記已退款</button>` : ''}
                     ${hasRefunded ? `<button type="button" class="btn btn-sm btn-secondary" onclick="event.stopPropagation(); clmUnmarkRefunded(${quoteJs(group.lineUserId)}, ${quoteJs(group.lineDisplayName)})">取消標記</button>` : ''}
                 ` : '';
+                const dp = clmCustomerDedPayable(group.lineUserId);
                 const rowsHtml = open ? group.orders.slice().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).map((o) => clmOrderCardHtml(o, false)).join('') : '';
                 return `<div class="clmm-c1 ${open ? 'open' : ''}">
                     <div class="clmm-c1-h" onclick="clmToggleCustomer(${quoteJs(group.lineUserId)})">
                         <div class="clmm-c1-t"><span class="chev-toggle ${open ? 'open' : ''}"><svg class="isvg"><use href="#i-chev"></use></svg></span><span class="clmm-nm">${clmCustomerName(summary.binding || group.binding, group.lineDisplayName)}</span><span class="meta">${group.orders.length} 件</span></div>
                         <div class="clmm-money m4">
                             <div><div class="clmm-k">訂單總額</div><div class="clmm-v">${clmMoney(summary.totalAmount)}</div></div>
-                            <div><div class="clmm-k">賣貨便預留</div><div class="clmm-v" style="color:var(--warn-fg)">—</div></div>
-                            <div><div class="clmm-k">應匯</div><div class="clmm-v" style="color:var(--primary-color)">${clmMoney(summary.totalAmount)}</div></div>
+                            <div><div class="clmm-k">賣貨便預留</div><div class="clmm-v" style="color:var(--warn-fg)">${dp && dp.ded ? '−' + clmMoney(dp.ded) : '—'}</div></div>
+                            <div><div class="clmm-k">應匯</div><div class="clmm-v" style="color:var(--primary-color)">${clmMoney(dp ? dp.payable : summary.totalAmount)}</div></div>
                             <div><div class="clmm-k">已核對</div><div class="clmm-v" style="color:var(--ok-fg)">${clmMoney(summary.confirmedRemittanceAmount)}</div></div>
                         </div>
                         <div class="clmm-money m4">
@@ -17822,13 +17816,19 @@
         // 其他呼叫點（登記匯款視窗早已改用 clmReg／clmRenderRegModal，不吃
         // 這份扁平資料），本輪移除匯出 Excel 按鈕的同時一併清掉，避免留下
         // 死碼。
+        // 2026-12-30 修正：這支原本只有在匯款分頁（#clm-remit-tree 存在）
+        // 才會真的打 API；照時間／按客人／開賣場現在也需要同一份
+        // CLM.remitData（「匯款核對」按鈕的待核對徽章不分分頁都要顯示、
+        // 「按客人」標頭的賣貨便預留／應匯要用這份資料算真正金額），所以
+        // 不能再用「找不到 #clm-remit-tree 就整個不打 API」擋掉——改成
+        // 「找不到就只是不渲染匯款分頁那段 DOM（也不顯示讀取中骨架），
+        // 但資料／badge 照常更新」。
         async function clmLoadRemitData(options) {
             const silent = Boolean(options && options.silent);
             const treeEl = document.getElementById('clm-remit-tree');
-            if (!treeEl) return;
             const scrollContainer = document.querySelector('.content');
             const preservedScrollTop = scrollContainer ? scrollContainer.scrollTop : null;
-            if (!silent) treeEl.innerHTML = '<div class="empty-state">匯款紀錄讀取中...</div>';
+            if (treeEl && !silent) treeEl.innerHTML = '<div class="empty-state">匯款紀錄讀取中...</div>';
             try {
                 const params = new URLSearchParams();
                 if (communityRemittancesFilters.q) params.set('q', communityRemittancesFilters.q);
@@ -17838,13 +17838,13 @@
                 const result = await response.json().catch(() => null);
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '匯款紀錄讀取失敗。');
                 CLM.remitData = { customers: Array.isArray(result.customers) ? result.customers : [], totals: result.totals || null };
-                clmRenderRemitBody();
+                if (treeEl) clmRenderRemitBody();
                 clmUpdateRemitReviewBadge();
                 clmRefreshRemitReviewModalIfOpen();
                 if (silent && scrollContainer) scrollContainer.scrollTop = preservedScrollTop;
             } catch (error) {
                 console.error(error);
-                treeEl.innerHTML = '<div class="empty-state">匯款紀錄讀取失敗，請稍後再試。</div>';
+                if (treeEl) treeEl.innerHTML = '<div class="empty-state">匯款紀錄讀取失敗，請稍後再試。</div>';
             }
         }
         async function loadCommunityLivestreamRemittances(options) {
@@ -18648,7 +18648,6 @@
                 communityLivestreamSessions = result.sessions || communityLivestreamSessions;
                 renderCommunityLivestreamSessionsList();
                 renderCommunityLivestreamActiveBanner();
-                communityLivestreamSessionOptionsLoaded = false;
                 communityWishesSessionOptionsLoaded = false;
                 showToast(active ? '場次已開啟' : '場次已關閉', 'success');
             } catch (error) {
@@ -18710,7 +18709,6 @@
                 const result = await response.json().catch(() => null);
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '儲存失敗，請稍後再試。');
                 closeCommunityLivestreamSessionModal();
-                communityLivestreamSessionOptionsLoaded = false;
                 if (activateNow && result.session?.id) {
                     await applyCommunityLivestreamSessionActive(result.session.id, true);
                 }
@@ -18729,7 +18727,6 @@
                 const response = await fetch(`/api/backend/community/livestream-sessions/${encodeURIComponent(id)}`, { method: 'DELETE' });
                 const result = await response.json().catch(() => null);
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '刪除失敗，請稍後再試。');
-                communityLivestreamSessionOptionsLoaded = false;
                 loadCommunityLivestreamSessions();
                 showToast('場次已刪除', 'success');
             } catch (error) {
@@ -18737,1091 +18734,6 @@
             }
         }
 
-        function writeCommunityLivestreamFilterInputs() {
-            const search = document.getElementById('community-livestream-search');
-            if (search) search.value = communityLivestreamFilters.q || '';
-            document.querySelectorAll('.community-livestream-filter-btn').forEach(btn => {
-                const [field, value] = (btn.dataset.filter || '').split(':');
-                const active = COMMUNITY_LIVESTREAM_BOOLEAN_FILTER_FIELDS.has(field)
-                    ? Boolean(communityLivestreamFilters[field])
-                    : communityLivestreamFilters[field] === value;
-                btn.classList.toggle('active', active);
-            });
-        }
-
-        async function loadCommunityLivestreamOrders() {
-            const list = document.getElementById('community-livestream-list');
-            if (!list) return;
-            writeCommunityLivestreamFilterInputs();
-            list.innerHTML = '<div class="empty-state">社群連線訂單讀取中...</div>';
-            try {
-                const response = await fetch(`/api/backend/community/livestream-orders${communityLivestreamQueryString()}`, { cache: 'no-store' });
-                const result = await response.json().catch(() => null);
-                if (!response.ok || !result?.ok) throw new Error(result?.error || '社群連線訂單讀取失敗。');
-                communityLivestreamOrders = Array.isArray(result.orders) ? result.orders : [];
-                // 依客人統計模式下，任何觸發整份重新載入的動作（重新整理、
-                // 搜尋/篩選、商品名稱/備註存檔、刪除...）順便把 4 個金額
-                // 也重新抓一次，避免手風琴標頭的數字跟剛剛的編輯脫鉤——
-                // 單價/數量/狀態那三支局部更新函式不會走到這裡（它們刻意
-                // 不整份重載，見各自的註解），所以那幾個欄位編輯後標頭
-                // 金額要等下一次真正整份重載才會同步，這是已知、刻意接受
-                // 的取捨，不是這裡漏寫。
-                if (communityLivestreamCustomerViewEnabled) await loadCommunityLivestreamCustomerSummaries();
-                renderCommunityLivestreamOrders();
-            } catch (error) {
-                console.error(error);
-                list.innerHTML = '<div class="empty-state">社群連線訂單讀取失敗，請稍後再試。</div>';
-            }
-        }
-
-        function communityLivestreamStatusLabel(options, value) {
-            return (options.find(option => option.value === value) || {}).label || value;
-        }
-
-        // fieldClass 同上，給免刷新局部更新用來精準抓到這個小圓點
-        // （這張卡片裡購買狀態/付款狀態各有自己的一個）。
-        function communityLivestreamMiniPill(options, value, fieldClass) {
-            return `<span class="community-livestream-mini-pill ${fieldClass} ${communityLivestreamStatusTone(value)}">${escapeHtml(communityLivestreamStatusLabel(options, value))}</span>`;
-        }
-
-        // 階段二（結算模型）：GET .../livestream-orders 已經把每筆的
-        // paymentChip 算好回傳（label/tone），這裡只負責上色——跟客人端
-        // /live/orders、聊天室查詢訂單同一組顏色（pending 灰／paid 粉／
-        // attention 橘），跟上面既有的「未付款／確認中／已付款」三態
-        // dropdown（paymentStatus，賣家自己手動切換的審核進度）是兩個獨立
-        // 的概念，故意不共用同一個 pill 樣式，避免賣家混淆成同一件事。
-        const COMMUNITY_LIVESTREAM_SETTLEMENT_TONE_STYLE = {
-            pending: { background: '#eef0f4', color: '#6b7280' },
-            paid: { background: '#ffebf1', color: '#a84b6c' },
-            attention: { background: '#fff4e6', color: '#9a5b1f' },
-        };
-
-        function communityLivestreamSettlementBadgeHtml(order) {
-            const chip = order.paymentChip;
-            if (!chip) return '';
-            const style = COMMUNITY_LIVESTREAM_SETTLEMENT_TONE_STYLE[chip.tone] || COMMUNITY_LIVESTREAM_SETTLEMENT_TONE_STYLE.pending;
-            return `<span class="community-livestream-mini-pill" style="background:${style.background};color:${style.color};">${escapeHtml(chip.label)}</span>`;
-        }
-
-        function toggleCommunityLivestreamCard(id) {
-            document.getElementById(`community-livestream-card-${id}`)?.classList.toggle('expanded');
-        }
-
-        // 單筆訂單卡片的 HTML——抽成獨立函式，讓「依客人統計」手風琴分組
-        // 跟原本依時間排序的平鋪列表共用同一份卡片樣板，不要維護兩份。
-        // openIds 由呼叫端（renderCommunityLivestreamOrders）統一算好傳進
-        // 來，不管卡片最後是平鋪還是巢狀在客人分組底下，都用同一個
-        // Set 判斷展開狀態。
-        // 卡片改版：這張卡片只顯示客人的社群暱稱／IG，沒有綁定時退回 LINE
-        // 顯示名稱——跟 communityBindingLineHtml（依客人統計／匯款紀錄共用）
-        // 故意分開成獨立函式，那兩處仍然要顯示綁定標籤＋LINE 名稱，這裡的
-        // 簡化顯示不能動到共用函式。
-        function communityLivestreamWhoText(binding, lineDisplayName) {
-            if (binding) return binding.type === 'ig' ? ('@' + binding.value) : binding.value;
-            return lineDisplayName || 'LINE 使用者';
-        }
-
-        // ✓／✗／「買到 N」三個按鈕呼叫的是同一支既有的買到幾個寫入函式
-        // （一般模式 patchCommunityLivestreamPurchasedQuantity／批次編輯
-        // 模式 stageCommunityLivestreamFieldChange），只是帶的值不同：
-        // 全部買到＝訂購數量、缺貨＝0、再點一次目前已經高亮的那顆＝空字串
-        // （取消回「未採買」）。這支小函式把「組 onclick 字串」抽出來，
-        // 讓初次渲染（buildCommunityLivestreamOrderCardHtml）跟按下後的
-        // 免刷新局部更新（下面兩支 patch/stage 函式裡要重算高亮跟下一次
-        // 點擊的目標值）共用同一份邏輯，不要各自維護一份容易兩邊不同步。
-        function communityLivestreamPurchasedQtyActionJs(id, value) {
-            return communityLivestreamBulkEditEnabled
-                ? `stageCommunityLivestreamFieldChange(${quoteJs(id)}, 'purchasedQuantity', ${quoteJs(value)})`
-                : `patchCommunityLivestreamPurchasedQuantity(${quoteJs(id)}, ${quoteJs(value)})`;
-        }
-
-        function buildCommunityLivestreamOrderCardHtml(order, openIds) {
-            const id = escapeHtml(order.id);
-            const isOpen = openIds.has(order.id);
-            const thumb = order.photoUrl
-                ? `<img class="community-livestream-thumb" src="${escapeHtml(order.photoUrl)}" alt="商品照片" loading="lazy" onclick="openCommunityLivestreamPhotoPreview(${quoteJs(order.photoUrl)})">`
-                : `<div class="community-livestream-thumb-placeholder"><i class="fa-regular fa-image"></i></div>`;
-            const checked = communitySelectedLivestreamIds.has(order.id) ? 'checked' : '';
-            // 批次編輯模式下，數量/單價/買到幾個顯示的是「尚未送出的暫存值」
-            // (communityLivestreamBulkEditChanges)，不是 order 物件本身
-            // 的值——避免存檔前整份重繪（搜尋/篩選/其他欄位觸發的
-            // 一般 reload）把使用者還沒按「保存全部修改」的輸入蓋掉。
-            const pendingEdit = communityLivestreamBulkEditEnabled ? communityLivestreamBulkEditChanges.get(order.id) : null;
-            const qtyDirty = Boolean(pendingEdit && pendingEdit.quantity !== undefined);
-            const priceDirty = Boolean(pendingEdit && pendingEdit.unitPrice !== undefined);
-            const purchasedQtyDirty = Boolean(pendingEdit && pendingEdit.purchasedQuantity !== undefined);
-            const qty = qtyDirty ? pendingEdit.quantity : Number(order.quantity || 1);
-            const unitPrice = priceDirty ? pendingEdit.unitPrice : order.unitPrice;
-            const purchasedQty = purchasedQtyDirty ? pendingEdit.purchasedQuantity : order.purchasedQuantity;
-            // 卡片改版：摘要區的算式這輪起永遠用「下單數量」計算，按 ✓ ✗
-            // 或填買到幾個都不會改變這裡顯示的數量跟總價——「實際應收」
-            // （買到幾個，還沒採買就用訂購數量，× 單價）只在展開編輯區的
-            // 「總價」欄位顯示，那是唯一顯示實際應收的地方，公式維持跟
-            // 以前一樣（下面 effectiveQty/totalText 沒有改）。
-            const orderedTotalText = unitPrice === null ? '—' : storefrontMoney(unitPrice * qty);
-            const effectiveQty = purchasedQty === null || purchasedQty === undefined ? qty : purchasedQty;
-            const totalText = unitPrice === null ? '—' : storefrontMoney(unitPrice * effectiveQty);
-            const qtyOnChange = communityLivestreamBulkEditEnabled
-                ? `stageCommunityLivestreamFieldChange('${id}', 'quantity', this.value)`
-                : `patchCommunityLivestreamQuantity('${id}', this.value)`;
-            const priceOnChange = communityLivestreamBulkEditEnabled
-                ? `stageCommunityLivestreamFieldChange('${id}', 'unitPrice', this.value)`
-                : `patchCommunityLivestreamUnitPrice('${id}', this.value)`;
-            const purchasedQtyOnChange = communityLivestreamBulkEditEnabled
-                ? `stageCommunityLivestreamFieldChange('${id}', 'purchasedQuantity', this.value)`
-                : `patchCommunityLivestreamPurchasedQuantity('${id}', this.value)`;
-            const summaryPriceInput = `<input type="number" min="0" step="1" class="community-livestream-summary-price-input${priceDirty ? ' community-livestream-field-dirty' : ''}" value="${unitPrice === null ? '' : Number(unitPrice)}" placeholder="未輸入" onchange="${priceOnChange}">`;
-            // 卡片改版：一般模式下數量是純文字（不可編輯）；批次編輯模式要
-            // 維持原本「摘要區直接改數量、不用展開每張卡片」的既有機制，
-            // 所以批次編輯時這裡仍然是輸入框，不是文字。
-            const summaryQtyField = communityLivestreamBulkEditEnabled
-                ? `<input type="number" min="1" step="1" class="community-livestream-summary-qty-input${qtyDirty ? ' community-livestream-field-dirty' : ''}" value="${qty}" onchange="${qtyOnChange}">`
-                : `<span class="community-livestream-summary-qty-text">${qty}</span>`;
-            // 連線代購下單改版 第三階段：max 屬性限制原生 spinner/鍵盤上下鍵
-            // 不能超過訂購數量（防止「缺貨數 = 訂購數 - 買到幾個」出現負
-            // 數）；手動輸入超過的情況交給 patchCommunityLivestreamPurchasedQuantity/
-            // stageCommunityLivestreamFieldChange 的 JS clamp，後端 PATCH
-            // 也有資料庫 constraint 再擋一次。
-            const purchasedQtyInputHtml = (cls) => `<input type="number" min="0" max="${qty}" step="1" class="${cls}${purchasedQtyDirty ? ' community-livestream-field-dirty' : ''}" value="${purchasedQty === null || purchasedQty === undefined ? '' : Number(purchasedQty)}" placeholder="—" onchange="${purchasedQtyOnChange}">`;
-            // ✓／✗ 高亮：買到幾個剛好等於訂購數量＝全部買到；等於 0＝沒
-            // 買到；再點一次目前已經高亮的那顆，送出空字串等於重設回
-            // 「未採買」（買到幾個＝空值）。
-            const isAllBought = purchasedQty !== null && purchasedQty !== undefined && Number(purchasedQty) === qty;
-            const isNoneBought = purchasedQty !== null && purchasedQty !== undefined && Number(purchasedQty) === 0;
-            const allBoughtTarget = isAllBought ? '' : String(qty);
-            const noneBoughtTarget = isNoneBought ? '' : '0';
-            const gachaPillHtml = order.category === 'gacha' ? '<span class="community-livestream-mini-pill" style="background:#ffebf1;color:#a84b6c;margin-left:4px;">扭蛋</span>' : '';
-            // 扭蛋照片：相機鈕／已上傳後的小縮圖疊在商品圖左下角，只有
-            // product_category==='gacha' 才顯示，跟商品圖本身（order.photoUrl，
-            // 客人下單時傳的照片）完全是兩張獨立的圖，不會互相取代。
-            const gachaDoneHtml = order.category === 'gacha' && order.gachaResultImageUrl
-                ? '<span class="community-livestream-mini-pill" style="background:#ecfdf3;color:#15803d;margin-left:4px;">已扭好</span>'
-                : '';
-            const gachaBadgeHtml = order.category === 'gacha'
-                ? (order.gachaResultImageUrl
-                    ? `<img class="community-livestream-gacha-badge-thumb" src="${escapeHtml(order.gachaResultImageUrl)}" alt="扭蛋照片" loading="lazy" onclick="openCommunityLivestreamGachaResultPreview(${quoteJs(order.id)})">`
-                    : `<button type="button" class="community-livestream-gacha-badge-btn" aria-label="上傳扭蛋照片" title="上傳扭蛋照片" onclick="openCommunityLivestreamGachaResultPicker(${quoteJs(order.id)})"><svg class="isvg"><use href="#i-camera"></use></svg></button>`)
-                : '';
-            return `
-                <div class="community-livestream-card ${isOpen ? 'expanded' : ''}" id="community-livestream-card-${id}" data-row-id="${id}">
-                    <div class="community-livestream-card-head">
-                        <div class="community-livestream-card-title">${escapeHtml(order.productName || '')}${gachaPillHtml}${gachaDoneHtml}</div>
-                        <div class="community-livestream-card-actions">
-                            <button class="ibtn edit" type="button" onclick="toggleCommunityLivestreamCard('${id}')" title="編輯" aria-label="編輯"><svg class="isvg"><use href="#i-edit"></use></svg></button>
-                            <button class="ibtn trash" type="button" onclick="deleteCommunityLivestreamOrder(${quoteJs(order.id)}, ${quoteJs(order.productName || '')})" title="刪除" aria-label="刪除"><svg class="isvg"><use href="#i-trash"></use></svg></button>
-                        </div>
-                    </div>
-                    <div class="community-livestream-card-top">
-                        <div class="community-livestream-thumb-wrap">
-                            <input type="checkbox" class="community-livestream-select-checkbox" aria-label="選取此筆社群連線訂單" ${checked} onchange="toggleCommunityLivestreamRowSelect('${id}', this.checked)">
-                            ${thumb}
-                            ${gachaBadgeHtml}
-                            <span class="community-livestream-thumb-time">${storefrontDateTime(order.createdAt)}</span>
-                        </div>
-                        <div class="community-livestream-card-main">
-                            <div class="community-livestream-summary">
-                                <div class="community-livestream-who">${escapeHtml(communityLivestreamWhoText(order.binding, order.lineDisplayName))}</div>
-                                <div class="community-livestream-summary-line">
-                                    ${summaryQtyField}<span>×</span>${summaryPriceInput}<span class="community-livestream-summary-total">= ${orderedTotalText}</span>
-                                </div>
-                                <div class="community-livestream-summary-status-row">
-                                    <div class="community-livestream-summary-pills">
-                                        ${communityLivestreamMiniPill(COMMUNITY_LIVESTREAM_PURCHASE_OPTIONS, order.purchaseStatus || 'not_bought', 'community-livestream-mini-pill-purchase')}
-                                        ${communityLivestreamMiniPill(COMMUNITY_LIVESTREAM_PAYMENT_OPTIONS, order.paymentStatus || 'unpaid', 'community-livestream-mini-pill-payment')}
-                                        ${communityLivestreamSettlementBadgeHtml(order)}
-                                    </div>
-                                </div>
-                                <div class="community-livestream-buy-actions-row">
-                                    <button class="community-livestream-buy-btn ok${isAllBought ? ' active' : ''}" type="button" onclick="${communityLivestreamPurchasedQtyActionJs(order.id, allBoughtTarget)}" aria-label="全部買到" title="全部買到"><i class="fa-solid fa-check"></i></button>
-                                    <button class="community-livestream-buy-btn bad${isNoneBought ? ' active' : ''}" type="button" onclick="${communityLivestreamPurchasedQtyActionJs(order.id, noneBoughtTarget)}" aria-label="缺貨" title="缺貨"><i class="fa-solid fa-xmark"></i></button>
-                                    <div class="community-livestream-purchased-qty-wrap">
-                                        <label>買到</label>
-                                        ${purchasedQtyInputHtml('community-livestream-summary-purchased-qty-input')}
-                                    </div>
-                                </div>
-                                ${order.notes ? `<div class="community-livestream-summary-notes">備註：${escapeHtml(order.notes)}</div>` : ''}
-                            </div>
-                            <div class="community-livestream-full">
-                                <input type="text" class="community-livestream-product-input" value="${escapeHtml(order.productName || '')}" placeholder="下單商品" onchange="patchCommunityLivestreamOrder('${id}', { productName: this.value })">
-                                ${unitPrice === null ? '<div class="community-livestream-unrecognized community-livestream-price-warning">⚠ 尚未輸入單價</div>' : ''}
-                                <div class="community-livestream-grid">
-                                    <div class="community-livestream-field">
-                                        <label>訂購數量</label>
-                                        <input type="number" min="1" step="1" class="community-livestream-full-qty-input${qtyDirty ? ' community-livestream-field-dirty' : ''}" value="${qty}" onchange="${qtyOnChange}">
-                                    </div>
-                                    <div class="community-livestream-field">
-                                        <label>買到幾個</label>
-                                        ${purchasedQtyInputHtml('community-livestream-full-purchased-qty-input')}
-                                    </div>
-                                    <div class="community-livestream-field">
-                                        <label>單價（可填賣家確認價，留空則用客人填的）</label>
-                                        <input type="number" min="0" step="1" class="community-livestream-full-price-input${priceDirty ? ' community-livestream-field-dirty' : ''}" value="${unitPrice === null ? '' : Number(unitPrice)}" placeholder="未輸入" onchange="${priceOnChange}">
-                                    </div>
-                                    <div class="community-livestream-field">
-                                        <label>總價</label>
-                                        <div class="community-livestream-total">${totalText}</div>
-                                    </div>
-                                </div>
-                                <div class="community-livestream-status-row">
-                                    ${communityLivestreamStatusSelect(COMMUNITY_LIVESTREAM_PURCHASE_OPTIONS, order.purchaseStatus || 'not_bought', `patchCommunityLivestreamStatus('${id}', 'purchaseStatus', this.value)`, 'community-livestream-status-select-purchase')}
-                                    ${communityLivestreamStatusSelect(COMMUNITY_LIVESTREAM_PAYMENT_OPTIONS, order.paymentStatus || 'unpaid', `patchCommunityLivestreamStatus('${id}', 'paymentStatus', this.value)`, 'community-livestream-status-select-payment')}
-                                    <select class="community-order-status-select" aria-label="商品分類" onchange="patchCommunityLivestreamOrder('${id}', { category: this.value })">
-                                        <option value="general" ${order.category === 'gacha' ? '' : 'selected'}>一般商品</option>
-                                        <option value="gacha" ${order.category === 'gacha' ? 'selected' : ''}>扭蛋</option>
-                                    </select>
-                                </div>
-                                <input type="text" class="community-livestream-notes-input" value="${escapeHtml(order.notes || '')}" placeholder="備註" onchange="patchCommunityLivestreamOrder('${id}', { notes: this.value })">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        // 「依客人統計」模式：把目前已載入的 communityLivestreamOrders 依
-        // lineUserId 分組，每組是一個預設收合的手風琴，標頭顯示
-        // loadCommunityLivestreamCustomerSummaries() 查回來的 4 個金額。
-        // 展開後的卡片直接重用 buildCommunityLivestreamOrderCardHtml，跟
-        // 平鋪列表長得一模一樣、互動也完全一樣（數量/單價/狀態照常可編輯），
-        // 這支函式本身不碰那幾支 patch 函式。
-        function renderCommunityLivestreamCustomerGroupsHtml(openIds) {
-            const groups = new Map();
-            communityLivestreamOrders.forEach(order => {
-                const key = order.lineUserId || `__no-line-user-id__${order.id}`;
-                if (!groups.has(key)) groups.set(key, { lineUserId: key, lineDisplayName: order.lineDisplayName || 'LINE 使用者', binding: order.binding || null, orders: [] });
-                groups.get(key).orders.push(order);
-            });
-            const summaryByUserId = new Map(communityLivestreamCustomerSummaries.map(c => [c.lineUserId, c]));
-            const groupList = [...groups.values()].sort((a, b) => a.lineDisplayName.localeCompare(b.lineDisplayName, 'zh-Hant'));
-
-            return groupList.map(group => {
-                const summary = summaryByUserId.get(group.lineUserId) || { totalAmount: 0, confirmedRemittanceAmount: 0, pendingRemittanceAmount: 0, diffAmount: 0, owedTotal: 0, refundDueTotal: 0 };
-                const expanded = communityLivestreamExpandedCustomerIds.has(group.lineUserId);
-                const cardsHtml = group.orders.map(order => buildCommunityLivestreamOrderCardHtml(order, openIds)).join('');
-                // 階段二（結算模型）：「標記已退款」只在這個客人（在目前的
-                // 場次篩選下）有 refundDue>0 的項目時才顯示；「取消標記」
-                // 只在已經有被標記退款的項目時才顯示——兩者可能同時出現
-                // （例如之前標記過一部分，後來賣家又改了別的項目的價格）。
-                const hasRefundDue = group.orders.some(order => Number(order.refundDue || 0) > 0);
-                const hasRefunded = group.orders.some(order => Boolean(order.refundedAt));
-                const refundActionsHtml = (hasRefundDue || hasRefunded)
-                    ? `<div class="community-livestream-customer-group-actions">
-                        ${hasRefundDue ? `<button type="button" class="btn btn-sm btn-secondary" onclick="markCommunityLivestreamCustomerRefunded(${quoteJs(group.lineUserId)}, ${quoteJs(group.lineDisplayName)})">標記已退款</button>` : ''}
-                        ${hasRefunded ? `<button type="button" class="btn btn-sm btn-secondary" onclick="unmarkCommunityLivestreamCustomerRefunded(${quoteJs(group.lineUserId)}, ${quoteJs(group.lineDisplayName)})">取消標記</button>` : ''}
-                    </div>`
-                    : '';
-                return `
-                    <div class="community-livestream-customer-group">
-                        <button type="button" class="community-livestream-customer-group-header" onclick="toggleCommunityLivestreamCustomerGroup(${quoteJs(group.lineUserId)})">
-                            <span class="community-livestream-customer-group-name">${communityBindingLineHtml(summary.binding || group.binding, group.lineDisplayName)}</span>
-                            <span class="community-livestream-customer-group-amounts">
-                                <span>訂單總額 ${storefrontMoney(summary.totalAmount)}</span>
-                                <span>已核對 ${storefrontMoney(summary.confirmedRemittanceAmount)}</span>
-                                <span>未確認 ${storefrontMoney(summary.pendingRemittanceAmount)}</span>
-                                <span>差額 ${storefrontMoney(summary.diffAmount)}</span>
-                                <span style="color:#9a5b1f;">待收 ${storefrontMoney(summary.owedTotal)}</span>
-                                <span style="color:#9a5b1f;">應退 ${storefrontMoney(summary.refundDueTotal)}</span>
-                            </span>
-                            <svg class="isvg community-livestream-customer-group-chevron${expanded ? ' open' : ''}"><use href="#i-chev"></use></svg>
-                        </button>
-                        ${refundActionsHtml}
-                        <div class="community-livestream-customer-group-body${expanded ? ' open' : ''}">
-                            <div class="community-livestream-list">${cardsHtml}</div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // 標記已退款／取消標記——操作範圍是「這個客人、目前畫面上選的場次
-        // 篩選」，跟 202610290003 migration 新增的兩支 RPC 同一套場次解析
-        // 規則（後端路由自己處理空字串/'unassigned'/明確 id 三種情況）。
-        async function markCommunityLivestreamCustomerRefunded(lineUserId, label) {
-            // 202610290004 修正後：同一筆訂單可能被標記退款多次（標記後
-            // 賣家又調整單價/採買結果，重新出現應退款）——累計的
-            // refunded_amount 是這幾次的總和，不是只有最近一次。
-            if (!confirm(`確定要把「${label || '這位客人'}」目前應退款的項目標記為已退款嗎？若這筆之前已經標記過，這次會再累加一次退款金額。`)) return;
-            try {
-                const response = await fetch('/api/backend/community/livestream-orders/mark-refunded', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ lineUserId, sessionId: communityLivestreamFilters.sessionId })
-                });
-                const result = await response.json().catch(() => null);
-                if (!response.ok || !result?.ok) throw new Error(result?.error || '標記失敗。');
-                showToast(`已標記 ${result.count ?? 0} 筆為已退款`, 'success');
-                await Promise.all([loadCommunityLivestreamOrders(), loadCommunityLivestreamCustomerSummaries()]);
-                renderCommunityLivestreamOrders();
-            } catch (error) {
-                console.error(error);
-                showToast(error.message || '標記失敗，請稍後再試', 'error');
-            }
-        }
-
-        async function unmarkCommunityLivestreamCustomerRefunded(lineUserId, label) {
-            // refunded_amount 是累加值——取消標記會把全部累加的金額一次
-            // 加回 paid_amount，等於還原到「這筆訂單第一次被標記退款之前」
-            // 的狀態，不是只撤銷最近一次標記。
-            if (!confirm(`確定要取消「${label || '這位客人'}」的退款標記嗎？取消標記會還原到標記退款之前的狀態（所有累計的退款標記一併取消）。`)) return;
-            try {
-                const response = await fetch('/api/backend/community/livestream-orders/unmark-refunded', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ lineUserId, sessionId: communityLivestreamFilters.sessionId })
-                });
-                const result = await response.json().catch(() => null);
-                if (!response.ok || !result?.ok) throw new Error(result?.error || '取消標記失敗。');
-                showToast(`已取消 ${result.count ?? 0} 筆退款標記`, 'success');
-                await Promise.all([loadCommunityLivestreamOrders(), loadCommunityLivestreamCustomerSummaries()]);
-                renderCommunityLivestreamOrders();
-            } catch (error) {
-                console.error(error);
-                showToast(error.message || '取消標記失敗，請稍後再試', 'error');
-            }
-        }
-
-        function toggleCommunityLivestreamCustomerGroup(lineUserId) {
-            if (communityLivestreamExpandedCustomerIds.has(lineUserId)) communityLivestreamExpandedCustomerIds.delete(lineUserId);
-            else communityLivestreamExpandedCustomerIds.add(lineUserId);
-            renderCommunityLivestreamOrders();
-        }
-
-        async function loadCommunityLivestreamCustomerSummaries() {
-            try {
-                const response = await fetch('/api/backend/community/livestream-customer-summary', { cache: 'no-store' });
-                const result = await response.json().catch(() => null);
-                if (!response.ok || !result?.ok) throw new Error(result?.error || '依客人統計讀取失敗。');
-                communityLivestreamCustomerSummaries = Array.isArray(result.customers) ? result.customers : [];
-            } catch (error) {
-                console.error(error);
-                showToast(error.message || '依客人統計讀取失敗，請稍後再試', 'error');
-                communityLivestreamCustomerSummaries = [];
-            }
-        }
-
-        async function toggleCommunityLivestreamCustomerView() {
-            communityLivestreamCustomerViewEnabled = !communityLivestreamCustomerViewEnabled;
-            const toggleBtn = document.getElementById('community-livestream-customer-view-toggle-btn');
-            if (toggleBtn) toggleBtn.className = communityLivestreamCustomerViewEnabled ? 'btn btn-primary' : 'btn btn-secondary';
-            if (communityLivestreamCustomerViewEnabled) await loadCommunityLivestreamCustomerSummaries();
-            renderCommunityLivestreamOrders();
-        }
-
-        function renderCommunityLivestreamOrders() {
-            sortCommunityLivestreamOrders();
-            const list = document.getElementById('community-livestream-list');
-            const countEl = document.getElementById('community-livestream-total-count-text');
-            if (!list) return;
-            if (countEl) countEl.textContent = `共 ${communityLivestreamOrders.length} 筆`;
-            // 階段二（結算模型）：依「目前已載入（受篩選影響）的訂單」
-            // 算出「有待補款的客人數・合計」「有應退款的客人數・合計」，
-            // GET 路由已經把每筆的 owed/refundDue 算好回傳，這裡只是按
-            // 客人分組加總。
-            const statsEl = document.getElementById('community-livestream-settlement-stats');
-            if (statsEl) {
-                const byCustomer = new Map();
-                communityLivestreamOrders.forEach(order => {
-                    const key = order.lineUserId || order.id;
-                    if (!byCustomer.has(key)) byCustomer.set(key, { topup: 0, refundDue: 0 });
-                    const agg = byCustomer.get(key);
-                    // 「待補款」＝已經付過一部分、現在還欠（需補款），跟
-                    // 「從未付款」是兩個不同的狀態。
-                    if (Number(order.owed || 0) > 0 && Number(order.paidAmount || 0) > 0) agg.topup += Number(order.owed || 0);
-                    agg.refundDue += Number(order.refundDue || 0);
-                });
-                let topupCustomers = 0, topupTotal = 0, refundCustomers = 0, refundTotal = 0;
-                byCustomer.forEach(agg => {
-                    if (agg.topup > 0) { topupCustomers += 1; topupTotal += agg.topup; }
-                    if (agg.refundDue > 0) { refundCustomers += 1; refundTotal += agg.refundDue; }
-                });
-                // 第3輪：從純文字改成白底卡片＋淺底深字（比照模板 .stat），
-                // 數字/條件完全不變，只是把同一組字串拆進卡片的三個欄位。
-                const statTiles = [];
-                if (topupCustomers > 0) {
-                    statTiles.push(`<div class="community-livestream-settlement-stat" style="--c:var(--status-topup-fg);"><span class="community-livestream-settlement-stat-label">待補款</span><span class="community-livestream-settlement-stat-value">${topupCustomers} 位</span><span class="community-livestream-settlement-stat-amount">合計 ${storefrontMoney(topupTotal)}</span></div>`);
-                }
-                if (refundCustomers > 0) {
-                    statTiles.push(`<div class="community-livestream-settlement-stat" style="--c:var(--bad-fg);"><span class="community-livestream-settlement-stat-label">應退款</span><span class="community-livestream-settlement-stat-value">${refundCustomers} 位</span><span class="community-livestream-settlement-stat-amount">合計 ${storefrontMoney(refundTotal)}</span></div>`);
-                }
-                statsEl.innerHTML = statTiles.join('');
-            }
-            const openIds = new Set(
-                Array.from(list.querySelectorAll('.community-livestream-card.expanded'))
-                    .map(el => el.dataset.rowId)
-                    .filter(Boolean)
-            );
-            if (!communityLivestreamOrders.length) {
-                list.innerHTML = '<div class="empty-state">沒有符合條件的社群連線訂單</div>';
-                updateCommunityLivestreamSelectionControls();
-                updateCommunityLivestreamBulkEditControls();
-                return;
-            }
-            list.innerHTML = communityLivestreamCustomerViewEnabled
-                ? renderCommunityLivestreamCustomerGroupsHtml(openIds)
-                : communityLivestreamOrders.map(order => buildCommunityLivestreamOrderCardHtml(order, openIds)).join('');
-            updateCommunityLivestreamSelectionControls();
-            updateCommunityLivestreamBulkEditControls();
-        }
-
-        async function deleteCommunityLivestreamOrder(id, productName) {
-            const label = productName || '這項商品';
-            if (!confirm(`確定要刪除「${label}」嗎？此操作無法復原。`)) return;
-            try {
-                const response = await fetch(`/api/backend/community/livestream-orders/${encodeURIComponent(id)}`, { method: 'DELETE' });
-                const result = await response.json().catch(() => null);
-                if (!response.ok || !result?.ok) throw new Error(result?.error || '刪除失敗。');
-                communitySelectedLivestreamIds.delete(id);
-                showToast('已刪除', 'success');
-                await loadCommunityLivestreamOrders();
-            } catch (error) {
-                console.error(error);
-                showToast(error?.message || '刪除失敗，請稍後再試', 'error');
-            }
-        }
-
-        function toggleCommunityLivestreamRowSelect(id, checked) {
-            if (checked) communitySelectedLivestreamIds.add(id);
-            else communitySelectedLivestreamIds.delete(id);
-            updateCommunityLivestreamSelectionControls();
-        }
-
-        // 全選：只作用在目前畫面上（篩選/搜尋後）的 communityLivestreamOrders，
-        // 不會選到被篩選掉、畫面上看不到的其他訂單。直接重用
-        // communitySelectedLivestreamIds 這個既有的選取狀態集合，勾選/取消勾選
-        // 都只是往同一個 Set 加或刪 id，再靠 renderCommunityLivestreamOrders()
-        // 既有的「checked = communitySelectedLivestreamIds.has(order.id)」邏輯
-        // 重繪每張卡片的 checkbox，不用另外寫一套。
-        function toggleCommunityLivestreamSelectAll(checked) {
-            if (checked) communityLivestreamOrders.forEach(order => communitySelectedLivestreamIds.add(order.id));
-            else communityLivestreamOrders.forEach(order => communitySelectedLivestreamIds.delete(order.id));
-            renderCommunityLivestreamOrders();
-        }
-
-        function updateCommunityLivestreamSelectAllState() {
-            const el = document.getElementById('community-livestream-select-all-checkbox');
-            if (!el) return;
-            const total = communityLivestreamOrders.length;
-            const selectedCount = communityLivestreamOrders.filter(order => communitySelectedLivestreamIds.has(order.id)).length;
-            el.checked = total > 0 && selectedCount === total;
-            el.indeterminate = selectedCount > 0 && selectedCount < total;
-        }
-
-        function updateCommunityLivestreamSelectionControls() {
-            const countEl = document.getElementById('community-livestream-selected-count');
-            if (countEl) countEl.textContent = `已選 ${communitySelectedLivestreamIds.size} 筆`;
-            const paymentBtn = document.getElementById('community-livestream-batch-payment-btn');
-            if (paymentBtn) paymentBtn.disabled = communitySelectedLivestreamIds.size === 0;
-            const deleteBtn = document.getElementById('community-livestream-batch-delete-btn');
-            if (deleteBtn) deleteBtn.disabled = communitySelectedLivestreamIds.size === 0;
-            updateCommunityLivestreamSelectAllState();
-        }
-
-        async function applyCommunityLivestreamBatchStatus(field, value, button) {
-            const ids = [...communitySelectedLivestreamIds];
-            if (!ids.length) return;
-            if (button) button.disabled = true;
-            try {
-                const patch = {};
-                patch[field] = value;
-                const results = await Promise.all(ids.map(async id => {
-                    try {
-                        const response = await fetch(`/api/backend/community/livestream-orders/${encodeURIComponent(id)}`, {
-                            method: 'PATCH',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(patch)
-                        });
-                        const result = await response.json().catch(() => null);
-                        return Boolean(response.ok && result?.ok);
-                    } catch {
-                        return false;
-                    }
-                }));
-                const successCount = results.filter(Boolean).length;
-                const failedCount = results.length - successCount;
-                communitySelectedLivestreamIds = new Set();
-                await loadCommunityLivestreamOrders();
-                if (failedCount) showToast(`批次更新完成：成功 ${successCount} 筆，失敗 ${failedCount} 筆`, 'error');
-                else showToast(`批次更新完成：成功 ${successCount} 筆`, 'success');
-            } finally {
-                if (button) button.disabled = communitySelectedLivestreamIds.size === 0;
-            }
-        }
-
-        function applyCommunityLivestreamBatchPaymentStatus() {
-            const value = document.getElementById('community-livestream-batch-payment-value')?.value || 'unpaid';
-            applyCommunityLivestreamBatchStatus('paymentStatus', value, document.getElementById('community-livestream-batch-payment-btn'));
-        }
-
-        // 批次刪除——沿用現有單筆刪除的 DELETE /api/backend/community/
-        // livestream-orders/[id] 端點，不另外做一支批次刪除的新 API，邏輯
-        // 跟 applyCommunityLivestreamBatchStatus（批次改狀態）幾乎一樣，
-        // 只是 DELETE 不是 PATCH、而且刪除是不可逆動作，前面多一道
-        // confirm() 擋一下，文字講清楚這次會刪掉幾筆。
-        async function applyCommunityLivestreamBatchDelete(button) {
-            const ids = [...communitySelectedLivestreamIds];
-            if (!ids.length) return;
-            if (!confirm(`確定要刪除已選取的 ${ids.length} 筆社群連線訂單嗎？此操作無法復原。`)) return;
-            if (button) button.disabled = true;
-            try {
-                const results = await Promise.all(ids.map(async id => {
-                    try {
-                        const response = await fetch(`/api/backend/community/livestream-orders/${encodeURIComponent(id)}`, { method: 'DELETE' });
-                        const result = await response.json().catch(() => null);
-                        return Boolean(response.ok && result?.ok);
-                    } catch {
-                        return false;
-                    }
-                }));
-                const successCount = results.filter(Boolean).length;
-                const failedCount = results.length - successCount;
-                communitySelectedLivestreamIds = new Set();
-                await loadCommunityLivestreamOrders();
-                if (failedCount) showToast(`批次刪除完成：成功 ${successCount} 筆，失敗 ${failedCount} 筆`, 'error');
-                else showToast(`批次刪除完成：成功 ${successCount} 筆`, 'success');
-            } finally {
-                if (button) button.disabled = communitySelectedLivestreamIds.size === 0;
-            }
-        }
-
-        async function patchCommunityLivestreamOrder(id, patch) {
-            try {
-                const response = await fetch(`/api/backend/community/livestream-orders/${encodeURIComponent(id)}`, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(patch)
-                });
-                const result = await response.json().catch(() => null);
-                if (!response.ok || !result?.ok) throw new Error(result?.error || '更新失敗。');
-                showToast('已更新', 'success');
-                await loadCommunityLivestreamOrders();
-            } catch (error) {
-                console.error(error);
-                showToast(error.message || '更新失敗，請稍後再試', 'error');
-                await loadCommunityLivestreamOrders();
-            }
-        }
-
-        // 單價是使用者主動指出體感最差的欄位（常常要手動校正），存檔後不
-        // 整份重新拉取/重新 render（會造成游標跳掉、畫面閃一下、捲動位置
-        // 跑掉）——只更新記憶體裡這筆訂單物件 + 這張卡片裡顯示總價的文字
-        // 跟另一個單價輸入框（摘要/展開表單各有一個，同一個欄位要互相同步）。
-        // 其餘欄位（狀態/商品名稱/備註/數量）維持原本整份重新載入的做法。
-        async function patchCommunityLivestreamUnitPrice(id, rawValue) {
-            const value = rawValue === '' ? null : Number(rawValue);
-            try {
-                const response = await fetch(`/api/backend/community/livestream-orders/${encodeURIComponent(id)}`, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ unitPrice: value })
-                });
-                const result = await response.json().catch(() => null);
-                if (!response.ok || !result?.ok) throw new Error(result?.error || '更新失敗。');
-
-                const order = communityLivestreamOrders.find(o => o.id === id);
-                const wasNull = order ? order.unitPrice === null : false;
-                if (order) {
-                    order.unitPrice = value;
-                    order.totalPrice = value === null ? null : value * Number(order.purchasedQuantity ?? order.quantity ?? 1);
-                }
-
-                // 例外：目前正套用「無法辨識價格」快篩，而且這筆原本單價是
-                // null、這次被填上數字了——存檔後這筆理論上不該再出現在
-                // 目前畫面上，直接從畫面/記憶體陣列移除，不用整份重抓。
-                if (communityLivestreamFilters.unrecognizedOnly && wasNull && value !== null) {
-                    communityLivestreamOrders = communityLivestreamOrders.filter(o => o.id !== id);
-                    communitySelectedLivestreamIds.delete(id);
-                    document.getElementById(`community-livestream-card-${id}`)?.remove();
-                    const countEl = document.getElementById('community-livestream-total-count-text');
-                    if (countEl) countEl.textContent = `共 ${communityLivestreamOrders.length} 筆`;
-                    if (!communityLivestreamOrders.length) {
-                        const list = document.getElementById('community-livestream-list');
-                        if (list) list.innerHTML = '<div class="empty-state">沒有符合條件的社群連線訂單</div>';
-                    }
-                    updateCommunityLivestreamSelectionControls();
-                    showToast('已更新', 'success');
-                    return;
-                }
-
-                const totalText = order && order.totalPrice !== null ? storefrontMoney(order.totalPrice) : '—';
-                // 卡片改版：摘要區的算式永遠用「下單數量」算，跟展開編輯區
-                // 繼續用「買到幾個（還沒採買就用訂購數量）」算的 totalText
-                // 是兩個不同數字，分開算、分開更新到各自的 DOM 位置。
-                const orderedTotalText = order && value !== null ? storefrontMoney(value * Number(order.quantity || 1)) : '—';
-                const card = document.getElementById(`community-livestream-card-${id}`);
-                if (card) {
-                    const summaryTotal = card.querySelector('.community-livestream-summary-total');
-                    if (summaryTotal) summaryTotal.textContent = `= ${orderedTotalText}`;
-                    const fullTotal = card.querySelector('.community-livestream-total');
-                    if (fullTotal) fullTotal.textContent = totalText;
-                    const priceText = value === null ? '' : String(value);
-                    card.querySelectorAll('.community-livestream-summary-price-input, .community-livestream-full-price-input').forEach(input => {
-                        if (input.value !== priceText) input.value = priceText;
-                    });
-                    if (value !== null) card.querySelector('.community-livestream-price-warning')?.remove();
-                }
-                showToast('已更新', 'success');
-            } catch (error) {
-                console.error(error);
-                showToast(error.message || '更新失敗，請稍後再試', 'error');
-            }
-        }
-
-        // 數量比照上面單價的做法：存檔後不整份重新拉取/重新 render，只更新
-        // 記憶體裡這筆訂單物件 + 這張卡片顯示總價的文字跟另一個數量輸入框
-        // （摘要/展開表單各有一個，同一個欄位要互相同步）。
-        async function patchCommunityLivestreamQuantity(id, rawValue) {
-            const value = Math.max(1, Math.round(Number(rawValue)) || 1);
-            try {
-                const response = await fetch(`/api/backend/community/livestream-orders/${encodeURIComponent(id)}`, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ quantity: value })
-                });
-                const result = await response.json().catch(() => null);
-                if (!response.ok || !result?.ok) throw new Error(result?.error || '更新失敗。');
-
-                const order = communityLivestreamOrders.find(o => o.id === id);
-                if (order) {
-                    order.quantity = value;
-                    order.totalPrice = order.unitPrice === null ? null : order.unitPrice * Number(order.purchasedQuantity ?? value);
-                }
-
-                const totalText = order && order.totalPrice !== null ? storefrontMoney(order.totalPrice) : '—';
-                // 卡片改版：摘要區算式永遠用「下單數量」（也就是這裡剛存檔
-                // 的 value），跟展開編輯區用「買到幾個（還沒採買就用訂購
-                // 數量）」算的 totalText 分開算。
-                const orderedTotalText = order && order.unitPrice !== null ? storefrontMoney(order.unitPrice * value) : '—';
-                const card = document.getElementById(`community-livestream-card-${id}`);
-                if (card) {
-                    const summaryTotal = card.querySelector('.community-livestream-summary-total');
-                    if (summaryTotal) summaryTotal.textContent = `= ${orderedTotalText}`;
-                    const fullTotal = card.querySelector('.community-livestream-total');
-                    if (fullTotal) fullTotal.textContent = totalText;
-                    const qtyText = String(value);
-                    const qtyTextEl = card.querySelector('.community-livestream-summary-qty-text');
-                    if (qtyTextEl) qtyTextEl.textContent = qtyText;
-                    card.querySelectorAll('.community-livestream-full-qty-input').forEach(input => {
-                        if (input.value !== qtyText) input.value = qtyText;
-                    });
-                }
-                showToast('已更新', 'success');
-            } catch (error) {
-                console.error(error);
-                showToast(error.message || '更新失敗，請稍後再試', 'error');
-            }
-        }
-
-        // 「買到幾個」——取代原本二元的「標記已購買」打勾按鈕。空字串代表
-        // 重設回未採買；後端 PATCH 會同時自動把 purchaseStatus 衍生成
-        // not_bought/bought，這裡收到成功回應後比照同步更新記憶體跟小圓點
-        // 顯示，不用另外呼叫 patchCommunityLivestreamStatus。
-        async function patchCommunityLivestreamPurchasedQuantity(id, rawValue) {
-            const order = communityLivestreamOrders.find(o => o.id === id);
-            const maxQty = order ? Number(order.quantity || 0) : null;
-            let value = rawValue === '' ? null : Math.max(0, Math.round(Number(rawValue)) || 0);
-            // 連線代購下單改版 第三階段：不能超過訂購數量——前端先 clamp
-            // 一次（避免「缺貨數 = 訂購數 - 買到幾個」出現負數），資料庫
-            // 端的 constraint 是最後一道防線，不是主要擋法。
-            if (value !== null && maxQty !== null && value > maxQty) {
-                value = maxQty;
-                showToast(`已經自動調整為訂購數量 ${maxQty}`, 'error');
-                const card = document.getElementById(`community-livestream-card-${id}`);
-                if (card) {
-                    card.querySelectorAll('.community-livestream-summary-purchased-qty-input, .community-livestream-full-purchased-qty-input').forEach(input => {
-                        input.value = String(value);
-                    });
-                }
-            }
-            try {
-                const response = await fetch(`/api/backend/community/livestream-orders/${encodeURIComponent(id)}`, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ purchasedQuantity: value })
-                });
-                const result = await response.json().catch(() => null);
-                if (!response.ok || !result?.ok) throw new Error(result?.error || '更新失敗。');
-
-                const order = communityLivestreamOrders.find(o => o.id === id);
-                if (order) {
-                    order.purchasedQuantity = value;
-                    order.purchaseStatus = value === null ? 'not_bought' : 'bought';
-                    order.totalPrice = order.unitPrice === null ? null : order.unitPrice * Number(value ?? order.quantity ?? 1);
-                }
-
-                const totalText = order && order.totalPrice !== null ? storefrontMoney(order.totalPrice) : '—';
-                const card = document.getElementById(`community-livestream-card-${id}`);
-                if (card) {
-                    // 卡片改版：摘要區的算式/總價跟「買到幾個」無關（永遠是
-                    // 下單數量 × 單價，不會因為這裡改動而變），所以這裡不
-                    // 動 .community-livestream-summary-total，只更新展開
-                    // 編輯區「實際應收」的總價。
-                    const fullTotal = card.querySelector('.community-livestream-total');
-                    if (fullTotal) fullTotal.textContent = totalText;
-                    const qtyText = value === null ? '' : String(value);
-                    card.querySelectorAll('.community-livestream-summary-purchased-qty-input, .community-livestream-full-purchased-qty-input').forEach(input => {
-                        if (input.value !== qtyText) input.value = qtyText;
-                    });
-                    // ✓／✗ 高亮跟下一次點擊的目標值都要跟著新的 value
-                    // 重算，不然按過一次之後，再點同一顆會沿用舊的 onclick
-                    // 字串送出錯誤的值。
-                    const orderQty = order ? Number(order.quantity || 1) : null;
-                    if (orderQty !== null) {
-                        const isAll = value === orderQty;
-                        const isNone = value === 0;
-                        const allBtn = card.querySelector('.community-livestream-buy-btn.ok');
-                        const noneBtn = card.querySelector('.community-livestream-buy-btn.bad');
-                        if (allBtn) {
-                            allBtn.classList.toggle('active', isAll);
-                            allBtn.setAttribute('onclick', communityLivestreamPurchasedQtyActionJs(id, isAll ? '' : String(orderQty)));
-                        }
-                        if (noneBtn) {
-                            noneBtn.classList.toggle('active', isNone);
-                            noneBtn.setAttribute('onclick', communityLivestreamPurchasedQtyActionJs(id, isNone ? '' : '0'));
-                        }
-                    }
-                    if (order) applyCommunityLivestreamStatusToCard(id, 'purchaseStatus', order.purchaseStatus);
-                }
-                showToast('已更新', 'success');
-            } catch (error) {
-                console.error(error);
-                showToast(error.message || '更新失敗，請稍後再試', 'error');
-            }
-        }
-
-        // 把 purchaseStatus/paymentStatus 其中一個欄位的新值套到這張卡片的
-        // 兩個會顯示該狀態的地方：摘要行小圓點、展開表單的 <select>。純
-        // 操作 DOM，不碰 communityLivestreamOrders 陣列本身——陣列只在
-        // PATCH 真的成功後才更新，失敗時重新呼叫這支函式、傳回原本的值，
-        // 等於把畫面復原，陣列從頭到尾都沒被錯誤地改過。purchaseStatus
-        // 這輪改成主要由「買到幾個」衍生，卡片右上角的打勾切換按鈕已經
-        // 拿掉，這裡不用再同步它。
-        function applyCommunityLivestreamStatusToCard(id, field, value) {
-            const card = document.getElementById(`community-livestream-card-${id}`);
-            if (!card) return;
-            const options = field === 'purchaseStatus' ? COMMUNITY_LIVESTREAM_PURCHASE_OPTIONS : COMMUNITY_LIVESTREAM_PAYMENT_OPTIONS;
-            const pillClass = field === 'purchaseStatus' ? 'community-livestream-mini-pill-purchase' : 'community-livestream-mini-pill-payment';
-            const selectClass = field === 'purchaseStatus' ? 'community-livestream-status-select-purchase' : 'community-livestream-status-select-payment';
-            const tone = communityLivestreamStatusTone(value);
-
-            const pill = card.querySelector(`.${pillClass}`);
-            if (pill) {
-                pill.className = `community-livestream-mini-pill ${pillClass} ${tone}`;
-                pill.textContent = communityLivestreamStatusLabel(options, value);
-            }
-            const select = card.querySelector(`.${selectClass}`);
-            if (select) {
-                select.value = value;
-                select.className = `community-order-status-select ${selectClass} ${tone}`;
-            }
-        }
-
-        // 購買狀態／付款狀態改成跟上面單價/數量一樣的局部更新模式，不再
-        // 呼叫 patchCommunityLivestreamOrder() 那支會整份
-        // loadCommunityLivestreamOrders() 重新拉取+重繪的通用函式——範圍
-        // 只限這兩個欄位，商品名稱/備註維持原本整份刷新的做法不變。
-        // 先樂觀套用新值（點下去就立刻看到變化），PATCH 失敗再呼叫同一支
-        // apply 函式、傳回呼叫前的舊值復原，不會讓畫面停在「看起來存了但
-        // 其實沒存檔成功」的不一致狀態。批次編輯模式不處理這兩個欄位
-        // （目前批次編輯只管數量/單價），所以這裡沒有分支判斷
-        // communityLivestreamBulkEditEnabled。
-        async function patchCommunityLivestreamStatus(id, field, value) {
-            const order = communityLivestreamOrders.find(o => o.id === id);
-            const fallback = field === 'purchaseStatus' ? 'not_bought' : 'unpaid';
-            const previousValue = order ? (order[field] || fallback) : fallback;
-
-            applyCommunityLivestreamStatusToCard(id, field, value);
-            try {
-                const patch = {};
-                patch[field] = value;
-                const response = await fetch(`/api/backend/community/livestream-orders/${encodeURIComponent(id)}`, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(patch)
-                });
-                const result = await response.json().catch(() => null);
-                if (!response.ok || !result?.ok) throw new Error(result?.error || '更新失敗。');
-
-                if (order) order[field] = value;
-                showToast('已更新', 'success');
-            } catch (error) {
-                console.error(error);
-                applyCommunityLivestreamStatusToCard(id, field, previousValue);
-                showToast(error.message || '更新失敗，請稍後再試', 'error');
-            }
-        }
-
-        // ===== 批次編輯模式：數量/單價/買到幾個先暫存、最後一次送出 =====
-        function toggleCommunityLivestreamBulkEdit() {
-            if (communityLivestreamBulkEditEnabled) {
-                if (communityLivestreamBulkEditChanges.size > 0) {
-                    const confirmed = confirm(`目前有 ${communityLivestreamBulkEditChanges.size} 筆尚未儲存的修改，確定要放棄嗎？`);
-                    if (!confirmed) return;
-                }
-                communityLivestreamBulkEditChanges.clear();
-                communityLivestreamBulkEditEnabled = false;
-            } else {
-                communityLivestreamBulkEditEnabled = true;
-            }
-            // 整份重繪：關閉時把每張卡片的數量/單價輸入框換回立即自動儲存
-            // 的 onchange；開啟時换成暫存版——這兩種模式各自的 onchange
-            // 字串是在 renderCommunityLivestreamOrders() 組字串時決定的，
-            // 不是另外用 JS 事件監聽器切換，所以靠重繪最簡單可靠。
-            renderCommunityLivestreamOrders();
-        }
-
-        function updateCommunityLivestreamBulkEditControls() {
-            const toggleBtn = document.getElementById('community-livestream-bulk-edit-toggle-btn');
-            if (toggleBtn) {
-                toggleBtn.className = communityLivestreamBulkEditEnabled ? 'btn btn-primary' : 'btn btn-secondary';
-                const label = toggleBtn.querySelector('.btn-label');
-                if (label) label.textContent = communityLivestreamBulkEditEnabled ? ' 結束批次編輯' : ' 批次編輯';
-            }
-            const saveBtn = document.getElementById('community-livestream-bulk-edit-save-btn');
-            if (saveBtn) {
-                const count = communityLivestreamBulkEditChanges.size;
-                saveBtn.style.display = communityLivestreamBulkEditEnabled ? '' : 'none';
-                saveBtn.disabled = count === 0;
-                const label = saveBtn.querySelector('.btn-label');
-                if (label) label.textContent = count ? ` 保存全部修改（已改 ${count} 筆）` : ' 保存全部修改';
-            }
-        }
-
-        // 只暫存到 Map + 直接操作 DOM（跟 patchCommunityLivestreamUnitPrice
-        // 一樣的局部更新手法），不呼叫 renderCommunityLivestreamOrders()
-        // 整份重繪——重繪會用 communityLivestreamOrders 裡還沒改動的舊值
-        // 蓋掉使用者剛剛輸入、但其他欄位還沒暫存的畫面。
-        function stageCommunityLivestreamFieldChange(id, field, rawValue) {
-            const order = communityLivestreamOrders.find(o => o.id === id);
-            if (!order) return;
-            const existing = communityLivestreamBulkEditChanges.get(id) || {};
-            let value = field === 'quantity'
-                ? Math.max(1, Math.round(Number(rawValue)) || 1)
-                : field === 'purchasedQuantity'
-                    ? (rawValue === '' ? null : Math.max(0, Math.round(Number(rawValue)) || 0))
-                    : (rawValue === '' ? null : Number(rawValue));
-
-            // 連線代購下單改版 第三階段：批次編輯模式下「買到幾個」一樣不能
-            // 超過訂購數量——上限要用「這筆暫存的訂購數量（如果同時也在
-            // 改），否則用已存檔的訂購數量」，不是只看 order.quantity。
-            if (field === 'purchasedQuantity' && value !== null) {
-                const effectiveMaxQty = existing.quantity !== undefined ? existing.quantity : Number(order.quantity || 0);
-                if (value > effectiveMaxQty) {
-                    value = effectiveMaxQty;
-                    showToast(`已經自動調整為訂購數量 ${effectiveMaxQty}`, 'error');
-                }
-            }
-
-            existing[field] = value;
-            communityLivestreamBulkEditChanges.set(id, existing);
-
-            const card = document.getElementById(`community-livestream-card-${id}`);
-            if (card) {
-                const text = value === null ? '' : String(value);
-                const selector = field === 'quantity'
-                    ? '.community-livestream-summary-qty-input, .community-livestream-full-qty-input'
-                    : field === 'purchasedQuantity'
-                        ? '.community-livestream-summary-purchased-qty-input, .community-livestream-full-purchased-qty-input'
-                        : '.community-livestream-summary-price-input, .community-livestream-full-price-input';
-                card.querySelectorAll(selector).forEach(input => {
-                    if (input.value !== text) input.value = text;
-                    input.classList.add('community-livestream-field-dirty');
-                });
-
-                // 總價：買到幾個（暫存值優先，否則用這筆訂單已存檔的值）
-                // 還有值就用它，沒有才退回訂購數量——跟其他地方算總價的
-                // 公式一致。這個 effectiveQty 算出來的 totalText 只用在
-                // 展開編輯區（實際應收），摘要區的算式永遠用「下單數量」
-                // （stagedQty），兩者分開算、分開更新。
-                const stagedPurchasedQty = existing.purchasedQuantity !== undefined ? existing.purchasedQuantity : order.purchasedQuantity;
-                const stagedQty = existing.quantity !== undefined ? existing.quantity : Number(order.quantity || 1);
-                const effectiveQty = stagedPurchasedQty === null || stagedPurchasedQty === undefined ? stagedQty : stagedPurchasedQty;
-                const effectivePrice = existing.unitPrice !== undefined ? existing.unitPrice : order.unitPrice;
-                const totalText = effectivePrice === null ? '—' : storefrontMoney(effectivePrice * effectiveQty);
-                const fullTotal = card.querySelector('.community-livestream-total');
-                if (fullTotal) fullTotal.textContent = totalText;
-
-                if (field === 'purchasedQuantity') {
-                    const isAll = value !== null && value === stagedQty;
-                    const isNone = value === 0;
-                    const allBtn = card.querySelector('.community-livestream-buy-btn.ok');
-                    const noneBtn = card.querySelector('.community-livestream-buy-btn.bad');
-                    if (allBtn) {
-                        allBtn.classList.toggle('active', isAll);
-                        allBtn.setAttribute('onclick', communityLivestreamPurchasedQtyActionJs(id, isAll ? '' : String(stagedQty)));
-                    }
-                    if (noneBtn) {
-                        noneBtn.classList.toggle('active', isNone);
-                        noneBtn.setAttribute('onclick', communityLivestreamPurchasedQtyActionJs(id, isNone ? '' : '0'));
-                    }
-                } else {
-                    const orderedTotalText = effectivePrice === null ? '—' : storefrontMoney(effectivePrice * stagedQty);
-                    const summaryTotal = card.querySelector('.community-livestream-summary-total');
-                    if (summaryTotal) summaryTotal.textContent = `= ${orderedTotalText}`;
-                }
-                if (field === 'unitPrice' && value !== null) card.querySelector('.community-livestream-price-warning')?.remove();
-            }
-
-            updateCommunityLivestreamBulkEditControls();
-        }
-
-        // 一次送出所有暫存的修改——沿用既有單筆 PATCH 端點，不開新的批次
-        // API，跟 applyCommunityLivestreamBatchPurchaseStatus 那組「選取
-        // 幾筆、Promise.all 逐筆打同一支 PATCH」是同一個技巧，只是這裡
-        // 每筆的 patch 內容都不一樣（各自暫存的 quantity/unitPrice）。
-        async function saveCommunityLivestreamBulkEditChanges(button) {
-            const entries = [...communityLivestreamBulkEditChanges.entries()];
-            if (!entries.length) return;
-            if (button) button.disabled = true;
-            try {
-                const results = await Promise.all(entries.map(async ([id, patch]) => {
-                    try {
-                        const response = await fetch(`/api/backend/community/livestream-orders/${encodeURIComponent(id)}`, {
-                            method: 'PATCH',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(patch)
-                        });
-                        const result = await response.json().catch(() => null);
-                        return Boolean(response.ok && result?.ok);
-                    } catch {
-                        return false;
-                    }
-                }));
-                const successCount = results.filter(Boolean).length;
-                const failedCount = results.length - successCount;
-                communityLivestreamBulkEditChanges.clear();
-                await loadCommunityLivestreamOrders();
-                if (failedCount) showToast(`批次儲存完成：成功 ${successCount} 筆，失敗 ${failedCount} 筆`, 'error');
-                else showToast(`批次儲存完成：成功 ${successCount} 筆`, 'success');
-            } finally {
-                updateCommunityLivestreamBulkEditControls();
-            }
-        }
-
-        function handleCommunityLivestreamSearchKey(event) {
-            if (event.key === 'Enter') applyCommunityLivestreamFilters();
-        }
-
-        function applyCommunityLivestreamFilters() {
-            communityLivestreamFilters.q = document.getElementById('community-livestream-search')?.value.trim() || '';
-            communityLivestreamFilters.sessionId = document.getElementById('community-livestream-session-filter')?.value || '';
-            loadCommunityLivestreamOrders();
-        }
-
-        function clearCommunityLivestreamFilters() {
-            communityLivestreamFilters.q = '';
-            communityLivestreamFilters.purchaseStatus = '';
-            communityLivestreamFilters.productCategory = '';
-            communityLivestreamFilters.unrecognizedOnly = false;
-            communityLivestreamFilters.sessionId = '';
-            const sessionSelect = document.getElementById('community-livestream-session-filter');
-            if (sessionSelect) sessionSelect.value = '';
-            loadCommunityLivestreamOrders();
-        }
-
-        function toggleCommunityLivestreamQuickFilter(field, value) {
-            if (COMMUNITY_LIVESTREAM_BOOLEAN_FILTER_FIELDS.has(field)) {
-                communityLivestreamFilters[field] = !communityLivestreamFilters[field];
-            } else {
-                communityLivestreamFilters[field] = communityLivestreamFilters[field] === value ? '' : value;
-            }
-            loadCommunityLivestreamOrders();
-        }
-
-        function handleCommunityLivestreamExcelUpload(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(evt) {
-                try {
-                    const data = new Uint8Array(evt.target.result);
-                    const workbook = XLSX.read(data, { type: 'array' });
-                    const firstSheetName = workbook.SheetNames[0];
-                    const worksheet = workbook.Sheets[firstSheetName];
-                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
-                    if (!jsonData.length) throw new Error('Excel 沒有資料。');
-
-                    const headerRow = jsonData[0];
-                    const nicknameIdx = communityHeaderIndex(headerRow, ['暱稱', '訂購者', '客戶']);
-                    const productIdx = communityHeaderIndex(headerRow, ['商品']);
-                    const lineNameIdx = communityHeaderIndex(headerRow, ['LINE 名稱', 'LINE名稱']);
-                    const qtyIdx = communityHeaderIndex(headerRow, ['數量']);
-                    const priceIdx = communityHeaderIndex(headerRow, ['單價']);
-                    const notesIdx = communityHeaderIndex(headerRow, ['備註']);
-
-                    if (nicknameIdx === -1 || productIdx === -1) {
-                        throw new Error('找不到「暱稱」或「商品」欄位，請確認 Excel 標題列。');
-                    }
-
-                    const rows = [];
-                    for (let r = 1; r < jsonData.length; r++) {
-                        const row = jsonData[r];
-                        if (!row || !row.length) continue;
-                        const nickname = String(row[nicknameIdx] || '').trim();
-                        const product_name = String(row[productIdx] || '').trim();
-                        if (!nickname || !product_name) continue;
-                        const line_display_name = lineNameIdx !== -1 ? String(row[lineNameIdx] || '').trim() : '';
-                        const quantity = qtyIdx !== -1 ? (Number(String(row[qtyIdx] || '1').trim()) || 1) : 1;
-                        const priceRaw = priceIdx !== -1 ? String(row[priceIdx] || '').trim() : '';
-                        const unit_price = priceRaw === '' ? '' : (Number(priceRaw.replace(/[^0-9.]/g, '')) || 0);
-                        const notes = notesIdx !== -1 ? String(row[notesIdx] || '').trim() : '';
-                        rows.push({ nickname, product_name, line_display_name, quantity, unit_price, notes });
-                    }
-
-                    if (!rows.length) throw new Error('沒有可匯入的資料列。');
-                    communityLivestreamImportRows = rows;
-                    if (!confirm(`確定要匯入 ${rows.length} 筆社群連線訂單嗎？`)) return;
-                    submitCommunityLivestreamImport();
-                } catch (error) {
-                    console.error(error);
-                    showToast(error.message || 'Excel 讀取失敗，請確認檔案格式。', 'error');
-                } finally {
-                    document.getElementById('community-livestream-excel-upload').value = '';
-                }
-            };
-            reader.readAsArrayBuffer(file);
-        }
-
-        async function submitCommunityLivestreamImport() {
-            try {
-                const response = await fetch('/api/backend/community/livestream-orders/import', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ rows: communityLivestreamImportRows })
-                });
-                const result = await response.json().catch(() => null);
-                if (!response.ok || !result?.ok) throw new Error(result?.error || '匯入失敗。');
-                showToast(`已匯入 ${result.importedCount} 筆社群連線訂單`, 'success');
-                await loadCommunityLivestreamOrders();
-            } catch (error) {
-                console.error(error);
-                showToast(error.message || '匯入失敗，請稍後再試', 'error');
-            }
-        }
-
-        function exportCommunityLivestreamOrders() {
-            if (!communityLivestreamOrders.length) {
-                showToast('目前沒有可匯出的資料', 'error');
-                return;
-            }
-            const purchaseLabel = { not_bought: '未購買', bought: '已購買' };
-            const paymentLabel = { unpaid: '未付款', confirming: '確認中', paid: '已付款' };
-            const rows = communityLivestreamOrders.map(order => ({
-                'LINE 名稱': order.lineDisplayName || '',
-                '社群暱稱': order.nickname || '',
-                '下單商品': order.productName || '',
-                '數量': order.quantity || 1,
-                '單價': order.unitPrice === null ? '' : order.unitPrice,
-                '總價': order.totalPrice === null ? '' : order.totalPrice,
-                '購買狀態': purchaseLabel[order.purchaseStatus] || order.purchaseStatus,
-                '匯款狀態': paymentLabel[order.paymentStatus] || order.paymentStatus,
-                '備註': order.notes || ''
-            }));
-            const worksheet = XLSX.utils.json_to_sheet(rows);
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, '社群連線訂單');
-            const filename = `社群連線訂單_${new Date().toISOString().slice(0, 10)}.xlsx`;
-            XLSX.writeFile(workbook, filename);
-        }
 
         // ===== 匯款紀錄 (community_livestream_remittances) — 獨立頁籤，管理客人
         // 回報的銀行/末五碼/金額紀錄。跟上面的「社群連線訂單」是兩張不同的表、
@@ -26003,7 +24915,7 @@
             if (!id || !file) return;
             if (!/^image\//i.test(file.type)) { showToast('請選擇圖片檔案', 'error'); return; }
 
-            const order = communityLivestreamOrders.find(o => o.id === id);
+            const order = CLM.orders.find(o => o.id === id);
             const previousPublicId = order ? order.gachaResultImagePublicId : null;
             const formData = new FormData();
             formData.append('folder', 'live/gacha-results');
@@ -26031,7 +24943,7 @@
                 }
 
                 if (previousPublicId && previousPublicId !== publicId) await deleteCloudinaryImages([previousPublicId]);
-                await loadCommunityLivestreamOrders();
+                await clmRefresh();
                 showToast('已上傳扭蛋照片', 'success');
             } catch (error) {
                 console.error(error);
@@ -26042,7 +24954,7 @@
         }
 
         function openCommunityLivestreamGachaResultPreview(id) {
-            const order = communityLivestreamOrders.find(o => o.id === id);
+            const order = CLM.orders.find(o => o.id === id);
             if (!order || !order.gachaResultImageUrl) return;
             communityLivestreamGachaResultPreviewId = id;
             const img = document.getElementById('community-livestream-gacha-result-preview-img');
@@ -26064,7 +24976,7 @@
         }
 
         async function removeCommunityLivestreamGachaResultImage(id) {
-            const order = communityLivestreamOrders.find(o => o.id === id);
+            const order = CLM.orders.find(o => o.id === id);
             if (!confirm('確定要移除這張扭蛋照片嗎？')) return;
             const publicId = order ? order.gachaResultImagePublicId : null;
             try {
@@ -26078,7 +24990,7 @@
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '移除失敗');
                 if (publicId) await deleteCloudinaryImages([publicId]);
                 closeCommunityLivestreamGachaResultPreview();
-                await loadCommunityLivestreamOrders();
+                await clmRefresh();
                 showToast('已移除扭蛋照片', 'success');
             } catch (error) {
                 console.error(error);
