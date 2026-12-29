@@ -127,6 +127,9 @@
         .sidebar-header { height: 60px; display: flex; align-items: center; padding: 0 18px; background-color: var(--topbar-bg); font-size: 17px; font-weight: 900; letter-spacing: normal; border-bottom: 1px solid var(--border-color); gap: 10px; overflow: hidden; white-space: nowrap; flex: 0 0 auto; }
         .sidebar-header .sidebar-logo { width: 32px; height: 32px; border-radius: 10px; background: var(--sidebar-active); display: flex; align-items: center; justify-content: center; color: var(--primary-color); flex: 0 0 32px; font-size: 1rem; }
         .sidebar-header i { color: var(--primary-color); }
+        /* 第三輪小修第 3 項：左上「麗麗後台」文字顏色照模板 --tx
+           (#3f3a45)，不是 .sidebar 繼承下來的 --text-light (#2b2330)。 */
+        #sidebarBrandTitle { color: #3f3a45; }
         .sidebar-staging-badge { font-size: 10.5px; font-weight: 900; color: #fff; background: var(--status-topup-fg); border-radius: 6px; padding: 2px 6px; letter-spacing: 0.5px; }
         .sidebar-menu { flex: 1; overflow-y: auto; overflow-x: hidden; white-space: nowrap; padding: 10px; }
         .menu-group { margin-bottom: 2px; }
@@ -149,7 +152,10 @@
         .submenu-item { height: 36px; padding: 0 12px 0 40px; display: flex; align-items: center; color: #3f3a45; font-size: 13.5px; cursor: pointer; transition: all 0.15s ease; border-radius: 9px; }
         .submenu-item:hover { color: var(--text-dark); background-color: var(--sidebar-hover); }
         .submenu-item.active { color: var(--primary-color); font-weight: 700; background-color: var(--sidebar-active); }
-        .sidebar-footer { flex: 0 0 auto; padding: 10px; border-top: 1px solid var(--border-color); font-size: 11.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; }
+        /* 第三輪小修第 4 項：側欄最下面「Pinkkkuin 後台」照模板 --mu
+           (#8a7f8f/rgb(138,127,143))，跟全站其餘沿用 --text-muted
+           (#7b6f82) 的地方分開，不改全站變數。 */
+        .sidebar-footer { flex: 0 0 auto; padding: 10px; border-top: 1px solid var(--border-color); font-size: 11.5px; color: #8a7f8f; white-space: nowrap; overflow: hidden; }
         /* 收合（68px 圖示列）：隱藏文字/徽章/箭頭/子選單，icon 置中，滑過
            顯示名稱 tooltip，目前模組有淡粉底，點圖示改成右側飛出清單。 */
         body.sidebar-collapsed .sidebar { width: var(--bk-side-c); }
@@ -175,6 +181,10 @@
         .topbar-icon-btn:hover { border-color: var(--primary-color); color: var(--primary-color); }
         .topbar-icon-btn .dot { position: absolute; top: 6px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--primary-color); border: 1.5px solid var(--surface-color); display: none; }
         .topbar-icon-btn .dot.show { display: block; }
+        /* 第三輪小修第 5 項：通知鈴接回「匯款待核對」筆數，紅色數字小標、
+           右上角、0 筆不顯示（跟上面 .dot 是另一組，.dot 目前沒有用到）。 */
+        .topbar-icon-btn .bell-count { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--bad-fg); color: #fff; font-size: 10px; font-weight: 800; line-height: 16px; text-align: center; display: none; }
+        .topbar-icon-btn .bell-count.show { display: block; }
         /* Tabs System */
         .tabs-container { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; height: auto; padding: 0 2px; }
         .tabs-container::-webkit-scrollbar { display: none; }
@@ -200,7 +210,9 @@
            高 36px、字 13px/700），這裡用專屬 class、不沿用全站共用的
            .btn/.btn-secondary，避免被其他頁面的 .btn 樣式牽動，也避免
            這裡改了反過來影響全站按鈕。 */
-        .topbar-action-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--border-color); background: var(--surface-color); border-radius: 10px; font-weight: 700; font-size: 13px; font-family: inherit; color: var(--text-dark); cursor: pointer; white-space: nowrap; }
+        /* 第三輪小修第 3 項：文字顏色照模板 --tx (#3f3a45/rgb(63,58,69))，
+           不是全站的 --text-dark (#2b2330)。 */
+        .topbar-action-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--border-color); background: var(--surface-color); border-radius: 10px; font-weight: 700; font-size: 13px; font-family: inherit; color: #3f3a45; cursor: pointer; white-space: nowrap; }
         .topbar-action-btn svg.isvg { color: var(--primary-color); width: 16px; height: 16px; }
         .topbar-action-btn:hover { border-color: var(--primary-color); color: var(--primary-color); }
         .user-profile { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; padding: 3px 10px 3px 3px; border-radius: 999px; }
@@ -227,20 +239,30 @@
         .topbar-popover .tp-scroll { max-height: 320px; overflow: auto; }
 
         /* Welcome Section（照模板 .empty/.em-ic/.qk/.qt） */
-        #section-welcome { height: 100%; align-items: center; justify-content: flex-start; padding-top: 6vh; }
+        /* 第三輪小修第 1 項：模板 .empty 是固定 margin-top:40px（不是用
+           vh），這裡原本用 6vh（900px 視窗＝54px）比模板多了快 24px，
+           整塊比模板低。改成固定 30px，跟模板在同一組 topbar/content
+           padding 下量出來的「嗨，Lily」y≈200 對齊。 */
+        #section-welcome { height: 100%; align-items: center; justify-content: flex-start; padding-top: 30px; }
         /* #section-welcome 是 flex column + align-items:center，區塊級
            元素預設不會撐滿、而是跟著內容縮成多窄，要額外給 width:100%
            讓它先撐滿到 max-width(720px) 再置中，不然卡片格線只會照
            內容縮到比模板窄很多（量到只有 479px）。 */
         .bk-empty { width: 100%; max-width: 720px; margin: 0 auto; text-align: center; }
         .bk-empty-icon { width: 64px; height: 64px; border-radius: 20px; background: var(--sidebar-active); color: var(--primary-color); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; font-size: 1.6rem; }
-        .bk-empty h2 { margin: 0 0 6px; font-size: 22px; font-weight: 900; }
+        /* 第三輪小修第 3 項：「嗨，Lily」文字顏色照模板 --tx (#3f3a45)，
+           不是全站的 --text-dark (#2b2330)。 */
+        .bk-empty h2 { margin: 0 0 6px; font-size: 22px; font-weight: 900; color: #3f3a45; }
         .bk-empty p { margin: 0 0 22px; color: var(--text-muted); }
         .bk-empty-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: left; }
-        .bk-empty-tile { display: flex; align-items: center; gap: 10px; text-align: left; padding: 12px; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; box-shadow: 0 1px 3px rgba(229,123,160,.08); cursor: pointer; }
+        /* 第三輪小修第 2 項：卡片是 <button>，瀏覽器表單元件的 UA
+           樣式會把 font-family/color 蓋掉、不會自動繼承外框字體
+           （模板是全站 button{font:inherit;color:inherit}，這裡只在
+           這顆卡片按鈕上補，不改全站 button）。 */
+        .bk-empty-tile { display: flex; align-items: center; gap: 10px; text-align: left; padding: 12px; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; box-shadow: 0 1px 3px rgba(229,123,160,.08); cursor: pointer; font-family: inherit; color: inherit; }
         .bk-empty-tile:hover { border-color: var(--primary-color); }
         .bk-empty-tile .ti { width: 36px; height: 36px; border-radius: 11px; background: var(--sidebar-active); color: var(--primary-color); display: flex; align-items: center; justify-content: center; flex: 0 0 36px; font-size: 1rem; }
-        .bk-empty-tile b { display: block; font-size: 13.5px; }
+        .bk-empty-tile b { display: block; font-size: 13.5px; font-weight: 700; color: #3f3a45; }
         .bk-empty-tile small { color: var(--text-muted); font-size: 11.5px; }
         @media (max-width: 760px) { .bk-empty-grid { grid-template-columns: 1fr 1fr; } }
 
@@ -4784,10 +4806,13 @@
                 <button class="topbar-action-btn topbar-module-order-btn" type="button" onclick="openModuleOrderModal()"><svg class="isvg"><use href="#i-sort"></use></svg><span class="btn-label"> 調整模塊順序</span></button>
                 <button class="topbar-action-btn topbar-pwd-btn" type="button" onclick="openBackendPasswordModal()"><svg class="isvg"><use href="#i-key"></use></svg><span class="btn-label"> 修改密碼</span></button>
                 <button class="topbar-action-btn topbar-logout-btn" type="button" onclick="backendLogout()"><svg class="isvg"><use href="#i-logout"></use></svg><span class="btn-label"> 登出</span></button>
-                <!-- 通知鈴：這輪只保留按鈕本體（跟返回鈕同一種 36×36 圖示鈕
-                     樣式），不接功能、不放數字/紅點。之後「通知中心」模板
-                     確定後再接新訂單／連線下單／匯款申報／預購補單的通知。 -->
-                <button class="topbar-icon-btn topbar-bell-btn" type="button" title="通知" aria-label="通知"><svg class="isvg" style="width:17px;height:17px;"><use href="#i-bell"></use></svg></button>
+                <!-- 通知鈴（第三輪小修第 5/6 項）：接回原本「匯款待核對」
+                     的信號——clmRemitPendingCount()/refreshNotificationDot()。
+                     數字小標 0 筆不顯示；點了打開「社群連線訂單」分頁並
+                     直接開匯款核對視窗（沒有待核對就只開分頁）。手機版
+                     這輪仍不放鈴（.topbar-bell-btn 手機版 display:none）。
+                     之後「通知中心」模板確定後會整個換掉，不是這輪清單。 -->
+                <button class="topbar-icon-btn topbar-bell-btn" type="button" title="通知" aria-label="通知" onclick="handleBellClick(event)"><svg class="isvg" style="width:17px;height:17px;"><use href="#i-bell"></use></svg><span class="bell-count" id="notificationDot"></span></button>
                 <div class="user-profile" id="backendUserProfile" onclick="openUserPopover(event)">
                     <div class="user-avatar">L</div>
                     <span>Lily</span>
@@ -7856,20 +7881,29 @@
             if (event.target.closest('.topbar-popover') || event.target.closest('.topbar-bell-btn') || event.target.closest('#backendUserProfile') || event.target.closest('#tabsMoreBtn')) return;
             closeTopbarPopovers();
         });
+        // 第三輪小修第 5 項：鈴上數字小標＝clmRemitPendingCount()（跟
+        // .topbar-bell-btn 本身一起留著，這裡只是補回數字跟顯示/隱藏，
+        // 不是另外做一套計數）。
         function refreshNotificationDot() {
             const dot = document.getElementById('notificationDot');
             if (!dot) return;
             const pendingRemit = typeof clmRemitPendingCount === 'function' ? Number(clmRemitPendingCount() || 0) : 0;
+            dot.textContent = pendingRemit > 99 ? '99+' : String(pendingRemit);
             dot.classList.toggle('show', pendingRemit > 0);
         }
         setInterval(refreshNotificationDot, 30000);
-        function openNotificationPopover(event) {
+        // 第三輪小修第 6 項：點鈴直接打開「社群連線訂單」分頁；有待核對
+        // 匯款時再直接叫現成的 clmOpenRemitReviewModal() 開匯款核對視窗
+        // （跟分頁內「匯款核對」按鈕同一顆函式，不是另外做一套）。沒有
+        // 待核對時只開分頁，不開視窗。
+        function handleBellClick(event) {
             event.stopPropagation();
+            closeTopbarPopovers();
+            openTab('community-livestream-orders', '社群連線訂單');
             const pendingRemit = typeof clmRemitPendingCount === 'function' ? Number(clmRemitPendingCount() || 0) : 0;
-            const html = pendingRemit > 0
-                ? `<div class="tp-head">通知</div><div class="tp-item" onclick="closeTopbarPopovers();openTab('community-livestream-orders','社群連線訂單')">${pendingRemit} 筆匯款待核對<span class="tp-meta">社群連線訂單</span></div>`
-                : `<div class="tp-head">通知</div><div class="tp-item" style="cursor:default;">目前沒有新通知</div>`;
-            showTopbarPopover(event.currentTarget, html);
+            if (pendingRemit > 0 && typeof clmOpenRemitReviewModal === 'function') {
+                clmOpenRemitReviewModal();
+            }
         }
         function openUserPopover(event) {
             event.stopPropagation();
