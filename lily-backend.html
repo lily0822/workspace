@@ -4149,6 +4149,105 @@
         .lsv-amt.rv { color: var(--rv-fg); }
         .lsv-amt.warn { color: var(--warn-fg); }
         .lsv-amt.owed { color: #9a5b1f; }
+        /* 2026-12-29 退件修正（第三輪）：匯款分頁主體改成模板真正的
+           10 欄 CSS Grid 樹狀表（.g.rm，checkbox/展開欄＋客人＋商品金額／
+           賣貨便預留／應匯／已收／核對中／未收＋付款狀態＋操作），不是
+           前幾輪那種「兩欄 <table> + 客人名字旁邊塞一排金額晶片」的簡化
+           版——老闆娘在 Staging 實測指出名字旁邊的「應匯/已收/全部付清」
+           晶片標頭要整個換掉。照模板 .g/.g.rm/.th/.r/.l1/.l2/.num/.ps 搬，
+           class 加 clm- 前綴避免跟全站其他頁的 .g/.r/.l1 這種泛用命名
+           衝突。欄寬比例跟模板完全一樣：34px（展開鈕）／customer 欄
+           minmax(250px,1.3fr)／6 個金額欄各 minmax(84px,1fr)／付款狀態
+           minmax(100px,1fr)／操作 170px。 */
+        .clm-rmgrid { display: grid; grid-template-columns: 34px minmax(250px,1.3fr) repeat(6, minmax(84px,1fr)) minmax(100px,1fr) 170px; align-items: center; }
+        .clm-rmgrid > div { padding: 0 8px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .clm-rmgrid > div:nth-child(2) { text-align: left; }
+        .clm-rm-th { background: #fbeef3; border-bottom: 1px solid var(--lsv-bd); font-size: 12px; font-weight: 600; color: var(--lsv-th); height: 38px; }
+        .clm-rm-row { border-bottom: 1px solid var(--lsv-bd); min-height: 46px; cursor: pointer; }
+        .clm-rm-row > div:nth-child(2) { text-align: left; line-height: 1.35; padding-top: 5px; padding-bottom: 5px; white-space: normal; }
+        .clm-rm-tree { background: #fff; border: 1px solid var(--lsv-bd); border-radius: 14px; overflow: hidden; box-shadow: var(--lsv-shadow); }
+        .clm-rm-num { font-variant-numeric: tabular-nums; font-weight: 700; }
+        .clm-rm-num.ded { color: var(--warn-fg); }
+        .clm-rm-num.pay { color: var(--primary-color); font-weight: 900; }
+        .clm-rm-num.ok { color: var(--ok-fg); }
+        .clm-rm-num.rv { color: var(--rv-fg); }
+        .clm-rm-num.warn { color: var(--warn-fg); }
+        .clm-rm-l1 { background: #fff; font-weight: 700; }
+        .clm-rm-l1.open { background: #fdeef4; }
+        .clm-rm-l1 .clm-rm-nm { font-size: 14px; }
+        .clm-rm-l2 { background: var(--lsv-soft); }
+        .clm-rm-l2.open { background: #fbeef3; }
+        .clm-rm-l2 > div:nth-child(2) { padding-left: 26px; }
+        .clm-rm-l2 .clm-rm-nm { font-weight: 700; }
+        .clm-rm-sub { font-size: 11.5px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+        .clm-rm-ps { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
+        .clm-rm-acts { display: flex; gap: 4px; justify-content: center; }
+        /* 展開後的客人×場次明細表（clmRemitDetailTableHtml，照模板
+           l3()／.l3t）沿用既有 .lsv-table 當基底，這裡只補模板獨有的
+           幾個細節：「第 N 次匯款」那格淡粉底＋右邊分隔線（.nth）、每筆
+           匯款群組上面的 2px 粗分隔線（tr.g1）、商品縮圖改成模板規格的
+           32×32 圓角 7（.clm-im32，沒有照片也要有空框，不是沒有縮圖
+           整個不渲染）。 */
+        .lsv-table td.nth { background: var(--lsv-soft); border-right: 1px solid var(--lsv-bd); }
+        .lsv-table tbody tr:hover td.nth { background: var(--lsv-soft); }
+        .lsv-table tr.g1 td { border-top: 2px solid var(--lsv-bd); }
+        .lsv-table .clm-im32 { width: 32px; height: 32px; border-radius: 7px; display: inline-block; vertical-align: middle; margin-right: 8px; object-fit: cover; background: var(--lsv-soft); flex-shrink: 0; }
+        /* 合計列（照模板 .l3sum）：老闆娘驗收發現這行之前渲染在
+           .lsv-table-wrap 外面、用 .rmt-note 的淡灰小字——照模板搬回明細
+           表「裡面」（跟 table 同一個白底容器、上框線、粗體），不要再
+           當成表格外的附註。 */
+        .clm-l3wrap { background: #fff; border-radius: 0 0 10px 10px; overflow: hidden; }
+        .clm-l3wrap .lsv-table-wrap { border: 0; border-radius: 0; box-shadow: none; }
+        /* 客人/場次樹（.clm-rmgrid 列）展開後夾在中間的明細表外層：單純
+           留一點下方留白，不是 grid 的一欄，是插在列與列中間的一整條。 */
+        .clm-l3row { padding: 0 0 10px; }
+        .clm-l3sum { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; border-top: 1px solid var(--lsv-bd); padding: 8px 8px 2px; font-size: 12.5px; font-weight: 900; background: #fff; }
+        /* 「匯款核對」按鈕（照模板 .btn.rv）：跟一般 .btn-secondary 不同
+           色（淡紫粉底＋rv 色字/圖示），筆數徽章也改用 rv 色（模板裡
+           這顆按鈕本來就是 rv 配色，不是跟其他按鈕一樣的主色粉紅）。 */
+        .btn-rv { background: var(--rv-bg); color: var(--rv-fg); border: 1px solid #e9d5ff; }
+        .btn-rv .isvg { color: var(--rv-fg); }
+        .btn-rv .badge { background: var(--rv-fg); }
+        /* 退回（照模板 .btn.ghost-bad）：白底外框紅字，跟 .btn-danger
+           （淡紅底實心）不同——核對中那一列「退回／核對完成」兩顆按鈕
+           要一外框一實心，不是兩顆都實心。 */
+        .btn-outline-danger { background: #fff; color: var(--bad-fg); border: 1px solid #fecaca; }
+        .btn-outline-danger:hover { background: #fff5f5; }
+        /* 明細表／匯款核對視窗的「退回／核對完成」兩顆按鈕並排（照模板
+           .acts），目前只有 .pl-mcus 底下有同名 class，這裡另外給一個
+           全域版本，不影響 .pl-mcus 那個既有、範圍更窄的規則。 */
+        .acts { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
+        /* 統計卡：模板是 5 張平均撐滿整寬，右邊不留空白——.rmt-cards
+           這個共用 class 本身是給 6 張卡的頁面用的（repeat(6,1fr)），
+           匯款分頁只有 5 張，用 id 選到 #clm-remit-cards 自己覆寫成
+           repeat(5,1fr)，不要改動 .rmt-cards 本身影響其他頁面。 */
+        #clm-remit-cards .rmt-cards { grid-template-columns: repeat(5, minmax(0,1fr)); }
+        /* 分頁籤＋格數/筆數說明文字同一行（照模板 .vrow：.seg 在左、
+           meta 文字貼右邊），不是分頁籤單獨一行、說明文字又另外一行。 */
+        .lsv-tabs-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 0.85rem; margin: 0 0 0.75rem; }
+        .lsv-tabs-row .lsv-tabs { margin: 0; }
+        .lsv-tabs-row .lsv-count-line { margin: 0; flex: 1 1 auto; text-align: right; }
+        @media (max-width: 720px) {
+            .lsv-tabs-row { flex-direction: column; align-items: stretch; gap: 0.35rem; }
+            .lsv-tabs-row .lsv-count-line { text-align: left; }
+        }
+        /* 「匯款核對」小視窗（照模板 allModal，取代舊「匯款紀錄」頁拼湊
+           的版型）：銀行切換是模板 .seg（貼內容寬、靠左），不是撐滿整個
+           視窗寬度——視窗內容區 .modal-body 預設 flex-direction:column
+           會把子層 stretch 撐滿，這裡強制改回 flex-start。展開明細改用
+           模板 remItemsTable() 的 4 欄表（商品／單價／數量／小計，各
+           25%、全部置中、最後一列「總金額」粗體主色），不是舊的
+           communityRemittanceOrdersDetailHtml 三欄（買到/缺貨/採買中）。 */
+        #communityRemitReviewModal .modal-body { align-items: flex-start; }
+        #communityRemitReviewModal .seg { align-self: flex-start; }
+        #communityRemitReviewModal .clm-ckit { width: 100%; margin: 0; background: #fff; }
+        .clm-ckit th, .clm-ckit td { text-align: center; padding: 6px 12px; }
+        .clm-ckit th.l, .clm-ckit td.l { text-align: center; }
+        .clm-ckit .clm-im36 { width: 36px; height: 36px; border-radius: 7px; display: inline-block; vertical-align: middle; margin-right: 8px; object-fit: cover; background: var(--lsv-soft); flex-shrink: 0; }
+        .clm-ckit tfoot td { font-weight: 900; color: var(--primary-color); border-top: 1px solid var(--lsv-bd); }
+        /* 展開列本身（照模板）：整列淡粉底、下方留 8px 內距，不是跟其他
+           列一樣白底。 */
+        #communityRemitReviewModal tr.clm-rv-detail > td { background: var(--lsv-soft); text-align: left; padding-bottom: 8px; }
         /* 手機版篩選列「購買狀態/類型/付款狀態」三個下拉包了一層
            .clmm-filter3（見 clmRenderFilterRow），桌面版用 display:contents
            讓這層 div 不影響原本 flex 排版（三顆照舊跟場次/搜尋框同一行
@@ -4814,8 +4913,10 @@
                 <div class="lsv-filterbar">
                     <div class="lsv-filter-row" id="clm-filter-row"></div>
                 </div>
-                <div class="lsv-tabs" id="clm-tabs"></div>
-                <div class="lsv-count-line" id="clm-count-line"></div>
+                <div class="lsv-tabs-row">
+                    <div class="lsv-tabs" id="clm-tabs"></div>
+                    <span class="lsv-count-line" id="clm-count-line"></span>
+                </div>
                 <div id="clm-body"></div>
             </div>
             <div id="clm-modal-root"></div>
@@ -6808,7 +6909,7 @@
     <div class="modal-overlay" id="communityRemitReviewModal">
         <div class="modal-content large">
             <div class="modal-header">
-                <h3><svg class="isvg"><use href="#i-check"></use></svg> 匯款核對</h3>
+                <h3><svg class="isvg"><use href="#i-check"></use></svg> <span id="clm-remit-review-title">匯款核對</span></h3>
                 <button class="close-btn" type="button" onclick="clmCloseRemitReviewModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-body">
@@ -16701,6 +16802,12 @@
                 console.error(error);
                 CLM.sessions = [];
             }
+            // 2026-12-29 退件修正（第三輪）：場次選單拿掉「目前連線／最近
+            // 一場（自動判斷）」這個籠統選項，改成照模板直接預設選「最近
+            // 一場」——這支 API 本來就是依 starts_at 新到舊排序，第一筆
+            // 就是最近一場。只在 CLM.sessionId 還是初始空字串時才補上
+            // 預設值，不要蓋掉使用者已經手動切換過的場次。
+            if (!CLM.sessionId && CLM.sessions.length) CLM.sessionId = CLM.sessions[0].id;
         }
 
         async function clmLoadOrders() {
@@ -16785,19 +16892,27 @@
                 <button class="btn btn-secondary" type="button" onclick="openCommunityLivestreamBankInfoModal()"><svg class="isvg"><use href="#i-bank"></use></svg><span class="btn-label"> 收款帳號設定</span></button>
                 <button class="btn btn-secondary" type="button" onclick="clmRefresh()"><svg class="isvg"><use href="#i-refresh"></use></svg><span class="btn-label"> 刷新</span></button>`;
             const refreshOnly = `<button class="btn btn-secondary" type="button" onclick="clmRefresh()"><svg class="isvg"><use href="#i-refresh"></use></svg><span class="btn-label"> 刷新</span></button>`;
-            // 登記匯款／匯出 Excel 直接沿用既有「匯款紀錄」頁同名按鈕打的
-            // 那兩支真實函式（openCommunityRemittanceManualAddModal／
-            // exportCommunityLivestreamRemittances），不是新功能。
+            // 登記匯款直接沿用既有「匯款紀錄」頁同名按鈕打的那支真實函式
+            // （openCommunityRemittanceManualAddModal），不是新功能；
+            // 2026-12-29 退件修正（第三輪）：工具列拿掉「匯出 Excel」，
+            // 模板這個分頁只有「登記匯款＋刷新」兩顆按鈕，登記匯款要是
+            // 實心主色（.btn-primary，不是看起來像不能按的 outline）。
             const remitBtns = `
                 <button class="btn btn-primary" type="button" onclick="openCommunityRemittanceManualAddModal()"><svg class="isvg"><use href="#i-plus"></use></svg><span class="btn-label"> 登記匯款</span></button>
-                <button class="btn btn-secondary" type="button" onclick="exportCommunityLivestreamRemittances()"><svg class="isvg"><use href="#i-download"></use></svg><span class="btn-label"> 匯出 Excel</span></button>
                 ${refreshOnly}`;
             el.innerHTML = (CLM.view === 'time' || CLM.view === 'cust') ? settingsBtns : (CLM.view === 'remit' ? remitBtns : refreshOnly);
         }
 
+        // 2026-12-29 退件修正（第三輪）：拿掉「目前連線／最近一場（自動
+        // 判斷）」這個獨立選項——模板是直接列場次名稱，預設選最近一場
+        // （排序後第一個），並在名字後面標「（最近一場）」，不是另外一個
+        // 看不出是哪一場的籠統選項。CLM.sessions 是依場次開始時間新到舊
+        // 排序（見 clmInit／clmLoadOrders 載入時的排序），所以這裡第一個
+        // 就是「最近一場」；clmInit 也要把 CLM.sessionId 預設成這個真實
+        // id，不能再留空字串（空字串原本是「自動判斷」的語意，拿掉選項
+        // 後空字串不會對應到任何 option，<select> 會變成沒有東西被選取）。
         function clmSessionOptionsHtml() {
-            const opts = [`<option value=""${!CLM.sessionId ? ' selected' : ''}>目前連線／最近一場（自動判斷）</option>`];
-            CLM.sessions.forEach((s) => opts.push(`<option value="${s.id}"${CLM.sessionId === s.id ? ' selected' : ''}>${escapeHtml(s.name)}</option>`));
+            const opts = CLM.sessions.map((s, ix) => `<option value="${s.id}"${CLM.sessionId === s.id ? ' selected' : ''}>${escapeHtml(s.name)}${ix === 0 ? '（最近一場）' : ''}</option>`);
             opts.push(`<option value="unassigned"${CLM.sessionId === 'unassigned' ? ' selected' : ''}>未分場次（舊資料）</option>`);
             opts.push(`<option value="all"${CLM.sessionId === 'all' ? ' selected' : ''}>全部場次</option>`);
             return opts.join('');
@@ -16833,11 +16948,11 @@
                     <button class="btn btn-secondary" type="button" onclick="clmRemitExpandAll(false)">全部收合</button>
                     <span class="lsv-spacer"></span>
                     <div class="lsv-search-box">
-                        <input class="ctl" id="community-remittances-search" type="search" placeholder="暱稱、IG、LINE 名稱" aria-label="搜尋" onkeydown="clmHandleRemitSearchKey(event)">
+                        <input class="ctl" id="community-remittances-search" type="search" placeholder="客人、IG、商品" aria-label="搜尋" onkeydown="clmHandleRemitSearchKey(event)">
                         <button class="ibtn search-go" type="button" onclick="clmApplyRemitFilters()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
                         <button class="ibtn clear" type="button" onclick="clmClearRemitFilters()" title="清除（場次不變）" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
                     </div>
-                    <button class="btn btn-secondary" type="button" id="clm-remit-review-btn" onclick="clmOpenRemitReviewModal()"><svg class="isvg"><use href="#i-check"></use></svg><span class="btn-label"> 匯款核對</span>${pendingCount ? `<span class="badge">${pendingCount}</span>` : ''}</button>
+                    <button class="btn btn-rv" type="button" id="clm-remit-review-btn" onclick="clmOpenRemitReviewModal()"><svg class="isvg"><use href="#i-check"></use></svg><span class="btn-label"> 匯款核對</span>${pendingCount ? `<span class="badge">${pendingCount}</span>` : ''}</button>
                 `;
                 return;
             }
@@ -17222,9 +17337,14 @@
            $20 不會因為退回/改金額重複扣或漏扣）跟階段五的扣款 RPC
            一起做，核對/退回/改金額的狀態機跟畫面現在就是真的。 */
         function clmRenderRemitView() {
+            // 2026-12-29 退件修正（第三輪）：拿掉這裡自己的
+            // #clm-remit-count-line（跟分頁籤共用的 #clm-count-line 疊在
+            // 一起、切到匯款分頁時沒清掉其他分頁寫的「共 N 筆訂單...」
+            // 文字，老闆娘驗收發現殘留）。改成跟其他分頁一樣直接寫
+            // #clm-count-line（跟 .lsv-tabs 同一行、貼右邊），不要另外
+            // 留一個獨立元素。
             return `
                 <div id="clm-remit-cards"></div>
-                <div class="community-remittances-count-line" id="clm-remit-count-line"></div>
                 <div id="clm-remit-tree">
                     <div class="empty-state">匯款紀錄讀取中...</div>
                 </div>
@@ -17268,13 +17388,14 @@
         // ---- 真正的資料載入：取代舊「匯款紀錄」頁扁平每人一張卡的
         // loadCommunityLivestreamRemittances/renderCommunityLivestreamRemittances，
         // 改叫新版 GET（回傳 customers[].sessions[]，每個 session 就是模板
-        // cs(c,s) 的真實版）。communityLivestreamRemittanceCustomers 這個
-        // 舊全域變數繼續保留、繼續餵給「登記匯款」「匯出 Excel」這兩支
-        // 老闆娘沒有要求改的既有函式，用 clmBuildLegacyRemitCustomers 轉
-        // 回它們看得懂的扁平形狀，不用去改那兩支已經在用、本來就正確的
-        // 程式。loadCommunityLivestreamRemittances 保留舊名字、變成薄的
-        // 轉呼叫，讓那兩支（登記匯款送出成功後、刪除/退款後）既有的
-        // 呼叫點完全不用改。
+        // cs(c,s) 的真實版）。loadCommunityLivestreamRemittances 保留舊
+        // 名字、變成薄的轉呼叫，讓既有呼叫點（登記匯款送出成功後、刪除/
+        // 退款後）完全不用改。2026-12-29 第三輪退件修正：舊全域變數
+        // communityLivestreamRemittanceCustomers／clmBuildLegacyRemitCustomers／
+        // exportCommunityLivestreamRemittances（匯出 Excel）三者確認已無
+        // 其他呼叫點（登記匯款視窗早已改用 clmReg／clmRenderRegModal，不吃
+        // 這份扁平資料），本輪移除匯出 Excel 按鈕的同時一併清掉，避免留下
+        // 死碼。
         async function clmLoadRemitData(options) {
             const silent = Boolean(options && options.silent);
             const treeEl = document.getElementById('clm-remit-tree');
@@ -17291,7 +17412,6 @@
                 const result = await response.json().catch(() => null);
                 if (!response.ok || !result?.ok) throw new Error(result?.error || '匯款紀錄讀取失敗。');
                 CLM.remitData = { customers: Array.isArray(result.customers) ? result.customers : [], totals: result.totals || null };
-                communityLivestreamRemittanceCustomers = clmBuildLegacyRemitCustomers(CLM.remitData.customers);
                 clmRenderRemitBody();
                 clmUpdateRemitReviewBadge();
                 clmRefreshRemitReviewModalIfOpen();
@@ -17304,26 +17424,6 @@
         async function loadCommunityLivestreamRemittances(options) {
             await clmLoadRemitData(options || {});
         }
-        function clmBuildLegacyRemitCustomers(customers) {
-            return customers.map((customer) => {
-                const remittances = [];
-                const unpaidOrders = [];
-                let unpaidTotal = 0;
-                customer.sessions.forEach((cell) => {
-                    cell.remittances.forEach((r) => remittances.push({
-                        id: r.id, bankName: r.bankName, isBankAnomaly: r.isBankAnomaly, accountLast5: r.accountLast5,
-                        amount: r.amount, expectedAmountAtSubmit: r.expectedAmountAtSubmit, systemCalculatedTotal: r.systemCalculatedTotal,
-                        mismatch: r.mismatch, sessionId: cell.sessionId, submittedAt: r.submittedAt, reviewedAt: r.reviewedAt, orders: r.orders,
-                    }));
-                    cell.unassignedOrders.forEach((o) => { unpaidOrders.push(o); unpaidTotal += o.lineTotal || 0; });
-                });
-                return {
-                    lineUserId: customer.lineUserId, lineDisplayName: customer.lineDisplayName, binding: customer.binding,
-                    remittances, unpaid: unpaidOrders.length ? { systemCalculatedTotal: unpaidTotal, orders: unpaidOrders } : null,
-                };
-            });
-        }
-
         // ---- 搜尋：取代舊的 applyCommunityRemittancesFilters／
         // clearCommunityRemittancesFilters／handleCommunityRemittancesSearchKey，
         // 直接重打 API（不是前端過濾），q 送給後端。2026-12-29 退件修正：
@@ -17425,67 +17525,93 @@
             </div>`;
         }
 
+        // 10 欄表頭／金額欄：照模板 rmHead()／numCells()，desktop 版主樹
+        // 跟手機版共用同一份「客人→場次→明細」資料，但渲染不一樣，兩邊
+        // 分開寫、不要共用 HTML 字串。
+        function clmRemitThHtml(first) {
+            return `<div class="clm-rmgrid clm-rm-th"><div></div><div>${escapeHtml(first)}</div><div>商品金額</div><div>賣貨便預留</div><div>應匯</div><div>已收</div><div>核對中</div><div>未收</div><div>付款狀態</div><div>操作</div></div>`;
+        }
+        function clmRemitNumCellsHtml(a) {
+            return `<div class="clm-rm-num">${clmMoney(a.subtotal)}</div><div class="clm-rm-num ded">${a.ded ? '−' + clmMoney(a.ded) : '—'}</div><div class="clm-rm-num pay">${clmMoney(a.payable)}</div><div class="clm-rm-num ok">${a.paid ? clmMoney(a.paid) : '—'}</div><div class="clm-rm-num rv">${a.pending ? clmMoney(a.pending) : '—'}</div><div class="clm-rm-num warn">${a.owed ? clmMoney(a.owed) : '—'}</div>`;
+        }
+        // 單一格（客人×場次）轉成跟 clmRemitAggCells 回傳一樣的欄位形狀，
+        // 這樣 clmRemitNumCellsHtml 可以兩邊共用，不用另外寫一份單格版。
+        function clmRemitCellAsAgg(cell) {
+            return { subtotal: cell.subtotal, ded: cell.dedAmount, payable: cell.payable, paid: cell.paidAmount, pending: cell.pendingAmount, owed: cell.owedAmount, refund: cell.refundAmount };
+        }
+
         // ---- 客人／場次／明細三層樹狀表 ----
         // 選到明確場次時客人直接展開成那一格的明細表（兩層：客人→明細）；
         // 選「全部場次」時客人展開成每場次一列、各自再展開明細（三層：
         // 客人→場次→明細）——兩層或三層只看目前選的場次篩選，不是看
-        // 這位客人實際有幾場，跟老闆娘的規格一致。
+        // 這位客人實際有幾場，跟老闆娘的規格一致。2026-12-29 退件修正
+        // （第三輪）：老闆娘在 Staging 指出名字旁邊塞一排「應匯/已收/
+        // 全部付清」晶片的兩欄 <table> 不是模板要的版型，改成模板真正的
+        // 10 欄 CSS Grid 樹狀表（.clm-rmgrid，照 rmHead／numCells／
+        // aggState 搬），客人/場次列用 div 不是 tr；展開後的明細表仍是
+        // 一般 <table>（照模板 l3()／.l3t），這塊維持用
+        // clmRemitDetailTableHtml。共用的「N 位客人・N 場・N 格」說明
+        // 文字改寫到跟分頁籤同一行的 #clm-count-line（不再用匯款分頁
+        // 自己的 #clm-remit-count-line，那個獨立元素已經拿掉）。
         function clmRenderRemitBody() {
             const cardsEl = document.getElementById('clm-remit-cards');
-            const countEl = document.getElementById('clm-remit-count-line');
+            const countEl = document.getElementById('clm-count-line');
             const treeEl = document.getElementById('clm-remit-tree');
             if (!treeEl) return;
             const data = CLM.remitData || { customers: [], totals: null };
             if (cardsEl) cardsEl.innerHTML = clmRemitCardsHtml(data.totals);
             const specificSession = Boolean(communityRemittancesFilters.sessionId);
             if (clmIsMobile()) { clmRenderRemitBodyMobile(data, specificSession, treeEl, countEl); return; }
-            const rowsHtml = [];
+            const rowsHtml = [clmRemitThHtml(specificSession ? '客人' : '客人 ／ 場次')];
             const shownCustomerIds = new Set();
             const shownSessionIds = new Set();
             let shownCells = 0;
+            let anyRow = false;
             data.customers.forEach((customer) => {
                 const cells = customer.sessions.filter(clmRemitCellMatchesPf);
                 if (!cells.length) return;
+                anyRow = true;
                 shownCustomerIds.add(customer.lineUserId);
                 cells.forEach((cell) => { shownCells += 1; if (cell.sessionId) shownSessionIds.add(cell.sessionId); });
                 const custKey = customer.lineUserId;
                 const custOpen = CLM.remitOpenCustomers.has(custKey);
                 const agg = clmRemitAggCells(cells);
                 const [aggLabel, aggTone] = clmRemitStatePill(agg);
-                rowsHtml.push(`<tr class="gh" onclick="clmRemitToggleCustomer(${quoteJs(custKey)})">
-                    <td colspan="2">
-                        <div class="lsv-gh-row">
-                            <span class="chev-toggle ${custOpen ? 'open' : ''}"><svg class="isvg"><use href="#i-chev"></use></svg></span>
-                            <span class="lsv-gh-name">${clmCustomerName(customer.binding, customer.lineDisplayName)}</span>
-                            <span class="lsv-gh-amts">${clmRemitAmtsHtml(agg.payable, agg.ded, agg.paid, agg.pending, agg.owed)}<span class="pill ${aggTone}">${aggLabel}</span></span>
-                        </div>
-                    </td>
-                </tr>`);
+                const pendingCount = cells.reduce((n, cell) => n + cell.remittances.filter((r) => r.status === 'pending').length, 0);
+                const custLabel = clmCustomerName(customer.binding, customer.lineDisplayName);
+                const refundBtn = agg.refund
+                    ? `<button type="button" class="btn btn-sm" style="margin-left:6px;" onclick="event.stopPropagation(); clmMarkRefunded(${quoteJs(custKey)}, ${quoteJs(custLabel)})">標記已退款</button>`
+                    : '';
+                rowsHtml.push(`<div class="clm-rmgrid clm-rm-row clm-rm-l1 ${custOpen ? 'open' : ''}" onclick="clmRemitToggleCustomer(${quoteJs(custKey)})">
+                    <div><button type="button" class="ibtn expand${custOpen ? ' open' : ''}" aria-label="展開/收合"><svg class="isvg"><use href="#i-chev"></use></svg></button></div>
+                    <div><span class="clm-rm-nm">${custLabel}</span>${agg.refund ? `<span class="pill bad" style="margin-left:8px;">待退款 ${clmMoney(agg.refund)}</span>${refundBtn}` : ''}</div>
+                    ${clmRemitNumCellsHtml(agg)}
+                    <div><span class="pill ${aggTone}">${aggLabel}</span></div>
+                    <div>${pendingCount ? `<span class="pill rv">待核對 ${pendingCount} 筆</span>` : ''}</div>
+                </div>`);
                 if (!custOpen) return;
                 if (specificSession) {
-                    rowsHtml.push(`<tr><td colspan="2" style="padding:0 0 10px;">${clmRemitCellDetailHtml(cells[0])}</td></tr>`);
+                    rowsHtml.push(`<div class="clm-l3row">${clmRemitCellDetailHtml(cells[0])}</div>`);
                 } else {
                     cells.forEach((cell) => {
                         const sessKey = cell.sessionId || '_';
                         const openKey = `${custKey}::${sessKey}`;
                         const sessOpen = CLM.remitOpenSessions.has(openKey);
                         const [stLabel, stTone] = clmRemitStatePillForState(cell.state);
-                        rowsHtml.push(`<tr class="gh" style="background:var(--lsv-soft);" onclick="clmRemitToggleSession(${quoteJs(openKey)})">
-                            <td colspan="2">
-                                <div class="lsv-gh-row" style="padding-left:24px;">
-                                    <span class="chev-toggle ${sessOpen ? 'open' : ''}"><svg class="isvg"><use href="#i-chev"></use></svg></span>
-                                    <span class="lsv-gh-name">${escapeHtml(clmRemitSessionLabel(cell.sessionId))}</span>
-                                    <span class="lsv-gh-amts">${clmRemitAmtsHtml(cell.payable, cell.dedAmount, cell.paidAmount, cell.pendingAmount, cell.owedAmount)}<span class="pill ${stTone}">${stLabel}</span></span>
-                                </div>
-                            </td>
-                        </tr>`);
-                        if (sessOpen) rowsHtml.push(`<tr><td colspan="2" style="padding:0 0 10px;">${clmRemitCellDetailHtml(cell)}</td></tr>`);
+                        rowsHtml.push(`<div class="clm-rmgrid clm-rm-row clm-rm-l2 ${sessOpen ? 'open' : ''}" onclick="clmRemitToggleSession(${quoteJs(openKey)})">
+                            <div><button type="button" class="ibtn expand${sessOpen ? ' open' : ''}" aria-label="展開/收合"><svg class="isvg"><use href="#i-chev"></use></svg></button></div>
+                            <div><span class="clm-rm-nm">${escapeHtml(clmRemitSessionLabel(cell.sessionId))}</span></div>
+                            ${clmRemitNumCellsHtml(clmRemitCellAsAgg(cell))}
+                            <div><span class="pill ${stTone}">${stLabel}</span></div>
+                            <div></div>
+                        </div>`);
+                        if (sessOpen) rowsHtml.push(`<div class="clm-l3row">${clmRemitCellDetailHtml(cell)}</div>`);
                     });
                 }
             });
-            if (countEl) countEl.textContent = data.totals ? `共 ${shownCustomerIds.size} 位客人・${shownSessionIds.size} 場・${shownCells} 格（客人×場次）` : '';
-            treeEl.innerHTML = rowsHtml.length
-                ? `<div class="lsv-table-wrap"><table class="lsv-table"><tbody>${rowsHtml.join('')}</tbody></table></div>`
+            if (countEl) countEl.textContent = data.totals ? `${shownCustomerIds.size} 位客人・${shownSessionIds.size} 場・${shownCells} 格（客人×場次）` : '';
+            treeEl.innerHTML = anyRow
+                ? `<div class="clm-rm-tree">${rowsHtml.join('')}</div>`
                 : '<div class="empty-state">沒有符合條件的匯款紀錄</div>';
         }
         window.clmRemitToggleCustomer = (id) => { if (CLM.remitOpenCustomers.has(id)) CLM.remitOpenCustomers.delete(id); else CLM.remitOpenCustomers.add(id); clmRenderRemitBody(); };
@@ -17497,11 +17623,14 @@
         // 單價x數量的版型，照模板 l3() 的商品欄）。
         function clmRemitOrderCellHtml(order) {
             if (!order) return '<td class="l meta">（沒有對應的商品）</td>';
+            // 2026-12-29 退件修正（第三輪）：縮圖改成模板規格的 32×32
+            // 圓角 7（.clm-im32），沒有照片也要留一個空框，不是整個不
+            // 渲染縮圖位置。
             const thumb = order.photoUrl
-                ? `<button type="button" class="ibtn" style="padding:0;width:28px;height:28px;" onclick="openImagePreview(${quoteJs(order.photoUrl)}, ${quoteJs(order.productName || '')}, ${quoteJs(order.productName || '')})" aria-label="放大預覽圖片"><img style="width:28px;height:28px;border-radius:6px;object-fit:cover;" src="${escapeHtml(order.photoUrl)}" alt="" loading="lazy"></button>`
-                : '';
+                ? `<button type="button" class="ibtn" style="padding:0;width:32px;height:32px;vertical-align:middle;margin-right:8px;" onclick="openImagePreview(${quoteJs(order.photoUrl)}, ${quoteJs(order.productName || '')}, ${quoteJs(order.productName || '')})" aria-label="放大預覽圖片"><img class="clm-im32" style="margin:0;" src="${escapeHtml(order.photoUrl)}" alt="" loading="lazy"></button>`
+                : '<span class="clm-im32"></span>';
             const qtyText = order.unitPrice === null ? '—' : `${clmMoney(order.unitPrice)}×${order.quantity}`;
-            return `<td class="l">${thumb} ${escapeHtml(order.productName || '商品')} <span class="meta">${qtyText}</span></td>`;
+            return `<td class="l">${thumb}${escapeHtml(order.productName || '商品')} <span class="meta">${qtyText}</span></td>`;
         }
         // 改金額／退回表單的「內容」跟「外層容器」拆開：桌面版表格裡要包
         // <tr><td colspan>，手機版卡片（.clmm-rb-f）裡不能包表格標籤，兩邊
@@ -17515,7 +17644,7 @@
             return `<div class="rmt-amt-edit" data-rid="${r.id}">
                 <div class="field ${bad ? 'err' : ''}">
                     <label class="lbl">申報金額<span class="req">*</span></label>
-                    <input class="ctl" style="width:140px;" type="number" min="1" max="1000000" step="1" inputmode="numeric" ${editing.saving ? 'disabled' : ''} value="${escapeHtml(editing.amount)}" oninput="clmRemitSetEditAmount(this.value)">
+                    <input class="ctl" style="width:160px;" type="number" min="1" max="1000000" step="1" inputmode="numeric" ${editing.saving ? 'disabled' : ''} value="${escapeHtml(editing.amount)}" oninput="clmRemitSetEditAmount(this.value)">
                     ${bad ? '<small class="field-err-text">金額要是 1～1,000,000 的正整數</small>' : ''}
                 </div>
                 <div class="field">
@@ -17558,12 +17687,17 @@
                 const amountCell = r.status === 'pending'
                     ? `<b>${clmMoney(r.amount || 0)}</b><button type="button" class="ibtn edit" style="margin-left:4px;" title="改申報金額" aria-label="改申報金額" onclick="clmRemitStartEdit(${quoteJs(r.id)}, ${Number(r.amount) || 0}, event)"><svg class="isvg"><use href="#i-edit"></use></svg></button>`
                     : `<b>${clmMoney(r.amount || 0)}</b>${r.originalAmount !== null && r.originalAmount !== undefined ? `<div class="meta">客人填 ${clmMoney(r.originalAmount)}${r.amountEditNote ? '・' + escapeHtml(r.amountEditNote) : ''}</div>` : ''}`;
-                // 2026-12-29 退件修正：模板 l3() 的操作欄是文字按鈕（「退回」
-                // outline 紅／「核對完成」粉底實心），不是純圖示，照模板改回來。
+                // 2026-12-29 退件修正（第三輪）：模板 l3() 的操作欄是文字
+                // 按鈕（「退回」outline 紅／「核對完成」粉底實心），退回
+                // 改用新的 .btn-outline-danger（白底外框紅字），不是跟
+                // 「核對完成」一樣的實心 .btn-danger。
                 const actionsCell = r.status === 'pending'
-                    ? `<div class="acts"><button type="button" class="btn btn-sm btn-danger" onclick="clmRemitStartReject(${quoteJs(r.id)}, event)">退回</button><button type="button" class="btn btn-sm btn-primary" onclick="clmRemitApprove(${quoteJs(r.id)}, event)">核對完成</button></div>`
+                    ? `<div class="acts"><button type="button" class="btn btn-sm btn-outline-danger" onclick="clmRemitStartReject(${quoteJs(r.id)}, event)">退回</button><button type="button" class="btn btn-sm btn-primary" onclick="clmRemitApprove(${quoteJs(r.id)}, event)">核對完成</button></div>`
                     : (r.status === 'rejected' && r.rejectedReason ? `<span class="meta">退回原因：${escapeHtml(r.rejectedReason)}</span>` : '');
-                rows.push(`<tr>
+                // 2026-12-29 退件修正（第三輪）：每一筆匯款群組的第一列加
+                // class="g1"，照模板在群組之間畫一條 2px 粗分隔線（CSS 見
+                // .lsv-table tr.g1 td），不是每列都一樣細的分隔線。
+                rows.push(`<tr class="g1">
                     <td rowspan="${n}" class="nth">${nthLabel}</td>
                     ${clmRemitOrderCellHtml(its[0])}
                     <td rowspan="${n}"><span class="pill ${statusPill[1]}">${statusPill[0]}</span></td>
@@ -17579,25 +17713,23 @@
             });
             if (cell.unassignedOrders.length) {
                 const n = cell.unassignedOrders.length;
-                rows.push(`<tr><td rowspan="${n}" class="nth"><b>${cell.remittances.length ? '還沒匯款' : '尚未匯款'}</b></td>${clmRemitOrderCellHtml(cell.unassignedOrders[0])}<td rowspan="${n}" colspan="6" class="meta">—</td></tr>`);
+                rows.push(`<tr class="g1"><td rowspan="${n}" class="nth"><b>${cell.remittances.length ? '還沒匯款' : '尚未匯款'}</b></td>${clmRemitOrderCellHtml(cell.unassignedOrders[0])}<td rowspan="${n}" colspan="6" class="meta">—</td></tr>`);
                 for (let k = 1; k < n; k++) rows.push(`<tr>${clmRemitOrderCellHtml(cell.unassignedOrders[k])}</tr>`);
             }
             const itemCount = cell.remittances.reduce((s, r) => s + r.orders.length, 0) + cell.unassignedOrders.length;
-            const summary = `<div class="rmt-note" style="display:flex;flex-wrap:wrap;gap:4px 14px;">
-                <span>商品小計（${itemCount} 件）：<b>${clmMoney(cell.subtotal)}</b></span>
+            // 2026-12-29 退件修正（第三輪）：合計列照模板 l3sum 搬回表格
+            // 「裡面」（跟 table 同一個白底容器、.clm-l3sum 上框線＋粗體），
+            // 不要再用 .rmt-note 淡灰小字渲染在 .lsv-table-wrap 外面。
+            const summary = `<div class="clm-l3sum">
+                <span>商品小計（${itemCount} 件，缺貨／部分買到照買到的算）：<b>${clmMoney(cell.subtotal)}</b></span>
                 <span style="flex:1"></span>
-                <span>賣貨便預留 <span style="color:var(--warn-fg)">${cell.dedAmount ? '−' + clmMoney(cell.dedAmount) : '—'}</span></span>
-                <span>應匯 <span style="color:var(--primary)">${clmMoney(cell.payable)}</span></span>
-                <span>已收 <span style="color:var(--ok-fg)">${clmMoney(cell.paidAmount)}</span></span>
-                ${cell.pendingAmount ? `<span>核對中 <span style="color:var(--rv-fg)">${clmMoney(cell.pendingAmount)}</span></span>` : ''}
-                ${cell.owedAmount ? `<span>還差 <span style="color:var(--warn-fg)">${clmMoney(cell.owedAmount)}</span></span>` : ''}
-                ${cell.refundAmount ? `<span>應退 <span style="color:var(--bad-fg)">${clmMoney(cell.refundAmount)}</span></span>` : ''}
+                <span>賣貨便預留 <span style="color:var(--warn-fg)">${cell.dedAmount ? '−' + clmMoney(cell.dedAmount) : '—'}</span>　應匯 <span style="color:var(--primary-color)">${clmMoney(cell.payable)}</span>　已收 <span style="color:var(--ok-fg)">${clmMoney(cell.paidAmount)}</span>${cell.pendingAmount ? `　核對中 <span style="color:var(--rv-fg)">${clmMoney(cell.pendingAmount)}</span>` : ''}${cell.owedAmount ? `　還差 <span style="color:var(--warn-fg)">${clmMoney(cell.owedAmount)}</span>` : ''}${cell.refundAmount ? `　應退 <span style="color:var(--bad-fg)">${clmMoney(cell.refundAmount)}</span>` : ''}</span>
             </div>`;
-            return `<div class="lsv-table-wrap"><table class="lsv-table lsv-table-fixed" style="font-size:12.5px;">
+            return `<div class="clm-l3wrap"><div class="lsv-table-wrap"><table class="lsv-table lsv-table-fixed" style="font-size:12.5px;">
                 <colgroup><col style="width:130px;"><col style="width:28%;"><col><col><col><col style="width:180px;"><col><col style="width:190px;"></colgroup>
                 <thead><tr><th>匯款</th><th class="l">商品</th><th>核對狀態</th><th>銀行</th><th>末五碼</th><th>匯款金額</th><th>申報時間</th><th>操作</th></tr></thead>
                 <tbody>${rows.join('')}</tbody>
-            </table></div>${summary}`;
+            </table></div>${summary}</div>`;
         }
         function clmRemitCellDetailHtml(cell) { return clmRemitDetailTableHtml(cell); }
 
@@ -17701,7 +17833,7 @@
                     ${inner}
                 </div>`);
             });
-            if (countEl) countEl.textContent = data.totals ? `共 ${shownCustomerIds.size} 位客人・${shownSessionIds.size} 場・${shownCells} 格（客人×場次）` : '';
+            if (countEl) countEl.textContent = data.totals ? `${shownCustomerIds.size} 位客人・${shownSessionIds.size} 場・${shownCells} 格（客人×場次）` : '';
             treeEl.innerHTML = cards.length ? cards.join('') : '<div class="empty-state">沒有符合條件的匯款紀錄</div>';
         }
 
@@ -17823,62 +17955,112 @@
             if (modal && modal.classList.contains('active')) clmRenderRemitReviewModalBody();
         }
         window.clmSetRemitReviewBank = (key) => { CLM.remitReviewBank = key; clmRenderRemitReviewModalBody(); };
+        const CLM_REMIT_BANK_LABEL = { zhongxin: '中信', fubon: '富邦', cathay: '國泰' };
+        // 單一筆匯款的商品明細（照模板 remItemsTable）：4 欄各 25%、全部
+        // 置中、縮圖 36×36、最後一列「總金額」粗體主色，取代舊的
+        // communityRemittanceOrdersDetailHtml（買到/缺貨/採買中三欄，
+        // 那是訂單明細頁的版型，不是這裡要的）。r.orders 本身就是這筆
+        // 匯款涵蓋的商品（跟桌面主樹明細表 clmRemitOrderCellHtml 同一份
+        // 資料形狀），不用另外配對。
+        function clmRemitItemsTableHtml(r) {
+            const its = r.orders || [];
+            const tot = its.reduce((s, o) => s + (o.unitPrice === null ? 0 : o.unitPrice * (o.quantity || 0)), 0);
+            const rowsHtml = its.length ? its.map((o) => {
+                const thumb = o.photoUrl ? `<img class="clm-im36" src="${escapeHtml(o.photoUrl)}" alt="" loading="lazy">` : '<span class="clm-im36"></span>';
+                return `<tr><td class="l">${thumb}${escapeHtml(o.productName || '商品')}</td><td class="num">${o.unitPrice === null ? '—' : clmMoney(o.unitPrice)}</td><td class="num">${o.unitPrice === null ? '—' : o.quantity}</td><td class="num">${o.unitPrice === null ? '—' : clmMoney(o.unitPrice * (o.quantity || 0))}</td></tr>`;
+            }).join('') : '<tr><td class="l meta" colspan="4">沒有對應的商品</td></tr>';
+            return `<table class="clm-ckit"><colgroup><col style="width:25%;"><col style="width:25%;"><col style="width:25%;"><col style="width:25%;"></colgroup>
+                <thead><tr><th class="l">商品</th><th>單價</th><th>數量</th><th>小計</th></tr></thead>
+                <tbody>${rowsHtml}</tbody>
+                <tfoot><tr><td class="l">總金額</td><td></td><td></td><td class="num">${clmMoney(tot)}</td></tr></tfoot>
+            </table>`;
+        }
+        function clmRemitReviewEmptyText(bank) {
+            return bank && bank !== 'all' ? `${CLM_REMIT_BANK_LABEL[bank] || ''} 目前沒有待核對的匯款` : '目前沒有待核對的匯款';
+        }
         function clmRenderRemitReviewModalBody() {
             const el = document.getElementById('clm-remit-review-body');
             if (!el) return;
             const all = clmRemitPendingRows('all');
-            const bankTabs = `<div class="seg" style="margin-bottom:10px;">${[['all', '全部'], ['zhongxin', '中信'], ['fubon', '富邦'], ['cathay', '國泰'], ['anomaly', '異常']].map(([k, l]) => {
-                const n = k === 'all' ? all.length : (k === 'anomaly' ? all.filter((x) => x.remittance.isBankAnomaly).length : all.filter((x) => x.remittance.bankName === { zhongxin: '中信', fubon: '富邦', cathay: '國泰' }[k]).length);
+            // 2026-12-29 退件修正（第三輪）：拿掉「異常」這個銀行分頁（模板
+            // 只有 全部/中信/富邦/國泰），異常帳號改用申報列上的 ⚠ 標記。
+            const bankTabs = `<div class="seg">${[['all', '全部'], ['zhongxin', '中信'], ['fubon', '富邦'], ['cathay', '國泰']].map(([k, l]) => {
+                const n = k === 'all' ? all.length : all.filter((x) => x.remittance.bankName === CLM_REMIT_BANK_LABEL[k]).length;
                 return `<button type="button" class="${CLM.remitReviewBank === k ? 'on' : ''}" onclick="clmSetRemitReviewBank('${k}')">${l} ${n}</button>`;
             }).join('')}</div>`;
+            const helpText = `<div class="meta" style="margin:8px 0 10px;">最早申報的排最前面。上方按銀行一鍵篩選。按 ▶ 看各場明細；✓ 核對完成、✕ 退回；申報金額跟應匯不同的列會標紅。</div>`;
+            const titleEl = document.getElementById('clm-remit-review-title');
+            if (titleEl) {
+                const bankLabel = CLM.remitReviewBank !== 'all' ? `${CLM_REMIT_BANK_LABEL[CLM.remitReviewBank] || ''} ` : '';
+                const sumAmount = all.filter((x) => CLM.remitReviewBank === 'all' || x.remittance.bankName === CLM_REMIT_BANK_LABEL[CLM.remitReviewBank]).reduce((s, x) => s + Number(x.remittance.amount || 0), 0);
+                const shownCount = CLM.remitReviewBank === 'all' ? all.length : all.filter((x) => x.remittance.bankName === CLM_REMIT_BANK_LABEL[CLM.remitReviewBank]).length;
+                titleEl.textContent = `匯款核對（${bankLabel}${shownCount} 筆待核對・申報合計 ${clmMoney(sumAmount)}）`;
+            }
             const rows = clmRemitPendingRows(CLM.remitReviewBank);
-            if (!rows.length) { el.innerHTML = bankTabs + '<div class="empty-state">目前沒有待核對的匯款</div>'; return; }
-            if (clmIsMobile()) { clmRenderRemitReviewModalBodyMobile(el, bankTabs, rows); return; }
-            // 2026-12-29 退件修正：桌面版表格照模板 allModal 補回「狀態」
-            // 「場次」兩欄（之前漏掉，場次被塞進客人欄下方小字），核對／
-            // 退回兩顆圖示按鈕順序照模板改成 ✓ 核對完成在前、✕ 退回在後
-            // （跟模板 .bq 的順序一致；這張表跟 l3() 不同，模板這裡本來就
-            // 是圖示按鈕，不是文字按鈕，不用改成文字）。
+            if (!rows.length) { el.innerHTML = bankTabs + helpText + `<div class="empty-state">${clmRemitReviewEmptyText(CLM.remitReviewBank)}</div>`; return; }
+            if (clmIsMobile()) { clmRenderRemitReviewModalBodyMobile(el, bankTabs + helpText, rows); return; }
+            // 2026-12-29 退件修正（第三輪）：客人欄只留姓名（拿掉「第 N 次」
+            // 小字）；銀行欄改回純文字（不是可編輯的下拉，核對視窗只是
+            // 核對申報內容，不是改銀行名稱的地方）；金額欄如果這筆之前
+            // 被改過金額，底下補一行「客人填 $X」短版說明（完整的
+            // 「客人填 $X → 已改為 $Y・備註」放在展開列裡）。
             const body = rows.map(({ customer, sessionId, remittance: r }) => {
                 const open = CLM.remitReviewOpen.has(r.id);
                 const diff = Number(r.amount || 0) - Number(r.systemCalculatedTotal || 0);
                 const matchCell = diff ? `<span class="pill bad">${diff > 0 ? '多' : '少'} ${clmMoney(Math.abs(diff))}</span>` : '<span class="pill ok">相符</span>';
-                const detailRow = open ? `<tr><td colspan="11" style="background:var(--lsv-soft);text-align:left;">${communityRemittanceOrdersDetailHtml(r.orders)}</td></tr>` : '';
+                const edited = r.originalAmount !== null && r.originalAmount !== undefined;
+                const editedLine = edited ? `<div class="meta">客人填 ${clmMoney(r.originalAmount)} → 已改為 ${clmMoney(r.amount || 0)}${r.amountEditNote ? '・' + escapeHtml(r.amountEditNote) : ''}</div>` : '';
+                const detailRow = open ? `<tr class="clm-rv-detail"><td colspan="11">${clmRemitItemsTableHtml(r)}${editedLine}</td></tr>` : '';
                 return `<tr class="${diff ? 'mis' : ''}">
                     <td><button type="button" class="ibtn expand${open ? ' open' : ''}" aria-label="展開/收合明細" onclick="clmToggleRemitReviewOpen('${r.id}')"><svg class="isvg"><use href="#i-chev"></use></svg></button></td>
-                    <td class="l">${clmCustomerName(customer.binding, customer.lineDisplayName)}<div class="meta">第 ${r.seq} 次</div></td>
+                    <td class="l"><b>${clmCustomerName(customer.binding, customer.lineDisplayName)}</b></td>
                     <td><span class="pill rv">核對中</span></td>
-                    <td>${communityRemittanceBankSelectHtml(r.id, r.bankName, r.isBankAnomaly)}</td>
+                    <td>${escapeHtml(r.bankName || '—')}${r.isBankAnomaly ? ' ⚠' : ''}</td>
                     <td><b>${escapeHtml(r.accountLast5 || '—')}</b></td>
                     <td class="meta">${escapeHtml(storefrontDateTime(r.submittedAt))}</td>
                     <td>${escapeHtml(clmRemitSessionLabel(sessionId))}</td>
-                    <td class="num" style="color:var(--primary);">${clmMoney(r.systemCalculatedTotal)}</td>
-                    <td class="num">${clmMoney(r.amount || 0)}<button type="button" class="ibtn edit" style="margin-left:4px;" title="改申報金額" aria-label="改申報金額" onclick="clmRemitStartEdit(${quoteJs(r.id)}, ${Number(r.amount) || 0}, event)"><svg class="isvg"><use href="#i-edit"></use></svg></button></td>
+                    <td class="num" style="color:var(--primary-color);">${clmMoney(r.systemCalculatedTotal)}</td>
+                    <td class="num"><b>${clmMoney(r.amount || 0)}</b><button type="button" class="ibtn edit" style="margin-left:4px;" title="改申報金額" aria-label="改申報金額" onclick="clmRemitStartEdit(${quoteJs(r.id)}, ${Number(r.amount) || 0}, event)"><svg class="isvg"><use href="#i-edit"></use></svg></button>${edited ? `<div class="meta">客人填 ${clmMoney(r.originalAmount)}</div>` : ''}</td>
                     <td>${matchCell}</td>
                     <td><div class="acts"><button type="button" class="ibtn ok" title="核對完成" aria-label="核對完成" onclick="clmRemitApprove(${quoteJs(r.id)}, event)"><svg class="isvg"><use href="#i-check"></use></svg></button><button type="button" class="ibtn bad" title="退回" aria-label="退回" onclick="clmRemitStartReject(${quoteJs(r.id)}, event)"><svg class="isvg"><use href="#i-x"></use></svg></button></div></td>
                 </tr>${clmRemitEditRowHtml(r, 11)}${clmRemitRejectRowHtml(r, 11)}${detailRow}`;
             }).join('');
-            el.innerHTML = bankTabs + `<div class="lsv-table-wrap"><table class="lsv-table">
+            el.innerHTML = bankTabs + helpText + `<div class="lsv-table-wrap"><table class="lsv-table">
                 <thead><tr><th style="width:40px;"></th><th class="l">客人</th><th>狀態</th><th>銀行</th><th>末五碼</th><th>申報時間</th><th>場次</th><th>應匯</th><th>申報金額</th><th>比對</th><th>核對</th></tr></thead>
                 <tbody>${body}</tbody>
             </table></div>`;
         }
+        // 單一筆匯款的商品明細（手機版，照模板 allSheet 的 .ck-d／.ck-dh／
+        // .ck-dr：4 欄 grid，不是桌面版的 <table>），CSS 已有
+        // .clmm-kc-dh／.clmm-kc-dr（見上面 style 區）。
+        function clmRemitItemsGridMobileHtml(r) {
+            const its = r.orders || [];
+            const tot = its.reduce((s, o) => s + (o.unitPrice === null ? 0 : o.unitPrice * (o.quantity || 0)), 0);
+            const rowsHtml = its.length ? its.map((o) => {
+                const thumb = o.photoUrl ? `<img class="clmm-im" src="${escapeHtml(o.photoUrl)}" alt="">` : '<span class="clmm-im" style="background:var(--lsv-soft);display:inline-block;"></span>';
+                return `<div class="clmm-kc-dr"><span class="clmm-l">${thumb}${escapeHtml(o.productName || '商品')}</span><span>${o.unitPrice === null ? '—' : clmMoney(o.unitPrice)}</span><span>${o.unitPrice === null ? '—' : o.quantity}</span><span>${o.unitPrice === null ? '—' : clmMoney(o.unitPrice * (o.quantity || 0))}</span></div>`;
+            }).join('') : '<div class="meta" style="padding:4px 0;">沒有對應的商品</div>';
+            return `<div class="clmm-kc-dh"><span>商品</span><span>單價</span><span>數量</span><span>小計</span></div>${rowsHtml}<div class="clmm-kc-dr tot"><span class="clmm-l">總金額</span><span></span><span></span><span>${clmMoney(tot)}</span></div>`;
+        }
         // 手機版（階段四）：8 欄表格在 390px 寬放不下，改用卡片（照模板
         // allSheet 的 .kc），資料／動作函式跟桌面版同一份，只是不同排版。
+        // 2026-12-29 退件修正（第三輪）：客人只留姓名、銀行改純文字、
+        // 展開明細改用上面的 4 欄 grid，跟桌面版同一輪修法。
         function clmRenderRemitReviewModalBodyMobile(el, bankTabs, rows) {
             const cards = rows.map(({ customer, sessionId, remittance: r }) => {
                 const open = CLM.remitReviewOpen.has(r.id);
                 const diff = Number(r.amount || 0) - Number(r.systemCalculatedTotal || 0);
+                const edited = r.originalAmount !== null && r.originalAmount !== undefined;
                 const editBlock = (CLM.remitEditing && CLM.remitEditing.id === r.id) ? `<div class="clmm-rb-f">${clmRemitEditFieldsHtml(r)}</div>` : '';
                 const rejectBlock = (CLM.remitRejectingId === r.id) ? `<div class="clmm-rb-f" style="display:flex;gap:6px;flex-wrap:wrap;">${clmRemitRejectFieldsHtml(r)}</div>` : '';
-                const detailBlock = open ? `<div class="clmm-kc-d">${communityRemittanceOrdersDetailHtml(r.orders)}</div>` : '';
+                const detailBlock = open ? `<div class="clmm-kc-d">${clmRemitItemsGridMobileHtml(r)}</div>` : '';
                 return `<div class="clmm-kc ${diff ? 'mis' : ''}">
                     <div class="clmm-kc-t" onclick="clmToggleRemitReviewOpen('${r.id}')"><span class="chev-toggle ${open ? 'open' : ''}"><svg class="isvg"><use href="#i-chev"></use></svg></span><span class="clmm-nm">${clmCustomerName(customer.binding, customer.lineDisplayName)}</span><span class="pill rv">核對中</span></div>
-                    <div class="clmm-kc-i"><span>第 ${r.seq} 次・${escapeHtml(clmRemitSessionLabel(sessionId))}</span><span class="meta">${escapeHtml(storefrontDateTime(r.submittedAt))}</span></div>
-                    <div class="clmm-kc-i" style="padding-left:32px;align-items:center;">${communityRemittanceBankSelectHtml(r.id, r.bankName, r.isBankAnomaly)}<b>末五碼 ${escapeHtml(r.accountLast5 || '—')}</b></div>
+                    <div class="clmm-kc-i"><span>${escapeHtml(r.bankName || '—')}${r.isBankAnomaly ? ' ⚠' : ''}・末五碼 <b>${escapeHtml(r.accountLast5 || '—')}</b></span><span class="meta">${escapeHtml(storefrontDateTime(r.submittedAt))}</span></div>
+                    <div class="clmm-kc-i" style="padding-left:32px;"><span class="meta">${escapeHtml(clmRemitSessionLabel(sessionId))}</span></div>
                     <div class="clmm-kc-m">
-                        <div><div class="clmm-k">系統金額</div><b style="color:var(--primary-color)">${clmMoney(r.systemCalculatedTotal)}</b></div>
-                        <div><div class="clmm-k">申報金額</div><span class="clmm-amt"><b>${clmMoney(r.amount || 0)}</b><button type="button" class="ibtn edit" title="改申報金額" aria-label="改申報金額" onclick="clmRemitStartEdit(${quoteJs(r.id)}, ${Number(r.amount) || 0}, event)"><svg class="isvg"><use href="#i-edit"></use></svg></button></span></div>
+                        <div><div class="clmm-k">應匯</div><b style="color:var(--primary-color)">${clmMoney(r.systemCalculatedTotal)}</b></div>
+                        <div><div class="clmm-k">申報金額</div><span class="clmm-amt"><b>${clmMoney(r.amount || 0)}</b><button type="button" class="ibtn edit" title="改申報金額" aria-label="改申報金額" onclick="clmRemitStartEdit(${quoteJs(r.id)}, ${Number(r.amount) || 0}, event)"><svg class="isvg"><use href="#i-edit"></use></svg></button></span>${edited ? `<div class="meta">客人填 ${clmMoney(r.originalAmount)}</div>` : ''}</div>
                         <div>${diff ? `<span class="pill bad">${diff > 0 ? '多' : '少'} ${clmMoney(Math.abs(diff))}</span>` : '<span class="pill ok">相符</span>'}</div>
                         <div class="clmm-kc-b"><button type="button" class="ibtn ok" title="核對完成" aria-label="核對完成" onclick="clmRemitApprove(${quoteJs(r.id)}, event)"><svg class="isvg"><use href="#i-check"></use></svg></button><button type="button" class="ibtn bad" title="退回" aria-label="退回" onclick="clmRemitStartReject(${quoteJs(r.id)}, event)"><svg class="isvg"><use href="#i-x"></use></svg></button></div>
                     </div>
@@ -19224,11 +19406,10 @@
         // 商品明細；「未匯款」固定排在每個人紀錄的最後一行（沒有未付款
         // 訂單就不顯示這一行）。原本的未核對/已核對快篩拿掉，改成銀行
         // 篩選（中信/富邦/國泰/異常/全部）。 =====
-        // 2026-12-28 退回重做：communityLivestreamRemittanceCustomers 這份
-        // 扁平清單不再是主要畫面的資料來源（主樹改讀 CLM.remitData，見
-        // clmLoadRemitData），只留著餵給還沒改的「登記匯款」「匯出
-        // Excel」兩支既有函式（clmBuildLegacyRemitCustomers 轉出來的）。
-        let communityLivestreamRemittanceCustomers = [];
+        // 2026-12-28 退回重做：主樹改讀 CLM.remitData（見 clmLoadRemitData）。
+        // 2026-12-29 第三輪退件修正：確認登記匯款／匯出 Excel 都不再需要
+        // 扁平版客人清單後，已移除 communityLivestreamRemittanceCustomers
+        // 這個舊全域變數（見上方 clmLoadRemitData 旁的說明）。
         const communityRemittancesFilters = { q: '', sessionId: '' };
         // id → 場次名稱，給每一筆匯款紀錄顯示場次標籤用（clmSyncRemitSession
         // 載入場次下拉時順便存一份，不用另外多打一支 API）。
@@ -20090,37 +20271,6 @@
             `;
         }
 
-        // 匯出 Excel——直接用已經載入的 communityLivestreamRemittanceCustomers
-        // 攤平成一筆匯款紀錄一列，不額外打 API。只匯出真正的匯款紀錄
-        // （不含每筆的商品明細、也不含「未匯款」那一行——那不是一筆
-        // 「已申報」的紀錄），跟社群連線訂單的 Excel 匯出共用同一個
-        // XLSX 全域（頁面已經載入過，不用再 import 一次）。
-        function exportCommunityLivestreamRemittances() {
-            const rows = [];
-            communityLivestreamRemittanceCustomers.forEach(customer => {
-                customer.remittances.forEach(remittance => {
-                    rows.push({
-                        '客人名稱': customer.lineDisplayName || '',
-                        '銀行': remittance.bankName || '',
-                        '末五碼': remittance.accountLast5 || '',
-                        '客人回報金額': remittance.amount === null ? '' : remittance.amount,
-                        '系統計算金額': remittance.systemCalculatedTotal,
-                        '是否核對': remittance.reviewedAt ? '已核對' : '未核對',
-                        '匯款時間': remittance.submittedAt ? storefrontDateTime(remittance.submittedAt) : ''
-                    });
-                });
-            });
-            if (!rows.length) {
-                showToast('目前沒有可匯出的匯款紀錄', 'error');
-                return;
-            }
-            const worksheet = XLSX.utils.json_to_sheet(rows);
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, '匯款紀錄');
-            const filename = `匯款紀錄_${new Date().toISOString().slice(0, 10)}.xlsx`;
-            XLSX.writeFile(workbook, filename);
-        }
-
         // ===== 登記匯款（2026-12-29 退件修正：整個照模板 regModal 重做。
         // 退件原因：舊版沿用「匯款紀錄」頁原本的「新增匯款紀錄」視窗——
         // 用勾選訂單取代選場次、末五碼變必填／金額變選填（跟模板規格
@@ -20228,7 +20378,14 @@
                     <div class="form-group">
                         <label>實際匯款金額</label>
                         <input type="text" inputmode="numeric" class="${err.amount ? 'field-shake' : ''}" value="${escapeHtml(reg.amount)}" oninput="clmRegSetAmount(this.value)">
-                        ${err.amount ? '<small class="field-err-text">實際匯款金額為必填</small>' : (reg.sessionId ? `<small class="meta">勾選場次應匯 ${clmMoney(Number(reg.amount) || 0)}（已扣預留）</small>` : '')}
+                        ${err.amount ? '<small class="field-err-text">實際匯款金額為必填</small>' : (() => {
+                            // 2026-12-29 退件修正（第三輪）：這行提示照模板 regTotal()
+                            // 是「這場目前還差多少」（算出來的數字），不是把剛剛打的
+                            // 金額原封不動印回去（之前這裡誤寫成 reg.amount，等於
+                            // 永遠跟輸入框一樣、沒有提示作用）。
+                            const picked = reg.sessionId ? sessions.find((s) => (s.sessionId || '') === reg.sessionId) : null;
+                            return picked ? `<small class="meta">勾選場次應匯 ${clmMoney(picked.owedAmount)}（已扣預留）</small>` : '';
+                        })()}
                     </div>
                 </div>
             `;
