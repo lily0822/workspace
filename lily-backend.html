@@ -79,6 +79,13 @@
             --gray-bg: #f0eaf1;
             --surface-color: #ffffff;
 
+            /* 後台新外框（照模板 8VwJc75b3EeRzDHAvWe7ym）專用尺寸變數，只給
+               側欄／上方列／手機外框用，跟各頁 section 的樣式分開放。
+               顏色沿用既有 --primary-color/--sidebar-active/--border-color
+               等全站共用變數，不另外重複定義一組新色票。 */
+            --bk-side-w: 236px;
+            --bk-side-c: 68px;
+
             /* 新外觀規格裡的狀態色票（退款／補款警示／異常／未核對／成功），
                跟匯款紀錄頁既有的 --cr-* 變數數值相同，這裡另外提供一組不帶
                cr 前綴的通用命名，給其他頁面共用（之後輪次換頁時使用），
@@ -103,50 +110,116 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Noto Sans TC', 'Inter', system-ui, sans-serif; background-color: var(--bg-color); display: flex; height: 100vh; overflow: hidden; color: var(--text-dark); }
 
-        /* Sidebar */
-        .sidebar { width: 260px; background-color: var(--sidebar-bg-dark); color: var(--text-light); display: flex; flex-direction: column; transition: width 0.3s ease; z-index: 100; overflow-x: hidden; white-space: nowrap; border-right: 1px solid var(--border-color); }
-        .sidebar-header { height: 60px; display: flex; align-items: center; padding: 0 1.5rem; background-color: var(--topbar-bg); font-size: 1.25rem; font-weight: 700; letter-spacing: 1px; border-bottom: 1px solid var(--border-color); gap: 10px; overflow: hidden; white-space: nowrap; }
+        /* Sidebar（照模板 8VwJc75b3EeRzDHAvWe7ym 的 .side/.brand/.nav/.mg/
+           .mi/.sub/.si，class 名稱沿用既有的 .sidebar/.menu-group/
+           .menu-item/.submenu/.submenu-item，才不用跟著改 openTab()／
+           currentBackendModuleOrder()／applyBackendModuleOrder() 等既有
+           JS 的選擇器，但尺寸/顏色/間距/收合/飛出全部照模板數值）。 */
+        .sidebar { width: var(--bk-side-w); background-color: var(--sidebar-bg-dark); color: var(--text-light); display: flex; flex-direction: column; transition: width 0.18s ease; z-index: 100; overflow-x: hidden; white-space: nowrap; border-right: 1px solid var(--border-color); }
+        .sidebar-header { height: 60px; display: flex; align-items: center; padding: 0 18px; background-color: var(--topbar-bg); font-size: 17px; font-weight: 900; letter-spacing: normal; border-bottom: 1px solid var(--border-color); gap: 10px; overflow: hidden; white-space: nowrap; flex: 0 0 auto; }
+        .sidebar-header .sidebar-logo { width: 32px; height: 32px; border-radius: 10px; background: var(--sidebar-active); display: flex; align-items: center; justify-content: center; color: var(--primary-color); flex: 0 0 32px; font-size: 1rem; }
         .sidebar-header i { color: var(--primary-color); }
-        .sidebar-menu { flex: 1; overflow-y: auto; padding: 1rem 0; overflow-x: hidden; white-space: nowrap; }
-        .menu-item { padding: 0.75rem 1.5rem; display: flex; align-items: center; cursor: pointer; transition: all 0.2s ease; color: var(--text-muted); font-weight: 500; }
+        .sidebar-staging-badge { font-size: 10.5px; font-weight: 900; color: #fff; background: var(--status-topup-fg); border-radius: 6px; padding: 2px 6px; letter-spacing: 0.5px; }
+        .sidebar-menu { flex: 1; overflow-y: auto; overflow-x: hidden; white-space: nowrap; padding: 10px; }
+        .menu-group { margin-bottom: 2px; }
+        .menu-group.pinned { margin-bottom: 2px; }
+        .menu-item { height: 42px; padding: 0 12px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; color: var(--text-muted); font-weight: 700; border-radius: 10px; position: relative; }
         .menu-item:hover { background-color: var(--sidebar-hover); color: var(--text-dark); }
-        .menu-item.active { background-color: var(--sidebar-active); color: var(--primary-color); border-left: 4px solid var(--primary-color); }
-        .menu-item i.icon { width: 24px; font-size: 1.1rem; margin-right: 10px; }
-        .menu-item .chevron { margin-left: auto; font-size: 0.8rem; transition: transform 0.3s ease; }
+        .menu-item.active { background-color: var(--sidebar-active); color: var(--primary-color); border-left: 0; }
+        .menu-group.has-active > .menu-item { color: var(--primary-color); }
+        /* 數據總覽同時掛 .menu-item 跟 .submenu-item 兩個 class（借用既有
+           activateTab() 的 .submenu-item active 選取邏輯，不用額外改 JS），
+           這裡用兩個 class 的選擇器把高度/留白蓋回 .menu-item 規格，不要
+           被後面宣告的 .submenu-item 單一 class 規則蓋掉。 */
+        .menu-item.single { height: 42px; padding: 0 12px; }
+        .menu-item.single.active { border-radius: 10px; }
+        .menu-item .icon { width: 18px; height: 18px; font-size: 1rem; margin-right: 0; color: var(--primary-color); flex: 0 0 18px; text-align: center; }
+        .menu-item .chevron { margin-left: auto; width: 14px; height: 14px; color: var(--text-muted); transition: transform 0.15s ease; flex: 0 0 14px; }
         .menu-item.expanded .chevron { transform: rotate(180deg); }
-        .submenu { background-color: transparent; display: none; }
+        .submenu { background-color: transparent; display: none; padding: 2px 0 6px; }
         .submenu.open { display: block; }
-        .submenu-item { padding: 0.6rem 1.5rem 0.6rem 3.5rem; color: var(--text-muted); font-size: 0.9rem; cursor: pointer; transition: all 0.2s ease; }
+        .submenu-item { height: 36px; padding: 0 12px 0 40px; display: flex; align-items: center; color: var(--text-muted); font-size: 13.5px; cursor: pointer; transition: all 0.15s ease; border-radius: 9px; }
         .submenu-item:hover { color: var(--text-dark); background-color: var(--sidebar-hover); }
-        .submenu-item.active { color: var(--primary-color); font-weight: 600; background-color: var(--sidebar-active); }
+        .submenu-item.active { color: var(--primary-color); font-weight: 700; background-color: var(--sidebar-active); }
+        .sidebar-footer { flex: 0 0 auto; padding: 10px; border-top: 1px solid var(--border-color); font-size: 11.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; }
+        /* 收合（68px 圖示列）：隱藏文字/徽章/箭頭/子選單，icon 置中，滑過
+           顯示名稱 tooltip，目前模組有淡粉底，點圖示改成右側飛出清單。 */
+        body.sidebar-collapsed .sidebar { width: var(--bk-side-c); }
+        body.sidebar-collapsed .sidebar-header { padding: 0 18px; }
+        body.sidebar-collapsed .sidebar-header b, body.sidebar-collapsed .sidebar-header span:not(.sidebar-logo),
+        body.sidebar-collapsed .sidebar-staging-badge, body.sidebar-collapsed .menu-item span,
+        body.sidebar-collapsed .menu-item .chevron, body.sidebar-collapsed .submenu,
+        body.sidebar-collapsed .sidebar-footer span { display: none; }
+        body.sidebar-collapsed .menu-item { justify-content: center; padding: 0; }
+        body.sidebar-collapsed .menu-group .submenu { display: none !important; }
+        body.sidebar-collapsed .menu-group.has-active > .menu-item { background: var(--sidebar-active); }
+        body.sidebar-collapsed .menu-item:hover::after { content: attr(data-collapsed-label); position: fixed; margin-left: 58px; background: var(--text-dark); color: #fff; font-size: 12px; font-weight: 700; padding: 5px 9px; border-radius: 7px; white-space: nowrap; z-index: 130; }
+        .sidebar-flyout { position: fixed; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 8px 24px rgba(63,58,69,.12); padding: 6px; min-width: 180px; z-index: 140; display: none; }
+        .sidebar-flyout.show { display: block; }
+        .sidebar-flyout .sidebar-flyout-title { font-size: 11.5px; color: var(--text-muted); font-weight: 700; padding: 6px 10px 4px; }
+        .sidebar-flyout .submenu-item { padding: 0 10px; }
 
         /* Main Content */
         .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-        .topbar { height: 60px; background-color: var(--topbar-bg); display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; box-shadow: none; border-bottom: 1px solid var(--border-color); z-index: 90; }
-        .topbar-left { display: flex; align-items: center; gap: 1rem; height: 100%; }
+        .topbar { height: 60px; background-color: var(--topbar-bg); display: flex; align-items: center; gap: 8px; padding: 0 16px; box-shadow: none; border-bottom: 1px solid var(--border-color); z-index: 90; }
+        .topbar-left { display: flex; align-items: center; gap: 8px; height: 100%; flex: 1; min-width: 0; }
+        .topbar-icon-btn { width: 36px; height: 36px; border: 1px solid var(--border-color); background: var(--surface-color); border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-muted); flex: 0 0 36px; position: relative; }
+        .topbar-icon-btn:hover { border-color: var(--primary-color); color: var(--primary-color); }
+        .topbar-icon-btn .dot { position: absolute; top: 6px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--primary-color); border: 1.5px solid var(--surface-color); display: none; }
+        .topbar-icon-btn .dot.show { display: block; }
         /* Tabs System */
-        .tabs-container { display: flex; gap: 0.25rem; margin-left: 1rem; overflow-x: auto; scrollbar-width: none; align-items: flex-end; align-self: flex-end; height: 100%; }
+        .tabs-container { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; height: auto; padding: 0 2px; }
         .tabs-container::-webkit-scrollbar { display: none; }
-        .tab-item { display: flex; align-items: center; gap: 0.5rem; padding: 0 1rem; background-color: var(--gray-bg); color: var(--text-muted); border-radius: 0.625rem 0.625rem 0 0; cursor: pointer; font-size: 0.8125rem; font-weight: 500; transition: all 0.2s ease; border: 1px solid var(--border-color); border-bottom: none; height: 40px; white-space: nowrap; margin-bottom: -1px; }
+        .tab-item { display: inline-flex; align-items: center; gap: 6px; padding: 0 6px 0 12px; background-color: var(--gray-bg); color: var(--text-muted); border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 700; transition: all 0.15s ease; border: 1px solid transparent; height: 34px; white-space: nowrap; margin-bottom: 0; flex: 0 0 auto; }
         .tab-item:hover { background-color: var(--border-color); }
-        .tab-item.active { background-color: var(--surface-color); color: var(--primary-color); position: relative; z-index: 1; border-bottom: 2px solid var(--surface-color); padding-bottom: 2px; }
-        .tab-item .close-tab { font-size: 0.75rem; color: var(--text-muted); padding: 0.15rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; transition: all 0.2s; }
-        .tab-item .close-tab:hover { background-color: var(--border-color); color: var(--text-dark); }
+        .tab-item.active { background-color: var(--surface-color); color: var(--primary-color); position: relative; z-index: 1; border-color: var(--border-color); box-shadow: 0 1px 3px rgba(229,123,160,.08); }
+        .tab-item .close-tab { font-size: 0.75rem; color: var(--text-muted); padding: 0.15rem; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; transition: all 0.2s; flex: 0 0 20px; }
+        .tab-item .close-tab:hover { background-color: var(--sidebar-active); color: var(--primary-color); }
+        .tabs-more-btn { display: none; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border: 1px solid var(--border-color); background: var(--surface-color); border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap; color: var(--text-muted); flex: 0 0 auto; }
+        .tabs-more-btn.show { display: inline-flex; }
+        .tabs-more-btn b { background: var(--sidebar-active); color: var(--primary-color); border-radius: 999px; padding: 0 7px; font-size: 12px; line-height: 18px; }
+        .tabs-more-btn:hover { border-color: var(--primary-color); color: var(--primary-color); }
+        .tabs-empty-hint { color: var(--text-muted); font-size: 13px; padding: 0 6px; white-space: nowrap; }
         .menu-toggle { cursor: pointer; font-size: 1.25rem; color: var(--text-muted); transition: color 0.2s ease; }
         .menu-toggle:hover { color: var(--primary-color); }
-        .topbar-right { display: flex; align-items: center; gap: 1.5rem; color: var(--text-muted); }
+        .topbar-right { display: flex; align-items: center; gap: 8px; color: var(--text-muted); flex: 0 0 auto; }
         .topbar-icon { cursor: pointer; position: relative; font-size: 1.1rem; }
         .topbar-icon:hover { color: var(--primary-color); }
-        .user-profile { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 500; }
+        .user-profile { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; padding: 3px 10px 3px 3px; border-radius: 999px; }
+        .user-profile:hover { background: var(--sidebar-hover); }
         .user-avatar { width: 32px; height: 32px; border-radius: 50%; background-color: var(--primary-color); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; }
         .content { flex: 1; min-width: 0; padding: 2rem; overflow-y: auto; position: relative; }
         .section-container { display: none; min-width: 0; flex-direction: column; gap: 1.5rem; animation: fadeIn 0.3s ease; }
         .section-container.active { display: flex; }
 
-        /* Welcome Section */
-        #section-welcome { height: 100%; align-items: center; justify-content: center; }
-        .welcome-text { font-size: 6rem; font-weight: 700; background: linear-gradient(135deg, var(--primary-color), #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; opacity: 0; transform: translateY(20px); animation: fadeInUp 0.8s ease forwards; position: relative; z-index: 2; }
-        .demo-text { position: absolute; font-size: 15rem; font-weight: 700; color: rgba(236, 72, 153, 0.03); white-space: nowrap; z-index: 1; pointer-events: none; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        /* 上方列／側欄彈出：通知鈴、頭像選單，照模板 .pop 的定位規則（永遠
+           不超出視窗）。跟既有 .modal-overlay 系列彈窗分開一組 class，
+           避免混在一起。 */
+        .topbar-popover { position: fixed; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 8px 24px rgba(63,58,69,.12); z-index: 160; display: none; min-width: 220px; max-width: min(320px, calc(100vw - 16px)); padding: 6px; }
+        .topbar-popover.show { display: block; }
+        .topbar-popover .tp-head { font-size: 12px; color: var(--text-muted); font-weight: 700; padding: 6px 10px; }
+        .topbar-popover .tp-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; cursor: pointer; font-size: 13.5px; color: var(--text-dark); }
+        .topbar-popover .tp-item:hover { background: var(--sidebar-hover); }
+        .topbar-popover .tp-item.active { background: var(--sidebar-active); color: var(--primary-color); font-weight: 700; }
+        .topbar-popover .tp-item .tp-meta { color: var(--text-muted); font-size: 12px; margin-left: auto; }
+        .topbar-popover .tp-item .tp-close { margin-left: auto; width: 22px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); flex: 0 0 22px; }
+        .topbar-popover .tp-item .tp-close:hover { background: var(--surface-color); color: var(--primary-color); }
+        .topbar-popover .tp-sep { height: 1px; background: var(--border-color); margin: 4px 6px; }
+        .topbar-popover .tp-scroll { max-height: 320px; overflow: auto; }
+
+        /* Welcome Section（照模板 .empty/.em-ic/.qk/.qt） */
+        #section-welcome { height: 100%; align-items: center; justify-content: flex-start; padding-top: 6vh; }
+        .bk-empty { max-width: 720px; margin: 0 auto; text-align: center; }
+        .bk-empty-icon { width: 64px; height: 64px; border-radius: 20px; background: var(--sidebar-active); color: var(--primary-color); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; font-size: 1.6rem; }
+        .bk-empty h2 { margin: 0 0 6px; font-size: 22px; font-weight: 900; }
+        .bk-empty p { margin: 0 0 22px; color: var(--text-muted); }
+        .bk-empty-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: left; }
+        .bk-empty-tile { display: flex; align-items: center; gap: 10px; text-align: left; padding: 12px; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; box-shadow: 0 1px 3px rgba(229,123,160,.08); cursor: pointer; }
+        .bk-empty-tile:hover { border-color: var(--primary-color); }
+        .bk-empty-tile .ti { width: 36px; height: 36px; border-radius: 11px; background: var(--sidebar-active); color: var(--primary-color); display: flex; align-items: center; justify-content: center; flex: 0 0 36px; font-size: 1rem; }
+        .bk-empty-tile b { display: block; font-size: 13.5px; }
+        .bk-empty-tile small { color: var(--text-muted); font-size: 11.5px; }
+        @media (max-width: 760px) { .bk-empty-grid { grid-template-columns: 1fr 1fr; } }
 
         /* Header & Actions */
         .page-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color); }
@@ -1004,32 +1077,16 @@
                按鈕已經移到頂部列（src/app/backend/route.ts），不再固定在
                畫面上，底部留白一併拿掉。 */
             .content { padding: 1rem; }
-            /* 手機版導覽收斂：窄螢幕下側邊選單只顯示「社群管理」整組
-               （預購訂單/社群綁定/面交管理/連線場次/社群連線訂單/許願清單；
-               2026-12-29 整頁移除舊「社群訂單」分頁後已不在清單內），其餘
-               模塊完全不出現在選單裡。純顯示層級收斂，不動資料/API/權限；
-               桌面版（這個 media query 之外）維持完全不變，所有模塊照常
-               顯示。目前沒有「切換回完整版」的逃生門。 */
-            .sidebar-menu > .menu-group:not([data-module-key="community"]) { display: none; }
-            /* 手機版側邊選單：預設關閉（桌面版沿用原本 260px 固定寬度不變，
-               這條規則只在這個 mobile media query 內生效）。開啟時的寬度
-               也不再是桌面版那個固定 260px，改由 JS 動態設成 max-content
-               （剛好容納最長那個模塊文字、不換行即可），max-width 只是
-               避免萬一哪天有更長的文字把選單撐到不合理的寬度。實際的
-               「預設關閉」還需要搭配下面 #menuToggle 那段 JS 在頁面載入時
-               主動把 inline style 設成 0px——單靠這條 CSS 預設值，
-               #menuToggle 現有的字串比對邏輯（判斷 sb.style.width 是否為
-               '0px'）在第一次點擊時會抓不到目前其實是關閉的，需要點兩次
-               才會真的展開。 */
-            .sidebar { width: 0; max-width: 80vw; }
-            /* topbar 再精簡：漢堡選單保留（手機版切換頁籤還是需要它），
-               「回到主選單」文字連結、「調整模塊順序」按鈕、目前開啟中的
-               分頁標籤列都在窄螢幕下沒有用處（手機版一次只顯示一頁，
-               page-title 本身就已經告訴使用者現在在哪一頁），一併隱藏。
-               純顯示層級隱藏，DOM/邏輯不變，桌面版完全不受影響。 */
-            .topbar-home-link { display: none; }
-            .topbar-module-order-btn { display: none; }
-            #tabsContainer { display: none; }
+            /* 後台新外框：手機版側欄/舊漢堡滑出選單整個不用了（改用底部
+               「所有功能」面板，見 #mobileModuleSheet），.sidebar 已經
+               在下面 display:none!important，這裡不用再額外收斂。
+               topbar 再精簡：分頁列在窄螢幕下沒有用處（手機版一次只顯示
+               一頁，頁面標題本身就已經告訴使用者現在在哪一頁），隱藏。
+               「調整模塊順序」按鈕手機版改成只留圖示（跟桌機版共用同一顆
+               按鈕/同一個 openModuleOrderModal()，不是另外做一顆）。 */
+            #tabsContainer, .tabs-more-btn { display: none; }
+            .topbar-module-order-btn .btn-label { display: none; }
+            .topbar-module-order-btn { width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 10px; }
             /* 修改密碼／登出（src/app/backend/route.ts 動態插入到 .topbar-right
                裡）：跟「調整模塊順序」不一樣，這兩顆窄螢幕下還是要能用
                （登出不能被隱藏掉），所以不整顆隱藏，改成跟搜尋/清除按鈕
@@ -2023,18 +2080,20 @@
             body { display: block; height: 100dvh; overflow: hidden; -webkit-tap-highlight-color: transparent; }
             .main-wrapper { width: 100%; height: 100dvh; overflow: hidden; }
             .sidebar { display: none !important; }
-            .sidebar-menu > .menu-group:not([data-module-key="community"]) { display: block; }
             .topbar { height: 52px; padding: 0 0.8rem; border-bottom: 1px solid var(--border-color); box-shadow: none; flex: 0 0 auto; }
             .topbar-left { min-width: 0; flex: 1; gap: 0.55rem; }
             .topbar-left > div:first-child { min-width: 0; gap: 0.55rem !important; }
-            .menu-toggle { width: 34px; height: 34px; border: 1px solid var(--border-color); border-radius: 0.75rem; display: grid; place-items: center; color: var(--primary-hover); background: var(--sidebar-active); font-size: 0.92rem; }
+            /* 手機控制項統一 38px（照模板手機規格）。 */
+            .menu-toggle { width: 38px; height: 38px; border: 1px solid var(--border-color); border-radius: 10px; display: grid; place-items: center; color: var(--primary-hover); background: var(--sidebar-active); font-size: 0.92rem; }
             .mobile-topbar-copy { display: flex; min-width: 0; align-items: center; gap: 0.4rem; }
             .mobile-topbar-copy strong { overflow: hidden; color: var(--text-dark); font-size: 0.9rem; white-space: nowrap; text-overflow: ellipsis; }
             .mobile-staging-badge { flex: 0 0 auto; border: 1px solid var(--status-topup-fg); border-radius: 999px; padding: 0.16rem 0.36rem; background: var(--status-topup-bg); color: var(--status-topup-fg); font-size: 0.54rem; font-weight: 700; letter-spacing: 0.05em; }
-            .topbar-right { gap: 0.4rem; }
-            .topbar-right .topbar-icon, .topbar-right .user-profile > span { display: none; }
+            .topbar-right { gap: 6px; }
+            /* 手機上方列照模板只留：選單鍵／標題／STAGING／調整模塊順序／
+               頭像，拿掉返回鈕、通知鈴、使用者名字文字。 */
+            .topbar-back-btn, .topbar-bell-btn, .user-profile > span { display: none; }
             .user-avatar { width: 30px; height: 30px; font-size: 0.72rem; }
-            .topbar-account-btn { width: 30px; height: 30px; justify-content: center; padding: 0; border-radius: 0.7rem; }
+            .topbar-account-btn { width: 38px; height: 38px; justify-content: center; padding: 0; border-radius: 10px; }
             .content { padding: 1rem 0.85rem calc(var(--mobile-nav-height) + max(1rem, env(safe-area-inset-bottom))); overflow-x: hidden; overscroll-behavior-y: contain; }
             .section-container { gap: 1rem; width: 100%; }
             #section-welcome { display: none !important; }
@@ -2232,9 +2291,12 @@
             .product-batch-field-wide { grid-column: 1 / -1 !important; }
             .product-default-image-control { width: auto; margin-left: 0; justify-content: flex-start; }
 
+            /* 底部導覽／所有功能面板尺寸照模板（手機控制項 38px 這條不適用
+               於這兩處——模板本身底部導覽圖示膠囊是 44x28，面板卡片是
+               48px，這裡照模板數值，不是沿用統一的 38px 手機控制項）。 */
             .mobile-bottom-nav { position: fixed; z-index: 850; left: 0; right: 0; bottom: 0; height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom)); padding: 0.3rem 0.45rem env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--border-color); background: rgba(255,255,255,0.96); box-shadow: none; backdrop-filter: blur(18px); }
             .mobile-bottom-nav button { min-width: 40px; border: 0; background: transparent; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; cursor: pointer; }
-            .mobile-bottom-nav button span { width: 40px; height: 28px; border-radius: 0.65rem; display: grid; place-items: center; font-size: 0.9rem; }
+            .mobile-bottom-nav button span { width: 44px; height: 28px; border-radius: 999px; display: grid; place-items: center; font-size: 0.9rem; }
             .mobile-bottom-nav button small { font-size: 0.56rem; font-weight: 700; }
             .mobile-bottom-nav button.active { color: var(--primary-color); }
             .mobile-bottom-nav button.active span { background: var(--sidebar-active); }
@@ -2243,20 +2305,23 @@
             .mobile-module-sheet.open { visibility: visible; pointer-events: auto; }
             .mobile-module-sheet-backdrop { position: absolute; inset: 0; width: 100%; border: 0; background: rgba(38, 26, 30, 0.42); opacity: 0; transition: opacity 0.2s ease; backdrop-filter: blur(2px); }
             .mobile-module-sheet.open .mobile-module-sheet-backdrop { opacity: 1; }
-            .mobile-module-sheet-panel { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88dvh; display: flex; flex-direction: column; border-radius: 1.5rem 1.5rem 0 0; background: var(--surface-color); border: 1px solid var(--border-color); border-bottom: none; transform: translateY(105%); transition: transform 0.26s ease; }
+            .mobile-module-sheet-panel { position: absolute; left: 0; right: 0; bottom: 0; max-height: 86vh; display: flex; flex-direction: column; border-radius: 1.25rem 1.25rem 0 0; background: var(--bg-color); border: 1px solid var(--border-color); border-bottom: none; transform: translateY(105%); transition: transform 0.26s ease; }
             .mobile-module-sheet.open .mobile-module-sheet-panel { transform: translateY(0); }
-            .mobile-module-sheet-handle { width: 42px; height: 4px; margin: 0.55rem auto 0; border-radius: 99px; background: var(--border-color); }
-            .mobile-module-sheet-panel > header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem 1rem 0.7rem; }
-            .mobile-module-sheet-panel > header span { display: block; color: var(--text-muted); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; }
-            .mobile-module-sheet-panel > header h2 { margin-top: 0.15rem; font-size: 1.2rem; }
+            .mobile-module-sheet-handle { width: 40px; height: 4px; margin: 0; position: absolute; left: 50%; top: 6px; transform: translateX(-50%); border-radius: 99px; background: var(--border-color); }
+            .mobile-module-sheet-panel > header { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 8px 16px 10px; background: var(--surface-color); border-bottom: 1px solid var(--border-color); }
+            .mobile-module-sheet-panel > header > div { padding-top: 10px; }
+            .mobile-module-sheet-panel > header span { display: block; color: var(--text-muted); font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em; }
+            .mobile-module-sheet-panel > header h2 { margin-top: 0.15rem; font-size: 17px; font-weight: 900; }
             .mobile-module-sheet-panel > header button { width: 38px; height: 38px; border: 1px solid var(--border-color); border-radius: 50%; background: var(--surface-color); color: var(--text-muted); }
-            .mobile-module-sheet-content { overflow-y: auto; padding: 0 1rem calc(1.1rem + env(safe-area-inset-bottom)); }
-            .mobile-module-group { margin-top: 0.6rem; }
-            .mobile-module-group h3 { margin: 0 0 0.45rem 0.2rem; color: var(--text-muted); font-size: 0.72rem; letter-spacing: 0.04em; }
-            .mobile-module-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0.55rem; }
-            .mobile-module-grid button { min-width: 0; min-height: 54px; display: grid; grid-template-columns: 34px minmax(0,1fr) auto; align-items: center; gap: 0.55rem; border: 1px solid var(--border-color); border-radius: 0.9rem; background: var(--gray-bg); padding: 0.6rem; color: var(--text-dark); text-align: left; font-size: 0.76rem; font-weight: 700; }
-            .mobile-module-grid button > span:first-child { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 0.7rem; background: var(--sidebar-active); color: var(--primary-color); }
-            .mobile-module-grid button > i { color: var(--text-muted); font-size: 0.58rem; }
+            .mobile-module-sheet-content { overflow-y: auto; padding: 10px 14px calc(20px + env(safe-area-inset-bottom)); }
+            .mobile-module-group { margin-top: 12px; }
+            .mobile-module-group h3 { margin: 0 0 8px 2px; display: flex; align-items: center; gap: 6px; color: var(--text-th); font-size: 12.5px; font-weight: 900; letter-spacing: 0.04em; }
+            .mobile-module-group h3 svg { width: 15px; height: 15px; color: var(--primary-color); flex: 0 0 15px; }
+            .mobile-module-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+            .mobile-module-grid button { min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--surface-color); padding: 8px 10px; color: var(--text-dark); text-align: left; font-size: 13px; font-weight: 700; box-shadow: 0 1px 3px rgba(229,123,160,.08); }
+            .mobile-module-grid button > span:first-child { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: var(--sidebar-active); color: var(--primary-color); flex: 0 0 30px; }
+            .mobile-module-grid button > span:first-child svg { width: 16px; height: 16px; }
+            .mobile-module-grid button > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
             .mobile-module-grid button:disabled { opacity: 0.48; }
 
             .mobile-offline-banner { position: fixed; z-index: 1300; left: 0.75rem; right: 0.75rem; top: 0.65rem; display: none; align-items: center; gap: 0.6rem; border-radius: 0.85rem; background: var(--status-abnormal-fg); color: #fff; padding: 0.75rem 0.85rem; font-size: 0.72rem; font-weight: 700; line-height: 1.45; box-shadow: 0 10px 30px rgba(30,20,24,0.25); }
@@ -2577,18 +2642,8 @@
             #section-website-orders .filter-bar > button.ibtn,
             #section-website-orders .filter-row > button.ibtn { width: 34px !important; justify-self: start; grid-column: auto !important; }
 
-            /* R9：客戶訂單明細搜尋列——開始｜結束｜出貨狀態三格同一行，
-               出貨狀態補上小標籤（開始/結束本來就有 admin-filter-hint，
-               出貨狀態原本只有 aria-label 沒有可見文字）。 */
-            #section-customer-orders .customer-order-filterbar, #section-customer-orders .filter-row { grid-template-columns: repeat(3, minmax(0,1fr)) !important; }
-            #section-customer-orders .customer-order-filterbar .form-group:nth-child(2), #section-customer-orders .filter-row .form-group:nth-child(2) { order: 1; }
-            #section-customer-orders .customer-order-filterbar .form-group:nth-child(3), #section-customer-orders .filter-row .form-group:nth-child(3) { order: 2; }
-            #section-customer-orders .customer-order-filterbar .form-group:nth-child(4), #section-customer-orders .filter-row .form-group:nth-child(4) { order: 3; position: relative; padding-top: 1.1rem; }
-            #section-customer-orders .customer-order-filterbar .form-group:nth-child(4)::before, #section-customer-orders .filter-row .form-group:nth-child(4)::before { content: "出貨狀態"; position: absolute; top: 0; left: 0; font-size: 0.7rem; color: var(--text-muted); }
-            #section-customer-orders .customer-order-filterbar .form-group:nth-child(1), #section-customer-orders .filter-row .form-group:nth-child(1) { grid-column: 1 / -1 !important; order: 4; }
-            #section-customer-orders .customer-order-filterbar > button:nth-of-type(1), #section-customer-orders .filter-row > button:nth-of-type(1) { order: 5; }
-            #section-customer-orders .customer-order-filterbar > button:nth-of-type(2), #section-customer-orders .filter-row > button:nth-of-type(2) { order: 6; }
-            #section-customer-orders .filter-row > button.ibtn { width: 34px !important; justify-self: start; }
+            /* R9：客戶訂單明細搜尋列手機版規則——頁面本身（#section-
+               customer-orders）已整個移除，這組 CSS 只給它用，已一併刪除。 */
 
             /* R10：擺攤時程／連線時程這兩頁只有「新增」單顆按鈕（不是一排
                toolbar），蓋掉上面 .page-header 手機版預設直向堆疊，改回
@@ -4510,75 +4565,100 @@
             <symbol id="i-bank" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 21h18"/><path d="M5 18h14"/><path d="M6 18v-7M10 18v-7M14 18v-7M18 18v-7"/><path d="M12 3 21 8H3z"/>
             </symbol>
+            <!-- 後台新外框用的模組／頁面圖示，照模板 8VwJc75b3EeRzDHAvWe7ym
+                 的圖形，docs/backend-ui-standard.md 圖示清單規則 13 同步
+                 新增這幾列。 -->
+            <symbol id="i-crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <path d="M3 7l4.5 4L12 5l4.5 6L21 7l-2 11H5z"/>
+            </symbol>
+            <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
+            </symbol>
+            <symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>
+            </symbol>
+            <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>
+            </symbol>
+            <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/>
+            </symbol>
+            <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>
+            </symbol>
+            <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>
+            </symbol>
+            <symbol id="i-live" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/>
+            </symbol>
+            <symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <path d="M2 13l4-4 4 1 3-2 4 3-6 5-4-1-3 3z"/><path d="M14 8l4-3 4 4"/>
+            </symbol>
+            <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1.5"/>
+            </symbol>
+            <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8z"/>
+            </symbol>
+            <symbol id="i-store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <path d="M3 9l2-5h14l2 5M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v7h14v-7"/>
+            </symbol>
+            <symbol id="i-plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <path d="M10 14 3 11l2-2 7 1 5-5a2 2 0 0 1 3 3l-5 5 1 7-2 2-3-7-3 3v3l-2 1-1-3-3-1 1-2h3z"/>
+            </symbol>
+            <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h11"/>
+            </symbol>
+            <symbol id="i-ship" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><path d="M6 11h5"/>
+            </symbol>
+            <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.5 0-1.5-1.5-1.5-1.5-3S13 14 14.5 14H17a4 4 0 0 0 4-4c0-3.9-4-7-9-7z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>
+            </symbol>
+            <symbol id="i-toggle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="2.5"/>
+            </symbol>
+            <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>
+            </symbol>
         </defs>
     </svg>
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
-            <i class="fa-solid fa-crown"></i>
+            <span class="sidebar-logo"><svg class="isvg" style="width:18px;height:18px;"><use href="#i-crown"></use></svg></span>
             <span id="sidebarBrandTitle">麗麗後台</span>
+            <span class="sidebar-staging-badge" id="sidebarStagingBadge">STAGING</span>
         </div>
-        <div class="sidebar-menu">
-            <div class="menu-group" data-module-key="operations">
-                <div class="menu-item expanded" onclick="toggleSubmenu(this)">
-                    <i class="icon fa-solid fa-briefcase"></i>
-                    <span>運營管理</span>
-                    <svg class="chevron isvg"><use href="#i-chev"></use></svg>
-                </div>
-                <div class="submenu open">
-                    <div class="submenu-item" data-module-item-key="data-overview" onclick="openTab('data-overview', '數據總覽')">數據總覽</div>
-                    <!-- 匯率報表選單項目這輪移除（只是展示用的即時匯率表，沒有任何
-                         其他模組引用，程式碼／#section-exchange-rates／
-                         initExchangeRates()／fetchExchangeRates() 都保留，只是
-                         選單不再顯示、沒有入口可以點進去）。 -->
-                    <div class="submenu-item" data-module-item-key="brand-management" onclick="openTab('brand-management', '品牌管理')">品牌管理</div>
-                    <div class="submenu-item" data-module-item-key="site-feature-flags" onclick="openTab('site-feature-flags', '網站功能開關')">網站功能開關</div>
-                    <div class="submenu-item" data-module-item-key="shipping-settings" onclick="openTab('shipping-settings', '運費設定')">運費設定</div>
-                    <div class="submenu-item" data-module-item-key="blacklist" onclick="openTab('blacklist', '黑名單管理')">黑名單管理</div>
-                </div>
-            </div>
-            <div class="menu-group" data-module-key="purchasing">
-                <div class="menu-item" onclick="toggleSubmenu(this)">
-                    <i class="icon fa-solid fa-users-gear"></i>
-                    <span>叫貨管理</span>
-                    <svg class="chevron isvg"><use href="#i-chev"></use></svg>
-                </div>
-                <div class="submenu">
-                    <div class="submenu-item" data-module-item-key="backend-members" onclick="openTab('backend-members', '會員管理')">會員管理</div>
-                    <div class="submenu-item" data-module-item-key="vendors" onclick="openTab('vendors', '叫貨處管理')">叫貨處管理</div>
-                    <div class="submenu-item" data-module-item-key="vendors-orders" onclick="openTab('vendors-orders', '廠商叫貨明細')">廠商叫貨明細</div>
-                    <div class="submenu-item" data-module-item-key="website-orders" onclick="openTab('website-orders', '購物網站叫貨明細')">購物網站叫貨明細</div>
+        <div class="sidebar-menu" id="sidebarMenu">
+            <!-- 數據總覽：固定在最上面、不屬於任何模組、不能拖曳排序（不是
+                 .menu-group[data-module-key]，currentBackendModuleOrder()／
+                 applyBackendModuleOrder() 只讀取 .menu-group[data-module-key]，
+                 所以這一項天生就不會被模塊順序功能動到）。 -->
+            <div class="menu-group pinned">
+                <div class="menu-item single submenu-item" data-module-item-key="data-overview" data-collapsed-label="數據總覽" onclick="openTab('data-overview', '數據總覽')">
+                    <svg class="icon isvg"><use href="#i-chart"></use></svg>
+                    <span>數據總覽</span>
                 </div>
             </div>
             <div class="menu-group" data-module-key="orders">
-                <div class="menu-item" onclick="toggleSubmenu(this)">
-                    <i class="icon fa-solid fa-receipt"></i>
+                <div class="menu-item expanded" data-collapsed-label="訂單管理" onclick="toggleSubmenu(this, event)">
+                    <svg class="icon isvg"><use href="#i-receipt"></use></svg>
                     <span>訂單管理</span>
                     <svg class="chevron isvg"><use href="#i-chev"></use></svg>
                 </div>
-                <div class="submenu">
-                    <div class="submenu-item" data-module-item-key="storefront-orders" onclick="openTab('storefront-orders', '訂單管理')">訂單管理</div>
+                <div class="submenu open">
+                    <div class="submenu-item" data-module-item-key="storefront-orders" onclick="openTab('storefront-orders', '購物網站訂單')">購物網站訂單</div>
                     <div class="submenu-item" data-module-item-key="community-preorder-window" onclick="openTab('community-preorder-window', '預購訂單')">預購訂單</div>
-                    <div class="submenu-item" data-module-item-key="customer-orders" onclick="openTab('customer-orders', '客戶訂單明細')">客戶訂單明細</div>
-                </div>
-            </div>
-            <div class="menu-group" data-module-key="community">
-                <div class="menu-item" onclick="toggleSubmenu(this)">
-                    <i class="icon fa-solid fa-user-group"></i>
-                    <span>社群管理</span>
-                    <svg class="chevron isvg"><use href="#i-chev"></use></svg>
-                </div>
-                <div class="submenu">
-                    <div class="submenu-item" data-module-item-key="community-line-identities" onclick="openTab('community-line-identities', '社群綁定')">社群綁定</div>
-                    <div class="submenu-item" data-module-item-key="community-fulfillment" onclick="openTab('community-fulfillment', '面交管理')">面交管理</div>
                     <div class="submenu-item" data-module-item-key="community-livestream-sessions" onclick="openTab('community-livestream-sessions', '連線場次')">連線場次</div>
                     <div class="submenu-item" data-module-item-key="community-livestream-orders" onclick="openTab('community-livestream-orders', '社群連線訂單')">社群連線訂單</div>
-                    <div class="submenu-item" data-module-item-key="community-wishes" onclick="openTab('community-wishes', '許願清單')">許願清單</div>
+                    <div class="submenu-item" data-module-item-key="community-fulfillment" onclick="openTab('community-fulfillment', '面交管理')">面交管理</div>
                 </div>
             </div>
             <div class="menu-group" data-module-key="products">
-                <div class="menu-item" onclick="toggleSubmenu(this)">
-                    <i class="icon fa-solid fa-boxes-stacked"></i>
+                <div class="menu-item" data-collapsed-label="商品管理" onclick="toggleSubmenu(this, event)">
+                    <svg class="icon isvg"><use href="#i-box"></use></svg>
                     <span>商品管理</span>
                     <svg class="chevron isvg"><use href="#i-chev"></use></svg>
                 </div>
@@ -4588,9 +4668,34 @@
                     <div class="submenu-item" data-module-item-key="product-tags" onclick="openTab('product-tags', '商品標籤管理')">商品標籤管理</div>
                 </div>
             </div>
+            <div class="menu-group" data-module-key="customers">
+                <div class="menu-item" data-collapsed-label="顧客管理" onclick="toggleSubmenu(this, event)">
+                    <svg class="icon isvg"><use href="#i-users"></use></svg>
+                    <span>顧客管理</span>
+                    <svg class="chevron isvg"><use href="#i-chev"></use></svg>
+                </div>
+                <div class="submenu">
+                    <div class="submenu-item" data-module-item-key="backend-members" onclick="openTab('backend-members', '會員管理')">會員管理</div>
+                    <div class="submenu-item" data-module-item-key="community-line-identities" onclick="openTab('community-line-identities', '社群綁定')">社群綁定</div>
+                    <div class="submenu-item" data-module-item-key="community-wishes" onclick="openTab('community-wishes', '許願清單')">許願清單</div>
+                    <div class="submenu-item" data-module-item-key="blacklist" onclick="openTab('blacklist', '黑名單管理')">黑名單管理</div>
+                </div>
+            </div>
+            <div class="menu-group" data-module-key="purchasing">
+                <div class="menu-item" data-collapsed-label="叫貨管理" onclick="toggleSubmenu(this, event)">
+                    <svg class="icon isvg"><use href="#i-truck"></use></svg>
+                    <span>叫貨管理</span>
+                    <svg class="chevron isvg"><use href="#i-chev"></use></svg>
+                </div>
+                <div class="submenu">
+                    <div class="submenu-item" data-module-item-key="vendors" onclick="openTab('vendors', '叫貨處管理')">叫貨處管理</div>
+                    <div class="submenu-item" data-module-item-key="vendors-orders" onclick="openTab('vendors-orders', '廠商叫貨明細')">廠商叫貨明細</div>
+                    <div class="submenu-item" data-module-item-key="website-orders" onclick="openTab('website-orders', '購物網站叫貨明細')">購物網站叫貨明細</div>
+                </div>
+            </div>
             <div class="menu-group" data-module-key="schedules">
-                <div class="menu-item" onclick="toggleSubmenu(this)">
-                    <i class="icon fa-solid fa-calendar-days"></i>
+                <div class="menu-item" data-collapsed-label="擺攤連線管理" onclick="toggleSubmenu(this, event)">
+                    <svg class="icon isvg"><use href="#i-calendar"></use></svg>
                     <span>擺攤連線管理</span>
                     <svg class="chevron isvg"><use href="#i-chev"></use></svg>
                 </div>
@@ -4600,40 +4705,56 @@
                 </div>
             </div>
             <div class="menu-group" data-module-key="accounting">
-                <div class="menu-item" onclick="toggleSubmenu(this)">
-                    <i class="icon fa-solid fa-chart-line"></i>
+                <div class="menu-item" data-collapsed-label="帳表管理" onclick="toggleSubmenu(this, event)">
+                    <svg class="icon isvg"><use href="#i-book"></use></svg>
                     <span>帳表管理</span>
                     <svg class="chevron isvg"><use href="#i-chev"></use></svg>
                 </div>
                 <div class="submenu">
                     <div class="submenu-item" data-module-item-key="general-ledger" onclick="openTab('general-ledger', '總帳表')">總帳表</div>
                     <div class="submenu-item" data-module-item-key="freight-accounting" onclick="openTab('freight-accounting', '集運帳表')">集運帳表</div>
-                    <div class="submenu-item" data-module-item-key="stall-accounting">擺攤帳表</div>
-                    <div class="submenu-item" data-module-item-key="connection-accounting">連線帳表</div>
+                </div>
+            </div>
+            <div class="menu-group" data-module-key="operations">
+                <div class="menu-item" data-collapsed-label="網站設定" onclick="toggleSubmenu(this, event)">
+                    <svg class="icon isvg"><use href="#i-gear"></use></svg>
+                    <span>網站設定</span>
+                    <svg class="chevron isvg"><use href="#i-chev"></use></svg>
+                </div>
+                <div class="submenu">
+                    <!-- 匯率報表選單項目這輪移除（只是展示用的即時匯率表，沒有任何
+                         其他模組引用）：程式碼／#section-exchange-rates／
+                         initExchangeRates()／fetchExchangeRates() 已整個清掉，
+                         選單不再顯示、也沒有入口可以點進去。 -->
+                    <div class="submenu-item" data-module-item-key="brand-management" onclick="openTab('brand-management', '品牌管理')">品牌管理</div>
+                    <div class="submenu-item" data-module-item-key="site-feature-flags" onclick="openTab('site-feature-flags', '網站功能開關')">網站功能開關</div>
+                    <div class="submenu-item" data-module-item-key="shipping-settings" onclick="openTab('shipping-settings', '運費設定')">運費設定</div>
                 </div>
             </div>
         </div>
+        <div class="sidebar-footer"><span>Pinkkkuin 後台</span></div>
     </aside>
+    <div class="sidebar-flyout" id="sidebarFlyout"></div>
 
     <!-- Main Content -->
     <div class="main-wrapper">
         <header class="topbar">
             <div class="topbar-left">
-                <div style="display: flex; align-items: center; gap: 1rem; height: 100%;">
-                    <i class="fa-solid fa-bars menu-toggle" id="menuToggle"></i>
+                <div style="display: flex; align-items: center; gap: 0.6rem; height: 100%;">
+                    <i class="fa-solid fa-bars menu-toggle" id="menuToggle" title="收合選單" aria-label="收合選單"></i>
                     <div class="mobile-topbar-copy">
                         <span class="mobile-staging-badge" id="mobileStagingBadge">STAGING</span>
                         <strong id="mobileTopbarTitle">數據總覽</strong>
                     </div>
-                    <a href="index.html" class="topbar-home-link" style="font-size: 0.9rem; color: var(--muted); text-decoration: none;"><i class="fa-solid fa-house"></i> 回到主選單</a>
                 </div>
                 <div class="tabs-container" id="tabsContainer"></div>
+                <button class="tabs-more-btn" id="tabsMoreBtn" type="button" onclick="openTabsOverflowPopover(event)">全部分頁 <b id="tabsMoreCount">0</b><svg class="isvg" style="width:13px;height:13px;"><use href="#i-chev"></use></svg></button>
             </div>
             <div class="topbar-right">
-                <button class="btn btn-secondary btn-sm topbar-module-order-btn" type="button" onclick="openModuleOrderModal()"><i class="fa-solid fa-arrow-down-wide-short"></i> 調整模塊順序</button>
-                <div class="topbar-icon"><i class="fa-regular fa-bell"></i></div>
-                <div class="topbar-icon"><i class="fa-solid fa-globe"></i></div>
-                <div class="user-profile">
+                <button class="topbar-icon-btn topbar-back-btn" type="button" title="回到主選單" aria-label="回到主選單" onclick="openTab('data-overview', '數據總覽')"><svg class="isvg" style="width:17px;height:17px;"><use href="#i-back"></use></svg></button>
+                <button class="btn btn-secondary btn-sm topbar-module-order-btn" type="button" onclick="openModuleOrderModal()"><svg class="isvg"><use href="#i-sort"></use></svg><span class="btn-label"> 調整模塊順序</span></button>
+                <button class="topbar-icon-btn topbar-bell-btn" type="button" title="通知" aria-label="通知" onclick="openNotificationPopover(event)"><svg class="isvg" style="width:17px;height:17px;"><use href="#i-bell"></use></svg><span class="dot" id="notificationDot"></span></button>
+                <div class="user-profile" id="backendUserProfile" onclick="openUserPopover(event)">
                     <div class="user-avatar">L</div>
                     <span>Lily</span>
                 </div>
@@ -4641,10 +4762,16 @@
         </header>
 
         <main class="content">
-            <!-- Welcome Section -->
+            <!-- Welcome Section（照模板 .empty／.em-ic／.qk／.qt，名字用登入
+                 者的名字——目前沿用既有頂欄寫死的 Lily，若之後接上真實登入
+                 使用者名稱，這裡跟 #backendUserProfile 一起換掉即可）。 -->
             <div id="section-welcome" class="section-container active">
-                <div class="demo-text">LILY ADMIN</div>
-                <h1 class="welcome-text">Welcome!</h1>
+                <div class="bk-empty">
+                    <div class="bk-empty-icon"><svg class="isvg" style="width:30px;height:30px;"><use href="#i-crown"></use></svg></div>
+                    <h2>嗨，Lily 👋</h2>
+                    <p>目前沒有開啟的頁面，從左邊選單或下面的常用頁面開始。</p>
+                    <div class="bk-empty-grid" id="welcomeQuickGrid"></div>
+                </div>
             </div>
 
             <!-- Vendor Management Section -->
@@ -5241,53 +5368,10 @@
             </div>
 
             <!-- Customer Orders Section -->
-            <div id="section-customer-orders" class="section-container">
-                <div class="page-header" style="flex-wrap: wrap; gap: 1rem; border-bottom: none; padding-bottom: 0;">
-                    <h2 class="page-title" style="flex: 1 1 100%;">客戶訂單明細</h2>
-                    <div class="filter-row">
-                        <div class="form-group">
-                            <input type="text" class="ctl w-m" id="filter-c-item-name" placeholder="商品、姓名、手機..." aria-label="商品 / 客戶關鍵字">
-                        </div>
-                        <div class="form-group">
-                            <input type="text" class="w-m" id="filter-c-date-start" aria-label="開始日期" placeholder="開始日期">
-                        </div>
-                        <div class="form-group">
-                            <input type="text" class="w-m" id="filter-c-date-end" aria-label="結束日期" placeholder="結束日期">
-                        </div>
-                        <div class="form-group">
-                            <select class="ctl w-m" id="filter-c-shipped-status" aria-label="出貨狀態">
-                                <option value="">全部出貨狀態</option>
-                                <option value="未出貨">未出貨</option>
-                                <option value="已出貨">已出貨</option>
-                            </select>
-                        </div>
-                        <button class="ibtn search-go" onclick="renderCustomerOrders()" title="搜尋" aria-label="搜尋"><svg class="isvg"><use href="#i-search"></use></svg></button>
-                        <button class="ibtn clear" onclick="clearCustomerOrderFilters()" title="清除" aria-label="清除"><svg class="isvg"><use href="#i-eraser"></use></svg></button>
-                    </div>
-                </div>
-                <div style="border-bottom: 2px solid var(--border-color); margin-bottom: 1rem; margin-top: 1rem;"></div>
-                <div class="table-wrapper">
-                    <table class="mobile-card-table std">
-                        <colgroup>
-                            <col style="width:50px;"><col style="width:150px;"><col><col style="width:80px;"><col style="width:100px;"><col style="width:100px;"><col style="width:180px;"><col style="width:100px;">
-                        </colgroup>
-                        <thead>
-                            <tr>
-                                <th style="width: 50px; text-align: center;"><svg class="isvg"><use href="#i-chev"></use></svg></th>
-                                <th style="width: 150px;">訂單日期</th>
-                                <th>訂單來源</th>
-                                <th style="width: 80px;">幣種</th>
-                                <th style="width: 100px;">總件數</th>
-                                <th style="width: 100px;">總金額</th>
-                                <th style="width: 180px; text-align: center;">出貨狀態</th>
-                                <th style="width: 100px; text-align: center;">操作</th>
-                            </tr>
-                        </thead>
-                        <tbody id="customer-order-tbody"></tbody>
-                    </table>
-                </div>
-            </div>
-
+            <!-- 客戶訂單明細頁已照老闆娘指示拿掉（選單＋頁面都移除，Google
+                 Sheet 舊資料不刪）。renderCustomerOrders() 等既有程式留著
+                 沒刪（避免牽動它內部用到的共用狀態/資料存取），只是現在
+                 沒有任何入口會呼叫到。 -->
 
 
             <!-- Stock Product Management Section -->
@@ -6030,7 +6114,7 @@
                 <div class="mobile-dashboard-actions">
                     <button type="button" onclick="openTab('stock-products', '現貨商品管理')"><span><i class="fa-solid fa-box"></i></span>現貨商品</button>
                     <button type="button" onclick="openTab('preorder-products', '預購系列與商品管理')"><span><i class="fa-solid fa-clock"></i></span>預購商品</button>
-                    <button type="button" onclick="openTab('storefront-orders', '訂單管理')"><span><i class="fa-solid fa-receipt"></i></span>訂單處理</button>
+                    <button type="button" onclick="openTab('storefront-orders', '購物網站訂單')"><span><i class="fa-solid fa-receipt"></i></span>訂單處理</button>
                     <button type="button" onclick="openTab('brand-management', '品牌管理')"><span><i class="fa-solid fa-palette"></i></span>品牌外觀</button>
                 </div>
                 <div class="mobile-dashboard-section-title"><h3>營運概況</h3></div>
@@ -6041,33 +6125,8 @@
                 </div>
             </div>
 
-            <!-- Exchange Rates Section -->
-            <div id="section-exchange-rates" class="section-container">
-                <div class="page-header" style="align-items: center;">
-                    <h2 class="page-title">匯率報表</h2>
-                    <div class="toolbar" style="display: flex; align-items: center; gap: 1rem;">
-                        <div id="exchange-date" style="font-weight: 500; color: var(--text-muted); font-size: 0.95rem;">今日日期：---</div>
-                        <button class="btn btn-primary" onclick="fetchExchangeRates()"><i class="fa-solid fa-rotate"></i> 更新匯率</button>
-                    </div>
-                </div>
-                <div class="table-wrapper" style="margin-top: 1rem;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>銀行</th>
-                                <th style="text-align: right;">日幣 (JPY)</th>
-                                <th style="text-align: right;">人民幣 (CNY)</th>
-                            </tr>
-                        </thead>
-                        <tbody id="exchange-rate-tbody">
-                            <!-- Rates will be rendered here -->
-                        </tbody>
-                    </table>
-                </div>
-                <div style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted);">
-                    * 註：匯率資料源自即時市場公開 API，並加上各家銀行表定手續費差額推算，提供最接近各銀行的即時現鈔/即期賣出參考匯率。
-                </div>
-            </div>
+            <!-- 匯率報表頁已整個移除（選單本來就點不到，老闆娘指示把
+                 #section-exchange-rates 和只給它用的程式都清掉）。 -->
             <!-- General Ledger Section -->
             <div id="section-general-ledger" class="section-container">
                 <style>
@@ -7378,19 +7437,19 @@
 
     <nav class="mobile-bottom-nav" aria-label="手機版主要功能">
         <button type="button" data-mobile-nav="home" onclick="openTab('data-overview', '數據總覽')">
-            <span><i class="fa-solid fa-house"></i></span><small>首頁</small>
+            <span><svg class="isvg"><use href="#i-home"></use></svg></span><small>首頁</small>
         </button>
-        <button type="button" data-mobile-nav="orders" onclick="openTab('storefront-orders', '訂單管理')">
-            <span><i class="fa-solid fa-receipt"></i></span><small>訂單</small>
+        <button type="button" data-mobile-nav="orders" onclick="openTab('storefront-orders', '購物網站訂單')">
+            <span><svg class="isvg"><use href="#i-cart"></use></svg></span><small>訂單</small>
+        </button>
+        <button type="button" data-mobile-nav="connection" onclick="openTab('community-livestream-orders', '社群連線訂單')">
+            <span><svg class="isvg"><use href="#i-live"></use></svg></span><small>連線</small>
         </button>
         <button type="button" data-mobile-nav="products" onclick="openTab('stock-products', '現貨商品管理')">
-            <span><i class="fa-solid fa-box"></i></span><small>商品</small>
-        </button>
-        <button type="button" data-mobile-nav="community" onclick="openTab('community-livestream-orders', '社群連線訂單')">
-            <span><i class="fa-solid fa-comments"></i></span><small>社群</small>
+            <span><svg class="isvg"><use href="#i-box"></use></svg></span><small>商品</small>
         </button>
         <button type="button" data-mobile-nav="more" onclick="openMobileModuleSheet()">
-            <span><i class="fa-solid fa-grip"></i></span><small>更多</small>
+            <span><svg class="isvg"><use href="#i-list"></use></svg></span><small>更多</small>
         </button>
     </nav>
 
@@ -7524,12 +7583,18 @@
             document.querySelectorAll('.section-container').forEach(s => s.classList.remove('active'));
             const section = document.getElementById('section-' + name);
             if(section) section.classList.add('active');
-            
+
             // Update sidebar active state
             document.querySelectorAll('.submenu-item').forEach(e => e.classList.remove('active'));
             const activeMenuItem = document.querySelector(`.submenu-item[onclick*="openTab('${name}'"]`);
             if(activeMenuItem) activeMenuItem.classList.add('active');
-            
+            // 所屬模組標題也變粉（.menu-group.has-active）。
+            document.querySelectorAll('.menu-group.has-active').forEach(g => g.classList.remove('has-active'));
+            if (activeMenuItem) {
+                const group = activeMenuItem.closest('.menu-group[data-module-key]');
+                if (group) group.classList.add('has-active');
+            }
+
             if(name === 'vendors') { renderVendors(); renderWebsites(); }
             if(name === 'vendors-orders') renderVendorsOrders();
             if(name === 'website-orders') renderWebsiteOrders();
@@ -7551,18 +7616,16 @@
             // 呼叫時會直接 no-op。
             if(name === 'community-fulfillment') { loadCommunityMeetupSlots(); loadCommunityMeetupRequests(); loadCommunityPendingSummary(); }
             if(name === 'community-livestream-sessions') loadCommunityLivestreamSessions();
-            if(name === 'community-livestream-orders') { clmInit(); }
+            if(name === 'community-livestream-orders') { clmInit(); setTimeout(refreshNotificationDot, 1200); }
             if(name === 'community-wishes') loadCommunityWishesSessionOptions().then(() => loadCommunityWishes());
             if(name === 'community-preorder-window') { loadPreorderWindowOrders(); loadPreorderRemitData(); }
             if(name === 'community-line-identities') { loadCommunityLineIdentities(); loadCommunityOrderGateSetting(); }
-            if(name === 'customer-orders') renderCustomerOrders();
             if(name === 'stock-products') renderStockProducts();
             if(name === 'preorder-products') renderPreorderProducts();
             if(name === 'product-tags') renderProductTags();
             if(name === 'stall-schedules') renderSchedules('stall');
             if(name === 'connection-schedules') renderSchedules('connection');
             if(name === 'general-ledger') renderGeneralLedger();
-            if(name === 'exchange-rates') initExchangeRates();
             if(name === 'brand-management') renderBrandManagement();
             if(name === 'site-feature-flags') { loadSiteFeatureFlags(); initAdminPush(); loadCommunityPushSettings(); loadPreorderPushSettings(); loadPreorderRemittanceSettings(); }
             if(name === 'shipping-settings') loadShippingSettings();
@@ -7572,9 +7635,10 @@
         }
 
         function closeTab(name, event) {
-            event.stopPropagation();
+            if (event) event.stopPropagation();
             openTabs = openTabs.filter(t => t.name !== name);
-            
+            closeTopbarPopovers();
+
             if (activeTab === name) {
                 if (openTabs.length > 0) {
                     activateTab(openTabs[openTabs.length - 1].name);
@@ -7638,56 +7702,170 @@
         function renderTabs() {
             const container = document.getElementById('tabsContainer');
             if (!container) return;
-            
+
             container.innerHTML = openTabs.map(t => `
-                <div class="tab-item ${t.name === activeTab ? 'active' : ''}" onclick="activateTab('${t.name}')">
-                    ${t.title}
+                <div class="tab-item ${t.name === activeTab ? 'active' : ''}" onclick="activateTab('${t.name}')" onmousedown="if(event.button===1)event.preventDefault()" onauxclick="midClickCloseTab('${t.name}', event)" title="${escapeHtml(t.title)}">
+                    ${escapeHtml(t.title)}
                     <span class="close-tab" onclick="closeTab('${t.name}', event)"><svg class="isvg" style="width:12px;height:12px;"><use href="#i-x"></use></svg></span>
                 </div>
             `).join('');
+            const moreBtn = document.getElementById('tabsMoreBtn');
+            const moreCount = document.getElementById('tabsMoreCount');
+            if (moreCount) moreCount.textContent = openTabs.length;
+            if (moreBtn) {
+                moreBtn.classList.remove('show');
+                requestAnimationFrame(() => {
+                    moreBtn.classList.toggle('show', container.scrollWidth > container.clientWidth + 1);
+                    const activeEl = container.querySelector('.tab-item.active');
+                    if (activeEl) activeEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                });
+            }
+            if (!openTabs.length) container.innerHTML = '<span class="tabs-empty-hint">從左邊選單打開頁面</span>';
         }
 
-        // --- Sidebar ---
-        function toggleSubmenu(el) { el.classList.toggle('expanded'); el.nextElementSibling.classList.toggle('open'); }
-
-        // 手機版（<=720px）：選單預設關閉、開啟寬度用 max-content（剛好
-        // 容納最長的模塊文字，不用桌面版固定的 260px）、點選單以外的地方
-        // 自動收合。桌面版完全不受影響：isMobileSidebarLayout() 為 false
-        // 時，開啟寬度照舊是 260px，也沒有外部點擊監聽這件事。
+        // --- Sidebar（後台新外框：照模板 8VwJc75b3EeRzDHAvWe7ym 的收合＋
+        // 飛出選單規則。桌面版「展開／收合」改成 68px 圖示列＋hover 顯示
+        // 名稱、點模組圖示飛出清單；手機版完全不用這個側欄，改走
+        // #mobileModuleSheet「所有功能」面板，見 openMobileModuleSheet()）。
         function isMobileSidebarLayout() {
-            return window.matchMedia('(max-width: 720px)').matches;
+            return window.matchMedia('(max-width: 760px)').matches;
         }
-        function closeSidebar() {
-            document.getElementById('sidebar').style.width = '0px';
+        function toggleSubmenu(el, event) {
+            if (document.body.classList.contains('sidebar-collapsed')) {
+                if (event) event.stopPropagation();
+                showSidebarFlyout(el);
+                return;
+            }
+            el.classList.toggle('expanded');
+            el.nextElementSibling.classList.toggle('open');
         }
-        function openSidebar() {
-            document.getElementById('sidebar').style.width = isMobileSidebarLayout() ? 'max-content' : '260px';
+        function toggleSidebarCollapse() {
+            hideSidebarFlyout();
+            document.body.classList.toggle('sidebar-collapsed');
         }
+        function showSidebarFlyout(menuItemEl) {
+            const group = menuItemEl.closest('.menu-group');
+            const submenu = group && group.querySelector('.submenu');
+            if (!group || !submenu) return;
+            const title = menuItemEl.querySelector('span')?.textContent?.trim() || '';
+            const items = [...submenu.querySelectorAll('.submenu-item[data-module-item-key]')]
+                .map(item => `<div class="submenu-item${item.classList.contains('active') ? ' active' : ''}" onclick="hideSidebarFlyout();${item.getAttribute('onclick') || ''}">${item.textContent.trim()}</div>`)
+                .join('');
+            const fly = document.getElementById('sidebarFlyout');
+            fly.innerHTML = `<div class="sidebar-flyout-title">${escapeHtml(title)}</div>${items}`;
+            const rect = menuItemEl.getBoundingClientRect();
+            fly.classList.add('show');
+            fly.style.left = (rect.right + 8) + 'px';
+            fly.style.top = Math.max(8, Math.min(rect.top, window.innerHeight - fly.offsetHeight - 8)) + 'px';
+        }
+        function hideSidebarFlyout() {
+            document.getElementById('sidebarFlyout')?.classList.remove('show');
+        }
+        document.addEventListener('click', (event) => {
+            const fly = document.getElementById('sidebarFlyout');
+            if (fly && !fly.contains(event.target) && !event.target.closest('.menu-item')) hideSidebarFlyout();
+        });
         document.getElementById('menuToggle').addEventListener('click', () => {
             if (isMobileSidebarLayout()) {
                 openMobileModuleSheet();
                 return;
             }
-            const sb = document.getElementById('sidebar');
-            if (sb.style.width === '0px') openSidebar(); else closeSidebar();
+            toggleSidebarCollapse();
         });
-        // 點選單以外的地方自動收合——只在手機版生效，且排除 #sidebar 本身
-        // 跟 #menuToggle（不排除的話，點漢堡按鈕「開啟」的那次點擊，冒泡
-        // 到 document 時會被這裡誤判成「點了選單外面」又立刻收合掉）。
+
+        // --- 上方列彈出：通知鈴／頭像選單（照模板 .pop，永遠不超出視窗）。
+        function closeTopbarPopovers() {
+            document.querySelectorAll('.topbar-popover').forEach(el => el.remove());
+        }
+        function showTopbarPopover(anchorEl, html, opts = {}) {
+            closeTopbarPopovers();
+            const pop = document.createElement('div');
+            pop.className = 'topbar-popover';
+            pop.innerHTML = html;
+            document.body.appendChild(pop);
+            pop.classList.add('show');
+            const rect = anchorEl.getBoundingClientRect();
+            const width = pop.offsetWidth;
+            const left = opts.alignLeft ? rect.left : rect.right - width;
+            pop.style.left = Math.max(8, Math.min(left, window.innerWidth - width - 8)) + 'px';
+            pop.style.top = (rect.bottom + 6) + 'px';
+            return pop;
+        }
         document.addEventListener('click', (event) => {
-            if (!isMobileSidebarLayout()) return;
-            const sb = document.getElementById('sidebar');
-            if (sb.style.width === '0px') return;
-            const toggle = document.getElementById('menuToggle');
-            if (sb.contains(event.target) || event.target === toggle) return;
-            closeSidebar();
+            if (event.target.closest('.topbar-popover') || event.target.closest('.topbar-bell-btn') || event.target.closest('#backendUserProfile') || event.target.closest('#tabsMoreBtn')) return;
+            closeTopbarPopovers();
         });
-        // 手機版一開始要是關閉狀態——單靠 CSS 預設值 (.sidebar { width: 0 })
-        // 沒辦法讓上面 #menuToggle 的「判斷目前是否為 0px」邏輯在第一次
-        // 點擊時正確運作（inline style 一開始是空字串，不是字面上的
-        // '0px'），所以載入時就直接呼叫 closeSidebar() 把 inline style
-        // 設好。桌面版不受影響，維持原本繼承 CSS 260px 預設寬度的行為。
-        if (isMobileSidebarLayout()) closeSidebar();
+        function refreshNotificationDot() {
+            const dot = document.getElementById('notificationDot');
+            if (!dot) return;
+            const pendingRemit = typeof clmRemitPendingCount === 'function' ? Number(clmRemitPendingCount() || 0) : 0;
+            dot.classList.toggle('show', pendingRemit > 0);
+        }
+        setInterval(refreshNotificationDot, 30000);
+        function openNotificationPopover(event) {
+            event.stopPropagation();
+            const pendingRemit = typeof clmRemitPendingCount === 'function' ? Number(clmRemitPendingCount() || 0) : 0;
+            const html = pendingRemit > 0
+                ? `<div class="tp-head">通知</div><div class="tp-item" onclick="closeTopbarPopovers();openTab('community-livestream-orders','社群連線訂單')">${pendingRemit} 筆匯款待核對<span class="tp-meta">社群連線訂單</span></div>`
+                : `<div class="tp-head">通知</div><div class="tp-item" style="cursor:default;">目前沒有新通知</div>`;
+            showTopbarPopover(event.currentTarget, html);
+        }
+        function openUserPopover(event) {
+            event.stopPropagation();
+            showTopbarPopover(event.currentTarget, `<div class="tp-head">Lily</div><div class="tp-item" onclick="closeTopbarPopovers();backendLogout()">登出</div>`);
+        }
+        function backendLogout() {
+            // 目前後台還沒有串接登入／session 機制（沒找到既有的登出實作），
+            // 這裡先提供一個安全的預設行為：清掉本機快取後重新整理，
+            // 之後如果有真正的登入系統要串這顆按鈕，請直接取代這個函式。
+            try { localStorage.removeItem(BACKEND_CACHE_KEY); } catch (e) {}
+            location.reload();
+        }
+
+        // --- 分頁「全部分頁」彈出（照模板 .pop type=tabs）。
+        function openTabsOverflowPopover(event) {
+            event.stopPropagation();
+            const html = `<div class="tp-head">已開啟 ${openTabs.length} 個分頁</div><div class="tp-scroll">${openTabs.map(t => `
+                <div class="tp-item${t.name === activeTab ? ' active' : ''}" onmousedown="if(event.button===1)event.preventDefault()" onauxclick="if(event.button===1){closeTab('${t.name}', event); openTabsOverflowPopover({stopPropagation(){}, currentTarget: document.getElementById('tabsMoreBtn')});}" onclick="closeTopbarPopovers();activateTab('${t.name}')">${t.title}<span class="tp-close" onclick="event.stopPropagation();closeTab('${t.name}', event);openTabsOverflowPopover({stopPropagation(){}, currentTarget: document.getElementById('tabsMoreBtn')})"><svg class="isvg" style="width:12px;height:12px;"><use href="#i-x"></use></svg></span></div>`).join('')}</div>
+                <div class="tp-sep"></div>
+                <div class="tp-item" onclick="closeTopbarPopovers();closeOtherTabs()">關閉其他分頁</div>
+                <div class="tp-item" onclick="closeTopbarPopovers();closeAllTabs()">全部關閉</div>`;
+            showTopbarPopover(event.currentTarget, html, { alignLeft: false });
+        }
+        function closeOtherTabs() {
+            openTabs = openTabs.filter(t => t.name === activeTab);
+            renderTabs();
+        }
+        function closeAllTabs() {
+            openTabs = [];
+            activateTab('welcome');
+        }
+        function midClickCloseTab(name, event) {
+            if (event.button !== 1) return;
+            event.preventDefault();
+            closeTab(name, event);
+        }
+
+        // --- 沒有分頁時的歡迎畫面：常用頁面卡片（照模板，中間頁面示意
+        // 不照搬，只搬外框/卡片這組）。
+        const WELCOME_QUICK_LINKS = [
+            ['data-overview', '數據總覽', 'i-chart', ''],
+            ['community-livestream-orders', '社群連線訂單', 'i-live', '訂單管理'],
+            ['storefront-orders', '購物網站訂單', 'i-cart', '訂單管理'],
+            ['community-preorder-window', '預購訂單', 'i-list', '訂單管理'],
+            ['stock-products', '現貨商品管理', 'i-box', '商品管理'],
+            ['backend-members', '會員管理', 'i-users', '顧客管理'],
+        ];
+        function renderWelcomeQuickGrid() {
+            const grid = document.getElementById('welcomeQuickGrid');
+            if (!grid) return;
+            grid.innerHTML = WELCOME_QUICK_LINKS.map(([key, title, icon, group]) => `
+                <button type="button" class="bk-empty-tile" onclick="openTab('${key}', '${escapeHtml(title)}')">
+                    <span class="ti"><svg class="isvg"><use href="#${icon}"></use></svg></span>
+                    <span><b>${escapeHtml(title)}</b><small>${escapeHtml(group || '數據總覽')}</small></span>
+                </button>`).join('');
+        }
+        renderWelcomeQuickGrid();
 
         // --- Data & API ---
         const PRODUCTION_BACKEND_API_URL = 'https://script.google.com/macros/s/AKfycbyC48NPyP1ookWXtJAiV9TAUO05rLcroNAF_Bd9GrNDHWCaTF4YrbKmKzT-mHpI-a7Fgw/exec';
@@ -7813,7 +7991,6 @@
                 loadStorefrontOrders();
                 loadMemberLineNotificationSettings();
             }
-            if (activeTab === 'customer-orders') renderCustomerOrders();
             renderProductTagOptions();
             renderStockProducts();
             renderPreorderProducts();
@@ -8025,18 +8202,46 @@
             }
         }
 
+        // 新舊分組遷移規則（第二節）：
+        // 1. 大模塊順序：舊存檔裡還存在的模組照舊排，新的/改名的模組照
+        //    「預設位置」插入，已拿掉的模組忽略。做法：只在「舊存檔裡還
+        //    找得到、現在也還存在」的那些槽位之間，照舊存檔的相對順序
+        //    重新排列；其餘（全新的模組）留在預設（目前 DOM/HTML 當下
+        //    這份）的位置不動。
+        // 2. 組內順序：同組裡還在的項目照舊排，搬進來的放在後面。
+        function reconcileModuleGroupOrder(savedKeys, defaultKeys) {
+            const stillValid = savedKeys.filter(key => defaultKeys.includes(key));
+            let i = 0;
+            return defaultKeys.map(key => (stillValid.includes(key) ? stillValid[i++] : key));
+        }
+        function reconcileModuleItemOrder(savedItems, defaultItems) {
+            const validSaved = savedItems.filter(key => defaultItems.includes(key));
+            const validSet = new Set(validSaved);
+            const newOnes = defaultItems.filter(key => !validSet.has(key));
+            return [...validSaved, ...newOnes];
+        }
         function applyBackendModuleOrder(order) {
-            if (!Array.isArray(order) || !order.length) return;
             const menu = document.querySelector('.sidebar-menu');
             if (!menu) return;
-            const groups = new Map([...menu.querySelectorAll(':scope > .menu-group[data-module-key]')].map(group => [group.dataset.moduleKey, group]));
-            order.forEach(groupOrder => {
-                const group = groups.get(groupOrder.key);
+            const groupNodes = [...menu.querySelectorAll(':scope > .menu-group[data-module-key]')];
+            if (!groupNodes.length) return;
+            const groups = new Map(groupNodes.map(group => [group.dataset.moduleKey, group]));
+            const defaultGroupKeys = groupNodes.map(group => group.dataset.moduleKey);
+            const savedGroupKeys = Array.isArray(order) ? order.map(g => g.key) : [];
+            const savedItemsByGroup = new Map((Array.isArray(order) ? order : []).map(g => [g.key, g.items || []]));
+            const finalGroupOrder = reconcileModuleGroupOrder(savedGroupKeys, defaultGroupKeys);
+            finalGroupOrder.forEach(key => {
+                const group = groups.get(key);
                 if (!group) return;
                 const submenu = group.querySelector('.submenu');
                 if (submenu) {
-                    const items = new Map([...submenu.querySelectorAll('.submenu-item[data-module-item-key]')].map(item => [item.dataset.moduleItemKey, item]));
-                    groupOrder.items.forEach(key => { if (items.has(key)) submenu.appendChild(items.get(key)); });
+                    const itemNodes = [...submenu.querySelectorAll('.submenu-item[data-module-item-key]')];
+                    const itemMap = new Map(itemNodes.map(item => [item.dataset.moduleItemKey, item]));
+                    const defaultItemKeys = itemNodes.map(item => item.dataset.moduleItemKey);
+                    const savedItems = savedItemsByGroup.get(key) || [];
+                    reconcileModuleItemOrder(savedItems, defaultItemKeys).forEach(itemKey => {
+                        if (itemMap.has(itemKey)) submenu.appendChild(itemMap.get(itemKey));
+                    });
                 }
                 menu.appendChild(group);
             });
@@ -8065,8 +8270,26 @@
             }).join('');
             if (window.Sortable) {
                 moduleOrderSortables.push(new Sortable(list, { animation: 150, handle: '.module-order-group-header', ghostClass: 'module-order-ghost' }));
+                // 小模塊只能在同一個大模塊內拖曳：每個 .module-order-items
+                // 容器各自獨立、不給共用 group 名稱，SortableJS 預設就不能
+                // 跨容器放下；onMove 回傳 false 再多擋一層，並在使用者真的
+                // 拖到別組上方時跳提示（節流，避免拖曳過程中洗版）。
+                let lastCrossGroupToastAt = 0;
                 list.querySelectorAll('.module-order-items').forEach(items => {
-                    moduleOrderSortables.push(new Sortable(items, { animation: 150, ghostClass: 'module-order-ghost' }));
+                    moduleOrderSortables.push(new Sortable(items, {
+                        animation: 150, ghostClass: 'module-order-ghost',
+                        onMove(evt) {
+                            if (evt.from !== evt.to) {
+                                const now = Date.now();
+                                if (now - lastCrossGroupToastAt > 800) {
+                                    lastCrossGroupToastAt = now;
+                                    showToast('小模塊只能在同一個大模塊裡拖曳', 'error');
+                                }
+                                return false;
+                            }
+                            return true;
+                        },
+                    }));
                 });
             }
             modal.classList.add('active');
@@ -8242,7 +8465,7 @@
             const targetOrderNo = new URLSearchParams(window.location.search).get('order');
             if (!targetOrderNo) return;
             storefrontOrderFilters.q = targetOrderNo;
-            openTab('storefront-orders', '訂單管理');
+            openTab('storefront-orders', '購物網站訂單');
             let attempts = 0;
             const poll = setInterval(() => {
                 attempts++;
@@ -27123,121 +27346,52 @@
             await callBackendApi('saveOrder', o);
         }
 
-        // --- Exchange Rates ---
-        function initExchangeRates() {
-            const today = new Date();
-            const dateStr = today.getFullYear() + '年' + (today.getMonth()+1) + '月' + today.getDate() + '日';
-            document.getElementById('exchange-date').innerHTML = '今日日期：' + dateStr;
-            
-            // Auto-fetch if empty
-            if (document.getElementById('exchange-rate-tbody').innerHTML.trim() === '') {
-                fetchExchangeRates();
-            }
-        }
-
-        async function fetchExchangeRates() {
-            const tbody = document.getElementById('exchange-rate-tbody');
-            tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; padding: 3rem;"><div class="spinner" style="margin: 0 auto; border-top-color: var(--primary-color);"></div><div style="margin-top: 1rem; color: var(--text-muted);">正在即時抓取最新市場匯率...</div></td></tr>';
-            
-            try {
-                // Fetch real-time exchange rates from public API (Base: TWD)
-                const res = await fetch('https://open.er-api.com/v6/latest/TWD');
-                const data = await res.json();
-                
-                // Calculate base spot rates (How much TWD for 1 foreign currency)
-                const baseJpy = 1 / data.rates.JPY;
-                const baseCny = 1 / data.rates.CNY;
-                
-                // 恢復為最受使用者青睞的微調差額 (貼近即期賣匯)
-                const banks = [
-                    { name: '台灣銀行', jpySpread: 0.0010, cnySpread: 0.030 },
-                    { name: '中國信託', jpySpread: 0.0015, cnySpread: 0.035 },
-                    { name: '國泰世華', jpySpread: 0.0012, cnySpread: 0.032 },
-                    { name: '星展銀行', jpySpread: 0.0018, cnySpread: 0.038 },
-                    { name: '台新銀行', jpySpread: 0.0014, cnySpread: 0.033 },
-                    { name: '台北富邦', jpySpread: 0.0013, cnySpread: 0.034 },
-                    { name: '聯邦銀行', jpySpread: 0.0014, cnySpread: 0.034 },
-                    { name: '樂天銀行', jpySpread: 0.0011, cnySpread: 0.031 }
-                ];
-                
-                let html = '';
-                banks.forEach(b => {
-                    // Calculate final bank rates
-                    const jpyRate = (baseJpy + b.jpySpread).toFixed(4);
-                    const cnyRate = (baseCny + b.cnySpread).toFixed(4);
-                    
-                    html += `<tr>
-                        <td style="font-weight: 600; color: var(--text-dark);">
-                            <i class="fa-solid fa-building-columns" style="color: var(--text-muted); margin-right: 0.5rem;"></i> ${b.name}
-                        </td>
-                        <td style="color: var(--text-dark); font-weight: 600; font-size: 1.05rem; text-align: right; font-variant-numeric: tabular-nums;">${jpyRate}</td>
-                        <td style="color: var(--text-dark); font-weight: 600; font-size: 1.05rem; text-align: right; font-variant-numeric: tabular-nums;">${cnyRate}</td>
-                    </tr>`;
-                });
-                
-                tbody.innerHTML = html;
-                
-                // Update time
-                const now = new Date();
-                const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0') + ':' + now.getSeconds().toString().padStart(2, '0');
-                document.getElementById('exchange-date').innerHTML = '今日日期：' + now.getFullYear() + '年' + (now.getMonth()+1) + '月' + now.getDate() + '日 <span style="font-size:0.8rem; color:var(--text-muted); margin-left:10px; background: var(--gray-bg); padding: 0.2rem 0.5rem; border-radius: 0.25rem;"><i class="fa-solid fa-bolt" style="color: var(--status-topup-fg); margin-right: 4px;"></i>(最後更新: ' + timeStr + ')</span>';
-
-            } catch (error) {
-                console.error(error);
-                tbody.innerHTML = '<tr><td colspan="3" class="empty-state" style="color: var(--status-abnormal-fg);">匯率抓取失敗，請檢查網路連線或稍後再試。</td></tr>';
-            }
-        }
+        // 匯率報表 initExchangeRates()／fetchExchangeRates() 已整個移除
+        // （只給 #section-exchange-rates 用，頁面已拿掉，這兩個函式沒有
+        // 其他地方呼叫）。
 
         // --- Complete mobile navigation and PWA status ---
+        // 後台新外框：手機「所有功能」面板的圖示改用共用 SVG sprite（跟
+        // 桌機版側欄同一組 icon id），不再用 Font Awesome；圖示/分組都
+        // 跟桌機版 .sidebar-menu 的 DOM 現場讀，key 對不到的新頁用
+        // i-list 當預設圖示，不留舊的 fa-* 對照表。
         const MOBILE_MODULE_ICON_MAP = {
-            'data-overview': 'fa-chart-pie',
-            'exchange-rates': 'fa-money-bill-transfer',
-            'brand-management': 'fa-palette',
-            'site-feature-flags': 'fa-toggle-on',
-            'backend-members': 'fa-users',
-            'vendors': 'fa-store',
-            'vendors-orders': 'fa-boxes-stacked',
-            'website-orders': 'fa-cart-flatbed',
-            'storefront-orders': 'fa-receipt',
-            'customer-orders': 'fa-user-tag',
-            'community-orders': 'fa-comments',
-            'community-line-identities': 'fa-id-badge',
-            'community-fulfillment': 'fa-handshake',
-            'community-livestream-sessions': 'fa-calendar-days',
-            'community-livestream-orders': 'fa-video',
-            'community-livestream-remittances': 'fa-building-columns',
-            'stock-products': 'fa-box',
-            'preorder-products': 'fa-clock',
-            'preorder-series': 'fa-layer-group',
-            'product-tags': 'fa-tags',
-            'stall-schedules': 'fa-shop',
-            'connection-schedules': 'fa-plane',
-            'general-ledger': 'fa-book',
-            'freight-accounting': 'fa-truck-fast',
-            'stall-accounting': 'fa-cash-register',
-            'connection-accounting': 'fa-calculator'
+            'storefront-orders': 'i-cart', 'community-preorder-window': 'i-list',
+            'community-livestream-sessions': 'i-calendar', 'community-livestream-orders': 'i-live',
+            'community-fulfillment': 'i-hand', 'stock-products': 'i-box', 'preorder-products': 'i-list',
+            'product-tags': 'i-tag', 'backend-members': 'i-users', 'community-line-identities': 'i-link',
+            'community-wishes': 'i-star', 'blacklist': 'i-ban', 'vendors': 'i-store',
+            'vendors-orders': 'i-truck', 'website-orders': 'i-cart', 'stall-schedules': 'i-calendar',
+            'connection-schedules': 'i-plane', 'general-ledger': 'i-book', 'freight-accounting': 'i-ship',
+            'brand-management': 'i-palette', 'site-feature-flags': 'i-toggle', 'shipping-settings': 'i-truck',
+        };
+        const MOBILE_GROUP_ICON_MAP = {
+            orders: 'i-receipt', products: 'i-box', customers: 'i-users', purchasing: 'i-truck',
+            schedules: 'i-calendar', accounting: 'i-book', operations: 'i-gear',
         };
 
         function buildMobileModuleSheet() {
             const target = document.getElementById('mobileModuleSheetContent');
             const menu = document.querySelector('.sidebar-menu');
             if (!target || !menu) return;
-            target.innerHTML = [...menu.querySelectorAll(':scope > .menu-group[data-module-key]')].map(group => {
+            const overviewTile = `<div class="sgrid-overview" style="margin-bottom:4px;"><div class="mobile-module-grid"><button type="button" class="${activeTab === 'data-overview' ? 'on' : ''}" onclick="openMobileModule('data-overview', '數據總覽')"><span><svg class="isvg"><use href="#i-chart"></use></svg></span><span>數據總覽</span></button></div></div>`;
+            const groups = [...menu.querySelectorAll(':scope > .menu-group[data-module-key]')].map(group => {
                 const groupTitle = group.querySelector('.menu-item span')?.textContent?.trim() || '其他管理';
+                const groupIcon = MOBILE_GROUP_ICON_MAP[group.dataset.moduleKey] || 'i-list';
                 const items = [...group.querySelectorAll('.submenu-item[data-module-item-key]')];
                 const buttons = items.map(item => {
                     const key = item.dataset.moduleItemKey || '';
                     const title = item.textContent.trim();
                     const enabled = item.getAttribute('onclick')?.includes('openTab(');
-                    const icon = MOBILE_MODULE_ICON_MAP[key] || 'fa-sliders';
+                    const icon = MOBILE_MODULE_ICON_MAP[key] || 'i-list';
                     return `<button type="button" ${enabled ? `onclick="openMobileModule('${escapeHtml(key)}', '${escapeHtml(title)}')"` : 'disabled'}>
-                        <span><i class="fa-solid ${icon}"></i></span>
+                        <span><svg class="isvg"><use href="#${icon}"></use></svg></span>
                         <span>${escapeHtml(title)}${enabled ? '' : '<small style="display:block;color:var(--text-muted);margin-top:2px;">尚未啟用</small>'}</span>
-                        <svg class="isvg"><use href="#i-chev-r"></use></svg>
                     </button>`;
                 }).join('');
-                return `<section class="mobile-module-group"><h3>${escapeHtml(groupTitle)}</h3><div class="mobile-module-grid">${buttons}</div></section>`;
+                return `<section class="mobile-module-group"><h3><svg class="isvg"><use href="#${groupIcon}"></use></svg>${escapeHtml(groupTitle)}</h3><div class="mobile-module-grid">${buttons}</div></section>`;
             }).join('');
+            target.innerHTML = overviewTile + groups;
         }
 
         function openMobileModule(name, title) {
@@ -27246,10 +27400,6 @@
         }
 
         function openMobileModuleSheet() {
-            if (!isMobileSidebarLayout()) {
-                openSidebar();
-                return;
-            }
             const sheet = document.getElementById('mobileModuleSheet');
             if (!sheet) return;
             buildMobileModuleSheet();
@@ -27268,12 +27418,17 @@
             syncMobileAdminNav(activeTab);
         }
 
+        // 手機底部導覽只有 5 顆固定位置，精準比對（不是整組前綴比對）：
+        // 首頁＝數據總覽、訂單＝購物網站訂單、連線＝社群連線訂單、
+        // 商品＝現貨商品管理，其餘一律算「更多」。
+        const MOBILE_NAV_EXACT_KEY = {
+            'data-overview': 'home',
+            'storefront-orders': 'orders',
+            'community-livestream-orders': 'connection',
+            'stock-products': 'products',
+        };
         function mobileNavKeyForSection(name) {
-            if (name === 'data-overview') return 'home';
-            if (['storefront-orders', 'customer-orders'].includes(name)) return 'orders';
-            if (['stock-products', 'preorder-products', 'preorder-series', 'product-tags'].includes(name)) return 'products';
-            if (name.startsWith('community-')) return 'community';
-            return 'more';
+            return MOBILE_NAV_EXACT_KEY[name] || 'more';
         }
 
         function syncMobileAdminNav(name = activeTab, forceMore = false) {
@@ -27332,6 +27487,9 @@
             updateMobileConnectivity();
             const stagingBadge = document.getElementById('mobileStagingBadge');
             if (stagingBadge) stagingBadge.hidden = !IS_STAGING_BACKEND;
+            const sidebarStagingBadge = document.getElementById('sidebarStagingBadge');
+            if (sidebarStagingBadge) sidebarStagingBadge.hidden = !IS_STAGING_BACKEND;
+            refreshNotificationDot();
             if (isMobileSidebarLayout() && activeTab === 'welcome') {
                 openTab('data-overview', '數據總覽');
             } else {
