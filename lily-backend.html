@@ -115,6 +115,14 @@
            .menu-item/.submenu/.submenu-item，才不用跟著改 openTab()／
            currentBackendModuleOrder()／applyBackendModuleOrder() 等既有
            JS 的選擇器，但尺寸/顏色/間距/收合/飛出全部照模板數值）。 */
+        /* 後台新外框字體修正：外框所有文字改用模板的字體順序
+           Inter, "Noto Sans TC", sans-serif（原本 body 全站字體是
+           "Noto Sans TC" 在前，這裡只在外框容器內覆蓋，不改到還沒換版
+           的各頁內容字體）。 */
+        .sidebar, .topbar, .mobile-bottom-nav, .sidebar-flyout, .topbar-popover,
+        #mobileModuleSheet, #moduleOrderModal, #backendPasswordModal, .bk-empty {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+        }
         .sidebar { width: var(--bk-side-w); background-color: var(--sidebar-bg-dark); color: var(--text-light); display: flex; flex-direction: column; transition: width 0.18s ease; z-index: 100; overflow-x: hidden; white-space: nowrap; border-right: 1px solid var(--border-color); }
         .sidebar-header { height: 60px; display: flex; align-items: center; padding: 0 18px; background-color: var(--topbar-bg); font-size: 17px; font-weight: 900; letter-spacing: normal; border-bottom: 1px solid var(--border-color); gap: 10px; overflow: hidden; white-space: nowrap; flex: 0 0 auto; }
         .sidebar-header .sidebar-logo { width: 32px; height: 32px; border-radius: 10px; background: var(--sidebar-active); display: flex; align-items: center; justify-content: center; color: var(--primary-color); flex: 0 0 32px; font-size: 1rem; }
@@ -123,7 +131,7 @@
         .sidebar-menu { flex: 1; overflow-y: auto; overflow-x: hidden; white-space: nowrap; padding: 10px; }
         .menu-group { margin-bottom: 2px; }
         .menu-group.pinned { margin-bottom: 2px; }
-        .menu-item { height: 42px; padding: 0 12px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; color: var(--text-muted); font-weight: 700; border-radius: 10px; position: relative; }
+        .menu-item { height: 42px; padding: 0 12px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; color: #3f3a45; font-weight: 700; font-size: 14px; border-radius: 10px; position: relative; }
         .menu-item:hover { background-color: var(--sidebar-hover); color: var(--text-dark); }
         .menu-item.active { background-color: var(--sidebar-active); color: var(--primary-color); border-left: 0; }
         .menu-group.has-active > .menu-item { color: var(--primary-color); }
@@ -131,14 +139,14 @@
            activateTab() 的 .submenu-item active 選取邏輯，不用額外改 JS），
            這裡用兩個 class 的選擇器把高度/留白蓋回 .menu-item 規格，不要
            被後面宣告的 .submenu-item 單一 class 規則蓋掉。 */
-        .menu-item.single { height: 42px; padding: 0 12px; }
+        .menu-item.single { height: 42px; padding: 0 12px; font-size: 14px; }
         .menu-item.single.active { border-radius: 10px; }
         .menu-item .icon { width: 18px; height: 18px; font-size: 1rem; margin-right: 0; color: var(--primary-color); flex: 0 0 18px; text-align: center; }
         .menu-item .chevron { margin-left: auto; width: 14px; height: 14px; color: var(--text-muted); transition: transform 0.15s ease; flex: 0 0 14px; }
         .menu-item.expanded .chevron { transform: rotate(180deg); }
         .submenu { background-color: transparent; display: none; padding: 2px 0 6px; }
         .submenu.open { display: block; }
-        .submenu-item { height: 36px; padding: 0 12px 0 40px; display: flex; align-items: center; color: var(--text-muted); font-size: 13.5px; cursor: pointer; transition: all 0.15s ease; border-radius: 9px; }
+        .submenu-item { height: 36px; padding: 0 12px 0 40px; display: flex; align-items: center; color: #3f3a45; font-size: 13.5px; cursor: pointer; transition: all 0.15s ease; border-radius: 9px; }
         .submenu-item:hover { color: var(--text-dark); background-color: var(--sidebar-hover); }
         .submenu-item.active { color: var(--primary-color); font-weight: 700; background-color: var(--sidebar-active); }
         .sidebar-footer { flex: 0 0 auto; padding: 10px; border-top: 1px solid var(--border-color); font-size: 11.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; }
@@ -170,7 +178,7 @@
         /* Tabs System */
         .tabs-container { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; height: auto; padding: 0 2px; }
         .tabs-container::-webkit-scrollbar { display: none; }
-        .tab-item { display: inline-flex; align-items: center; gap: 6px; padding: 0 6px 0 12px; background-color: var(--gray-bg); color: var(--text-muted); border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 700; transition: all 0.15s ease; border: 1px solid transparent; height: 34px; white-space: nowrap; margin-bottom: 0; flex: 0 0 auto; }
+        .tab-item { display: inline-flex; align-items: center; gap: 6px; padding: 0 6px 0 12px; background-color: rgb(246, 240, 243); color: var(--text-muted); border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 700; transition: all 0.15s ease; border: 1px solid transparent; height: 34px; white-space: nowrap; margin-bottom: 0; flex: 0 0 auto; }
         .tab-item:hover { background-color: var(--border-color); }
         .tab-item.active { background-color: var(--surface-color); color: var(--primary-color); position: relative; z-index: 1; border-color: var(--border-color); box-shadow: 0 1px 3px rgba(229,123,160,.08); }
         .tab-item .close-tab { font-size: 0.75rem; color: var(--text-muted); padding: 0.15rem; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; transition: all 0.2s; flex: 0 0 20px; }
@@ -180,13 +188,24 @@
         .tabs-more-btn b { background: var(--sidebar-active); color: var(--primary-color); border-radius: 999px; padding: 0 7px; font-size: 12px; line-height: 18px; }
         .tabs-more-btn:hover { border-color: var(--primary-color); color: var(--primary-color); }
         .tabs-empty-hint { color: var(--text-muted); font-size: 13px; padding: 0 6px; white-space: nowrap; }
-        .menu-toggle { cursor: pointer; font-size: 1.25rem; color: var(--text-muted); transition: color 0.2s ease; }
-        .menu-toggle:hover { color: var(--primary-color); }
+        /* 收合按鈕（☰）照模板 .ib：36×36、白底、1px 邊框、置中，不是單純
+           一顆裸字體圖示（之前偏粗、偏大，且跟第一個分頁間距跟模板不同
+           就是因為少了這個 36px 方框）。 */
+        .menu-toggle { width: 36px; height: 36px; border: 1px solid var(--border-color); background: var(--surface-color); border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-th); flex: 0 0 36px; transition: color 0.15s ease, border-color 0.15s ease; }
+        .menu-toggle:hover { border-color: var(--primary-color); color: var(--primary-color); }
         .topbar-right { display: flex; align-items: center; gap: 8px; color: var(--text-muted); flex: 0 0 auto; }
         .topbar-icon { cursor: pointer; position: relative; font-size: 1.1rem; }
         .topbar-icon:hover { color: var(--primary-color); }
+        /* 修改密碼／調整模塊順序／登出：照模板 .btn（白底、1px 邊框、
+           高 36px、字 13px/700），這裡用專屬 class、不沿用全站共用的
+           .btn/.btn-secondary，避免被其他頁面的 .btn 樣式牽動，也避免
+           這裡改了反過來影響全站按鈕。 */
+        .topbar-action-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--border-color); background: var(--surface-color); border-radius: 10px; font-weight: 700; font-size: 13px; font-family: inherit; color: var(--text-dark); cursor: pointer; white-space: nowrap; }
+        .topbar-action-btn svg.isvg { color: var(--primary-color); width: 16px; height: 16px; }
+        .topbar-action-btn:hover { border-color: var(--primary-color); color: var(--primary-color); }
         .user-profile { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; padding: 3px 10px 3px 3px; border-radius: 999px; }
         .user-profile:hover { background: var(--sidebar-hover); }
+        .user-profile span { font-size: 14px; font-weight: 700; color: #3f3a45; }
         .user-avatar { width: 32px; height: 32px; border-radius: 50%; background-color: var(--primary-color); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; }
         .content { flex: 1; min-width: 0; padding: 2rem; overflow-y: auto; position: relative; }
         .section-container { display: none; min-width: 0; flex-direction: column; gap: 1.5rem; animation: fadeIn 0.3s ease; }
@@ -209,7 +228,11 @@
 
         /* Welcome Section（照模板 .empty/.em-ic/.qk/.qt） */
         #section-welcome { height: 100%; align-items: center; justify-content: flex-start; padding-top: 6vh; }
-        .bk-empty { max-width: 720px; margin: 0 auto; text-align: center; }
+        /* #section-welcome 是 flex column + align-items:center，區塊級
+           元素預設不會撐滿、而是跟著內容縮成多窄，要額外給 width:100%
+           讓它先撐滿到 max-width(720px) 再置中，不然卡片格線只會照
+           內容縮到比模板窄很多（量到只有 479px）。 */
+        .bk-empty { width: 100%; max-width: 720px; margin: 0 auto; text-align: center; }
         .bk-empty-icon { width: 64px; height: 64px; border-radius: 20px; background: var(--sidebar-active); color: var(--primary-color); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; font-size: 1.6rem; }
         .bk-empty h2 { margin: 0 0 6px; font-size: 22px; font-weight: 900; }
         .bk-empty p { margin: 0 0 22px; color: var(--text-muted); }
@@ -1085,14 +1108,12 @@
                「調整模塊順序」按鈕手機版改成只留圖示（跟桌機版共用同一顆
                按鈕/同一個 openModuleOrderModal()，不是另外做一顆）。 */
             #tabsContainer, .tabs-more-btn { display: none; }
-            .topbar-module-order-btn .btn-label { display: none; }
-            .topbar-module-order-btn { width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 10px; }
-            /* 修改密碼／登出（src/app/backend/route.ts 動態插入到 .topbar-right
-               裡）：跟「調整模塊順序」不一樣，這兩顆窄螢幕下還是要能用
-               （登出不能被隱藏掉），所以不整顆隱藏，改成跟搜尋/清除按鈕
-               一樣只留圖示，文字包在 .btn-label 裡隱藏，避免跟鈴鐺/地球
-               圖示擠在一起換行。 */
-            .topbar-account-btn .btn-label { display: none; }
+            .topbar-module-order-btn .btn-label,
+            .topbar-pwd-btn .btn-label,
+            .topbar-logout-btn .btn-label { display: none; }
+            .topbar-module-order-btn,
+            .topbar-pwd-btn,
+            .topbar-logout-btn { width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 10px; }
             /* 搜尋列再精簡：.backend-member-filter-row 系列頁面（會員管理/
                記事本管理/訂單明細/出貨申請/社群連線訂單等）的搜尋框在窄
                螢幕下不再強制 220~260px 最小寬度（inline style 設的，用
@@ -2075,7 +2096,7 @@
         .mc-new { display: none; }
 
         @media (max-width: 720px) {
-            :root { --mobile-nav-height: 60px; }
+            :root { --mobile-nav-height: 64px; }
             html, body { width: 100%; min-height: 100%; background: var(--bg-color); }
             body { display: block; height: 100dvh; overflow: hidden; -webkit-tap-highlight-color: transparent; }
             .main-wrapper { width: 100%; height: 100dvh; overflow: hidden; }
@@ -2083,17 +2104,16 @@
             .topbar { height: 52px; padding: 0 0.8rem; border-bottom: 1px solid var(--border-color); box-shadow: none; flex: 0 0 auto; }
             .topbar-left { min-width: 0; flex: 1; gap: 0.55rem; }
             .topbar-left > div:first-child { min-width: 0; gap: 0.55rem !important; }
-            /* 手機控制項統一 38px（照模板手機規格）。 */
-            .menu-toggle { width: 38px; height: 38px; border: 1px solid var(--border-color); border-radius: 10px; display: grid; place-items: center; color: var(--primary-hover); background: var(--sidebar-active); font-size: 0.92rem; }
+            /* 手機控制項統一 38px（照模板手機規格：白底、有框，不是粉紅底）。 */
+            .menu-toggle { width: 38px; height: 38px; border: 1px solid var(--border-color); border-radius: 10px; display: grid; place-items: center; color: var(--text-th); background: var(--surface-color); font-size: 0.92rem; }
             .mobile-topbar-copy { display: flex; min-width: 0; align-items: center; gap: 0.4rem; }
             .mobile-topbar-copy strong { overflow: hidden; color: var(--text-dark); font-size: 0.9rem; white-space: nowrap; text-overflow: ellipsis; }
             .mobile-staging-badge { flex: 0 0 auto; border: 1px solid var(--status-topup-fg); border-radius: 999px; padding: 0.16rem 0.36rem; background: var(--status-topup-bg); color: var(--status-topup-fg); font-size: 0.54rem; font-weight: 700; letter-spacing: 0.05em; }
             .topbar-right { gap: 6px; }
             /* 手機上方列照模板只留：選單鍵／標題／STAGING／調整模塊順序／
-               頭像，拿掉返回鈕、通知鈴、使用者名字文字。 */
-            .topbar-back-btn, .topbar-bell-btn, .user-profile > span { display: none; }
-            .user-avatar { width: 30px; height: 30px; font-size: 0.72rem; }
-            .topbar-account-btn { width: 38px; height: 38px; justify-content: center; padding: 0; border-radius: 10px; }
+               修改密碼／登出，拿掉返回鈕、通知鈴（之後通知中心模板確定
+               再接）、頭像「L」。 */
+            .topbar-back-btn, .topbar-bell-btn, .user-profile { display: none; }
             .content { padding: 1rem 0.85rem calc(var(--mobile-nav-height) + max(1rem, env(safe-area-inset-bottom))); overflow-x: hidden; overscroll-behavior-y: contain; }
             .section-container { gap: 1rem; width: 100%; }
             #section-welcome { display: none !important; }
@@ -2295,9 +2315,9 @@
                於這兩處——模板本身底部導覽圖示膠囊是 44x28，面板卡片是
                48px，這裡照模板數值，不是沿用統一的 38px 手機控制項）。 */
             .mobile-bottom-nav { position: fixed; z-index: 850; left: 0; right: 0; bottom: 0; height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom)); padding: 0.3rem 0.45rem env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--border-color); background: rgba(255,255,255,0.96); box-shadow: none; backdrop-filter: blur(18px); }
-            .mobile-bottom-nav button { min-width: 40px; border: 0; background: transparent; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; cursor: pointer; }
-            .mobile-bottom-nav button span { width: 44px; height: 28px; border-radius: 999px; display: grid; place-items: center; font-size: 0.9rem; }
-            .mobile-bottom-nav button small { font-size: 0.56rem; font-weight: 700; }
+            .mobile-bottom-nav button { min-width: 40px; border: 0; background: transparent; color: var(--text-muted); font-family: 'Inter', 'Noto Sans TC', sans-serif; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; cursor: pointer; }
+            .mobile-bottom-nav button span { width: 44px; height: 28px; border-radius: 999px; display: grid; place-items: center; font-size: 19px; }
+            .mobile-bottom-nav button small { font-size: 11px; font-weight: 700; }
             .mobile-bottom-nav button.active { color: var(--primary-color); }
             .mobile-bottom-nav button.active span { background: var(--sidebar-active); }
 
@@ -4458,8 +4478,17 @@
             <symbol id="i-chev-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 6l6 6-6 6"/>
             </symbol>
-            <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>
+            <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
+            </symbol>
+            <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 6h16M4 12h16M4 18h16"/>
+            </symbol>
+            <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/>
+            </symbol>
+            <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/>
             </symbol>
             <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>
@@ -4548,7 +4577,7 @@
                 <path d="M12 2l10 18H2z"/><path d="M12 9v5"/><path d="M12 17h.01"/>
             </symbol>
             <symbol id="i-sort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M8 9l4-4 4 4"/><path d="M8 15l4 4 4-4"/>
+                <path d="M7 4v16M3 16l4 4 4-4M13 6h8M13 11h6M13 16h4"/>
             </symbol>
             <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>
@@ -4643,12 +4672,12 @@
                 </div>
             </div>
             <div class="menu-group" data-module-key="orders">
-                <div class="menu-item expanded" data-collapsed-label="訂單管理" onclick="toggleSubmenu(this, event)">
+                <div class="menu-item" data-collapsed-label="訂單管理" onclick="toggleSubmenu(this, event)">
                     <svg class="icon isvg"><use href="#i-receipt"></use></svg>
                     <span>訂單管理</span>
                     <svg class="chevron isvg"><use href="#i-chev"></use></svg>
                 </div>
-                <div class="submenu open">
+                <div class="submenu">
                     <div class="submenu-item" data-module-item-key="storefront-orders" onclick="openTab('storefront-orders', '購物網站訂單')">購物網站訂單</div>
                     <div class="submenu-item" data-module-item-key="community-preorder-window" onclick="openTab('community-preorder-window', '預購訂單')">預購訂單</div>
                     <div class="submenu-item" data-module-item-key="community-livestream-sessions" onclick="openTab('community-livestream-sessions', '連線場次')">連線場次</div>
@@ -4741,7 +4770,7 @@
         <header class="topbar">
             <div class="topbar-left">
                 <div style="display: flex; align-items: center; gap: 0.6rem; height: 100%;">
-                    <i class="fa-solid fa-bars menu-toggle" id="menuToggle" title="收合選單" aria-label="收合選單"></i>
+                    <button type="button" class="menu-toggle" id="menuToggle" title="收合選單" aria-label="收合選單"><svg class="isvg" style="width:18px;height:18px;"><use href="#i-menu"></use></svg></button>
                     <div class="mobile-topbar-copy">
                         <span class="mobile-staging-badge" id="mobileStagingBadge">STAGING</span>
                         <strong id="mobileTopbarTitle">數據總覽</strong>
@@ -4752,8 +4781,13 @@
             </div>
             <div class="topbar-right">
                 <button class="topbar-icon-btn topbar-back-btn" type="button" title="回到主選單" aria-label="回到主選單" onclick="openTab('data-overview', '數據總覽')"><svg class="isvg" style="width:17px;height:17px;"><use href="#i-back"></use></svg></button>
-                <button class="btn btn-secondary btn-sm topbar-module-order-btn" type="button" onclick="openModuleOrderModal()"><svg class="isvg"><use href="#i-sort"></use></svg><span class="btn-label"> 調整模塊順序</span></button>
-                <button class="topbar-icon-btn topbar-bell-btn" type="button" title="通知" aria-label="通知" onclick="openNotificationPopover(event)"><svg class="isvg" style="width:17px;height:17px;"><use href="#i-bell"></use></svg><span class="dot" id="notificationDot"></span></button>
+                <button class="topbar-action-btn topbar-module-order-btn" type="button" onclick="openModuleOrderModal()"><svg class="isvg"><use href="#i-sort"></use></svg><span class="btn-label"> 調整模塊順序</span></button>
+                <button class="topbar-action-btn topbar-pwd-btn" type="button" onclick="openBackendPasswordModal()"><svg class="isvg"><use href="#i-key"></use></svg><span class="btn-label"> 修改密碼</span></button>
+                <button class="topbar-action-btn topbar-logout-btn" type="button" onclick="backendLogout()"><svg class="isvg"><use href="#i-logout"></use></svg><span class="btn-label"> 登出</span></button>
+                <!-- 通知鈴：這輪只保留按鈕本體（跟返回鈕同一種 36×36 圖示鈕
+                     樣式），不接功能、不放數字/紅點。之後「通知中心」模板
+                     確定後再接新訂單／連線下單／匯款申報／預購補單的通知。 -->
+                <button class="topbar-icon-btn topbar-bell-btn" type="button" title="通知" aria-label="通知"><svg class="isvg" style="width:17px;height:17px;"><use href="#i-bell"></use></svg></button>
                 <div class="user-profile" id="backendUserProfile" onclick="openUserPopover(event)">
                     <div class="user-avatar">L</div>
                     <span>Lily</span>
@@ -7383,6 +7417,22 @@
         </div>
     </div>
 
+    <!-- 修改後台密碼（照模板「修改後台密碼」視窗：目前密碼／新密碼／
+         再次輸入新密碼／儲存密碼，必填驗證照統一規則）。 -->
+    <div class="modal-overlay" id="backendPasswordModal">
+        <div class="modal-content" style="max-width:420px;">
+            <div class="modal-header">
+                <h3><svg class="isvg" style="width:16px;height:16px;margin-right:6px;"><use href="#i-key"></use></svg>修改後台密碼</h3>
+                <button class="close-btn" type="button" onclick="closeBackendPasswordModal()"><svg class="isvg"><use href="#i-x"></use></svg></button>
+            </div>
+            <div class="modal-body" id="backendPasswordModalBody"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeBackendPasswordModal()">取消</button>
+                <button class="btn btn-primary" type="button" onclick="saveBackendPassword(this)"><svg class="isvg" style="width:14px;height:14px;"><use href="#i-save"></use></svg> 儲存密碼</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Storefront Order Cancel Modal -->
     <div class="modal-overlay" id="storefrontOrderCancelModal">
         <div class="modal-content">
@@ -7588,11 +7638,22 @@
             document.querySelectorAll('.submenu-item').forEach(e => e.classList.remove('active'));
             const activeMenuItem = document.querySelector(`.submenu-item[onclick*="openTab('${name}'"]`);
             if(activeMenuItem) activeMenuItem.classList.add('active');
-            // 所屬模組標題也變粉（.menu-group.has-active）。
+            // 所屬模組標題也變粉（.menu-group.has-active），側邊選單目前
+            // 所在頁面的模塊也要展開（照模板 go() 的 open[g.k]=true 規則；
+            // 初次載入預設全部收合，只有切到某個模塊底下的頁面才展開它，
+            // 不會自動收合其他本來已展開的模塊）。
             document.querySelectorAll('.menu-group.has-active').forEach(g => g.classList.remove('has-active'));
             if (activeMenuItem) {
                 const group = activeMenuItem.closest('.menu-group[data-module-key]');
-                if (group) group.classList.add('has-active');
+                if (group) {
+                    group.classList.add('has-active');
+                    const groupMenuItem = group.querySelector(':scope > .menu-item');
+                    const groupSubmenu = group.querySelector(':scope > .submenu');
+                    if (groupMenuItem && groupSubmenu && !groupMenuItem.classList.contains('expanded')) {
+                        groupMenuItem.classList.add('expanded');
+                        groupSubmenu.classList.add('open');
+                    }
+                }
             }
 
             if(name === 'vendors') { renderVendors(); renderWebsites(); }
@@ -7814,12 +7875,86 @@
             event.stopPropagation();
             showTopbarPopover(event.currentTarget, `<div class="tp-head">Lily</div><div class="tp-item" onclick="closeTopbarPopovers();backendLogout()">登出</div>`);
         }
-        function backendLogout() {
-            // 目前後台還沒有串接登入／session 機制（沒找到既有的登出實作），
-            // 這裡先提供一個安全的預設行為：清掉本機快取後重新整理，
-            // 之後如果有真正的登入系統要串這顆按鈕，請直接取代這個函式。
-            try { localStorage.removeItem(BACKEND_CACHE_KEY); } catch (e) {}
+        async function backendLogout() {
+            // 登出呼叫後台登入系統既有的 /api/backend/auth/logout（跟
+            // route.ts 原本動態插入按鈕時打的是同一支 API），清掉 session
+            // cookie 後重新整理會跳回登入頁。本機快取（商品/訂單等資料的
+            // 離線備援）跟 session 無關，不用清掉。
+            try { await fetch('/api/backend/auth/logout', { method: 'POST' }); } catch (e) {}
             location.reload();
+        }
+
+        // --- 修改後台密碼（照模板 .ov#pw/.md#pwmd，必填驗證照統一規則：
+        // 按鈕不鎖，按「儲存密碼」才檢查，沒過就晃視窗＋欄位紅框＋下方
+        // 小紅字。密碼只送到既有的 /api/backend/auth/change-password，
+        // 不 console.log、不存 localStorage。) ---
+        let backendPwState = { current: '', next: '', confirm: '', tried: false };
+        function backendPwErrors() {
+            return {
+                current: !backendPwState.current,
+                next: !backendPwState.next,
+                confirm: !backendPwState.confirm || backendPwState.confirm !== backendPwState.next,
+            };
+        }
+        function renderBackendPasswordForm() {
+            const err = backendPwState.tried ? backendPwErrors() : {};
+            const field = (key, label, autocomplete) => `
+                <div class="form-group">
+                    <label>${label}</label>
+                    <input class="ctl${err[key] ? ' field-shake' : ''}" type="password" autocomplete="${autocomplete}"
+                        value="${escapeHtml(backendPwState[key])}" oninput="backendPwState.${key}=this.value">
+                    ${err[key] ? `<small class="field-err-text">${key === 'confirm' && backendPwState.confirm ? '兩次輸入的新密碼不一樣' : label + '為必填'}</small>` : ''}
+                </div>`;
+            const body = document.getElementById('backendPasswordModalBody');
+            if (!body) return;
+            body.innerHTML = field('current', '目前密碼', 'current-password')
+                + field('next', '新密碼', 'new-password')
+                + field('confirm', '再次輸入新密碼', 'new-password')
+                + '<p style="margin:0;color:var(--text-muted);font-size:0.78rem;">密碼更新後會自動登出，請使用新密碼重新登入。</p>';
+        }
+        function openBackendPasswordModal() {
+            backendPwState = { current: '', next: '', confirm: '', tried: false };
+            renderBackendPasswordForm();
+            document.getElementById('backendPasswordModal')?.classList.add('active');
+        }
+        function closeBackendPasswordModal() {
+            document.getElementById('backendPasswordModal')?.classList.remove('active');
+        }
+        async function saveBackendPassword(button) {
+            if (button?.disabled) return;
+            backendPwState.tried = true;
+            renderBackendPasswordForm();
+            if (Object.values(backendPwErrors()).some(Boolean)) {
+                const content = document.querySelector('#backendPasswordModal .modal-content');
+                if (content) {
+                    content.classList.remove('field-shake');
+                    void content.offsetWidth;
+                    content.classList.add('field-shake');
+                    setTimeout(() => content.classList.remove('field-shake'), 450);
+                }
+                return;
+            }
+            if (button) button.disabled = true;
+            try {
+                const response = await fetch('/api/backend/auth/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        currentPassword: backendPwState.current,
+                        newPassword: backendPwState.next,
+                        confirmPassword: backendPwState.confirm,
+                    }),
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result || !result.ok) throw new Error((result && result.error) || '變更密碼失敗。');
+                closeBackendPasswordModal();
+                showToast('密碼已更新，請重新登入。', 'success');
+                setTimeout(() => location.reload(), 900);
+            } catch (err) {
+                showToast(err && err.message ? err.message : '變更密碼失敗。', 'error');
+            } finally {
+                if (button) button.disabled = false;
+            }
         }
 
         // --- 分頁「全部分頁」彈出（照模板 .pop type=tabs）。
@@ -7849,7 +7984,7 @@
         // --- 沒有分頁時的歡迎畫面：常用頁面卡片（照模板，中間頁面示意
         // 不照搬，只搬外框/卡片這組）。
         const WELCOME_QUICK_LINKS = [
-            ['data-overview', '數據總覽', 'i-chart', ''],
+            ['data-overview', '數據總覽', 'i-chart', '首頁'],
             ['community-livestream-orders', '社群連線訂單', 'i-live', '訂單管理'],
             ['storefront-orders', '購物網站訂單', 'i-cart', '訂單管理'],
             ['community-preorder-window', '預購訂單', 'i-list', '訂單管理'],
@@ -7866,6 +8001,12 @@
                 </button>`).join('');
         }
         renderWelcomeQuickGrid();
+        // 第 11 輪修正：初次載入、還沒開過任何分頁時，renderTabs() 本來
+        // 只有 openTab()/closeTab()/activateTab() 內部才會呼叫到，初始
+        // 空狀態沒有走到這段渲染邏輯，導致分頁列是空字串、不會顯示模板
+        // 要求的「從左邊選單打開頁面」提示文字。這裡在頁面載入時主動呼叫
+        // 一次，openTabs 此時還是空陣列，不會影響其他狀態。
+        renderTabs();
 
         // --- Data & API ---
         const PRODUCTION_BACKEND_API_URL = 'https://script.google.com/macros/s/AKfycbyC48NPyP1ookWXtJAiV9TAUO05rLcroNAF_Bd9GrNDHWCaTF4YrbKmKzT-mHpI-a7Fgw/exec';
