@@ -7874,6 +7874,24 @@
         const BACKEND_ENV_LABEL = String(window.PINKKKUIN_BACKEND_ENV || (LOCAL_BACKEND_API_URL ? 'STAGING' : 'PRODUCTION')).toUpperCase();
         const IS_STAGING_BACKEND = BACKEND_ENV_LABEL === 'STAGING' || API_URL !== PRODUCTION_BACKEND_API_URL;
         const IS_LOCAL_BACKEND_PAGE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+        // 2026-12-29：本機開發頁如果沒有 backend-env.local.js（或裡面沒設
+        // PINKKKUIN_BACKEND_API_URL），以前會悄悄 fallback 成上面寫死的
+        // PRODUCTION_BACKEND_API_URL，導致本機測試在不知情的狀況下真的打到
+        // 正式站（已發生過一次：worktree 裡沒帶這個被 .gitignore 排除的本機
+        // 檔案，無頭瀏覽器測試連續讀到正式站真實資料）。這裡改成直接停住整個
+        // 頁面，不讓任何後續程式碼（含 loadData() 的 DOMContentLoaded 註冊）
+        // 執行，絕對不能自動改連正式站。正式環境本身部署時這個檔案本來就
+        // 不存在，但 location.hostname 不會是 localhost/127.0.0.1，所以不受
+        // 這條規則影響。
+        if (IS_LOCAL_BACKEND_PAGE && !LOCAL_BACKEND_API_URL) {
+            document.body.innerHTML = '<div style="padding:40px;font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;color:#991b1b;line-height:1.7;">' +
+                '<h2 style="margin:0 0 12px;">本機後台已停止載入</h2>' +
+                '<p>找不到 <code>.backend-product-publish/backend-env.local.js</code>（或裡面沒有設定 <code>window.PINKKKUIN_BACKEND_API_URL</code>）。</p>' +
+                '<p>為了避免本機測試在不知情的狀況下連到<b>正式站</b> Apps Script，已經直接停住整個頁面，不會送出任何 API 請求。</p>' +
+                '<p>請建立這個檔案並指向 Staging 的 Apps Script 網址後再重新整理。</p>' +
+                '</div>';
+            throw new Error('本機後台缺少 backend-env.local.js，已阻止自動 fallback 連到正式站 Apps Script。');
+        }
         const CUSTOMER_ORDER_SOURCE_ID = 2026061002;
         const PRODUCT_TAGS_KEY = 'pinkkkuin_product_tags';
         const STOCK_PRODUCTS_KEY = 'pinkkkuin_stock_products';
