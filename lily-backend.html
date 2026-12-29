@@ -17020,7 +17020,10 @@
         // paymentChip（livestream-pricing.ts 的 computeLivestreamSettlement）
         // 的 tone 對應共用 .pill 色票；這裡不重算付款狀態，直接信任 GET
         // 路由已經算好的結果，避免跟後端邏輯兜不攏。
-        const CLM_PAY_TONE = { pending: 'warn', paid: 'ok', attention: 'warn', confirming: 'rv' };
+        // 'none' 2026-12-29 新增：這個客人這一場完全沒申報過匯款、且商品
+        // 小計 ≤ 賣貨便預留時的「不用匯款」中性灰標籤，跟真的付清（paid，
+        // 粉色/ok）分開，不要讓人誤以為已經收到款項。
+        const CLM_PAY_TONE = { pending: 'warn', paid: 'ok', attention: 'warn', confirming: 'rv', none: 'gray' };
 
         function clmBuyState(purchasedQuantity, quantity) {
             if (purchasedQuantity === null || purchasedQuantity === undefined) return 'no';
@@ -17053,7 +17056,10 @@
         function clmPaymentGroup(order) {
             const label = (order.paymentChip && order.paymentChip.label) || '';
             if (label === '已申報（核對中）') return 'confirming';
-            if (label === '不需匯款' || label === '價格未定') return 'none';
+            // '不用匯款' 2026-12-29 新增：跟既有 '不需匯款'（缺貨/從未付款）
+            // 不是同一句文案，但篩選下拉只有一個「不用付款」桶，刻意併進
+            // 同一組，讓選這個下拉選項時兩種情況都看得到。
+            if (label === '不需匯款' || label === '價格未定' || label === '不用匯款') return 'none';
             if (label === '已匯款' || label.indexOf('預計退款') === 0 || label.indexOf('已退款') === 0) return 'paid';
             return 'unpaid'; // 未匯款／需補款 NT$x
         }
@@ -17697,19 +17703,31 @@
             return communityRemittancesSessionNameById.get(sessionId) || '場次讀取中…';
         }
         const CLM_REMIT_STATUS_PILL = { pending: ['核對中', 'rv'], approved: ['已核對', 'ok'], rejected: ['已退回', 'bad'] };
-        const CLM_REMIT_STATE_PILL = { none: ['不用付款', 'gray'], review: ['核對中', 'rv'], unpaid: ['尚未匯款', 'warn'], paid: ['已匯款', 'ok'] };
+        // 'exempt' 2026-12-29 新增：這個客人這一場完全沒申報過匯款、商品
+        // 小計 ≤ 賣貨便預留，不算「已匯款」（跟既有 'none'＝商品小計本身
+        // 就是 0 語意不同，文字也刻意不同，不要合併）。
+        const CLM_REMIT_STATE_PILL = { none: ['不用付款', 'gray'], exempt: ['不用匯款', 'gray'], review: ['核對中', 'rv'], unpaid: ['尚未匯款', 'warn'], paid: ['已匯款', 'ok'] };
         function clmRemitStatePillForState(state) { return CLM_REMIT_STATE_PILL[state] || ['—', 'gray']; }
         // 客人標題列是把目前顯示的那幾格（已經被 5 張統計卡篩選過）加總，
         // 整體狀態照模板 aggState：還有核對中的優先顯示「有核對中」，否則
-        // 還有欠款顯示「部分未付」，都沒有才算「全部付清」。
+        // 還有欠款顯示「部分未付」，都沒有才算「全部付清」；2026-12-29
+        // 新增：如果這位客人目前顯示的格子裡沒有任何一格「真的付清」
+        // （state==='paid'），但有至少一格是「不用匯款」（exempt），整列
+        // 改顯示「不用匯款」，不要掛green「全部付清」——跟單一格子那枚
+        // pill 用同一套文字／顏色。
         function clmRemitAggCells(cells) {
-            const a = { subtotal: 0, ded: 0, payable: 0, paid: 0, pending: 0, owed: 0, refund: 0 };
-            cells.forEach((c) => { a.subtotal += c.subtotal; a.ded += c.dedAmount; a.payable += c.payable; a.paid += c.paidAmount; a.pending += c.pendingAmount; a.owed += c.owedAmount; a.refund += c.refundAmount; });
+            const a = { subtotal: 0, ded: 0, payable: 0, paid: 0, pending: 0, owed: 0, refund: 0, states: {} };
+            cells.forEach((c) => {
+                a.subtotal += c.subtotal; a.ded += c.dedAmount; a.payable += c.payable; a.paid += c.paidAmount; a.pending += c.pendingAmount; a.owed += c.owedAmount; a.refund += c.refundAmount;
+                a.states[c.state] = (a.states[c.state] || 0) + 1;
+            });
             return a;
         }
         function clmRemitStatePill(agg) {
             if (agg.pending > 0) return ['有核對中', 'rv'];
             if (agg.owed > 0) return ['部分未付', 'warn'];
+            const states = agg.states || {};
+            if ((states.exempt || 0) > 0 && !(states.paid > 0)) return ['不用匯款', 'gray'];
             return ['全部付清', 'ok'];
         }
         function clmRemitAmtsHtml(payable, ded, paid, pending, owed) {
