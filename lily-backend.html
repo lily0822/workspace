@@ -253,7 +253,10 @@
         /* 第三輪小修第 3 項：「嗨，Lily」文字顏色照模板 --tx (#3f3a45)，
            不是全站的 --text-dark (#2b2330)。 */
         .bk-empty h2 { margin: 0 0 6px; font-size: 22px; font-weight: 900; color: #3f3a45; }
-        .bk-empty p { margin: 0 0 22px; color: var(--text-muted); }
+        /* verifier 回報：少了這個 font-size，字級繼承瀏覽器預設 16px
+           （模板全站基準 14px），行高多 4px 把下面卡片格線往下推、跟
+           模板差到 4px（>2px 容許值）。只在這裡補，不動全站字級。 */
+        .bk-empty p { margin: 0 0 22px; color: var(--text-muted); font-size: 14px; }
         .bk-empty-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: left; }
         /* 第三輪小修第 2 項：卡片是 <button>，瀏覽器表單元件的 UA
            樣式會把 font-family/color 蓋掉、不會自動繼承外框字體
