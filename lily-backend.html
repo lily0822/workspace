@@ -5649,8 +5649,10 @@
                     <div class="toolbar">
                         <button class="btn btn-secondary" id="preorder-legacy-import-btn" type="button" style="display:none;" onclick="openPreorderLegacyImport()"><svg class="isvg"><use href="#i-upload"></use></svg><span class="btn-label"> 匯入舊單</span></button>
                         <button class="btn btn-danger" id="preorder-legacy-clear-btn" type="button" style="display:none;" onclick="openPreorderLegacyClear()"><svg class="isvg"><use href="#i-trash"></use></svg><span class="btn-label"> 清空舊單</span></button>
-                        <button class="btn btn-primary" type="button" onclick="openPreorderBudanAdmin()"><i class="fa-solid fa-plus"></i><span class="btn-label"> 幫客人補單</span></button>
-                        <button class="btn btn-secondary" id="preorder-remit-review-btn" type="button" onclick="openPreorderRemitReviewAll()"><i class="fa-solid fa-money-check-dollar"></i><span class="btn-label"> 匯款核對</span><span class="badge" id="preorder-remit-pending-badge" style="display:none;"></span></button>
+                        <!-- 協調者複查第1/2點：頁首按鈕照模板 .btn.pri／.btn.rv
+                             （不是舊版 .btn-primary／.btn-secondary，顏色值不同）。 -->
+                        <button class="btn pri" type="button" onclick="openPreorderBudanAdmin()"><i class="fa-solid fa-plus"></i><span class="btn-label"> 幫客人補單</span></button>
+                        <button class="btn rv" id="preorder-remit-review-btn" type="button" onclick="openPreorderRemitReviewAll()"><i class="fa-solid fa-money-check-dollar"></i><span class="btn-label"> 匯款核對</span><span class="badge" id="preorder-remit-pending-badge" style="display:none;"></span></button>
                         <button class="btn btn-secondary" type="button" onclick="refreshPreorderWindow()"><i class="fa-solid fa-rotate"></i><span class="btn-label"> 刷新</span></button>
                     </div>
                 </div>
