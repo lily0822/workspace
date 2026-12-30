@@ -4615,6 +4615,144 @@
         .tpl-lsv .ibtn.expand svg{transition:transform .2s}
         .tpl-lsv .ibtn.expand.open svg{transform:rotate(180deg)}
 
+        /* ===== 預購訂單頁新風格重做：補上 .tpl-lsv 缺的選擇器 =====
+           這些是 .tmp-preorder-orders-templates/desktop.html 第二段
+           「補充樣式」整段搬過來的（選擇器前面加 .tpl-lsv，其餘逐字照抄），
+           只用來補上面那段還沒涵蓋的 class；跟上面重複、數值相同的規則
+           （.grid2／.l2>div:nth-child(2)）沒有重複定義，跟上面數值不同的
+           .acts（模板是 gap:6px+flex-wrap，這裡原本是 gap:4px 無 wrap）
+           也沒有覆蓋過去，照舊沿用上面那條，避免動到其他頁（CLM／gacha）
+           共用 .tpl-lsv .acts 的樣子。 */
+        .tpl-lsv .w-s{width:90px}.tpl-lsv .w-m{width:150px}.tpl-lsv .w-l{width:220px}.tpl-lsv .w-grow{flex:1;min-width:160px}
+        .tpl-lsv .req{color:var(--tpl-bad)}
+        .tpl-lsv .ctl.c{text-align:center}
+        .tpl-lsv .fld.err .ctl, .tpl-lsv .ctl.err{border-color:var(--tpl-bad)}
+        .tpl-lsv .fld .e{font-size:12px;color:var(--tpl-bad)}
+        .tpl-lsv .errbox{outline:1.5px solid var(--tpl-bad);outline-offset:2px;border-radius:10px}
+        .tpl-lsv .pill.sm{font-size:11px;padding:1px 7px}
+        .tpl-lsv .dim td{color:var(--tpl-mu)}
+        .tpl-lsv tr.off td{opacity:.55}
+        .tpl-lsv .msel{position:relative;display:inline-block}
+        .tpl-lsv .msel .msel-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;text-align:left}
+        .tpl-lsv .msel .msel-toggle span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .tpl-lsv .msel .msel-toggle .isvg{color:var(--tpl-mu);flex:0 0 auto}
+        .tpl-lsv .msel .msel-toggle[aria-expanded=true]{border-color:var(--pri);box-shadow:0 0 0 3px rgba(229,123,160,.15)}
+        .tpl-lsv .msel .msel-toggle.dis{opacity:.45;cursor:not-allowed}
+        .tpl-lsv .msel-panel{position:absolute;top:calc(100% + 4px);left:0;z-index:30;min-width:100%;max-width:calc(100vw - 32px);background:#fff;border:1px solid var(--lsv-bd);border-radius:10px;box-shadow:0 8px 24px rgba(120,40,75,.14);padding:4px;max-height:280px;overflow:auto}
+        .tpl-lsv .msel-opt{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:7px;padding:7px 10px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--tpl-tx)}
+        .tpl-lsv .msel-opt:hover{background:var(--lsv-soft)}
+        .tpl-lsv .msel-opt.on{color:var(--pri);font-weight:700;background:var(--pri-xs)}
+        .tpl-lsv .ot>tbody>tr.opn>td{background:var(--lsv-soft)}
+        .tpl-lsv .ot>tbody>tr.sub>td{padding:0;background:#faf6f8;text-align:left;white-space:normal;border-left:2px solid var(--pri)}
+        .tpl-lsv .subw{padding:6px 14px 12px 14px;text-align:center}
+        .tpl-lsv .subw .it{background:#fff}
+        .tpl-lsv .pg-h{display:flex;align-items:center;gap:10px;padding:8px 4px;cursor:pointer;border-bottom:1px solid var(--lsv-bd);text-align:left}
+        .tpl-lsv .pg-h:hover{background:var(--lsv-soft)}
+        .tpl-lsv .pg-h b{font-size:13px}
+        .tpl-lsv .pg-h .chev-toggle{color:var(--pri);display:inline-flex}
+        .tpl-lsv .subw .it.bt{margin:6px 0 4px}
+        .tpl-lsv .sbar{display:flex;align-items:center;gap:8px;padding:6px 0 8px;border-bottom:1px solid var(--lsv-bd);flex-wrap:wrap}
+        .tpl-lsv .sbar .cnt, .tpl-lsv .lsv-bulkbar .cnt, .tpl-lsv .bdbar .cnt{font-size:12.5px;color:var(--tpl-mu);margin-right:4px}
+        .tpl-lsv .sbar .cnt b, .tpl-lsv .lsv-bulkbar .cnt b, .tpl-lsv .bdbar .cnt b{color:var(--pri)}
+        .tpl-lsv .oacts{display:flex;justify-content:flex-end;padding-top:8px}
+        .tpl-lsv .bnote{width:100%}
+        .tpl-lsv .ot td.clip{max-width:0;overflow:hidden;text-overflow:ellipsis}
+        .tpl-lsv .btn.more{display:flex;margin:12px auto 0}
+        .tpl-lsv .badge.pk{background:var(--pri)}
+        .tpl-lsv select.st-confirmed{color:var(--tpl-ok);font-weight:700}.tpl-lsv select.st-arrived{color:var(--tpl-info);font-weight:700}.tpl-lsv select.st-unavailable{color:var(--tpl-bad);font-weight:700}.tpl-lsv select.st-pending{color:var(--tpl-warn);font-weight:700}
+        .tpl-lsv .it select.ctl.sm, .tpl-lsv .bdt select.ctl.sm{width:100%}
+        .tpl-lsv .bt th:first-child, .tpl-lsv .bt td:first-child{text-align:center;padding-left:0;padding-right:0}
+        .tpl-lsv .cards.c6{grid-template-columns:repeat(6,1fr)}
+        .tpl-lsv .cards.c3{grid-template-columns:repeat(3,1fr);margin:8px 0}
+        .tpl-lsv .cardw{position:relative}
+        .tpl-lsv .cardw .card{width:100%;height:100%;font:inherit}
+        .tpl-lsv .cardw .tplb{position:absolute;top:8px;right:8px;z-index:2;height:26px;padding:0 8px;font-size:12px}
+        .tpl-lsv .cardw .tplb .isvg{color:var(--pri)}
+        .tpl-lsv .g.pr{grid-template-columns:40px minmax(230px,2.2fr) minmax(130px,1.2fr) minmax(54px,.6fr) repeat(6,minmax(80px,.9fr)) minmax(110px,1fr) 176px}
+        .tpl-lsv .g.lg{grid-template-columns:40px minmax(240px,2.2fr) repeat(2,minmax(56px,.6fr)) repeat(6,minmax(76px,.9fr)) 190px}
+        .tpl-lsv .g>div{padding:6px 8px;text-align:center;min-width:0}
+        .tpl-lsv .g>div:nth-child(2){text-align:left}
+        .tpl-lsv .nmc{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+        .tpl-lsv .nmc .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+        .tpl-lsv .nmc .sub{font-size:11.5px;color:var(--tpl-mu);font-weight:400;flex-basis:100%;margin-top:-2px}
+        .tpl-lsv .l2 .nmc .nm{font-weight:600}
+        .tpl-lsv .r.tot{background:#fbeef3;font-weight:700;cursor:default}
+        .tpl-lsv .ps{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+        .tpl-lsv .ps .pill{font-size:11px;padding:1px 7px}
+        .tpl-lsv .btn.remind{height:24px;padding:0 8px;font-size:11.5px;border-radius:8px}
+        .tpl-lsv .btn.remind .isvg{width:13px;height:13px;color:var(--pri)}
+        .tpl-lsv .rem{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:#fff;border:1px solid var(--lsv-bd);border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:12.5px}
+        .tpl-lsv .rem .h{font-weight:700;color:var(--lsv-th)}
+        .tpl-lsv .lnk{border:0;background:transparent;color:var(--pri);font-weight:700;font-size:12.5px;cursor:pointer;padding:0}
+        .tpl-lsv .l3wrap .it{background:#fff;border:1px solid var(--lsv-bd);border-radius:10px;overflow:hidden}
+        .tpl-lsv .it .pc{display:inline-flex;align-items:center;gap:8px}
+        .tpl-lsv .md-b{display:flex;flex-direction:column;gap:12px}
+        .tpl-lsv .md-f.sp{justify-content:space-between}
+        .tpl-lsv .rc{border:1px solid var(--lsv-bd);border-radius:12px;overflow:hidden}
+        .tpl-lsv .rc.hl{border-color:var(--tpl-rv);box-shadow:0 0 0 2px rgba(124,58,237,.12)}
+        .tpl-lsv .rc-h{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#f5f0ff;font-size:12.5px;flex-wrap:wrap}
+        .tpl-lsv .rc-h .big{margin-left:auto;font-size:16px;font-weight:700}
+        .tpl-lsv .rc .it{border:0}
+        .tpl-lsv .rc-a{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--lsv-bd)}
+        .tpl-lsv .rc-a.ed{align-items:flex-end;background:#fffbfc}
+        .tpl-lsv .rc-a.ed .fld{display:grid;gap:3px}
+        .tpl-lsv tr.det td{background:#fffbfc;font-size:12px;white-space:normal}
+        .tpl-lsv .hist summary{cursor:pointer;font-weight:700;padding:4px 0}
+        .tpl-lsv .tip{background:#fff7ed;color:#9a5b13;border:1px solid #fde3c2;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+        .tpl-lsv .tip.bad{background:#fdf0f0;color:var(--tpl-bad);border-color:#f6d2d2}
+        .tpl-lsv .chkl{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;cursor:pointer}
+        .tpl-lsv .grid3{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px}
+        .tpl-lsv .sumr{display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:13px}
+        .tpl-lsv .sumr b{color:var(--pri);font-size:16px}
+        .tpl-lsv .chip-token{border:1px dashed var(--pri);color:var(--pri);background:var(--pri-xs);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700;cursor:pointer}
+        .tpl-lsv .pick{border:1px solid var(--lsv-bd);border-radius:10px;max-height:220px;overflow:auto;padding:4px;margin-top:6px}
+        .tpl-lsv .pick-o{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;border-radius:8px;padding:8px 10px;cursor:pointer;text-align:left;font-size:13px}
+        .tpl-lsv .pick-o:hover{background:var(--lsv-soft)}
+        .tpl-lsv .pick-o.on{background:var(--pri-xs);color:var(--pri)}
+        .tpl-lsv .pick-o .isvg{margin-left:auto}
+        .tpl-lsv .drop{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px dashed var(--tpl-bd2);border-radius:12px;padding:22px;cursor:pointer;text-align:center}
+        .tpl-lsv .drop:hover{background:var(--lsv-soft)}
+        .tpl-lsv .done{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px}
+        .tpl-lsv .done .isvg{width:34px;height:34px;color:var(--tpl-ok)}
+        .tpl-lsv .bdbar{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--lsv-bd);border-radius:14px;padding:10px 12px;box-shadow:var(--lsv-shadow);margin-bottom:12px}
+        .tpl-lsv .bdt td{vertical-align:top;padding-top:10px}
+        .tpl-lsv .bdt .fld{display:grid;gap:3px;text-align:left}
+        .tpl-lsv .bdt tr.gh td{vertical-align:middle;padding-top:8px}
+        .tpl-lsv .bdt tr.gh td b{font-size:13.5px;margin-right:8px}
+        .tpl-lsv .lnm{font-size:12px;color:var(--tpl-mu);margin-right:12px}
+        .tpl-lsv .bdt tr.gh .meta{margin-right:10px}
+        .tpl-lsv .seg.mini{padding:2px}
+        .tpl-lsv .seg.mini button{height:24px;padding:0 10px;font-size:12px}
+        .tpl-lsv .pcr{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+        .tpl-lsv .pcr .fld{flex:1;min-width:140px}
+        .tpl-lsv .adr{display:grid;grid-template-columns:64px 1fr 36px;gap:10px;align-items:start;border:1px solid var(--lsv-bd);border-radius:12px;padding:10px}
+        .tpl-lsv .adf{display:grid;gap:8px}
+        .tpl-lsv .adl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+        .tpl-lsv .adl .fld{display:grid;gap:3px}
+        .tpl-lsv label.mini{font-size:12px;font-weight:700;color:var(--tpl-mu)}
+        .tpl-lsv .acw{position:relative}
+        .tpl-lsv .msel-panel.ac{min-width:320px}
+        .tpl-lsv .btn.add-row{justify-content:center;border:1px dashed var(--pri);color:var(--pri);background:#fff}
+        .tpl-lsv .btn.add-row .isvg{color:var(--pri)}
+        .tpl-lsv .lfr{margin-bottom:10px}
+        .tpl-lsv .e{font-size:12px;color:var(--tpl-bad)}
+        .tpl-lsv .bdt{table-layout:fixed}
+        .tpl-lsv .l3wrap tfoot tr+tr td{border-top:0;padding-top:0}
+        .tpl-lsv .bdt input.ctl{width:100%}
+        .tpl-lsv .spg{margin:0 0 6px}
+        .tpl-lsv .pg-h.spec{padding:7px 4px;background:#fff;cursor:default}
+        .tpl-lsv .pg-h.spec:hover{background:#fff}
+        .tpl-lsv .pg-h.spec b{font-size:12.5px}
+        .tpl-lsv .spg .it.bt{margin:0 0 6px}
+        .tpl-lsv .spec-tag{font-size:11px;padding:1px 6px;border-radius:6px;background:var(--lsv-soft);color:var(--pri);font-weight:700}
+        .tpl-lsv .ct td.scell{background:#fdf8fa;border-right:1px solid var(--lsv-bd);vertical-align:middle;text-align:center;white-space:normal;padding:10px 12px}
+        .tpl-lsv .ct td.scell b{font-size:13px;line-height:1.4}
+        .tpl-lsv .ct .spills{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+        .tpl-lsv .ct tr.sfirst td{border-top:1px solid var(--lsv-bd)}
+        .tpl-lsv .ct tbody tr:first-child td{border-top:0}
+        .tpl-lsv .ck-t tr.sub .ckit td.l, .tpl-lsv .ck-t tr.sub .ckit th.l{text-align:left}
+        .tpl-lsv .w-search{width:260px;flex:none}.tpl-lsv .fsp{flex:1}
+
         @media (max-width:720px) {
             .tpl-lsv .ctl{height:38px}
             .tpl-lsv .ctl.sm{height:32px}
@@ -5486,7 +5624,7 @@
                  fulfillments（見 migration 202612040001），不管客人是從
                  新視窗還是舊流程送出的訂單，這裡都看得到、都能操作。
                  匯款核對另外開 modal，不佔用列表版面。 -->
-            <div id="section-community-preorder-window" class="section-container">
+            <div id="section-community-preorder-window" class="section-container tpl-lsv">
                 <div class="page-header">
                     <h2 class="page-title">預購訂單</h2>
                     <div class="toolbar">
@@ -8000,7 +8138,7 @@
             if(name === 'community-livestream-sessions') loadCommunityLivestreamSessions();
             if(name === 'community-livestream-orders') { clmInit(); setTimeout(refreshNotificationDot, 1200); }
             if(name === 'community-wishes') loadCommunityWishesSessionOptions().then(() => loadCommunityWishes());
-            if(name === 'community-preorder-window') { loadPreorderWindowOrders(); loadPreorderRemitData(); renderSingleMsel('preorder-window-status-msel'); renderSingleMsel('preorder-remit-status-msel'); renderSingleMsel('preorder-legacy-series-msel'); }
+            if(name === 'community-preorder-window') { loadPreorderWindowOrders(); loadPreorderRemitData(); loadPreorderBudanData(); renderSingleMsel('preorder-window-status-msel'); renderSingleMsel('preorder-remit-status-msel'); renderSingleMsel('preorder-legacy-series-msel'); }
             if(name === 'community-line-identities') { loadCommunityLineIdentities(); loadCommunityOrderGateSetting(); }
             if(name === 'stock-products') renderStockProducts();
             if(name === 'preorder-products') renderPreorderProducts();
@@ -19505,10 +19643,12 @@
             return groups;
         }
 
+        // 退回重做：整段改成模板的 .ol/.ot 樹狀表結構（表頭一律置中，資料格
+        // 靠左的另外在 <td> 上補 .l，不是像舊版一樣在 <th> 上加 .preorder-left）。
         function preorderWindowTable(label, cssClass, columns, rows) {
-            const widths = columns.map(column => `<col${column[1] ? ` style="width:${column[1]}px"` : ''}>`).join('');
-            const headers = columns.map(([title, , left]) => `<th scope="col"${left ? ' class="preorder-left"' : ''}>${title}</th>`).join('');
-            return `<div class="std-wrap"><table class="std ${cssClass}" aria-label="${escapeHtml(label)}"><colgroup>${widths}</colgroup><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table></div>`;
+            const widths = columns.map(column => `<col${column[1] ? ` style="width:${String(column[1]).includes('%') ? column[1] : column[1] + 'px'}"` : ''}>`).join('');
+            const headers = columns.map(([title]) => `<th scope="col">${title}</th>`).join('');
+            return `<div class="ol"><table class="ot ${cssClass}" aria-label="${escapeHtml(label)}"><colgroup>${widths}</colgroup><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table></div>`;
         }
 
         function preorderWindowImage(item) {
@@ -19640,7 +19780,8 @@
             // 只刪勾選的商品。
             const scope = bulkMapName.includes('Cust') ? '位客人' : '個系列';
             const hint = n ? `只套用到這${scope}勾選的商品${extraLabel ? '；刪除是整筆訂單' : ''}` : '';
-            return `<div class="pow-bulkbar"><span class="pow-bulkbar-cnt">已選 <b>${n}</b> 件</span><select class="ctl sm" ${n ? '' : 'disabled'} onchange="${bulkMapName}.set(${keyJson},this.value)">${powBulkOptionsHtml(bulkMap.get(bulkKey) || '')}</select><button class="btn btn-sm btn-secondary" type="button" ${n ? '' : 'disabled'} onclick="${applyFn}(${keyJson})">套用</button>${extraLabel || ''}<span class="preorder-meta pow-bulkbar-hint">${hint}</span></div>`;
+            // 退回重做：批次列照模板 .sbar（不是舊版 .pow-bulkbar）。
+            return `<div class="sbar"><span class="cnt">已選 <b>${n}</b> 件</span><select class="ctl sm" ${n ? '' : 'disabled'} onchange="${bulkMapName}.set(${keyJson},this.value)">${powBulkOptionsHtml(bulkMap.get(bulkKey) || '')}</select><button class="btn sm" type="button" ${n ? '' : 'disabled'} onclick="${applyFn}(${keyJson})">套用</button>${extraLabel || ''}<span class="meta">${hint}</span></div>`;
         }
         async function powApplySeriesBulk(seriesId) {
             const status = preorderWindowSeriesBulkStatus.get(seriesId);
@@ -19737,9 +19878,12 @@
         // 退回重做：商品層的展開/收合原本用 <details>/<summary>（模板裡
         // 找不到這個結構），改成跟系列/客人列一樣的「內容先算好、按鈕只切
         // hidden」寫法，共用 togglePreorderWindowRow()。
+        // 退回重做：商品列照模板 .pg-h（整列可點，用共用的 chev-toggle，
+        // 不是只有左邊一顆 .ibtn.expand 按鈕可點）。
         function preorderWindowProductToggleHtml(key, detailId, label, body) {
             const open = preorderWindowOpen.has(key);
-            return `<div class="pow-product-group"><button class="ibtn expand${open ? ' open' : ''}" type="button" aria-label="展開或收合商品" title="展開或收合商品" aria-expanded="${open}" aria-controls="${detailId}" onclick="togglePreorderWindowRow(this, ${escapeHtml(quoteJs(key))})"><svg class="isvg" aria-hidden="true"><use href="#i-chev"></use></svg></button>${label}</div><div id="${detailId}" class="pow-product-body"${open ? '' : ' hidden'}>${body}</div>`;
+            const keyJs = escapeHtml(quoteJs(key));
+            return `<div class="pg-h" role="button" tabindex="0" aria-expanded="${open}" aria-controls="${detailId}" onclick="togglePreorderWindowRow(this, ${keyJs})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePreorderWindowRow(this,${keyJs});}"><span class="chev-toggle${open ? ' open' : ''}"><svg class="isvg" aria-hidden="true"><use href="#i-chev"></use></svg></span>${label}</div><div id="${detailId}" class="pow-product-body"${open ? '' : ' hidden'}>${body}</div>`;
         }
 
         function preorderWindowQuantity(items) {
@@ -19760,13 +19904,16 @@
         // showSpecCol=false 時在買家欄下面補一行規格（商品沒有拆規格組
         // 顯示的情況）；showSpecCol=true 時規格已經是上層分組標題，這裡
         // 就不重複顯示。
+        // 退回重做：買家表照模板 buyerTbl()，table class 改成 "it bt"，
+        // 買家欄／訂單編號欄／下單時間欄改用模板的 .l／.meta，不是舊版
+        // preorder-left/preorder-number/pow-ship-cell 那組 class。
         function preorderWindowBuyerRowHtml(item, index, series, showSpecCol, selSet) {
             return `<tr class="${selSet.has(item.id) ? 'selr' : ''}"><td><input type="checkbox" class="ck" ${selSet.has(item.id) ? 'checked' : ''} onclick="powToggleSel(${selSet === preorderWindowSeriesSel ? 'preorderWindowSeriesSel' : 'preorderWindowCustSel'}, ${escapeHtml(quoteJs(item.id))}, this.checked)" aria-label="勾選"></td>
-                <td class="preorder-number">${index + 1}</td><td>${escapeHtml(item.customerName)}${showSpecCol && item.variantSpec ? `<br><small class="preorder-meta">${escapeHtml(item.variantSpec)}</small>` : ''}</td>
-                <td class="pow-ship-cell">${escapeHtml(item.orderNo)}</td><td class="preorder-number">${storefrontMoney(item.unitPrice)}</td><td class="preorder-number">${item.quantity}</td>
-                <td class="preorder-number">${storefrontMoney(item.unitPrice * item.quantity)}</td><td class="preorder-meta preorder-number">${preorderWindowFormatTime(item.createdAt)}</td>
+                <td>${index + 1}</td><td class="l pow-ship-cell"><b>${escapeHtml(item.customerName)}</b>${showSpecCol && item.variantSpec ? `<div class="meta">規格：${escapeHtml(item.variantSpec)}</div>` : ''}</td>
+                <td class="meta pow-ship-cell">${escapeHtml(item.orderNo)}</td><td>${storefrontMoney(item.unitPrice)}</td><td>${item.quantity}</td>
+                <td>${storefrontMoney(item.unitPrice * item.quantity)}</td><td class="meta">${preorderWindowFormatTime(item.createdAt)}</td>
                 <td class="pow-bq-cell">${preorderWindowBuyBoxHtml(item)}</td><td>${preorderWindowStatusPillHtml(item, series)}</td>
-                <td><input class="ctl preorder-note" type="text" maxlength="500" value="${escapeHtml(item.internalNote)}" aria-label="僅後台可見的內部備註" placeholder="僅後台可見" ${item.canEditNotes && !preorderWindowSaving.has('internalNote:' + item.id) ? '' : 'disabled'} onchange="savePreorderWindowItem(this, ${escapeHtml(quoteJs(item.id))}, 'internalNote')"></td>
+                <td><input class="ctl sm bnote" type="text" maxlength="500" value="${escapeHtml(item.internalNote)}" aria-label="僅後台可見的內部備註" placeholder="僅後台可見" ${item.canEditNotes && !preorderWindowSaving.has('internalNote:' + item.id) ? '' : 'disabled'} onchange="savePreorderWindowItem(this, ${escapeHtml(quoteJs(item.id))}, 'internalNote')"></td>
             </tr>`;
         }
         function preorderWindowBuyerTableHtml(entries, matchIds, series, selSet, showSpecCol) {
@@ -19777,21 +19924,24 @@
             const idsJson = escapeHtml(JSON.stringify(visible.map(item => item.id)));
             const rows = visible.map((item, index) => preorderWindowBuyerRowHtml(item, index, series, showSpecCol !== false, selSet)).join('');
             const head = `<th><input type="checkbox" class="ck" ${allOn ? 'checked' : ''} onclick="powToggleSelAll(${selSetName},${idsJson},this.checked)" aria-label="全選這些買家"></th><th>下單順序</th><th>買家</th><th>訂單編號</th><th>單價</th><th>數量</th><th>總金額</th><th>下單時間</th><th>買到</th><th>採購狀態</th><th>備註（只有後台看得到）</th>`;
-            return `<div class="std-wrap"><table class="std preorder-buyer-table"><colgroup><col style="width:36px"><col style="width:64px"><col style="width:90px"><col style="width:136px"><col style="width:70px"><col style="width:50px"><col style="width:78px"><col style="width:118px"><col style="width:148px"><col style="width:112px"><col></colgroup><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+            return `<table class="it bt"><colgroup><col style="width:38px"><col style="width:70px"><col style="width:13%"><col style="width:150px"><col style="width:76px"><col style="width:56px"><col style="width:86px"><col style="width:136px"><col style="width:150px"><col style="width:86px"><col></colgroup><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
         }
         // 商品底下有規格的，直接依規格分組顯示（規格列不能收合、不內縮，
         // 不是像商品一樣要點開才看得到）；沒有規格的商品維持一張買家表。
+        // 退回重做：規格分組照模板 .spg/.pg-h.spec/.spec-tag（規格列靠左、
+        // 不內縮、不能收合），不是舊版 .pow-spec-group/.pow-spec-head。
         function preorderWindowProductBodyHtml(entries, matchIds, series, selSet) {
             const specs = [...new Set(entries.map(item => item.variantSpec || ''))];
             if (specs.length === 1 && !specs[0]) return preorderWindowBuyerTableHtml(entries, matchIds, series, selSet, true);
-            return specs.map(spec => {
+            const body = specs.map(spec => {
                 const group = entries.filter(item => (item.variantSpec || '') === spec);
                 const visible = group.filter(item => matchIds.has(item.id));
                 if (!visible.length) return '';
                 const table = preorderWindowBuyerTableHtml(group, matchIds, series, selSet, false);
                 if (!table) return '';
-                return `<div class="pow-spec-group"><div class="pow-spec-head"><span class="pow-spec-tag">規格</span><b>${escapeHtml(spec || '未填規格')}</b><small class="preorder-meta">${new Set(visible.map(item => item.customerKey)).size} 位客人・共 ${preorderWindowQuantity(visible)} 件</small></div>${table}</div>`;
+                return `<div class="pg-h spec"><span class="spec-tag">規格</span><b>${escapeHtml(spec || '未填規格')}</b><span class="meta">${new Set(visible.map(item => item.customerKey)).size} 位客人・共 ${preorderWindowQuantity(visible)} 件</span></div>${table}`;
             }).join('');
+            return body ? `<div class="spg">${body}</div>` : '';
         }
         function preorderWindowSeriesBulkBarHtml(seriesId, items) {
             const ids = items.map(item => item.id);
@@ -19819,7 +19969,7 @@
                     const visible = entries.filter(item => matchIds.has(item.id));
                     const first = visible[0] || entries[0];
                     const count = new Set(visible.map(item => item.customerKey)).size;
-                    const label = `<span class="preorder-product-label">${preorderWindowImage(first)}<strong>${escapeHtml(first.productName)}</strong><small class="preorder-meta">${count} 位客人・共 ${preorderWindowQuantity(visible)} 件</small></span>`;
+                    const label = `${preorderWindowImage(first)}<b>${escapeHtml(first.productName)}</b><span class="meta">${count} 位客人・共 ${preorderWindowQuantity(visible)} 件</span>`;
                     const pkey = JSON.stringify([seriesId, productId]);
                     return preorderWindowProductToggleHtml(pkey, 'preorder-series-product-details-' + first.id, label, body);
                 }).join('');
@@ -19831,20 +19981,23 @@
                 const orderPill = orderStatus ? `<span class="pill ${SERIES_ORDER_STATUS_PILL[orderStatus] || 'gray'}">${escapeHtml(SERIES_ORDER_STATUS_LABELS[orderStatus] || orderStatus)}</span>` : '—';
                 const shippingPill = shippingStatus ? `<span class="pill ${SERIES_SHIPPING_STATUS_PILL[shippingStatus] || 'gray'}">${escapeHtml(SERIES_SHIPPING_STATUS_LABELS[shippingStatus] || shippingStatus)}</span>` : '—';
                 const bar = preorderWindowSeriesBulkBarHtml(seriesId, items.filter(item => matchIds.has(item.id)));
-                return `<tr>
+                const open = preorderWindowOpen.has(key);
+                // 退回重做：展開列照模板「主列 .opn ＋ 一列 tr.sub > td > .subw」，
+                // 不是舊版 .preorder-detail-cell/.pow-expand-cell。
+                return `<tr class="${open ? 'opn' : ''}">
                     <td>${preorderWindowExpandButton(key, detailId, '展開或收合系列')}</td>
                     <td>${productImageCell(series?.coverImageUrl || '', seriesName, { preview: false })}</td>
-                    <td class="preorder-left pow-ship-cell">${escapeHtml(seriesName)}</td>
+                    <td class="l pow-ship-cell"><b>${escapeHtml(seriesName)}</b></td>
                     <td>${escapeHtml(PREORDER_SERIES_TYPE_LABELS[series?.preorderType] || '—')}</td>
-                    <td class="preorder-meta preorder-number">${series ? formatSeriesDeadlineForList(series.deadline) : '—'}</td>
+                    <td class="meta">${series ? formatSeriesDeadlineForList(series.deadline) : '—'}</td>
                     <td class="pow-ship-cell">${escapeHtml(series ? series.japanShipDisplay || '未定' : '—')}</td>
                     <td>${orderPill}</td><td class="pow-ship-cell">${shippingPill}</td>
-                    <td class="preorder-number">${series?.productCount ?? '—'}</td><td class="preorder-number">${series?.sortOrder ?? '—'}</td>
-                </tr><tr id="${detailId}"${preorderWindowOpen.has(key) ? '' : ' hidden'}><td class="preorder-detail-cell pow-expand-cell" colspan="10">${bar}${productHtml}</td></tr>`;
+                    <td>${series?.productCount ?? '—'}</td><td>${series?.sortOrder ?? '—'}</td>
+                </tr><tr id="${detailId}" class="sub"${open ? '' : ' hidden'}><td colspan="10"><div class="subw">${bar}${productHtml}</div></td></tr>`;
             }).join('');
             return preorderWindowTable('預購訂單系列', 'preorder-series-table', [
-                ['', 46], ['圖片', 62], ['系列名稱', null, true], ['類型', 70], ['收單時間', 105],
-                ['日本出貨', 128], ['下單狀態', 94], ['貨運狀態', 110], ['商品數', 65], ['排序', 55]
+                ['', 46], ['圖片', '6%'], ['系列名稱', '26%'], ['類型'], ['收單時間'],
+                ['日本出貨'], ['下單狀態'], ['貨運狀態'], ['商品數'], ['排序']
             ], rows);
         }
 
@@ -19877,47 +20030,61 @@
                 const selIds = items.filter(item => preorderWindowCustSel.has(item.id)).map(item => item.id);
                 const n = selIds.length;
                 const dis = !n;
+                // 退回重做第7項：刪除確認照模板視窗，不是瀏覽器原生 confirm；
+                // 這裡改用 .btn.sm.ghost-bad（模板的刪除按鈕樣式）。
                 const bar = powBulkBarHtml(preorderWindowCustSel, visible.map(item => item.id), preorderWindowCustBulkStatus, 'preorderWindowCustBulkStatus', customerKey, 'powApplyCustBulk',
-                    `<button class="btn btn-sm btn-secondary" type="button" ${dis ? 'disabled' : ''} onclick="powDeleteCustSelected(${escapeHtml(quoteJs(customerKey))})"><svg class="isvg"><use href="#i-trash"></use></svg> 刪除勾選商品的訂單</button>`);
+                    `<span class="sep"></span><button class="btn sm ghost-bad" type="button" ${dis ? 'disabled' : ''} onclick="powDeleteCustSelected(${escapeHtml(quoteJs(customerKey))})"><svg class="isvg"><use href="#i-trash"></use></svg> 刪除勾選商品的訂單</button>`);
                 const allOn = visible.length && visible.every(item => preorderWindowCustSel.has(item.id));
                 const groupedBySeries = [...preorderWindowGroup(items, item => item.seriesId || item.seriesName || '')]
                     .sort((a, b) => (preorderWindowSeries.get(a[0])?.sortOrder ?? Infinity) - (preorderWindowSeries.get(b[0])?.sortOrder ?? Infinity));
                 let bodyRows = '';
+                // 退回重做第10項：系列合併儲存格照模板 .ct td.scell（20% 寬、
+                // 上下左右置中），商品欄圖片＋名稱同一行（.pc），不是舊版
+                // .pow-cust-scell/preorder-product-label。
                 groupedBySeries.forEach(([seriesId, sitems]) => {
                     const series = preorderWindowSeries.get(seriesId);
                     const seriesName = series?.name || sitems[0].seriesName || '未分類系列';
                     const svisible = sitems.filter(item => matchIds.has(item.id)).sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
                     svisible.forEach((item, ix) => {
-                        bodyRows += `<tr class="${preorderWindowCustSel.has(item.id) ? 'selr' : ''}${ix === 0 ? ' pow-cust-sfirst' : ''}"><td><input type="checkbox" class="ck" ${preorderWindowCustSel.has(item.id) ? 'checked' : ''} onclick="powToggleSel(preorderWindowCustSel,${escapeHtml(quoteJs(item.id))},this.checked)" aria-label="勾選"></td>${ix === 0 ? `<td class="pow-cust-scell" rowspan="${svisible.length}"><b>${escapeHtml(seriesName)}</b></td>` : ''}<td class="preorder-left"><span class="preorder-product-label">${preorderWindowImage(item)}<span>${escapeHtml(item.productName)}${item.variantSpec ? `<br><small class="preorder-meta">${escapeHtml(item.variantSpec)}</small>` : ''}</span></span></td><td class="preorder-meta pow-ship-cell">${escapeHtml(item.orderNo)}</td><td class="preorder-meta preorder-number">${preorderWindowFormatTime(item.createdAt)}</td><td class="preorder-number">${storefrontMoney(item.unitPrice)}</td><td class="preorder-number">${item.quantity}</td><td class="preorder-number">${storefrontMoney(item.unitPrice * item.quantity)}</td><td class="pow-bq-cell">${preorderWindowBuyBoxHtml(item)}</td><td>${preorderWindowStatusPillHtml(item, series)}</td></tr>`;
+                        bodyRows += `<tr class="${preorderWindowCustSel.has(item.id) ? 'selr' : ''}${ix === 0 ? ' sfirst' : ''}"><td><input type="checkbox" class="ck" ${preorderWindowCustSel.has(item.id) ? 'checked' : ''} onclick="powToggleSel(preorderWindowCustSel,${escapeHtml(quoteJs(item.id))},this.checked)" aria-label="勾選"></td>${ix === 0 ? `<td class="scell" rowspan="${svisible.length}"><b>${escapeHtml(seriesName)}</b></td>` : ''}<td class="l"><span class="pc">${preorderWindowImage(item)}<span>${escapeHtml(item.productName)}${item.variantSpec ? `<div class="meta">規格：${escapeHtml(item.variantSpec)}</div>` : ''}</span></span></td><td class="meta pow-ship-cell">${escapeHtml(item.orderNo)}</td><td class="meta">${preorderWindowFormatTime(item.createdAt)}</td><td>${storefrontMoney(item.unitPrice)}</td><td>${item.quantity}</td><td>${storefrontMoney(item.unitPrice * item.quantity)}</td><td class="pow-bq-cell">${preorderWindowBuyBoxHtml(item)}</td><td>${preorderWindowStatusPillHtml(item, series)}</td></tr>`;
                     });
                 });
                 // 退回重做第10項：全選框搬進表頭（<th>），不要另外多一行。
                 const custAllHead = `<th><input type="checkbox" class="ck" ${allOn ? 'checked' : ''} onclick="powToggleSelAll(preorderWindowCustSel,${escapeHtml(JSON.stringify(visible.map(item => item.id)))},this.checked)" aria-label="全選這位客人的商品"></th>`;
-                const detailBody = `<div class="pow-cust-detail">${bar}<div class="std-wrap"><table class="std preorder-cust-table"><colgroup><col style="width:36px"><col style="width:20%"><col><col style="width:136px"><col style="width:118px"><col style="width:70px"><col style="width:50px"><col style="width:78px"><col style="width:148px"><col style="width:112px"></colgroup><thead><tr>${custAllHead}<th>系列</th><th class="preorder-left">商品</th><th>訂單編號</th><th>下單時間</th><th>單價</th><th>數量</th><th>小計</th><th>買到</th><th>採購狀態</th></tr></thead><tbody>${bodyRows}</tbody></table></div></div>`;
-                return `<tr>
+                const detailBody = `${bar}<table class="it ct"><colgroup><col style="width:38px"><col style="width:20%"><col><col style="width:150px"><col style="width:136px"><col style="width:76px"><col style="width:56px"><col style="width:86px"><col style="width:150px"><col style="width:86px"></colgroup><thead><tr>${custAllHead}<th>系列</th><th>商品</th><th>訂單編號</th><th>下單時間</th><th>單價</th><th>數量</th><th>小計</th><th>買到</th><th>採購狀態</th></tr></thead><tbody>${bodyRows}</tbody></table>`;
+                const open = preorderWindowOpen.has(key);
+                // 退回重做：客人名下面的 LINE 標籤照模板放在名字同一格（不是
+                // <br> 後再放），展開列照模板「主列 .opn ＋ tr.sub > td > .subw」。
+                return `<tr class="${open ? 'opn' : ''}">
                     <td>${preorderWindowExpandButton(key, detailId, '展開或收合客人')}</td>
-                    <td class="preorder-left"><b>${escapeHtml(first.customerName)}</b><br>${first.lineBound ? `<span class="pw-bound-tag">LINE：${escapeHtml(first.lineName || '')}</span>` : '<span class="pw-unbound-tag">沒連LINE</span>'}</td>
-                    <td class="preorder-number">${seriesIds.size}</td>
-                    <td class="preorder-number">${orderCount}</td>
-                    <td class="preorder-number">${preorderWindowQuantity(items)}</td>
-                    <td class="preorder-number">${storefrontMoney(preorderWindowTotal(items))}</td>
-                    <td class="preorder-number">${preorderWindowQuantity(bought)}</td>
-                    <td class="preorder-number"><b>${storefrontMoney(preorderWindowTotal(bought))}</b></td>
-                </tr><tr id="${detailId}"${preorderWindowOpen.has(key) ? '' : ' hidden'}><td class="preorder-detail-cell pow-expand-cell" colspan="8">${detailBody}</td></tr>`;
+                    <td class="l"><b>${escapeHtml(first.customerName)}</b><div>${first.lineBound ? `<div class="meta">LINE：${escapeHtml(first.lineName || '')}</div>` : '<span class="pw-unbound-tag">沒連LINE</span>'}</div></td>
+                    <td>${seriesIds.size}</td>
+                    <td>${orderCount}</td>
+                    <td>${preorderWindowQuantity(items)}</td>
+                    <td>${storefrontMoney(preorderWindowTotal(items))}</td>
+                    <td>${preorderWindowQuantity(bought)}</td>
+                    <td><b>${storefrontMoney(preorderWindowTotal(bought))}</b></td>
+                </tr><tr id="${detailId}" class="sub"${open ? '' : ' hidden'}><td colspan="8"><div class="subw">${detailBody}</div></td></tr>`;
             }).join('');
             return preorderWindowTable('預購訂單（按客人）', 'preorder-cust-list-table', [
-                ['', 46], ['客人', null, true], ['系列數', 64], ['訂單數', 64], ['總件數', 64],
-                ['總金額', 85], ['買到件數', 72], ['應付金額', 85]
+                ['', 46], ['客人', '22%'], ['系列數'], ['訂單數'], ['總件數'],
+                ['總金額'], ['買到件數'], ['應付金額']
             ], rows);
         }
 
-        function togglePreorderWindowRow(button, key) {
-            const detail = document.getElementById(button.getAttribute('aria-controls'));
+        // el 可能是系列／客人列最左邊那顆 .ibtn.expand（自己要切 open），
+        // 也可能是模板 .pg-h 整列可點（裡面的 .chev-toggle 要切 open）；
+        // 系列／客人列本身（<tr>）展開時一起補 .opn（淡粉底，照模板 .l1.open）。
+        function togglePreorderWindowRow(el, key) {
+            const detail = document.getElementById(el.getAttribute('aria-controls'));
             if (!detail) return;
             const open = detail.hidden;
             detail.hidden = !open;
-            button.classList.toggle('open', open);
-            button.setAttribute('aria-expanded', String(open));
+            el.setAttribute('aria-expanded', String(open));
+            const chev = el.classList.contains('ibtn') ? el : el.querySelector('.chev-toggle');
+            if (chev) chev.classList.toggle('open', open);
+            const row = el.closest('tr');
+            if (row) row.classList.toggle('opn', open);
             if (open) preorderWindowOpen.add(key);
             else preorderWindowOpen.delete(key);
         }
@@ -19954,6 +20121,10 @@
             document.getElementById('preorder-window-content').style.display = isLegacy ? 'none' : '';
             document.getElementById('preorder-legacy-panel').style.display = isLegacy ? '' : 'none';
             document.getElementById('preorder-legacy-import-btn').style.display = isLegacy ? '' : 'none';
+            // 驗收小幫手抓到：舊單分頁有自己的「顯示 N 組」提示
+            // （#preorder-legacy-by-hint），不是用這個計數文字，切過去時要
+            // 清空，不然會殘留上一個分頁（按系列/按客人/匯款/客人補單）的字樣。
+            if (isLegacy) document.getElementById('preorder-window-count-text').textContent = '';
             // 「清空舊單」在舊單畫面才看得到；有沒有任何舊單（決定要不要
             // 隱藏）交給 renderPreorderLegacyContent() 每次重新渲染時一併
             // 判斷，這裡只處理「現在是不是舊單分頁」這一層。
@@ -19983,8 +20154,8 @@
             if (preorderWindowView === 'remit') { renderPreorderRemitContent(); return; }
             const content = document.getElementById('preorder-window-content');
             const list = preorderWindowFilteredOrders();
-            const orderNumbers = new Set(list.map(item => item.orderNo));
-            document.getElementById('preorder-window-count-text').textContent = `已載入的訂單中，共 ${orderNumbers.size} 筆符合條件`;
+            // 退回重做第18項：計數照模板算商品列數（不是訂單數）。
+            document.getElementById('preorder-window-count-text').textContent = `已載入的訂單中，共 ${list.length} 筆符合條件`;
             content.innerHTML = !list.length ? '<div class="empty-state">沒有符合的訂單</div>' :
                 preorderWindowView === 'cust' ? renderPreorderWindowCustomers(list) : renderPreorderWindowSeries(list);
         }
