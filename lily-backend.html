@@ -4364,13 +4364,38 @@
         .tpl-lsv .badge{background:#ef4444;color:#fff;border-radius:999px;font-size:11px;padding:0 6px;line-height:17px;font-weight:900}
         .tpl-lsv .ctl{height:34px;border:1px solid var(--tpl-bd);border-radius:10px;padding:0 10px;font-size:13px;background:#fff;color:var(--tpl-tx)}
         .tpl-lsv .ctl.err{border-color:var(--tpl-bad)}
+        /* 驗收退回修正第 11 項：全站 .ctl:focus 是粉色光暈
+           （outline:none + box-shadow 粉色），模板完全沒有寫 :focus 規則，
+           吃瀏覽器原生聚焦外框（Chromium 預設 outline:1px auto
+           rgb(16,16,16)，視覺上是黑色約 2px 外框）。這裡還原成原生
+           樣式，只在這個 scope 生效，不影響全站其他頁的 .ctl:focus。 */
+        .tpl-lsv .ctl:focus{outline:auto;border-color:var(--tpl-bd);box-shadow:none}
         .tpl-lsv textarea.ctl{height:auto;min-height:64px;padding:8px 10px;resize:vertical}
         .tpl-lsv .ctl.sm{height:28px;border-radius:8px;font-size:12px;padding:0 6px}
+        /* 驗收退回修正第 3 項：全站共用的 select.ctl（.ctl 基底樣式之外，
+           另外疊加 appearance:none＋自訂淡粉箭頭 background-image）在這個
+           scope 裡跟 .tpl-lsv .ctl 的 shorthand background/padding 衝突，
+           疊加結果是兩邊都沒生效——選單變成「appearance:none 但
+           background-image 又被蓋掉」，看起來沒有右側箭頭，寬度也因為
+           padding-right 被壓到 10px（不是全站版的 1.8rem）少了約 20px。
+           這裡還原成模板原本「不特別處理、吃瀏覽器原生 <select> 外觀」
+           的樣子（原生白底＋原生右側箭頭），不影響全站其他頁的
+           select.ctl。 */
+        .tpl-lsv select.ctl{appearance:auto;-webkit-appearance:auto;background-image:none;padding-right:10px}
+        .tpl-lsv select.ctl.sm{padding-right:6px}
         .tpl-lsv .sbox{display:inline-flex;gap:4px;align-items:center}
         .tpl-lsv .seg{display:inline-flex;background:#f0eaf1;border-radius:10px;padding:3px;gap:2px}
         .tpl-lsv .seg button{border:0;background:transparent;border-radius:8px;height:28px;padding:0 14px;font-size:13px;font-weight:700;color:var(--tpl-mu);cursor:pointer;font-family:inherit}
         .tpl-lsv .seg button.on{background:#fff;color:var(--pri);box-shadow:0 1px 3px rgba(0,0,0,.08)}
         .tpl-lsv .meta{color:var(--tpl-mu);font-size:12px}
+        /* 驗收退回修正第 4/5 項：照模板 .fr（篩選列白卡）／.vrow（分頁籤
+           ＋筆數文字那一行）補回這兩條，原本沒有這兩條規則，篩選列／
+           分頁籤改用舊一輪遺留的 .lsv-filterbar/.lsv-tabs-row 撐版面，
+           跟 .section-container 本身的 24px flex gap 疊加，差了 20~40px
+           （見上面 HTML 的 .lsv-body-wrap 註解）。 */
+        .tpl-lsv .fr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--tpl-bd);border-radius:14px;padding:12px 14px;box-shadow:var(--tpl-shadow);margin-bottom:14px}
+        .tpl-lsv .fr .btn:not(.pri):not(.rv){border-color:var(--tpl-bd)}
+        .tpl-lsv .vrow{display:flex;align-items:center;gap:10px;margin:4px 0 12px;flex-wrap:wrap}
         .tpl-lsv .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
         .tpl-lsv .card{background:#fff;border:1px solid var(--tpl-bd);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;box-shadow:var(--tpl-shadow);transition:border-color .15s;font-family:inherit}
         .tpl-lsv .card:hover{border-color:var(--tpl-bd2)}
@@ -4378,7 +4403,13 @@
         .tpl-lsv .card .l{font-size:12px;color:var(--tpl-mu);font-weight:700}
         .tpl-lsv .card .v{font-size:20px;font-weight:700;margin-top:2px}
         .tpl-lsv .card .s{font-size:11px;color:var(--tpl-mu)}
-        .tpl-lsv .pill{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+        /* 驗收退回修正第 11 項（匯款核對視窗高度差 3px 的來源之一）：
+           全站共用 .pill 是 height:24px 的 inline-flex 徽章，模板的 .pill
+           沒有固定 height，純粹吃 padding+font-size 撐出來的高度（約
+           20px）。.tpl-lsv .pill 原本沒蓋掉 height，所以全站版的 24px
+           還是生效，讓核對視窗內一堆狀態徽章比模板高 4px，連帶影響
+           視窗整體高度跟模板差 3px。這裡補上 height:auto 蓋掉。 */
+        .tpl-lsv .pill{display:inline-block;height:auto;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
         .tpl-lsv .ok{color:var(--tpl-ok);background:var(--tpl-ok-bg)}
         .tpl-lsv .warn{color:var(--tpl-warn);background:var(--tpl-warn-bg)}
         .tpl-lsv .info{color:var(--tpl-info);background:var(--tpl-info-bg)}
@@ -4451,7 +4482,19 @@
         .tpl-lsv .ot tr.gh td{background:#fff;border-bottom:1px dashed var(--tpl-bd);text-align:left;font-weight:900;cursor:pointer}
         .tpl-lsv .ot tr.gh:hover td{background:var(--pri-xs)}
         .tpl-lsv .chipamt{display:inline-block;background:var(--pri-xs);border:1px solid var(--tpl-bd);border-radius:999px;padding:2px 10px;margin:2px 6px 2px 0}
-        .tpl-lsv .ck{width:14px;height:14px}
+        /* 驗收退回修正第 8 項：全站共用 .ck 是自製淡粉色方框勾選框
+           （appearance:none＋淡粉外框＋主色底），模板的 .ck 完全沒設
+           appearance/border/background，吃瀏覽器原生勾選框（深色框）。
+           這裡還原成原生勾選框，只保留模板指定的 14x14 尺寸，不影響
+           全站其他頁的 .ck。 */
+        /* 全站 * { margin:0 } 的 reset 把瀏覽器原生 checkbox 預設的外距
+           （Chromium 預設 margin:3px 3px 3px 4px）吃掉了，模板沒有這條
+           全域 reset（只有 box-sizing:border-box），勾選框四周留白仍在，
+           連帶讓第一欄（勾選欄）變寬、表頭列變高——這裡只在這個 scope
+           補回同樣的外距，不去動全站的 * { margin:0 }。 */
+        .tpl-lsv .ck{width:14px;height:14px;margin:3px 3px 3px 4px;appearance:auto;-webkit-appearance:checkbox;border:none;border-radius:0;background:none}
+        .tpl-lsv .ck:checked{background:none;border-color:initial}
+        .tpl-lsv .ck:checked::after{content:none}
         .tpl-lsv .qin{width:58px;height:28px;border:1px solid var(--tpl-bd);border-radius:8px;text-align:center;font-weight:700;font-size:12.5px;color:var(--tpl-tx);font-family:inherit}
         .tpl-lsv .qin.short{color:var(--tpl-warn);border-color:#fdba74}
         .tpl-lsv .bq{display:inline-flex;gap:4px;align-items:center}
@@ -4492,6 +4535,12 @@
         .tpl-lsv .tpl-shake{animation:tpl-lsv-sh .35s}
         .tpl-lsv .chev-toggle{color:var(--pri);transition:transform .2s;display:inline-block}
         .tpl-lsv .chev-toggle.open{transform:rotate(180deg)}
+        /* 驗收退回修正第 11 項（匯款核對視窗高度差 3px 的另一個來源）：
+           模板有 .ibtn.sm（「改銀行」那顆小按鈕用，26x26）這條規則，這個
+           scope 之前完全沒搬，小按鈕因此吃全站版 .ibtn 的 32x32，比模板
+           大一圈。 */
+        .tpl-lsv .ibtn.sm{width:26px;height:26px;border-radius:7px}
+        .tpl-lsv .ibtn.sm svg{width:14px;height:14px}
         .tpl-lsv .ibtn.expand{background:transparent;color:var(--pri)}
         .tpl-lsv .ibtn.expand svg{transition:transform .2s}
         .tpl-lsv .ibtn.expand.open svg{transform:rotate(180deg)}
@@ -4507,7 +4556,11 @@
             .tpl-lsv .tools{display:flex;gap:6px;margin-bottom:8px}
             .tpl-lsv .tools .btn{flex:1 1 0;padding:0}
             .tpl-lsv .tools .btn.pri{flex:2 1 0}
-            #clm-filter-row{display:grid;gap:6px;}
+            /* 驗收退回修正第 10 項：手機版篩選框照模板 #fr（gap:6px 的
+               grid、10px 統一內距、margin-bottom:10px），不是桌面版 .fr
+               的 12px/14px 內距＋14px 外距——這裡蓋掉桌面版數字，桌面版
+               本身不會進到這個 media query。 */
+            #clm-filter-row.fr{display:grid;gap:6px;padding:10px;margin-bottom:10px;}
             .tpl-lsv .r1{display:flex;gap:6px;align-items:center}
             .tpl-lsv .r1 .ctl{flex:1 1 0;width:0}
             .tpl-lsv .r2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -4515,6 +4568,10 @@
             .tpl-lsv .seg{display:flex;background:var(--tpl-gray-bg);padding:3px;gap:2px;margin-bottom:6px}
             .tpl-lsv .seg button{flex:1;height:32px;padding:0 6px}
             #clm-count-line{display:block;margin:0 2px 8px}
+            /* 分頁籤＋筆數文字手機版照模板直接上下堆疊（沒有 .vrow 那層
+               flex row 的 10px 橫向 gap／4px 0 12px 外距），桌面版的
+               .vrow 規則本身不會進到這個 media query，這裡只蓋手機版。 */
+            .tpl-lsv .vrow{display:block;margin:0;gap:0}
             .tpl-lsv .pill{font-size:11px;padding:1px 7px}
             .tpl-lsv .ck{width:16px;height:16px;accent-color:var(--pri)}
             .tpl-lsv .sp{flex:1}
@@ -5247,14 +5304,22 @@
                     <h2 class="page-title">社群連線訂單</h2>
                     <div class="toolbar lsv-toolbar tpl-lsv" id="clm-toolbar"></div>
                 </div>
-                <div class="lsv-filterbar">
-                    <div class="lsv-filter-row tpl-lsv" id="clm-filter-row"></div>
+                <!-- 驗收退回修正第 4/5/12 項：這層 tpl-lsv 外層包住篩選列／分頁
+                     籤／表格三塊，讓它們脫離 .section-container 本身
+                     flex-direction:column;gap:1.5rem（全後台共用的 24px 版
+                     面間距）——之前三塊各自直接當 .section-container 的
+                     flex 子層，每兩塊之間都被硬加 24px，疊加各自的
+                     margin/padding 後跟模板差了 20~40px。包進來之後，三塊
+                     之間的間距改成完全照模板 .fr/.vrow 自己的 margin 控制
+                     （14px／12px），不再被外層 24px 稀釋。 -->
+                <div class="tpl-lsv lsv-body-wrap">
+                    <div class="fr" id="clm-filter-row"></div>
+                    <div class="vrow">
+                        <div class="seg" id="clm-tabs"></div>
+                        <span class="meta" id="clm-count-line"></span>
+                    </div>
+                    <div id="clm-body"></div>
                 </div>
-                <div class="lsv-tabs-row">
-                    <div class="lsv-tabs tpl-lsv" id="clm-tabs"></div>
-                    <span class="lsv-count-line" id="clm-count-line"></span>
-                </div>
-                <div id="clm-body" class="tpl-lsv"></div>
             </div>
             <div id="clm-modal-root" class="tpl-lsv"></div>
 
@@ -8005,16 +8070,18 @@
         }
         setInterval(refreshNotificationDot, 30000);
         // 第三輪小修第 6 項：點鈴直接打開「社群連線訂單」分頁；有待核對
-        // 匯款時再直接叫現成的 clmOpenRemitReviewModal() 開匯款核對視窗
+        // 匯款時再直接叫模板畫面函式 window.openAll() 開匯款核對視窗
         // （跟分頁內「匯款核對」按鈕同一顆函式，不是另外做一套）。沒有
         // 待核對時只開分頁，不開視窗。
+        // 驗收退回修正第 2 項：直接搬重做之後，畫面函式換成模板的
+        // window.openAll()，原本的 clmOpenRemitReviewModal() 已不存在。
         function handleBellClick(event) {
             event.stopPropagation();
             closeTopbarPopovers();
             openTab('community-livestream-orders', '社群連線訂單');
             const pendingRemit = typeof clmRemitPendingCount === 'function' ? Number(clmRemitPendingCount() || 0) : 0;
-            if (pendingRemit > 0 && typeof clmOpenRemitReviewModal === 'function') {
-                clmOpenRemitReviewModal();
+            if (pendingRemit > 0 && typeof window.openAll === 'function') {
+                window.openAll();
             }
         }
         function openUserPopover(event) {
@@ -17155,6 +17222,19 @@
             const pad = (n) => String(n).padStart(2, '0');
             return `${pad(d.getUTCMonth() + 1)}/${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
         }
+        // 驗收退回修正第 1 項：匯款「申報時間」(r.at) 照模板顯示台灣時間
+        // 「YYYY-MM-DD HH:mm」（模板假資料就是這個格式，例如
+        // '2026-12-27 14:30'），不是原始 ISO（UTC）字串。submittedAt 來自
+        // livestream-remittances route 的 submitted_at（timestamptz），跟
+        // clmFormatTime() 的 'MM/DD HH:mm' 是不同欄位用的不同格式，不要共用。
+        function clmFormatRemitTime(iso) {
+            if (!iso) return '';
+            const date = new Date(iso);
+            if (Number.isNaN(date.getTime())) return '';
+            const shifted = new Date(date.getTime() + 8 * 60 * 60 * 1000);
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${shifted.getUTCFullYear()}-${pad(shifted.getUTCMonth() + 1)}-${pad(shifted.getUTCDate())} ${pad(shifted.getUTCHours())}:${pad(shifted.getUTCMinutes())}`;
+        }
         // 客人顯示名稱：暱稱（LINE 名稱）；沒暱稱用 IG；都沒有只顯示 LINE
         // 名稱（照模板 CUST 的顯示規則，跟社群綁定共用同一組 binding 格式）。
         function clmCustomerName(binding, lineDisplayName) {
@@ -17371,7 +17451,7 @@
                             exp: r.expectedAmountAtSubmit === null || r.expectedAmountAtSubmit === undefined ? null : Number(r.expectedAmountAtSubmit),
                             orig: r.originalAmount === null || r.originalAmount === undefined ? null : Number(r.originalAmount),
                             editNote: r.amountEditNote || '',
-                            at: r.submittedAt || '',
+                            at: clmFormatRemitTime(r.submittedAt),
                             src: r.source === 'admin' ? 'admin' : 'customer',
                             reason: r.rejectedReason || '',
                             its: { [sid]: Array.isArray(r.orderIds) ? r.orderIds : [] },
@@ -17586,7 +17666,7 @@
                 if (o && one) xs.forEach((x) => { h += l3(x); });
                 else if (o) xs.forEach((x) => { const s = sess(x.s), k2 = 'cs:' + c.id + s.id, o2 = V.open[k2]; h += `<div class="g rm r l2 ${o2 ? 'open' : ''}" onclick="tog('${k2}')"><div><button class="ibtn expand ${o2 ? 'open' : ''}" aria-label="展開/收合"><svg class="isvg"><use href="#i-chev"></use></svg></button></div><div><span class="nm">${s.name}</span></div>${numCells(agg([x]))}<div><span class="pill ${PAY[x.state][1]}">${PAY[x.state][0]}</span></div><div></div></div>`; if (o2) h += l3(x); });
             });
-            return cards + (list.length ? `<div class="tree">${h}</div>` : '<div class="placeholder">沒有符合的資料</div>') + `<div class="note">一格＝一位客人在一場的所有商品。客人同一場可以分好幾次匯款，賣貨便預留只在這一場第一筆沒被退回的匯款扣一次（目前 ${DEDUCT}）。已收比應匯多就算應退。銀行不是中信／富邦／國泰的標「異常」，按 ✎ 改銀行；匯款金額旁的「!」是金額警示，滑過去看原因。</div>`;
+            return cards + (list.length ? `<div class="tree">${h}</div>` : '<div class="placeholder">沒有符合的資料</div>') + `<div class="note">一格＝一位客人在一場的所有商品。下單就計入金額（還沒匯款時缺貨／部分買到照買到的算，全部缺貨＝不用付款），客人同一場可以分好幾次匯款，賣貨便預留只在這一場第一筆沒被退回的匯款扣一次（跟預購共用設定，目前 ${DEDUCT}）。已收比應匯多就算應退。銀行不是中信／富邦／國泰的標「異常」，按 ✎ 改銀行；匯款金額旁的「!」是金額警示（客人沒填金額，或跟送出當下的系統金額不一致），滑過去看原因。</div>`;
         }
         window.expandAll = (on) => { const o = {}; if (on) all().forEach((x) => { o['c:' + x.c] = 1; o['cs:' + x.c + x.s] = 1; }); V.open = o; render(); };
         function editAmtForm(ed, bad, w, ph) { return `<div id="md-inl" style="display:grid;grid-template-columns:${w} minmax(0,1fr) auto;gap:8px;align-items:start"><div class="fld"><label>申報金額</label><input class="ctl ${bad ? 'err' : ''}" inputmode="numeric" value="${esc(ed.amt)}" oninput="M().editing.amt=this.value.replace(/\\D/g,'');this.value=M().editing.amt">${bad ? '<span class="e">申報金額為必填（正整數）</span>' : ''}</div><div class="fld"><label>備註（選填）</label><input class="ctl" placeholder="${ph}" value="${esc(ed.note)}" oninput="M().editing.note=this.value"></div><div style="display:flex;gap:6px;margin-top:21px"><button class="btn sm" onclick="M().editing=null;render()">取消</button><button class="btn sm pri" onclick="saveEdit()">儲存</button></div></div>`; }
@@ -17685,12 +17765,12 @@
             const ob = '<button class="btn" onclick="openCommunityLivestreamKeywordModal()"><svg class="isvg"><use href="#i-gear"></use></svg> 關鍵字設定</button><button class="btn" onclick="openCommunityLivestreamReplyTemplateSettingsModal()"><svg class="isvg"><use href="#i-chat"></use></svg> 訊息文案設定</button><button class="btn" onclick="openCommunityLivestreamBankInfoModal()"><svg class="isvg"><use href="#i-bank"></use></svg> 收款帳號設定</button><button class="btn" onclick="clmRefresh()"><svg class="isvg"><use href="#i-refresh"></use></svg> 刷新</button>';
             const rf = '<button class="btn" onclick="clmRefresh()"><svg class="isvg"><use href="#i-refresh"></use></svg> 刷新</button>';
             document.getElementById('clm-toolbar').innerHTML = { time: ob, cust: ob, store: rf, remit: `<button class="btn pri" onclick="openReg()"><svg class="isvg"><use href="#i-plus"></use></svg> 登記匯款</button>${rf}` }[V.view];
-            const ph = { time: 'LINE 名稱、暱稱、商品名', cust: 'LINE 名稱、暱稱、商品名', remit: '客人、商品', store: '客人、商品' }[V.view];
+            const ph = { time: 'LINE 名稱、暱稱、IG、商品名', cust: 'LINE 名稱、暱稱、IG、商品名', remit: '客人、IG、商品', store: '客人、商品' }[V.view];
             const sel = (key, opts) => `<select class="ctl" onchange="setV({${key}:this.value})">${opts.map(([k, l]) => `<option value="${k}" ${V[key] === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
             let fr = `<select class="ctl" style="width:290px" onchange="setV({sess:this.value})">${SESS.map((s, ix) => `<option value="${s.id}" ${V.sess === s.id ? 'selected' : ''}>${esc(s.name)}${ix === 0 ? '（最近一場）' : ''}</option>`).join('')}<option value="all" ${V.sess === 'all' ? 'selected' : ''}>全部場次</option></select>`;
             if (V.view === 'time' || V.view === 'cust') fr += sel('fb', [['all', '全部購買狀態'], ['no', '未購買'], ['oos', '缺貨'], ['part', '部分買到'], ['yes', '已購買']]) + sel('fk', [['all', '全部類型'], ['一般', '一般商品'], ['扭蛋', '扭蛋']]) + sel('fp', [['all', '全部付款狀態'], ['unpaid', '尚未匯款'], ['review', '核對中'], ['paid', '已匯款'], ['exempt', '不用匯款'], ['none', '不用付款']]) + sel('sort', [['desc', '下單時間：最新在前'], ['asc', '下單時間：最舊在前']]);
             if (V.view === 'remit') fr += sel('pf', [['all', '全部付款狀態'], ['unpaid', '尚未匯款'], ['review', '核對中'], ['paid', '已匯款'], ['exempt', '不用匯款'], ['refund', '待退款']]) + `<button class="btn" onclick="expandAll(true)">全部展開</button><button class="btn" onclick="expandAll(false)">全部收合</button>`;
-            fr += `<span style="flex:1"></span><div class="sbox"><input class="ctl" id="q" style="width:240px" placeholder="${ph}" value="${esc(V.qd)}" oninput="V.qd=this.value" onkeydown="if(event.key==='Enter'){V.q=V.qd;render();}"><button class="ibtn search-go" title="搜尋" aria-label="搜尋" onclick="V.q=V.qd;render()"><svg class="isvg"><use href="#i-search"></use></svg></button><button class="ibtn clear" title="清空搜尋與篩選（場次不變）" aria-label="清空" onclick="clearF()"><svg class="isvg"><use href="#i-eraser"></use></svg></button></div><button class="btn rv" onclick="openAll()"><svg class="isvg"><use href="#i-check"></use></svg> 匯款核對 ${pendN ? `<span class="badge">${pendN}</span>` : ''}</button>`;
+            fr += `<span style="flex:1"></span><div class="sbox"><input class="ctl" id="q" style="width:260px" placeholder="${ph}" value="${esc(V.qd)}" oninput="V.qd=this.value" onkeydown="if(event.key==='Enter'){V.q=V.qd;render();}"><button class="ibtn search-go" title="搜尋" aria-label="搜尋" onclick="V.q=V.qd;render()"><svg class="isvg"><use href="#i-search"></use></svg></button><button class="ibtn clear" title="清空搜尋與篩選（場次不變）" aria-label="清空" onclick="clearF()"><svg class="isvg"><use href="#i-eraser"></use></svg></button></div><button class="btn rv" onclick="openAll()"><svg class="isvg"><use href="#i-check"></use></svg> 匯款核對 ${pendN ? `<span class="badge">${pendN}</span>` : ''}</button>`;
             document.getElementById('clm-filter-row').innerHTML = fr;
             document.getElementById('clm-tabs').innerHTML = [['time', '照時間'], ['cust', '按客人'], ['remit', '匯款'], ['store', '開賣場']].map(([k, t]) => `<button class="${V.view === k ? 'on' : ''}" onclick="setV({view:'${k}'})">${t}</button>`).join('');
             document.getElementById('clm-body').innerHTML = V.view === 'remit' ? remView() : V.view === 'store' ? storeView() : orderView();
@@ -17842,7 +17922,7 @@
                 : `<div class="tools"><button class="btn" aria-label="刷新" onclick="clmRefresh()">${I('i-refresh')}</button></div>`;
             const sel = (key, opts) => `<select class="ctl" onchange="setV({${key}:this.value})">${opts.map(([k, l]) => `<option value="${k}" ${V[key] === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
             let fr = `<div class="r1"><select class="ctl" onchange="setV({sess:this.value})">${SESS.map((s, ix) => `<option value="${s.id}" ${V.sess === s.id ? 'selected' : ''}>${esc(s.name)}${ix === 0 ? '（最近一場）' : ''}</option>`).join('')}<option value="all" ${V.sess === 'all' ? 'selected' : ''}>全部場次</option></select><button class="btn rv" onclick="openAll()">${I('i-check')} 匯款核對 ${pendN ? `<span class="badge">${pendN}</span>` : ''}</button></div>
-  <div class="r1"><input class="ctl" placeholder="${{ time: 'LINE 名稱、暱稱、商品名', cust: 'LINE 名稱、暱稱、商品名', remit: '客人、商品', store: '客人、商品' }[V.view]}" value="${esc(V.qd)}" oninput="V.qd=this.value" onkeydown="if(event.key==='Enter'){V.q=V.qd;render();}"><button class="ibtn search-go" aria-label="搜尋" onclick="V.q=V.qd;render()">${I('i-search')}</button><button class="ibtn clear" aria-label="清空" onclick="clearF()">${I('i-eraser')}</button></div>`;
+  <div class="r1"><input class="ctl" placeholder="${{ time: 'LINE 名稱、暱稱、IG、商品名', cust: 'LINE 名稱、暱稱、IG、商品名', remit: '客人、IG、商品', store: '客人、商品' }[V.view]}" value="${esc(V.qd)}" oninput="V.qd=this.value" onkeydown="if(event.key==='Enter'){V.q=V.qd;render();}"><button class="ibtn search-go" aria-label="搜尋" onclick="V.q=V.qd;render()">${I('i-search')}</button><button class="ibtn clear" aria-label="清空" onclick="clearF()">${I('i-eraser')}</button></div>`;
             if (V.view === 'time' || V.view === 'cust') fr += `<div class="r2">${sel('fb', [['all', '全部購買狀態'], ['no', '未購買'], ['oos', '缺貨'], ['part', '部分買到'], ['yes', '已購買']])}${sel('fk', [['all', '全部類型'], ['一般', '一般商品'], ['扭蛋', '扭蛋']])}${sel('fp', [['all', '全部付款狀態'], ['unpaid', '尚未匯款'], ['review', '核對中'], ['paid', '已匯款'], ['exempt', '不用匯款'], ['none', '不用付款']])}${sel('sort', [['desc', '最新在前'], ['asc', '最舊在前']])}</div>`;
             if (V.view === 'remit') fr += `<div class="r1">${sel('pf', [['all', '全部付款狀態'], ['unpaid', '尚未匯款'], ['review', '核對中'], ['paid', '已匯款'], ['exempt', '不用匯款'], ['refund', '待退款']])}<button class="btn" onclick="expandAll(true)">全部展開</button><button class="btn" onclick="expandAll(false)">全部收合</button></div>`;
             document.getElementById('clm-filter-row').innerHTML = fr;
