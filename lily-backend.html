@@ -21082,7 +21082,9 @@
                 }
                 return html;
             }).join('');
-            return `<div class="tree">${rows ? `<div class="g lg th">${headCols}</div>${rows}` : `<div class="g lg th">${headCols}</div><div class="placeholder">沒有符合的舊單</div>`}</div>`;
+            // 驗收小幫手抓到的漏項：桌面版底下照模板補回這段說明文字
+            // （舊版沒有、不是只換 class 漏掉的）。
+            return `<div class="tree">${rows ? `<div class="g lg th">${headCols}</div>${rows}` : `<div class="g lg th">${headCols}</div><div class="placeholder">沒有符合的舊單</div>`}</div><div class="note">舊單是從以前的試算表匯入的訂單，跟上面四個分頁完全分開；客人一律先是「沒連LINE」，按「綁定LINE」後客人才在 LINE 看得到。</div>`;
         }
         function preorderLegacyMobHtml(list, groupMode) {
             const groups = groupMode === 'series'
@@ -22556,7 +22558,9 @@
                 if (mobile) {
                     return `<div class="rmt-mn-ms-r ${can ? '' : 'rmt-mn-off'} ${on ? 'rmt-mn-on' : ''}" ${can ? `onclick="preorderRemitManualToggle('${x.seriesId}')" style="cursor:pointer"` : ''}>${can ? `<input type="checkbox" ${on ? 'checked' : ''} onclick="event.stopPropagation();preorderRemitManualToggle('${x.seriesId}')">` : '<span class="ck"></span>'}<div class="b"><b>${escapeHtml(x.seriesName)}</b>${why ? `<span>${escapeHtml(why)}</span>` : `<div class="c"><span>${liveCount} 件 ${storefrontMoney(x.subtotal)}</span><span class="ded">${ded ? '−' + storefrontMoney(ded) : '不扣' + dedBeforeLabel}</span></div>`}</div><span class="pay">${payCell}</span></div>`;
                 }
-                return `<tr class="${can ? '' : 'rmt-mn-off'} ${on ? 'rmt-mn-on' : ''}" ${can ? `onclick="preorderRemitManualToggle('${x.seriesId}')" style="cursor:pointer"` : ''}><td>${can ? `<input type="checkbox" ${on ? 'checked' : ''} onclick="event.stopPropagation();preorderRemitManualToggle('${x.seriesId}')">` : ''}</td><td><b>${escapeHtml(x.seriesName)}</b>${why ? `<br><span class="rmt-note" style="padding:0;">${escapeHtml(why)}</span>` : ''}</td><td>${liveCount}</td><td>${storefrontMoney(x.subtotal)}</td><td style="color:var(--warn-fg)">${can ? (ded ? '−' + storefrontMoney(ded) : '$0' + dedBeforeLabel) : '—'}</td><td style="color:var(--primary);font-weight:900">${payCell}</td></tr>`;
+                // 驗收小幫手抓到的漏項：照模板改用 .meta（不是舊版 .rmt-note），
+                // 名稱欄補回 class="l"。
+                return `<tr class="${can ? '' : 'rmt-mn-off'} ${on ? 'rmt-mn-on' : ''}" ${can ? `onclick="preorderRemitManualToggle('${x.seriesId}')" style="cursor:pointer"` : ''}><td>${can ? `<input type="checkbox" ${on ? 'checked' : ''} onclick="event.stopPropagation();preorderRemitManualToggle('${x.seriesId}')">` : ''}</td><td class="l"><b>${escapeHtml(x.seriesName)}</b>${why ? `<div class="meta">${escapeHtml(why)}</div>` : ''}</td><td>${liveCount}</td><td>${storefrontMoney(x.subtotal)}</td><td style="color:var(--warn-fg)">${can ? (ded ? '−' + storefrontMoney(ded) : '$0' + dedBeforeLabel) : '—'}</td><td style="color:var(--primary);font-weight:900">${payCell}</td></tr>`;
             }).join('');
             const n = Object.keys(m.sel).filter(id => m.sel[id]).length;
             const total = preorderRemitManualTotal();
@@ -23092,7 +23096,9 @@
                 const totalRow = `<div class="g pr r tot"><div></div><div>合計（${list.length} 筆）</div><div></div>${preorderRemitNumCellsHtml(listAgg, false, null)}<div></div><div></div></div>`;
                 treeHtml = `<div class="tree">${preorderRemitMode === 'cust' ? preorderRemitByCustHtml(list) : preorderRemitBySeriesHtml(list)}${totalRow}</div>`;
             }
-            const noteHtml = `<div class="rmt-note">「一筆」＝一位訂購者在一個系列的所有商品，也就是客人匯款時勾的一個系列。每筆扣一次賣貨便預留（目前設定 ${storefrontMoney(preorderRemitDeductionAmount)}，後台可改）。未買到、已取消不計入金額。</div>`;
+            // 驗收小幫手抓到的漏項：照模板改用 .note（不是舊版 .rmt-note，
+            // 兩者手機斷點下字級/間距不同）。
+            const noteHtml = `<div class="note">「一筆」＝一位訂購者在一個系列的所有商品，也就是客人匯款時勾的一個系列。每筆扣一次賣貨便預留（目前設定 ${storefrontMoney(preorderRemitDeductionAmount)}，後台可改）。未買到、已取消不計入金額。</div>`;
             content.innerHTML = cardsHtml + treeHtml + noteHtml;
         }
         // 匯款相關 modal（申報核對／系列付款名單／手動登記／綁定LINE）＋
