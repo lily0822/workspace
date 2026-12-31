@@ -26006,7 +26006,7 @@
         const closeModal=()=>{V.modal=null;render();};
         /* 「到 XX 查看」：開現有頁面並帶入月份、來源、狀態（那一頁沒有的篩選就只開頁面） */
         const goPage=page=>{const o=V.modal||{},m=o.m||V.m;let src='all',st='';
-          if(o.type==='task'){const t=o.t,has=s=>t.rows.some(r=>r.src===s),def=t.k==='buy'?'pre':'live';st=t.k;
+          if(o.type==='task'){const t=o.t,has=s=>t.rows.some(r=>r.src===s),def=t.k==='buy'?'pre':t.k==='ship'&&has('stock')?'stock':'live';st=t.k;
             src=V.src!=='all'&&has(V.src)?V.src:has(def)||!t.rows.length?def:t.rows[0].src;}
           else{src=Object.keys(PAGE).find(k=>SRC[k]&&page.startsWith(PAGE[k]))||'all';st=o.type==='due'?'due':o.type==='ledger'?'led':'';}
           V.modal=null;render();
