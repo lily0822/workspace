@@ -1922,53 +1922,205 @@
         .mobile-bottom-nav,
         .mobile-module-sheet,
         .mobile-offline-banner { display: none; }
-        .mobile-dashboard-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-        .mobile-dashboard-heading > div > span { display: block; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; }
-        .mobile-dashboard-heading h2 { margin-top: 0.2rem; font-size: 1.55rem; letter-spacing: -0.03em; }
-        .mobile-dashboard-bell { width: 44px; height: 44px; border: 1px solid var(--border-color); border-radius: 50%; background: var(--surface-color); color: var(--primary-color); box-shadow: none; cursor: pointer; }
-        /* 原本整張用飽和粉色漸層當底（大面積色塊），這輪改成跟其他卡片
-           一致的白底＋細邊線＋不用陰影；::before 那個裝飾圓點原本是疊在
-           深色漸層上的半透明白點，底色換成白色後完全不可見，已移除。
-           裡面文字/膠囊/分隔線原本是配深色底寫的白字/半透明白線，
-           改回一般深色文字＋共用邊框色，不然會看不到。 */
-        .mobile-dashboard-hero { position: relative; overflow: hidden; border-radius: 1.5rem; padding: 1.35rem; color: var(--text-dark); background: var(--surface-color); border: 1px solid var(--border-color); box-shadow: none; }
-        .mobile-dashboard-hero-top { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
-        .mobile-dashboard-hero-top span { font-size: 0.78rem; color: var(--text-muted); }
-        .mobile-dashboard-hero-top strong { display: block; margin-top: 0.2rem; font-size: 2rem; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-        .mobile-dashboard-live { display: inline-flex; align-items: center; gap: 0.35rem; border-radius: 999px; padding: 0.35rem 0.55rem; background: var(--status-success-bg); color: var(--status-success-fg); font-weight: 700; }
-        .mobile-dashboard-live i { font-size: 0.42rem; }
-        .mobile-dashboard-kpis { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-color); }
-        .mobile-dashboard-kpis button { border: 0; border-left: 1px solid var(--border-color); background: transparent; color: var(--text-dark); text-align: left; padding: 0 0.75rem; cursor: pointer; }
-        .mobile-dashboard-kpis button:first-child { border-left: 0; padding-left: 0; }
-        .mobile-dashboard-kpis span { display: block; font-size: 0.67rem; color: var(--text-muted); }
-        .mobile-dashboard-kpis strong { display: block; margin-top: 0.2rem; font-size: 1.18rem; font-variant-numeric: tabular-nums; }
-        .mobile-dashboard-alert { display: grid; grid-template-columns: 36px minmax(0,1fr) auto; align-items: center; gap: 0.7rem; padding: 0.8rem 0.9rem; border: 1px solid var(--status-topup-fg); border-radius: 1rem; background: var(--status-topup-bg); color: var(--text-dark); }
-        .mobile-dashboard-alert-icon { width: 34px; height: 34px; border-radius: 0.7rem; display: grid; place-items: center; background: var(--surface-color); color: var(--status-topup-fg); }
-        .mobile-dashboard-alert strong, .mobile-dashboard-alert small { display: block; }
-        .mobile-dashboard-alert strong { font-size: 0.8rem; }
-        .mobile-dashboard-alert small { margin-top: 0.15rem; color: var(--text-muted); font-size: 0.7rem; line-height: 1.4; }
-        .mobile-dashboard-alert > i { color: var(--status-topup-fg); font-size: 0.7rem; }
-        .mobile-dashboard-section-title { display: flex; align-items: center; justify-content: space-between; margin-top: 0.25rem; }
-        .mobile-dashboard-section-title h3 { font-size: 1rem; }
-        .mobile-dashboard-section-title button { border: 0; background: transparent; color: var(--primary-color); font-size: 0.75rem; font-weight: 700; cursor: pointer; }
-        .mobile-dashboard-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.55rem; }
-        .mobile-dashboard-actions button { min-width: 0; border: 1px solid var(--border-color); border-radius: 1rem; background: var(--surface-color); padding: 0.8rem 0.25rem 0.7rem; color: var(--text-dark); font-size: 0.68rem; font-weight: 700; cursor: pointer; }
-        .mobile-dashboard-actions span { width: 38px; height: 38px; margin: 0 auto 0.45rem; border-radius: 0.75rem; display: grid; place-items: center; background: var(--sidebar-active); color: var(--primary-color); font-size: 0.95rem; }
-        .mobile-dashboard-actions button:nth-child(2) span { background: var(--status-refund-bg); color: var(--status-refund-fg); }
-        .mobile-dashboard-actions button:nth-child(3) span { background: var(--status-success-bg); color: var(--status-success-fg); }
-        .mobile-dashboard-actions button:nth-child(4) span { background: var(--status-review-bg); color: var(--status-review-fg); }
-        .mobile-dashboard-overview { overflow: hidden; border: 1px solid var(--border-color); border-radius: 1.2rem; background: var(--surface-color); box-shadow: none; }
-        .mobile-dashboard-overview button { width: 100%; display: grid; grid-template-columns: 40px minmax(0,1fr) auto auto; align-items: center; gap: 0.7rem; border: 0; border-top: 1px solid var(--border-color); background: transparent; padding: 0.9rem; text-align: left; cursor: pointer; }
-        .mobile-dashboard-overview button:first-child { border-top: 0; }
-        .mobile-dashboard-overview strong, .mobile-dashboard-overview small { display: block; }
-        .mobile-dashboard-overview strong { font-size: 0.83rem; }
-        .mobile-dashboard-overview small { margin-top: 0.15rem; color: var(--text-muted); font-size: 0.7rem; }
-        .mobile-dashboard-overview b { color: var(--primary-color); font-size: 0.78rem; }
-        .mobile-dashboard-overview button > i { color: var(--text-muted); font-size: 0.65rem; }
-        .overview-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 0.8rem; background: var(--sidebar-active); color: var(--primary-color); }
-        .overview-icon.blue { background: var(--status-refund-bg); color: var(--status-refund-fg); }
-        .overview-icon.green { background: var(--status-success-bg); color: var(--status-success-fg); }
-        .overview-icon.purple { background: var(--status-review-bg); color: var(--status-review-fg); }
+        /* ===== 數據總覽（2026-12-31 整段搬自模板 .tmp-dashboard-template/desktop.html，
+           每條規則只加 #section-data-overview 範圍前綴；外框、功能清單不搬） ===== */
+        #section-data-overview{--pri:#d9467e;--pri-s:#fde7ef;--pri-xs:#fdf7f9;--bg:#fdf5f8;--bd:#f1e3e9;--bd2:#f4c6d6;--tx:#3f3a40;--mu:#8a8090;--ok:#15803d;--ok-bg:#dcfce7;--warn:#c2410c;--warn-bg:#ffedd5;--info:#1d4ed8;--info-bg:#dbeafe;--bad:#b91c1c;--bad-bg:#fee2e2;--rv:#7e22ce;--rv-bg:#f3e8ff;--gray:#6b7280;--gray-bg:#f3f4f6;  --lsv-bd:#f1dfe7;--lsv-bd-strong:#f2bfd2;--lsv-soft:#fff7fa;--lsv-th:#6b6073;--lsv-shadow:0 1px 2px rgba(160,70,105,.06),0 4px 14px rgba(160,70,105,.05);  --c-stall:#efa0bf;--c-live:#b99ae9;--c-pre:#8bc9ed;--c-stock:#f6d46b;--c-inc:#d9467e;--c-exp:#5798bd}
+        #section-data-overview{font-family:'Noto Sans TC',system-ui,sans-serif;color:var(--tx);font-size:13px;line-height:normal}
+        #section-data-overview.active{display:block}
+        #section-data-overview *{box-sizing:border-box}
+        #section-data-overview button,#section-data-overview select,#section-data-overview input{font-family:inherit}
+        /* 清掉後台全域規則多帶進來、模板沒有的屬性 */
+        #section-data-overview th,#section-data-overview td{font-size:inherit;color:inherit}
+        #section-data-overview table{text-align:start}
+        #section-data-overview .seg{border:0}
+        #section-data-overview .btn{justify-content:normal;min-height:auto}
+        #section-data-overview .pill{height:auto;align-items:normal;cursor:inherit}
+        #section-data-overview .ibtn{flex-shrink:1}
+        #section-data-overview .msel-panel{display:block;margin:0}
+        #section-data-overview .btn,#section-data-overview .ctl,#section-data-overview .isvg{transition:none}
+        #section-data-overview .isvg{display:inline-block;width:16px;height:16px;vertical-align:middle;color:#cf5d88}
+        /* ===== 共用元件（新風格標準模組，跟預購訂單／社群連線訂單模板同一套） ===== */
+        #section-data-overview .btn{height:34px;border:1px solid var(--lsv-bd);background:#fff;color:var(--tx);border-radius:10px;padding:0 12px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+        #section-data-overview .btn .isvg{width:15px;height:15px}
+        #section-data-overview .btn:hover{background:#fde6ef;border-color:var(--lsv-bd-strong)}
+        #section-data-overview .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+        #section-data-overview .btn.pri .isvg{color:#fff}
+        #section-data-overview .btn.sm{height:28px;padding:0 9px;font-size:12px;border-radius:8px}
+        #section-data-overview .ctl{height:34px;border:1px solid var(--lsv-bd);border-radius:10px;padding:0 10px;font-size:13px;background:#fff;color:var(--tx)}
+        #section-data-overview .meta{color:var(--mu);font-size:12px}
+        #section-data-overview .pill{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+        #section-data-overview .ok{color:var(--ok);background:var(--ok-bg)}#section-data-overview .warn{color:var(--warn);background:var(--warn-bg)}#section-data-overview .bad{color:var(--bad);background:var(--bad-bg)}#section-data-overview .rv{color:var(--rv);background:var(--rv-bg)}#section-data-overview .gray{color:var(--gray);background:var(--gray-bg)}#section-data-overview .info{color:var(--info);background:var(--info-bg)}
+        #section-data-overview .seg{display:inline-flex;background:#f0eaf1;border-radius:10px;padding:3px;gap:2px;flex:none}
+        #section-data-overview .seg button{border:0;background:transparent;border-radius:8px;height:28px;padding:0 12px;font-size:13px;font-weight:700;color:var(--mu);cursor:pointer;white-space:nowrap}
+        #section-data-overview .seg button.on{background:#fff;color:var(--pri);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+        #section-data-overview .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--lsv-bd);padding-bottom:12px;margin-bottom:14px}
+        #section-data-overview .ph h2{margin:0;font-size:22px;font-weight:700}
+        #section-data-overview .fr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--lsv-bd);border-radius:14px;padding:12px 14px;box-shadow:var(--lsv-shadow);margin-bottom:14px}
+        #section-data-overview .fsp{flex:1}
+        #section-data-overview .msel{position:relative;display:inline-block}
+        #section-data-overview .msel .msel-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;text-align:left}
+        #section-data-overview .msel .msel-toggle span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        #section-data-overview .msel .msel-toggle .isvg{color:var(--mu);flex:0 0 auto}
+        #section-data-overview .msel .msel-toggle[aria-expanded=true]{border-color:var(--pri);box-shadow:0 0 0 3px rgba(229,123,160,.15)}
+        #section-data-overview .msel-panel{position:absolute;top:calc(100% + 4px);left:0;z-index:30;min-width:100%;max-width:calc(100vw - 32px);background:#fff;border:1px solid var(--lsv-bd);border-radius:10px;box-shadow:0 8px 24px rgba(120,40,75,.14);padding:4px;max-height:280px;overflow:auto}
+        #section-data-overview .msel-opt{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:7px;padding:7px 10px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--tx)}
+        #section-data-overview .msel-opt:hover{background:var(--lsv-soft)}
+        #section-data-overview .msel-opt.on{color:var(--pri);font-weight:700;background:var(--pri-xs)}
+        #section-data-overview .w-mon{width:168px}#section-data-overview .w-src{width:132px}
+        #section-data-overview .ot{width:100%;border-collapse:collapse;font-size:12.5px}
+        #section-data-overview .ot th{background:#fbeef3;font-size:12.5px;color:var(--lsv-th);font-weight:600;padding:9px 8px;border-bottom:1px solid var(--lsv-bd);text-align:center;white-space:nowrap}
+        #section-data-overview .ot td{padding:8px;border-bottom:1px solid var(--lsv-bd);text-align:center;white-space:nowrap}
+        #section-data-overview .ot tr:hover td{background:var(--lsv-soft)}
+        #section-data-overview .ot td.l,#section-data-overview .ot th.l{text-align:left}
+        #section-data-overview .ot td.r,#section-data-overview .ot th.r{text-align:right}
+        #section-data-overview .ot tfoot td{background:#fffbfc;font-weight:700;border-bottom:0}
+        #section-data-overview .tw{background:#fff;border:1px solid var(--lsv-bd);border-radius:12px;overflow:hidden}
+        #section-data-overview .num{font-variant-numeric:tabular-nums}
+        #section-data-overview .lnk{border:0;background:transparent;padding:0;color:var(--pri);font-weight:700;cursor:pointer;font-size:inherit;font-family:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-color:#f2bfd2}
+        #section-data-overview .lnk:hover{text-decoration-color:var(--pri)}
+        #section-data-overview .c-ok{color:var(--ok)}#section-data-overview .c-warn{color:var(--warn)}#section-data-overview .c-bad{color:var(--bad)}
+        #section-data-overview .ov{position:fixed;inset:0;background:rgba(40,20,30,.35);display:flex;align-items:flex-start;justify-content:center;padding:60px 20px;z-index:60;overflow:auto}
+        #section-data-overview .md{background:#fff;border-radius:16px;width:860px;max-width:100%;box-shadow:0 12px 40px rgba(120,40,75,.18)}
+        #section-data-overview .md.wide{width:1100px}
+        #section-data-overview .md-h{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--lsv-bd)}
+        #section-data-overview .md-h b{font-size:16px;font-weight:900}
+        #section-data-overview .md-b{padding:14px 18px;display:grid;gap:12px;max-height:70vh;overflow:auto}
+        #section-data-overview .md-f{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--lsv-bd)}
+        #section-data-overview .md-f .lft{margin-right:auto}
+        #section-data-overview .ibtn{width:32px;height:32px;border-radius:8px;border:none;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+        #section-data-overview .ibtn .isvg{color:var(--mu)}
+        #section-data-overview .ibtn:hover{background:var(--lsv-soft)}
+        #section-data-overview .sumline{display:flex;gap:16px;flex-wrap:wrap;align-items:center;background:var(--lsv-soft);border:1px solid var(--lsv-bd);border-radius:10px;padding:8px 12px;font-size:13px}
+        #section-data-overview .sumline b{font-variant-numeric:tabular-nums}
+        #section-data-overview .empty{padding:28px 10px;text-align:center;color:var(--mu)}
+        /* ===== 數據總覽 ===== */
+        #section-data-overview .kc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:14px}
+        #section-data-overview .k{background:#fff;border:1px solid var(--lsv-bd);border-radius:12px;padding:10px 12px;box-shadow:var(--lsv-shadow);display:flex;flex-direction:column;gap:3px;min-width:0;text-align:left}
+        #section-data-overview button.k,#section-data-overview .k>.k-main{cursor:pointer;font-family:inherit;color:inherit}
+        #section-data-overview button.k:hover,#section-data-overview .k.due:hover{border-color:var(--lsv-bd-strong)}
+        #section-data-overview .k .kl{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--mu);font-weight:700}
+        #section-data-overview .k .kl .isvg{width:13px;height:13px;color:var(--mu)}
+        #section-data-overview .k .kv{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        #section-data-overview .k .ks{font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        #section-data-overview .k .ks.up{color:var(--ok)}#section-data-overview .k .ks.down{color:var(--bad)}
+        #section-data-overview .k.first{background:var(--lsv-soft);border-color:var(--lsv-bd-strong)}
+        #section-data-overview .k-main{border:0;background:transparent;padding:0;text-align:left;display:flex;flex-direction:column;gap:3px}
+        #section-data-overview .k-split{display:grid;gap:2px;border-top:1px dashed var(--lsv-bd);padding-top:5px;margin-top:2px}
+        #section-data-overview .k-split button{display:flex;justify-content:space-between;gap:6px;border:0;background:transparent;border-radius:6px;padding:2px 4px;margin:0 -4px;font-size:11.5px;color:var(--mu);cursor:pointer;font-family:inherit;white-space:nowrap}
+        #section-data-overview .k-split button:hover{background:var(--lsv-soft)}
+        #section-data-overview .k-split button b{color:var(--warn);font-variant-numeric:tabular-nums}
+        #section-data-overview .row2{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:14px;margin-bottom:14px}
+        #section-data-overview .pn{background:#fff;border:1px solid var(--lsv-bd);border-radius:14px;box-shadow:var(--lsv-shadow);padding:14px 16px;min-width:0}
+        #section-data-overview .pn-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+        #section-data-overview .pn-h h3{margin:0;font-size:15px;font-weight:700}
+        #section-data-overview .pn-h .meta{margin-top:2px}
+        #section-data-overview .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mu);margin-bottom:6px;align-items:center}
+        #section-data-overview .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+        #section-data-overview .lg i.ln{width:16px;height:3px;border-radius:9px;vertical-align:3px}
+        #section-data-overview .lg b{color:var(--tx);font-variant-numeric:tabular-nums;margin-left:4px}
+        /* 長條圖 */
+        #section-data-overview .ch{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:180px 26px}
+        #section-data-overview .ax{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding-right:6px;font-size:11px;color:var(--mu);transform:translateY(6px)}
+        #section-data-overview .ax span{line-height:12px}
+        #section-data-overview .pl{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:repeating-linear-gradient(to top,#f1e6eb 0 1px,transparent 1px 25%);border-bottom:1px solid #e9d6df}
+        #section-data-overview .bg{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:3px;padding:0 10%;border-radius:8px 8px 0 0;cursor:pointer}
+        #section-data-overview .bg:hover{background:#fbeef380}
+        #section-data-overview .bg.cur{background:#fdf1f6}
+        #section-data-overview .bb{position:relative;flex:1 1 0;max-width:18px;height:100%;border:0;background:transparent;padding:0;cursor:pointer;display:flex;align-items:flex-end}
+        #section-data-overview .bb i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--c)}
+        #section-data-overview .bb:hover i{filter:brightness(.9)}
+        #section-data-overview .mo{grid-column:2;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;font-size:12px;color:var(--mu);padding-top:6px}
+        #section-data-overview .mo span{cursor:default}
+        #section-data-overview .mo span.cur{color:var(--pri);font-weight:700}
+        /* 折線圖 */
+        #section-data-overview .fl .ch{grid-template-rows:160px 26px}
+        #section-data-overview .fl .pl{display:block}
+        #section-data-overview .fl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+        #section-data-overview .fl .bands{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+        #section-data-overview .fl .bands button{border:0;background:transparent;cursor:pointer;border-radius:8px 8px 0 0}
+        #section-data-overview .fl .bands button:hover{background:#fbeef380}
+        #section-data-overview .fl .bands button.cur{background:#fdf1f680}
+        /* 提示框 */
+        #section-data-overview .tip{position:fixed;z-index:70;pointer-events:none;min-width:200px;background:#fff;border:1px solid var(--lsv-bd-strong);border-radius:10px;box-shadow:0 8px 24px rgba(120,40,75,.14);padding:9px 12px}
+        #section-data-overview .tip b.t{display:block;font-size:12.5px;margin-bottom:4px}
+        #section-data-overview .tip .tr{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;font-size:12.5px;line-height:1.7}
+        #section-data-overview .tip .tr i{width:9px;height:9px;border-radius:3px;background:var(--c)}
+        #section-data-overview .tip .tr b{font-variant-numeric:tabular-nums}
+        #section-data-overview .tip .tf{border-top:1px dashed var(--lsv-bd);margin-top:4px;padding-top:4px;font-size:11.5px;color:var(--mu)}
+        /* 待處理事項 */
+        #section-data-overview .tk{display:flex;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid var(--lsv-bd);background:#fff;padding:9px 4px;text-align:left;cursor:pointer;font-family:inherit;color:inherit}
+        #section-data-overview .tk:first-child{border-top:0}
+        #section-data-overview .tk:hover{background:var(--lsv-soft)}
+        #section-data-overview .tk .ti{width:30px;height:30px;border-radius:9px;background:var(--pri-s);display:flex;align-items:center;justify-content:center;flex:0 0 30px}
+        #section-data-overview .tk .ti .isvg{width:15px;height:15px;color:var(--pri)}
+        #section-data-overview .tk .tn{flex:1;min-width:0;font-weight:700;font-size:13px}
+        #section-data-overview .tk .tn small{display:block;font-weight:400;font-size:11.5px;color:var(--mu);margin-top:1px}
+        #section-data-overview .tk .tn small.late{color:var(--warn)}
+        #section-data-overview .tk .tc{font-weight:700;color:var(--pri);white-space:nowrap;font-variant-numeric:tabular-nums}
+        #section-data-overview .tk .tc.zero{color:var(--mu);font-weight:400}
+        #section-data-overview .tk>.isvg{color:var(--mu);width:14px;height:14px;transform:rotate(-90deg)}
+        /* 場次＋各來源 */
+        #section-data-overview .row3{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:14px}
+        #section-data-overview .srcb{display:block;width:100%;border:0;background:#fff;text-align:left;padding:8px 4px;border-radius:8px;cursor:pointer;font-family:inherit;color:inherit}
+        #section-data-overview .srcb:hover{background:var(--lsv-soft)}
+        #section-data-overview .srcb .sl{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+        #section-data-overview .srcb .sl b{font-variant-numeric:tabular-nums}
+        #section-data-overview .srcb .sl span i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;background:var(--c)}
+        #section-data-overview .srcb .tr2{display:block;height:6px;background:#f7eaf0;border-radius:9px;margin:6px 0 2px;overflow:hidden}
+        #section-data-overview .srcb .tr2 em{display:block;height:100%;border-radius:9px;background:var(--c)}
+        #section-data-overview .srcb .sm2{font-size:11.5px;color:var(--mu)}
+        #section-data-overview .evc{display:none}
+        /* ===== 手機（照後台手機排法：上方列＋底部導覽，卡片兩欄，表格改卡片） ===== */
+        @media(max-width:1180px){#section-data-overview .kc{grid-template-columns:repeat(3,minmax(0,1fr))}}
+        @media(max-width:980px){#section-data-overview .row2,#section-data-overview .row3{grid-template-columns:1fr}#section-data-overview .row2 .todo{order:-1}}
+        @media(max-width:760px){
+         #section-data-overview .ph h2{font-size:18px}
+         #section-data-overview .ph .meta{display:none}
+         #section-data-overview .fr{flex-wrap:nowrap;padding:10px}
+         #section-data-overview .fr .msel{flex:1 1 0;width:auto;min-width:0}
+         #section-data-overview .fr .fsp,#section-data-overview .fr .upd{display:none}
+         #section-data-overview .fr .btn .lb{display:none}
+         #section-data-overview .fr .btn{width:34px;padding:0;justify-content:center;flex:none}
+         #section-data-overview .kc{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+         #section-data-overview .k .kv{font-size:18px}
+         #section-data-overview .pn{padding:12px}
+         #section-data-overview .pn-h{flex-wrap:wrap}
+         #section-data-overview .ch{grid-template-columns:36px minmax(0,1fr)}
+         #section-data-overview .bg{padding:0 6%;gap:2px}
+         #section-data-overview .evt{display:none}
+         #section-data-overview .evc{display:grid;gap:8px}
+         #section-data-overview .ev{border:1px solid var(--lsv-bd);border-radius:12px;padding:10px 12px;background:#fff}
+         #section-data-overview .ev .eh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+         #section-data-overview .ev .eg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;font-size:12px}
+         #section-data-overview .ev .eg span{color:var(--mu);display:block;font-size:11px}
+         #section-data-overview .ev .eg b{font-variant-numeric:tabular-nums}
+         #section-data-overview .ov{padding:0;align-items:flex-end}
+         #section-data-overview .md,#section-data-overview .md.wide{width:100%;border-radius:16px 16px 0 0}
+         #section-data-overview .md-b{max-height:72vh}
+         #section-data-overview .md .tw{overflow:auto}
+        }
+        /* 修正：趨勢圖填滿高度、折線不被月份底色蓋住 */
+        #section-data-overview .w-mon{width:196px}
+        #section-data-overview .row2>.pn.trend{display:flex;flex-direction:column}
+        #section-data-overview .trend .ch{flex:1;grid-template-rows:minmax(180px,1fr) 26px}
+        #section-data-overview .fl svg,#section-data-overview .fl .dot{pointer-events:none}
+        #section-data-overview .fl .bands{z-index:0}
+        #section-data-overview .fl svg{z-index:1}
+        #section-data-overview .md-f{align-items:center}#section-data-overview .w-mon{width:150px}
+        /* 總帳表完成前的留位 */
+        #section-data-overview .k.wait{background:#fbf9fa;border-style:dashed;box-shadow:none}
+        #section-data-overview .k.wait .kv{color:#c4bac2}
+        #section-data-overview .wbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:186px;border:1px dashed var(--lsv-bd-strong);border-radius:12px;background:#fffbfc;text-align:center;padding:0 20px}
+        #section-data-overview .wbox .isvg{width:22px;height:22px}
+        #section-data-overview .wbox b{font-size:14px}
+        #section-data-overview .srcb.wait{cursor:default}#section-data-overview .srcb.wait:hover{background:#fff}
+        /* 數據總覽：後台環境需要的補充（視窗要蓋過外框、真資料文字較長時換行不超框） */
+        #section-data-overview .ov{z-index:1000}
+        #section-data-overview .tip{z-index:1010}
+        #section-data-overview .ot td.wrap{white-space:normal;min-width:200px}
+        #section-data-overview .ot td.wrap .lnk{text-align:left}
+        #section-data-overview .meta.many{display:block;white-space:normal;min-width:260px}
+        #section-data-overview .wbox .isvg{display:none}
 
         /* 摘要列共用機制：新增的「桌機版不需要的新欄位」統一用這個 class
            隱藏（desktop 預設就隱藏，不用等 720px media query），避免
@@ -2227,8 +2379,6 @@
             .mobile-offline-banner { position: fixed; z-index: 1300; left: 0.75rem; right: 0.75rem; top: 0.65rem; display: none; align-items: center; gap: 0.6rem; border-radius: 0.85rem; background: var(--status-abnormal-fg); color: #fff; padding: 0.75rem 0.85rem; font-size: 0.72rem; font-weight: 700; line-height: 1.45; box-shadow: 0 10px 30px rgba(30,20,24,0.25); }
             .mobile-offline-banner.show { display: flex; }
 
-            #section-data-overview { gap: 0.85rem; }
-            #section-data-overview .page-header { display: none; }
             .appearance-subnav { max-width: 100%; overflow-x: auto; flex-wrap: nowrap !important; justify-content: flex-start !important; scrollbar-width: none; }
             .appearance-subnav button { flex: 0 0 auto; }
 
@@ -5166,6 +5316,8 @@
             <!-- i-bank：收款帳號設定（社群連線訂單／匯款紀錄合併頁新增，
                  docs/backend-ui-standard.md 圖示清單規則 13 同步新增一列）。
                  圖形照 .tmp-livestream-merge-templates 裡的 i-bank。 -->
+            <symbol id="i-coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9a3 2 0 0 0-3-1.5c-1.7 0-3 .9-3 2s1.3 1.8 3 2.1 3 1 3 2.2-1.3 2-3 2a3 2 0 0 1-3-1.5M12 6v12"/></symbol>
+            <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
             <symbol id="i-bank" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 21h18"/><path d="M5 18h14"/><path d="M6 18v-7M10 18v-7M14 18v-7M18 18v-7"/><path d="M12 3 21 8H3z"/>
             </symbol>
@@ -6740,47 +6892,10 @@
 
             <!-- Data Overview Section -->
             <div id="section-data-overview" class="section-container">
-                <div class="mobile-dashboard-heading">
-                    <div>
-                        <span>今天也一起把訂單處理好</span>
-                        <h2>嗨，Lily 👋</h2>
-                    </div>
-                    <button type="button" class="mobile-dashboard-bell" onclick="openMobileModuleSheet()" aria-label="開啟全部功能">
-                        <i class="fa-solid fa-grip"></i>
-                    </button>
-                </div>
-                <div class="mobile-dashboard-hero">
-                    <div class="mobile-dashboard-hero-top">
-                        <div>
-                            <span>目前商品總數</span>
-                            <strong id="mobile-dashboard-product-total">0</strong>
-                        </div>
-                        <span class="mobile-dashboard-live"><i class="fa-solid fa-circle"></i> 即時資料</span>
-                    </div>
-                    <div class="mobile-dashboard-kpis">
-                        <button type="button" onclick="openTab('stock-products', '現貨商品管理')"><span>現貨商品</span><strong id="mobile-dashboard-stock-count">0</strong></button>
-                        <button type="button" onclick="openTab('preorder-products', '預購系列與商品管理')"><span>預購商品</span><strong id="mobile-dashboard-preorder-count">0</strong></button>
-                        <button type="button" onclick="openTab('product-tags', '商品標籤管理')"><span>商品標籤</span><strong id="mobile-dashboard-tag-count">0</strong></button>
-                    </div>
-                </div>
-                <div class="mobile-dashboard-alert" id="mobile-dashboard-alert">
-                    <span class="mobile-dashboard-alert-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
-                    <span><strong id="mobile-dashboard-alert-title">正在整理待辦事項</strong><small id="mobile-dashboard-alert-copy">資料載入後會顯示需要注意的項目</small></span>
-                    <svg class="isvg"><use href="#i-chev-r"></use></svg>
-                </div>
-                <div class="mobile-dashboard-section-title"><h3>快速處理</h3><button type="button" onclick="openMobileModuleSheet()">全部功能</button></div>
-                <div class="mobile-dashboard-actions">
-                    <button type="button" onclick="openTab('stock-products', '現貨商品管理')"><span><i class="fa-solid fa-box"></i></span>現貨商品</button>
-                    <button type="button" onclick="openTab('preorder-products', '預購系列與商品管理')"><span><i class="fa-solid fa-clock"></i></span>預購商品</button>
-                    <button type="button" onclick="openTab('storefront-orders', '購物網站訂單')"><span><i class="fa-solid fa-receipt"></i></span>訂單處理</button>
-                    <button type="button" onclick="openTab('brand-management', '品牌管理')"><span><i class="fa-solid fa-palette"></i></span>品牌外觀</button>
-                </div>
-                <div class="mobile-dashboard-section-title"><h3>營運概況</h3></div>
-                <div class="mobile-dashboard-overview">
-                    <button type="button" onclick="openTab('vendors', '叫貨處管理')"><span class="overview-icon blue"><i class="fa-solid fa-store"></i></span><span><strong>叫貨來源</strong><small>廠商與購物網站</small></span><b id="mobile-dashboard-source-count">0</b><svg class="isvg"><use href="#i-chev-r"></use></svg></button>
-                    <button type="button" onclick="openTab('stall-schedules', '擺攤時程')"><span class="overview-icon green"><i class="fa-solid fa-calendar-days"></i></span><span><strong>活動行程</strong><small>擺攤與連線時程</small></span><b id="mobile-dashboard-schedule-count">0</b><svg class="isvg"><use href="#i-chev-r"></use></svg></button>
-                    <button type="button" onclick="openTab('community-livestream-orders', '社群連線訂單')"><span class="overview-icon purple"><i class="fa-solid fa-comments"></i></span><span><strong>社群管理</strong><small>訂單、名單與面交</small></span><b>進入</b><svg class="isvg"><use href="#i-chev-r"></use></svg></button>
-                </div>
+                <!-- 內容由下方「數據總覽」程式產生（整段搬自模板） -->
+                <div id="dov-page"></div>
+                <div id="dov-modal"></div>
+                <div class="tip" id="dov-tip" hidden></div>
             </div>
 
             <!-- 匯率報表頁已整個移除（選單本來就點不到，老闆娘指示把
@@ -8283,7 +8398,7 @@
             if(name === 'site-feature-flags') { loadSiteFeatureFlags(); initAdminPush(); loadCommunityPushSettings(); loadPreorderPushSettings(); loadPreorderRemittanceSettings(); }
             if(name === 'shipping-settings') loadShippingSettings();
             if(name === 'blacklist') loadBlacklist();
-            if(name === 'data-overview') renderMobileDashboard();
+            if(name === 'data-overview') openDataOverview();
             syncMobileAdminNav(name);
         }
 
@@ -8762,7 +8877,6 @@
             renderGeneralLedger();
             renderProductDefaultImagePreviews();
             renderBrandManagement();
-            renderMobileDashboard();
         }
 
         function cacheBackendData(data = {}) {
@@ -25808,39 +25922,205 @@
             if (titleNode) titleNode.textContent = activeItem?.textContent?.trim() || (name === 'data-overview' ? '數據總覽' : 'Pinkkkuin 後台');
         }
 
-        function renderMobileDashboard() {
-            const setText = (id, value) => {
-                const node = document.getElementById(id);
-                if (node) node.textContent = String(value);
-            };
-            const stockCount = Array.isArray(stockProducts) ? stockProducts.length : 0;
-            const preorderCount = Array.isArray(preorderProducts) ? preorderProducts.length : 0;
-            const lowStock = Array.isArray(stockProducts)
-                ? stockProducts.filter(product => product.active !== false && Number(product.quantity || 0) <= 5).length
-                : 0;
-            const scheduleCount = (Array.isArray(stallSchedules) ? stallSchedules.length : 0)
-                + (Array.isArray(connectionSchedules) ? connectionSchedules.length : 0);
-            setText('mobile-dashboard-product-total', stockCount + preorderCount);
-            setText('mobile-dashboard-stock-count', stockCount);
-            setText('mobile-dashboard-preorder-count', preorderCount);
-            setText('mobile-dashboard-tag-count', Array.isArray(productTags) ? productTags.length : 0);
-            setText('mobile-dashboard-source-count', (Array.isArray(vendors) ? vendors.length : 0) + (Array.isArray(websites) ? websites.length : 0));
-            setText('mobile-dashboard-schedule-count', scheduleCount);
-            const alert = document.getElementById('mobile-dashboard-alert');
-            const title = document.getElementById('mobile-dashboard-alert-title');
-            const copy = document.getElementById('mobile-dashboard-alert-copy');
-            if (title && copy) {
-                if (lowStock > 0) {
-                    title.textContent = `${lowStock} 件現貨商品庫存偏低`;
-                    copy.textContent = '點一下前往現貨商品管理查看';
-                    if (alert) alert.onclick = () => openTab('stock-products', '現貨商品管理');
-                } else {
-                    title.textContent = '目前沒有低庫存提醒';
-                    copy.textContent = '商品、標籤與行程資料已載入';
-                    if (alert) alert.onclick = null;
-                }
-            }
-        }
+        /* ===================== 數據總覽（整段搬自模板，包在獨立作用域避免跟
+           社群連線訂單的 V／render／toast／closeModal 等同名函式互相影響） =====================
+           對外只有 window.openDataOverview（切到這一頁時呼叫）。資料來自
+           /api/backend/dashboard-overview，畫面程式照模板原文，不要在這裡另外調樣式。 */
+        (function () {
+        "use strict";
+        const I=id=>`<svg class="isvg"><use href="#${id}"></use></svg>`;
+        const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const $m=n=>n===null?'—':'$'+Math.round(n).toLocaleString('en-US');
+        const SRC={stall:{n:'擺攤',s:'擺攤',c:'var(--c-stall)'},live:{n:'社群連線',s:'連線',c:'var(--c-live)'},pre:{n:'官網預購',s:'預購',c:'var(--c-pre)'},stock:{n:'官網現貨',s:'現貨',c:'var(--c-stock)'}};
+        const CH=['stall','live','pre','stock']; // 長條圖固定順序：擺攤、連線、預購、現貨
+        const PAGE={stall:'擺攤連線管理 › 擺攤時程',live:'訂單管理 › 社群連線訂單',pre:'訂單管理 › 預購訂單',stock:'訂單管理 › 購物網站訂單',ledger:'帳表管理 › 總帳表'};
+        /* ===================== 真資料（取代模板的 ORD／REC／EXP／TASKS 假資料） ===================== */
+        let ORD=[],REC=[],TASKS=[],MONTHS=[],DATA=null,loadError='',loading=null;
+        const EXP=[]; // 支出要等總帳表，這次先留位置
+        const OLD_MONTH='0000-00'; // 舊單沒有真正的成立月份
+        const mLabel=m=>m===OLD_MONTH?'舊單':Number(m.slice(5))+' 月';
+        const oLabel=(m,base)=>m===OLD_MONTH||m.slice(0,4)===base.slice(0,4)?mLabel(m):m.replace('-','/'); // 跨年的訂單月份帶年份
+        const wrapL=s=>String(s).length>24?'l wrap':'l';
+        const TASK_DEF=[
+         {k:'remit',n:'匯款待核對',ic:'i-bank',unit:'筆',page:'訂單管理 › 社群連線訂單 › 匯款核對',st:'核對中'},
+         {k:'buy',n:'待採購／部分買到',ic:'i-cart',unit:'件',page:'訂單管理 › 預購訂單 › 按系列（採購狀態：待採購、部分買到）',st:'待採購'},
+         {k:'refund',n:'待退款',ic:'i-coin',unit:'筆',page:'訂單管理 › 社群連線訂單 › 匯款（待退款）',st:'待退款'},
+         {k:'notify',n:'已到貨待通知',ic:'i-bell',unit:'筆',page:'訂單管理 › 社群連線訂單 › 到貨（待通知）',st:'待通知'},
+         {k:'ship',n:'待開賣貨便／待寄出',ic:'i-truck',unit:'個包裹',page:'訂單管理 › 社群連線訂單 › 出貨申請（待開賣貨便、待寄出）',st:'待出貨'},
+         {k:'meet',n:'待面交',ic:'i-hand',unit:'筆',page:'訂單管理 › 面交管理',st:'待面交'}
+        ];
+        function setData(d){DATA=d;ORD=d.orders;REC=d.receipts;
+          TASKS=TASK_DEF.map(t=>{const rows=(d.tasks[t.k]||[]).slice().sort((a,b)=>b.days-a.days||String(a.at).localeCompare(String(b.at)));
+            // 預購到貨後有沒有通知過，系統沒有紀錄：數量不能猜，顯示「—」
+            const gap=t.k==='notify'&&d.gaps.preorderArrivedUntracked;return {...t,rows,gap,count:gap?null:rows.reduce((s,r)=>s+(t.k==='buy'?r.qty:1),0)};});
+          const now=d.today.slice(0,7).replace('/','-');let y=now;[...ORD,...REC].forEach(x=>{if(x.m!==OLD_MONTH&&x.m<y)y=x.m;});
+          MONTHS=[];for(let m=y;m<=now;m=addMonth(m,1))MONTHS.push(m);
+          if(!V.m||!MONTHS.includes(V.m))V.m=now;}
+        async function load(){if(loading)return loading;
+          loading=(async()=>{try{const res=await fetch('/api/backend/dashboard-overview',{cache:'no-store'});const d=await res.json().catch(()=>null);if(!res.ok||!d||!d.ok)throw new Error(d&&d.error||'數據總覽讀取失敗');setData(d);loadError='';return true;}
+            catch(err){console.error(err);loadError=err.message||'數據總覽讀取失敗';return false;}
+            finally{loading=null;render();}})();return loading;}
+        async function refresh(){const ok=await load();if(ok)toast('已重新整理');else showToast(loadError,'error');}
+
+        /* ===================== 計算（口徑照規格：訂單看成立月份、實收看入帳日期、待收看所選月份月底） ===================== */
+        const okL=x=>V.led||x.src!=='stall'; // 總帳表完成前，擺攤不列入
+        const inSrc=(x,src)=>okL(x)&&(src==='all'||x.src===src);
+        const chList=()=>V.led?CH:CH.filter(c=>c!=='stall');
+        const ordersOf=(m,src)=>ORD.filter(o=>o.m===m&&inSrc(o,src));
+        const paidBy=(o,m)=>o.total===null?null:Math.min(o.total,o.pays.filter(p=>p.m<=m).reduce((s,p)=>s+p.amount,0));
+        const dueBy=(o,m)=>o.total===null?null:o.total-paidBy(o,m);
+        const recOf=(m,src)=>REC.filter(r=>r.m===m&&inSrc(r,src));
+        const expOf=(m,src,kind)=>EXP.filter(e=>e.m===m&&inSrc(e,src)&&(!kind||e.kind===kind));
+        const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+        function fig(m,src){const os=ordersOf(m,src);const rec=sum(recOf(m,src),r=>r.amount);const exO=sum(expOf(m,src,'exp'),e=>e.amount);const ref=sum(expOf(m,src,'refund'),e=>e.amount);
+          const cnt=new Set(os.filter(o=>o.src!=='stall').map(o=>o.id)).size;const stallN=os.filter(o=>o.src==='stall').length;
+          return {amt:sum(os,o=>o.total),rec,exp:exO+ref,ref,exO,net:rec-ref-exO,cnt,stallN};}
+        function outstanding(m,src){return ORD.filter(o=>o.m<=m&&inSrc(o,src)&&dueBy(o,m)>0);}
+        const addMonth=(m,n)=>{const x=Number(m.slice(0,4))*12+Number(m.slice(5))-1+n;return Math.floor(x/12)+'-'+String(x%12+1).padStart(2,'0');};
+        const prevM=m=>addMonth(m,-1);
+        const sixMonths=m=>[...Array(6)].map((_,i)=>addMonth(m,i-5));
+
+        /* ===================== 狀態 ===================== */
+        const V={m:'',src:'all',mode:'ch',ms:null,modal:null,led:false}; // led＝總帳表完成後的樣子（這次固定 false）
+        const MS={};
+        function msel(key,opts,val,fn,w){MS[key]=fn;const cur=opts.find(o=>o[0]===val)||opts[0];const open=V.ms===key;
+          return `<div class="msel ${w}" data-k="${key}"><button type="button" class="ctl msel-toggle" aria-haspopup="listbox" aria-expanded="${open}" onclick="mselTog('${key}',event)"><span>${esc(cur[1])}</span>${I('i-chev')}</button>${open?`<div class="msel-panel" role="listbox">${opts.map(o=>`<button type="button" class="msel-opt ${o[0]===val?'on':''}" onclick="mselPick('${key}','${o[0]}')">${esc(o[1])}</button>`).join('')}</div>`:''}</div>`;}
+        const mselTog=(k,e)=>{e.stopPropagation();V.ms=V.ms===k?null:k;render();};
+        const mselPick=(k,v)=>{V.ms=null;MS[k](v);};
+        document.addEventListener('mousedown',e=>{if(V.ms&&!e.target.closest('.msel')){V.ms=null;render();}},true);
+        function clampPanels(){document.querySelectorAll('#section-data-overview .msel-panel').forEach(p=>{p.style.left='0';p.style.right='auto';const r=p.getBoundingClientRect();if(r.right>innerWidth-8){p.style.left='auto';p.style.right='0';}const r2=p.getBoundingClientRect();if(r2.bottom>innerHeight-8){p.style.top='auto';p.style.bottom='calc(100% + 4px)';}});}
+        const toast=t=>showToast(t); // 沿用後台共用提示
+        const srcName=s=>s==='all'?'全部來源':SRC[s].n;
+        const filt=()=>`${V.m.replace('-','/')}・${srcName(V.src)}`;
+
+        /* ===================== 提示框（不超出畫面） ===================== */
+        const TIPS={};
+        function tipAttr(k){return ` data-tip="${k}" onmouseenter="showTip(this,event)" onmousemove="moveTip(event)" onmouseleave="hideTip()"`;}
+        const showTip=(el,e)=>{const t=TIPS[el.dataset.tip];if(!t)return;const tp=document.getElementById('dov-tip');tp.innerHTML=`<b class="t">${t.title}</b>${t.rows.map(r=>`<div class="tr"><i style="--c:${r.c}"></i><span>${r.l}</span><b>${r.v}</b></div>`).join('')}${t.foot?`<div class="tf">${t.foot}</div>`:''}`;tp.hidden=false;moveTip(e);};
+        const moveTip=e=>{const tp=document.getElementById('dov-tip');if(tp.hidden)return;const w=tp.offsetWidth,h=tp.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(x<8)x=8;if(y+h>innerHeight-8)y=e.clientY-h-14;if(y<8)y=8;tp.style.left=x+'px';tp.style.top=y+'px';};
+        const hideTip=()=>{document.getElementById('dov-tip').hidden=true;};
+        addEventListener('scroll',hideTip,true);
+
+        /* ===================== 視窗 ===================== */
+        function openModal(o){V.modal=o;hideTip();render();}
+        const closeModal=()=>{V.modal=null;render();};
+        /* 「到 XX 查看」：開現有頁面並帶入月份、來源、狀態（那一頁沒有的篩選就只開頁面） */
+        const goPage=page=>{const o=V.modal||{},m=o.m||V.m;let src='all',st='';
+          if(o.type==='task'){const t=o.t,has=s=>t.rows.some(r=>r.src===s),def=t.k==='buy'?'pre':'live';st=t.k;
+            src=V.src!=='all'&&has(V.src)?V.src:has(def)||!t.rows.length?def:t.rows[0].src;}
+          else{src=Object.keys(PAGE).find(k=>SRC[k]&&page.startsWith(PAGE[k]))||'all';st=o.type==='due'?'due':o.type==='ledger'?'led':'';}
+          V.modal=null;render();
+          if(st==='meet')return openTab('community-fulfillment','面交管理');
+          if(src==='live')return goLive(st,o.sid);
+          if(src==='pre')return goPre(st);
+          return goStock(src,m,st);};
+        function goLive(st,sid){const L=window.V;if(L)Object.assign(L,{q:'',qd:'',fb:'all',fk:'all',fp:'all',pf:'all',modal:null,sess:sid&&sid!=='unassigned'?sid:'all',view:{due:'remit',led:'remit',remit:'remit',refund:'remit',ship:'store'}[st]||'time'},
+            st==='due'?{pf:'unpaid'}:st==='remit'?{pf:'review'}:st==='refund'?{pf:'refund'}:st==='buy'?{fb:'no'}:{});
+          openTab('community-livestream-orders','社群連線訂單');}
+        function goPre(st){const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v;};const view=['due','led','remit','refund'].includes(st)?'remit':'series';
+          set('preorder-window-search','');set('preorder-window-status-filter',st==='buy'?'pending':st==='notify'?'arrived':'');set('preorder-remit-status-filter',st==='due'?'unpaid':st==='remit'?'review':'all');
+          if(typeof setPreorderWindowView==='function')setPreorderWindowView(view);
+          openTab('community-preorder-window','預購訂單');
+          ['preorder-window-status-msel','preorder-remit-status-msel'].forEach(id=>renderSingleMsel(id));}
+        function goStock(src,m,st){const had=storefrontOrders.length>0,task=['remit','buy','refund','notify','ship'].includes(st);
+          storefrontOrderFilters={q:'',dateFrom:task?'':m+'-01',dateTo:task?'':m+'-'+new Date(Number(m.slice(0,4)),Number(m.slice(5)),0).getDate(),orderType:src==='stock'?'stock':'all',status:'all',paymentStatus:st==='due'?'pending':st==='led'||st==='ship'?'paid':st==='refund'?'awaiting_refund':'all',shippingStatus:st==='ship'?'pending':'all'};
+          storefrontOrderPagination.page=1;openTab('storefront-orders','購物網站訂單');if(had)loadStorefrontOrders(true);}
+        function ordTable(list,m){if(!list.length)return '<div class="empty">這個範圍沒有訂單</div>';
+          return `<div class="tw"><table class="ot"><thead><tr><th>訂單月份</th><th>來源</th><th class="l">場次或系列</th><th class="l">買家</th><th>訂單編號</th><th class="r">訂單金額</th><th class="r">已收</th><th class="r">待收</th></tr></thead><tbody>${list.map(o=>{const d=dueBy(o,m);return `<tr><td>${oLabel(o.m,m)}</td><td>${SRC[o.src].n}</td><td class="${wrapL(o.ev)}">${esc(o.ev)}</td><td class="${wrapL(o.buyer)}">${esc(o.buyer)}</td><td class="meta">${esc(o.id)}</td><td class="r num">${$m(o.total)}</td><td class="r num">${$m(paidBy(o,m))}</td><td class="r num ${d?'c-warn':''}">${$m(d)}</td></tr>`;}).join('')}</tbody><tfoot><tr><td colspan="5" class="l">合計 ${list.length} 筆</td><td class="r num">${$m(sum(list,o=>o.total))}</td><td class="r num">${$m(sum(list,o=>paidBy(o,m)))}</td><td class="r num c-warn">${$m(sum(list,o=>dueBy(o,m)))}</td></tr></tfoot></table></div>`;}
+        function ledTable(rows){if(!rows.length)return '<div class="empty">這個範圍沒有收支紀錄</div>';
+          return `<div class="tw"><table class="ot"><thead><tr><th>日期</th><th>來源</th><th class="l">項目</th><th>收／支</th><th class="r">金額</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.date}</td><td>${SRC[r.src].n}</td><td class="l">${r.item}</td><td><span class="pill ${r.inc?'ok':r.refund?'warn':'bad'}">${r.inc?'收入':r.refund?'退款':'支出'}</span></td><td class="r num ${r.inc?'c-ok':'c-bad'}">${r.inc?'':'−'}${$m(r.amount)}</td></tr>`).join('')}</tbody></table></div>`;}
+        function ledRows(m,src,inc,exp){const a=[];if(inc)recOf(m,src).forEach(r=>a.push({date:`${r.m.replace('-','/')}/${String(r.day).padStart(2,'0')}`,day:r.day,src:r.src,inc:true,amount:r.amount,item:r.src==='stall'?`${esc(ORD.find(o=>o.id===r.alloc[0].o).ev)}・現場收入`:`${esc(r.buyer)} 匯款${r.alloc.length>1?`<span class="meta${r.alloc.length>3?' many':''}">（1 筆匯款付 ${r.alloc.length} 張訂單：${r.alloc.map(x=>esc(x.o)+' '+$m(x.amount)).join('、')}）</span>`:`<span class="meta">（${r.alloc[0]?esc(r.alloc[0].o):'沒有對應的訂單'}）</span>`}`}));
+          if(exp)expOf(m,src).forEach(e=>a.push({date:`${e.m.replace('-','/')}/${String(e.day).padStart(2,'0')}`,day:e.day,src:e.src,inc:false,refund:e.kind==='refund',amount:e.amount,item:esc(e.label)}));return a.sort((x,y)=>x.day-y.day);}
+        function modalHtml(){const o=V.modal;if(!o)return '';let body='',sumL='',page=o.page,wide=false;
+          if(o.type==='orders'){wide=true;sumL=`<span>訂單 <b>${o.list.length}</b> 筆</span><span>訂單金額 <b>${$m(sum(o.list,x=>x.total))}</b></span><span class="meta">已收／待收算到 ${mLabel(o.m)}底</span>`;body=ordTable(o.list,o.m);}
+          if(o.type==='due'){wide=true;const buyers=new Set(o.list.map(x=>x.buyer)).size;sumL=`<span>截至 ${mLabel(o.m)}底 待收 <b class="c-warn">${$m(sum(o.list,x=>dueBy(x,o.m)))}</b></span><span><b>${buyers}</b> 位買家・<b>${o.list.length}</b> 筆訂單</span>`;body=ordTable(o.list.slice().sort((a,b)=>a.m.localeCompare(b.m)),o.m);}
+          if(o.type==='ledger'){const rows=ledRows(o.m,o.src,o.inc,o.exp);const inc=sum(rows.filter(r=>r.inc),r=>r.amount),ex=sum(rows.filter(r=>!r.inc),r=>r.amount);
+            sumL=(o.inc?`<span>實收收入 <b class="c-ok">${$m(inc)}</b></span>`:'')+(o.exp?`<span>實際支出 <b class="c-bad">${$m(ex)}</b>${ex?`<span class="meta">（含退款 ${$m(sum(rows.filter(r=>r.refund),r=>r.amount))}）</span>`:''}</span>`:'')+(o.inc&&o.exp?`<span>現金淨流入 <b>${$m(inc-ex)}</b></span>`:'')+`<span class="meta">${rows.length} 筆總帳紀錄</span>`;body=ledTable(rows);}
+          if(o.type==='task'){const t=o.t;sumL=`<span>目前共 <b>${t.gap?'—':t.count}</b> ${t.unit}</span>${t.rows[0]?`<span>最久 <b>${t.rows[0].days?t.rows[0].days+' 天':'今天'}</b></span>`:''}<span class="meta">等最久的排最前面・等待時間從進入「${t.st}」開始算</span>${t.gap?'<span class="c-warn">預購到貨後有沒有通知過客人，系統還沒有紀錄，所以總數無法計算；下面只列有紀錄的</span>':''}`;
+            body=!t.rows.length?`<div class="empty">${t.gap?'目前沒有可以列出的紀錄':'目前沒有待處理的項目'}</div>`:`<div class="tw"><table class="ot"><thead><tr><th>${t.k==='ship'?'包裹':'參考編號'}</th><th class="l">客人</th><th>來源</th>${t.k==='buy'?'<th>件數</th>':''}<th>狀態</th><th>進入狀態時間</th><th>等待</th></tr></thead><tbody>${t.rows.map(r=>`<tr><td class="meta">${esc(r.ref)}</td><td class="${r.notebooks&&r.notebooks.length>2?'l wrap':wrapL(r.who)}">${esc(r.who)}${r.notebooks&&r.notebooks.length>1?`<div class="meta">合併 ${r.notebooks.length} 本記事本：${esc(r.notebooks.join('、'))}（只算 1 個包裹）</div>`:''}</td><td>${SRC[r.src].n}</td>${t.k==='buy'?`<td>${r.qty}</td>`:''}<td><span class="pill ${t.k==='remit'?'rv':'warn'}">${r.st||t.st}</span></td><td class="meta">${r.since}</td><td class="${r.days>3?'c-warn':''}"><b>${r.days?r.days+' 天':'今天'}</b></td></tr>`).join('')}</tbody></table></div>`;}
+          return `<div class="ov" onclick="if(event.target===this)closeModal()"><div class="md ${wide?'wide':''}"><div class="md-h"><b>${esc(o.title)}</b><button class="ibtn" aria-label="關閉" onclick="closeModal()">${I('i-x')}</button></div><div class="md-b"><div class="sumline">${sumL}</div>${body}</div><div class="md-f"><span class="lft meta">${o.type==='task'?'不受上方月份篩選，顯示目前全部':'篩選：'+filt()}</span><button class="btn" onclick="closeModal()">關閉</button><button class="btn pri" onclick="goPage('${page}')">到「${page.split(' › ').slice(-1)[0].replace(/（.*/,'')}」查看${I('i-chev-r')}</button></div></div></div>`;}
+
+        /* ===================== 各區塊 ===================== */
+        function kCards(){const m=V.m,s=V.src,f=fig(m,s),pm=prevM(m),p=pm?fig(pm,s):null;
+          const dl=(a,b,good)=>{if(!p||!b)return `<span class="ks">本月合計</span>`;const d=Math.round((a-b)/b*100);return `<span class="ks ${good&&d>0?'up':good&&d<0?'down':''}">較上月 ${d>0?'+':''}${d}%</span>`;};
+          const out=outstanding(m,s),cur=out.filter(o=>o.m===m),old=out.filter(o=>o.m<m);
+          const ledPage=PAGE.ledger, ordPage=s==='all'?'訂單管理':PAGE[s];
+          const wcard=l=>`<div class="k wait"><span class="kl">${l}</span><span class="kv">—</span><span class="ks">總帳表完成後提供</span></div>`;
+          const card=(cls,l,v,sub,fn)=>`<button class="k ${cls}" onclick="${fn}"><span class="kl">${l}${I('i-chev-r')}</span><span class="kv">${v}</span>${sub}</button>`;
+          return `<div class="kc">
+          ${card('first','訂單金額',$m(f.amt),dl(f.amt,p&&p.amt,true),`openOrd('${mLabel(m)}訂單金額')`)}
+          ${card('','實收金額','<span class="c-ok">'+$m(f.rec)+'</span>',dl(f.rec,p&&p.rec,true),`openLed('${mLabel(m)}實收金額',1,0)`)}
+          <div class="k due"><button class="k-main" onclick="openDue('all')"><span class="kl">待收款合計${I('i-chev-r')}</span><span class="kv c-warn">${$m(sum(out,o=>dueBy(o,m)))}</span></button><div class="k-split"><button onclick="openDue('cur')"><span>當月訂單</span><b>${$m(sum(cur,o=>dueBy(o,m)))}</b></button><button onclick="openDue('old')"><span>以前月份</span><b>${$m(sum(old,o=>dueBy(o,m)))}</b></button></div></div>
+          ${card('','訂單量',s==='stall'?f.stallN+' 筆':f.cnt+' 筆',s==='stall'?'<span class="ks">擺攤以收入筆數呈現</span>':dl(f.cnt,p&&p.cnt,true),`openOrd('${mLabel(m)}訂單量')`)}
+          ${V.led?card('','實際支出','<span class="c-bad">'+$m(f.exp)+'</span>',`<span class="ks">含退款 ${$m(f.ref)}</span>`,`openLed('${mLabel(m)}實際支出',0,1)`):wcard('實際支出')}
+          ${V.led?card('','現金淨流入',$m(f.net),'<span class="ks">實收 − 退款 − 其他支出</span>',`openLed('${mLabel(m)}現金淨流入',1,1)`):wcard('現金淨流入')}
+          </div>`;}
+        const openOrd=t=>openModal({type:'orders',title:t,m:V.m,list:ordersOf(V.m,V.src).filter(o=>!t.includes('訂單量')||o.src!=='stall'||V.src==='stall'),page:V.src==='all'?'訂單管理 › 各來源訂單':PAGE[V.src]});
+        const openLed=(t,inc,exp,m,src)=>{const sr=src||V.src;openModal({type:'ledger',title:t,m:m||V.m,src:sr,inc,exp,page:V.led?PAGE.ledger:(sr==='all'?'訂單管理 › 各來源付款明細':PAGE[sr]+' › 付款明細')});};
+        const openDue=k=>{const out=outstanding(V.m,V.src);const list=k==='cur'?out.filter(o=>o.m===V.m):k==='old'?out.filter(o=>o.m<V.m):out;openModal({type:'due',title:k==='cur'?'待收款・當月訂單':k==='old'?'待收款・以前月份':'待收款合計',m:V.m,list,page:V.src==='all'?'訂單管理 › 各來源付款明細':PAGE[V.src]+' › 付款明細'});};
+        function nice(peak){const raw=Math.max(peak,1)/4;const p=Math.pow(10,Math.floor(Math.log10(raw)));const n=[1,2,2.5,5,10].find(x=>x*p>=raw)*p;return n;}
+        const kfmt=v=>v>=1000?(v/1000).toLocaleString('en-US',{maximumFractionDigits:1})+'k':String(v);
+        function trend(){const ms=sixMonths(V.m),s=V.src;const chs=s==='all'?chList():[s];let series,legend,hint;
+          if(V.mode==='ch'){series=chs.map(c=>({k:c,l:SRC[c].s,c:SRC[c].c,v:m=>m?sum(recOf(m,c),r=>r.amount):0}));hint='各渠道每月實收・同一個金額刻度';}
+          else if(V.mode==='amt'){series=[{k:'amt',l:'訂單金額',c:'#d9467e',v:m=>m?fig(m,s).amt:0},{k:'rec',l:'實收金額',c:'#f2b8cc',v:m=>m?fig(m,s).rec:0}];hint='每月訂單金額與實收金額';}
+          else{series=[{k:'cnt',l:s==='stall'?'收入筆數':'訂單筆數',c:'#d9467e',v:m=>m?(s==='stall'?fig(m,s).stallN:fig(m,s).cnt):0}];hint=s==='stall'?'擺攤以收入筆數呈現':'每月有效訂單筆數（訂單編號去重）';}
+          const peak=Math.max(...ms.flatMap(m=>series.map(x=>x.v(m))));const st=V.mode==='cnt'?Math.max(1,Math.ceil(peak/4/5)*5):nice(peak);const top=st*4;
+          const fmt=v=>V.mode==='cnt'?v+' 筆':$m(v);
+          legend=series.map(x=>`<span><i style="background:${x.c}"></i>${x.l}</span>`).join('')+(!V.led&&s==='all'?'<span class="meta">擺攤：總帳表完成後提供</span>':'');
+          const groups=ms.map(m=>{const key='tr'+m;TIPS[key]={title:m?`${m.slice(0,4)} 年 ${mLabel(m)}`:'（沒有資料）',rows:series.map(x=>({c:x.c,l:x.l+(V.mode==='ch'?'實收':''),v:fmt(x.v(m))})),foot:m?(V.mode==='ch'?'點單根長條看該渠道實收明細':'點這個月份看明細'):''};
+            const bars=series.map(x=>{const v=x.v(m),h=top?Math.round(v/top*100):0;return V.mode==='ch'?`<button class="bb" style="--c:${x.c}" aria-label="${m?mLabel(m):''}${x.l}實收 ${$m(v)}" onclick="event.stopPropagation();${m?`openLed('${mLabel(m)}${x.l}實收明細',1,0,'${m}','${x.k}')`:''}"><i style="height:${h}%"></i></button>`:`<span class="bb" style="--c:${x.c}"><i style="height:${h}%"></i></span>`;}).join('');
+            const click=V.mode==='ch'||!m?'':`onclick="openMonth('${m}')"`;
+            return `<div class="bg ${m===V.m?'cur':''}" ${click}${tipAttr(key)}>${bars}</div>`;}).join('');
+          return `<div class="pn trend"><div class="pn-h"><div><h3>近 6 個月趨勢</h3><div class="meta">${hint}・${mLabel(ms[0]||'01')}～${mLabel(V.m)}</div></div><div class="seg">${[['ch','渠道收入'],['amt','金額'],['cnt','訂單量']].map(([k,t])=>`<button class="${V.mode===k?'on':''}" onclick="V.mode='${k}';render()">${t}</button>`).join('')}</div></div>
+          <div class="lg">${legend}</div><div class="ch"><div class="ax">${[4,3,2,1,0].map(i=>`<span>${V.mode==='cnt'?st*i:kfmt(st*i)}</span>`).join('')}</div><div class="pl">${groups}</div><div class="mo">${ms.map(m=>`<span class="${m===V.m?'cur':''}"${tipAttr('tr'+m)}>${m?mLabel(m):''}</span>`).join('')}</div></div></div>`;}
+        const openMonth=m=>{const list=ordersOf(m,V.src).filter(o=>V.mode!=='cnt'||o.src!=='stall'||V.src==='stall');openModal({type:'orders',title:`${mLabel(m)}${V.mode==='cnt'?'訂單量':'訂單金額與實收'}明細`,m,list,page:V.src==='all'?'訂單管理 › 各來源訂單':PAGE[V.src]});};
+        function flow(){if(!V.led)return `<div class="pn fl" style="margin-bottom:14px"><div class="pn-h"><div><h3>每月收支</h3><div class="meta">實收收入與實際支出的折線圖</div></div></div><div class="wbox">${I('i-book')}<b>總帳表完成後提供</b><span class="meta">支出要從總帳表來；總帳表搬進資料庫後，這裡會顯示粉色「實收收入」和水藍色「實際支出」兩條線。</span></div></div>`;const ms=sixMonths(V.m),s=V.src;const d=ms.map(m=>m?fig(m,s):{rec:0,exp:0});const peak=Math.max(...d.flatMap(x=>[x.rec,x.exp]));const st=nice(peak),top=st*4;const cur=fig(V.m,s);
+          const pts=k=>d.map((x,i)=>[(i+.5)/6*100,100-(x[k]/top*100)]);
+          const line=(k,c)=>{const p=pts(k);return `<polyline points="${p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;};
+          const dots=(k,c)=>pts(k).map(q=>`<span style="position:absolute;left:calc(${q[0]}% - 4.5px);top:calc(${q[1]}% - 4.5px);width:9px;height:9px;border-radius:50%;background:#fff;border:2.5px solid ${c};box-sizing:border-box;pointer-events:none;z-index:2"></span>`).join('');
+          ms.forEach((m,i)=>{TIPS['fl'+m]={title:m?`${m.slice(0,4)} 年 ${mLabel(m)}`:'（沒有資料）',rows:[{c:'var(--c-inc)',l:'實收收入',v:$m(d[i].rec)},{c:'var(--c-exp)',l:'實際支出',v:$m(d[i].exp)}],foot:m?'點一下看當月收支明細':''};});
+          return `<div class="pn fl" style="margin-bottom:14px"><div class="pn-h"><div><h3>每月收支</h3><div class="meta">${srcName(s)}・照實際入帳／付款月份</div></div><div class="lg" style="margin:0"><span><i class="ln" style="background:var(--c-inc)"></i>實收收入<b>${$m(cur.rec)}</b></span><span><i class="ln" style="background:var(--c-exp)"></i>實際支出<b>${$m(cur.exp)}</b></span><span class="meta">（${mLabel(V.m)}）</span></div></div>
+          <div class="ch"><div class="ax">${[4,3,2,1,0].map(i=>`<span>${kfmt(st*i)}</span>`).join('')}</div><div class="pl"><div class="bands">${ms.map(m=>`<button class="${m===V.m?'cur':''}" aria-label="${m?mLabel(m)+'收支':''}" ${m?`onclick="openLed('${mLabel(m)}收支明細',1,1,'${m}')"`:''}${tipAttr('fl'+m)}></button>`).join('')}</div><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${line('rec','#d9467e')}${line('exp','#5798bd')}</svg>${dots('rec','#d9467e')}${dots('exp','#5798bd')}</div><div class="mo">${ms.map(m=>`<span class="${m===V.m?'cur':''}"${tipAttr('fl'+m)}>${m?mLabel(m):''}</span>`).join('')}</div></div></div>`;}
+        function tasks(){return `<div class="pn todo"><div class="pn-h"><div><h3>待處理事項</h3><div class="meta">目前全部未完成，含跨月舊單</div></div><span class="pill gray">不受月份篩選</span></div>${TASKS.map((t,i)=>{const late=t.rows.filter(r=>r.days>3).reduce((s,r)=>s+(t.k==='buy'?r.qty:1),0);const lg=t.rows[0]?t.rows[0].days:0;
+          return `<button class="tk" onclick="openTask(${i})"><span class="ti">${I(t.ic)}</span><span class="tn">${t.n}<small class="${late?'late':''}">${t.gap?'預購到貨沒有通知紀錄':!t.rows.length?'目前沒有待處理':`最久 ${lg?lg+' 天':'今天'}${late?`・${late} ${t.unit}超過 3 天`:''}`}</small></span><span class="tc ${t.count?'':'zero'}">${t.gap?'—':t.count} ${t.unit}</span>${I('i-chev')}</button>`;}).join('')}</div>`;}
+        const openTask=i=>{const t=TASKS[i];openModal({type:'task',title:t.n,t,st:t.st,page:t.page});};
+        let __EV=[];
+        function events(){const m=V.m,s=V.src;const evs=[];const seen=new Map();ORD.filter(o=>o.m===m&&(o.src==='live'||o.src==='stall')&&inSrc(o,s)).forEach(o=>{const k=o.sid||o.ev;if(!seen.has(k)){seen.set(k,{ev:o.ev,sid:o.sid,src:o.src,list:[]});evs.push(seen.get(k));}seen.get(k).list.push(o);});
+          evs.sort((a,b)=>a.ev.localeCompare(b.ev,'zh-Hant',{numeric:true}));
+          const note=!V.led&&(s==='all'||s==='live')?'<div class="meta" style="margin-top:8px">擺攤場次：總帳表完成後提供</div>':'';
+          const rows=evs.map((e,i)=>{const none=e.list.every(o=>o.total===null),amt=none?null:sum(e.list,o=>o.total),pd=none?null:sum(e.list,o=>paidBy(o,m)),du=amt-pd;return {e,i,amt,pd,du,n:e.list.length};});
+          const dueBtn=(r)=>r.du?`<button class="lnk c-warn" onclick="openEvDue(${r.i})">${$m(r.du)}</button>`:`<span class="meta">${$m(r.amt===null?null:0)}</span>`;
+          __EV=evs;
+          const tb=rows.length?`<div class="tw evt"><table class="ot"><thead><tr><th class="l">場次</th><th>來源</th><th>訂單／收入筆數</th><th class="r">訂單金額</th><th class="r">已收</th><th class="r">待收</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="${wrapL(r.e.ev)}"><button class="lnk" onclick="openEv(${r.i})">${esc(r.e.ev)}</button></td><td><span class="pill" style="background:${r.e.src==='live'?'#f3ecfd':'#fdeef4'};color:${r.e.src==='live'?'#7e5bc2':'#c2557f'}">${SRC[r.e.src].s}</span></td><td>${r.e.src==='stall'?'收入 ':'訂單 '}${r.n} 筆</td><td class="r num">${$m(r.amt)}</td><td class="r num c-ok">${$m(r.pd)}</td><td class="r num">${dueBtn(r)}</td></tr>`).join('')}</tbody></table></div>
+          <div class="evc">${rows.map(r=>`<div class="ev"><div class="eh"><button class="lnk" onclick="openEv(${r.i})">${esc(r.e.ev)}</button><span class="meta">${SRC[r.e.src].s}・${r.n} 筆</span></div><div class="eg"><div><span>訂單金額</span><b>${$m(r.amt)}</b></div><div><span>已收</span><b class="c-ok">${$m(r.pd)}</b></div><div><span>待收</span>${dueBtn(r)}</div></div></div>`).join('')}</div>`:`<div class="empty">${s==='pre'||s==='stock'?'這個來源沒有連線或擺攤場次':'這個月份沒有連線或擺攤場次'}</div>`;
+          return `<div class="pn"><div class="pn-h"><div><h3>連線與擺攤場次</h3><div class="meta">${m.slice(0,4)} 年 ${mLabel(m)}・已收／待收算到月底</div></div><div style="display:flex;gap:6px"><button class="btn sm" onclick="goSched('連線時程')">${I('i-plane')}連線時程</button><button class="btn sm" onclick="goSched('擺攤時程')">${I('i-cal')}擺攤時程</button></div></div>${tb}${note}</div>`;}
+        const openEv=i=>{const e=__EV[i];openModal({type:'orders',title:e.ev+'・整場明細',m:V.m,sid:e.sid,list:e.list,page:PAGE[e.src]});};
+        const openEvDue=i=>{const e=__EV[i];openModal({type:'due',title:e.ev+'・尚未結清',m:V.m,sid:e.sid,list:e.list.filter(o=>dueBy(o,V.m)>0),page:PAGE[e.src]+' › 付款明細'});};
+        /* 開現有時程頁，把月份帶進該頁的「搜尋時間或日期」 */
+        const goSched=p=>{const type=p==='連線時程'?'connection':'stall';const el=document.getElementById(type+'-schedule-time-search');if(el)el.value=V.m;const loc=document.getElementById(type+'-schedule-location-search');if(loc)loc.value='';openTab(type+'-schedules',p);};
+        function sources(){const m=V.m;const list=chList().filter(c=>V.src==='all'||c===V.src).map(c=>({c,amt:sum(ordersOf(m,c),o=>o.total),n:ordersOf(m,c).length}));const tot=sum(list,x=>x.amt)||1;
+          return `<div class="pn"><div class="pn-h"><div><h3>各來源業績</h3><div class="meta">${mLabel(m)}訂單金額</div></div></div>${!V.led&&V.src==='all'?'<div class="srcb wait"><span class="sl"><span><i style="--c:var(--c-stall)"></i>擺攤</span><span class="meta">總帳表完成後提供</span></span></div>':''}${list.map(x=>`<button class="srcb" style="--c:${SRC[x.c].c}" onclick="openSrc('${x.c}')"><span class="sl"><span><i></i>${SRC[x.c].n}</span><b>${$m(x.amt)}</b></span><span class="tr2"><em style="width:${(x.amt/tot*100).toFixed(1)}%"></em></span><span class="sm2">${x.c==='stall'?'收入':'訂單'} ${x.n} 筆・占 ${(x.amt/tot*100).toFixed(1)}%</span></button>`).join('')}</div>`;}
+        const openSrc=c=>openModal({type:'orders',title:`${mLabel(V.m)}${SRC[c].n}業績`,m:V.m,list:ordersOf(V.m,c),page:PAGE[c]});
+
+        /* ===================== 畫面 ===================== */
+        function render(){if(!DATA){renderWait();return;}const mo=MONTHS.slice().reverse().map((m,i)=>[m,`${m.replace('-','/')}${i===0?"（本月）":""}`]);const so=[['all','全部來源'],...chList().map(c=>[c,SRC[c].n])];
+          document.getElementById('dov-page').innerHTML=`
+          <div class="ph"><h2>數據總覽</h2><span class="meta">月營運、各場次表現與目前待辦</span></div>
+          <div class="fr">${msel('m',mo,V.m,v=>{V.m=v;render();},'w-mon')}${msel('src',so,V.src,v=>{V.src=v;render();},'w-src')}<span class="fsp"></span><span class="meta upd">資料更新 ${updatedText()}</span><button class="btn" onclick="refresh()">${I('i-refresh')}<span class="lb">刷新</span></button></div>
+          ${kCards()}
+          <div class="row2">${trend()}${tasks()}</div>
+          ${flow()}
+          <div class="row3">${events()}${sources()}</div>`;
+          document.getElementById('dov-modal').innerHTML=modalHtml();bindAll();clampPanels();}
+        function updatedText(){const d=new Date(new Date(DATA.updatedAt).getTime()+8*3600000).toISOString();return d.slice(0,10).replace(/-/g,'/')+' '+d.slice(11,16);}
+        function renderWait(){document.getElementById('dov-page').innerHTML=`
+          <div class="ph"><h2>數據總覽</h2><span class="meta">月營運、各場次表現與目前待辦</span></div>
+          <div class="pn"><div class="empty">${loadError?`${esc(loadError)}<div style="margin-top:12px"><button class="btn" onclick="load();render()">${I('i-refresh')}重新讀取</button></div>`:'資料讀取中…'}</div></div>`;bindAll();}
+        /* 模板的 onclick／onmouse* 寫法原文保留，畫完後在這個作用域內綁定，不把 V、render 等放到全域 */
+        const run=code=>eval('(function(event){'+code+'\n})');
+        function bindAll(){const root=document.getElementById('section-data-overview');['onclick','onmouseenter','onmousemove','onmouseleave'].forEach(a=>root.querySelectorAll('['+a+']').forEach(el=>{const code=el.getAttribute(a);el.removeAttribute(a);el[a]=run(code);}));}
+        window.openDataOverview=()=>{render();load();};
+        })();
 
         function updateMobileConnectivity() {
             const banner = document.getElementById('mobileOfflineBanner');
